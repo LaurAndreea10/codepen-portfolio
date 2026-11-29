@@ -1,5 +1,74 @@
 # Changelog
 
+## 2026-11-26 — Produse digitale · Studio cu șase produse gratuite
+
+- RO: Pagină nouă `produse-digitale/` (RO/EN, dark/light, contrast ridicat) cu șase produse care combină Canva, front-end, marketing, jocuri și educație: Template Hub (șabloane Canva ca HTML/CSS, export HTML și PNG), Gamified Marketing Widgets (roată, răzuit, quiz, memory ca Web Components), CRM Dashboard UI Kit (7 Web Components, 3 teme), Marketing Starter Kit (ZIP cu 8 fișiere generat în browser), Fișe printabile (7 tipuri A4, PDF) și Game Jam Kit (`gamekit.js`, joc demo, ZIP de pornire). Fără backend și fără dependențe; ZIP writer propriu (STORE + CRC-32). Versiune într-un singur fișier: `produse-digitale/index.pen.html`.
+- RO: Portofoliu: secțiune nouă „Produse digitale” în capitolul Colecții, link în „Mai mult”, intrări în „Finalizat recent”, „Istoric” și „30s · Rezumat”; numărul canonic de proiecte trece la 97. Sitemap (+7 URL-uri) și lista de verificări manuale actualizate.
+- RO: Teste automate în Chromium la 1366 și 390 px (consolă, derulare laterală, descărcări, ZIP-uri valide, PDF, joc). Safari, Firefox, telefonul fizic și cititorul de ecran rămân de verificat.
+- EN: New `produse-digitale/` studio page with six free products (Template Hub, gamified marketing widgets, CRM dashboard UI kit, marketing starter kit, printable sheets, game jam kit), all browser-only. Portfolio section, Now/History/30s entries, canonical count 97, sitemap and manual checks updated.
+
+## 2026-11-24 — Grădina Curioasă fără CSS nefolosit · link Corner Lab stabil
+
+- RO: Grădina Curioasă pune inline doar regulile folosite pe primul ecran (~12 KB din 61 KB, extrase automat cu Playwright pe profil nou și pe Acasă, în temă întunecată, luminoasă și cu contrast ridicat, pe telefon și pe desktop). `bundle.css` complet se încarcă la prima interacțiune sau imediat dacă sesiunea revine pe alt ecran, și e în cache-ul offline. Lighthouse: „unused CSS” 0,5 → 1; capturile de ecran sunt identice; cele 11 suite de teste trec.
+- RO: Linkul CodePen al Corner Lab era o adresă temporară de previzualizare (`…codepen.dev`) și pica verificarea linkurilor; până la adresa stabilă a pen-ului, duce la profilul CodePen.
+- EN: Curious Garden inlines only first-screen CSS and loads the full bundle on first interaction (unused-CSS warning fixed). Corner Lab's temporary CodePen preview link now points to the CodePen profile until the stable pen URL is known.
+
+## 2026-11-24 — Ultimele avertismente Lighthouse: TBT, LCP, resurse care blochează randarea
+
+- RO: `portfolio.html`: capitolele din afara ecranului au `content-visibility: auto` (nu se randează până nu se apropie de viewport). Stratul de animație pregătește titlurile de capitol în bucăți scurte, iar cardurile apar printr-un IntersectionObserver în locul `ScrollTrigger.batch`, care măsura fiecare card la pornire (local, TBT median 700 → 420 ms). Cardurile tăiate lateral într-un rând orizontal apar odată cu rândul lor.
+- RO: Contrast: linkurile din itemii „Finalizat” ai panoului Now (opacity .75) aveau 3,3:1; acum au o nuanță mai deschisă în ambele teme.
+- RO: Grădina Curioasă: cele 7 foi de stil sunt concatenate inline (`scripts/build-curious-garden-css.py`), iar cele 21 de scripturi se cer după primul paint, în aceeași ordine. Mențiunea de confidențialitate e direct în HTML. Lighthouse local 0,83 → 1,0 (LCP 4,7 → 0,9 s, render-blocking 0 → 1).
+- RO: Kygo: Arhipelagul: fonturile sunt inline (fără `fonts.css` dublat), universul Kygo se încarcă după primul paint, iar fundalul cu insule abia după `load`. Local, LCP 3,8 → 3,2 s.
+- RO: Revenue Landscape (repo separat): fonturi găzduite local în locul `@import` Google Fonts; local Lighthouse 0,88 → 1,0.
+- EN: Fixes the last Lighthouse warnings: portfolio TBT (content-visibility on offscreen chapters, chunked motion setup, IntersectionObserver card reveals), Curious Garden render-blocking CSS/JS and LCP, Kygo Archipelago LCP, a contrast bug on completed Now items, and self-hosted fonts on Revenue Landscape.
+
+## 2026-11-23 — Corner Lab v1.1.0 · formele se văd în orice browser
+
+- RO: Unde browserul nu are `corner-shape` (Firefox, Safari), un script calculează aceeași curbă superellipse și o aplică prin `clip-path: path()`, cu contur SVG în locul bordurii. Comutator Nativ / Simulare JS / Fallback pentru comparație.
+- RO: Secțiune nouă „Spectrul superellipse” (slider de la −∞ la +∞, previzualizare SVG, cele 6 cuvinte-cheie ca plăci). Mini-jocul e acum un joc real, „Detectivul de colțuri”: 10 runde, serie, record salvat local, tastele 1–4.
+- RO: CSS generat copiabil, link partajabil al formei, scurtături 1–7 și S, componente sincronizabile cu forma din laborator, butoanele „Setări” funcționale, padding adaptat la colțurile concave.
+- RO: Reparat: schimbarea RO/EN ștergea `<code>` din texte; selectoarele per colț erau mereu vizibile; textul din tema light avea contrast slab (toast, verde); linkurile CodePen din footer. Tema și limba se păstrează, plus SEO (canonical, Open Graph, JSON-LD) și `index.pen.html`.
+- RO: Studiu de caz nou, `cornerlab/case-study.html` (RO/EN): cum funcționează simularea superellipse, cu figuri SVG calculate cu aceeași formulă. Imagine de previzualizare `og-image.png`. Corner Lab apare în lista de verificări manuale; teste în Chromium cu emulare iPhone 13 / Pixel 7 și cu `corner-shape` ascuns de `CSS.supports()`. Firefox și Safari reale rămân de verificat.
+- EN: Corner Lab 1.1.0 renders corner shapes in every browser via a clip-path simulation, adds a superellipse spectrum, a real "Corner detective" game, copyable CSS and shareable links, and fixes i18n, contrast and footer-link bugs. New RO/EN case study and OG image; added to the manual checks list.
+
+## 2026-11-22 — Toate bibliotecile găzduite local · fără CDN-uri terțe
+
+- RO: Three.js 0.170.0 (cu cele 10 fișiere de postprocessing de care are nevoie DICE DRIFT 3D) și 0.160.0, Chart.js 4.4.1, React și ReactDOM 18.3.1 și Babel standalone 7.29.0 sunt copiate neschimbat din npm în `assets/vendor/` (vezi README-ul de acolo). DICE DRIFT 3D, Carpați Enduro, GENOBOARD, Marketing OS și cele 10 prototipuri React le folosesc de acolo. SQL Playground nu mai are rezerva de pe jsDelivr (sql.js e oricum local). Nicio pagină nu mai cere scripturi sau stiluri de la cdnjs, jsDelivr sau unpkg.
+- RO: Service worker-ul Carpați Enduro (v2.1.1) păstrează Three.js din `assets/vendor/` pentru joc offline și nu mai acceptă hosturi externe.
+- EN: All third-party libraries are now self-hosted in `assets/vendor/` (unchanged npm copies, SRI kept where present); no page requests cdnjs, jsDelivr or unpkg any more. Carpați Enduro's service worker caches the vendored Three.js for offline play.
+
+## 2026-11-22 — Motion layer: insulele React Bits pe telefon, la prima interacțiune
+
+- RO: Pe dispozitivele doar cu touch, React Bits (particulele WebGL, banda, scânteile, CountUp) se încarcă la prima atingere, derulare sau tastă, nu în timpul liber de la încărcare. Pe desktop nu se schimbă nimic. Lighthouse mobil dădea 0,89 pe portofoliu din cauza celor ~380 ms de blocare.
+- EN: On touch-only devices the React Bits islands load on the first touch, scroll or key press instead of at idle time during load; desktop unchanged.
+
+## 2026-11-22 — Ultimele layout shift-uri din Lighthouse
+
+- RO: Grădina Curioasă: bara de profil e în HTML, cu înălțime rezervată (CLS 0,16 → 0 local). Serpent Prism 2.0.1: butonul de instalare apare după prima interacțiune, nu în timpul încărcării (făcea bara de sus să treacă pe două rânduri).
+- EN: Curious Garden profile bar reserved in HTML; Serpent Prism install button shown after the first interaction.
+
+## 2026-11-22 — Jocurile 3D Kygo: Three.js local și la cerere; subseturi românești pentru fonturi
+
+- RO: Three.js r128 e acum găzduit local în `assets/vendor/three/` (MIT, neschimbat, SHA-256 în README) pentru Kygo: Arhipelagul, Kygo World, Kygo: Pe Urme și cache-ul offline (`kygo-universe/offline.js`). Nicio pagină Kygo nu mai cere fișiere de la cdnjs (Cloudflare). Arhipelagul și World încarcă 3D-ul abia la prima interacțiune sau la pornirea unui joc; până atunci rulează varianta 2D. Versiunile de cache ale celor 5 service workeri au fost incrementate.
+- RO: `scripts/build-ro-font-subsets.py`: pentru fiecare font cu subset latin-ext generează un fișier mic doar cu Ă ă Ș ș Ț ț (și Ş ş Ţ ţ), 3–6 KB, și scoate aceste litere din intervalul latin-ext. O pagină în română nu mai descarcă fișierele latin-ext întregi (35–85 KB fiecare): pe portofoliu, Kygo: Arhipelagul și Challenges nu se mai descarcă niciunul.
+- EN: Self-hosted Three.js r128, loaded on demand in the Kygo 3D games (no cdnjs requests); Romanian diacritic font subsets so Romanian pages no longer download full latin-ext files.
+- Local, cu compresie ca pe GitHub Pages / locally, gzip like GitHub Pages: Kygo: Arhipelagul 0,51 → 0,85, Kygo World 0,69 → 0,82 (Lighthouse mobil). Scorul din CI poate diferi.
+
+## 2026-11-22 — Layout shift și contrast · reparații CI
+
+- RO: `assets/fonts/fonts.css` (și generatorul `scripts/build-local-fonts.py`) trec de la `font-display: swap` la `optional`: dacă un font nu e gata la prima afișare, pagina rămâne pe fontul de rezervă în loc să sară când sosește. Local, CLS: Kygo World 0,107 → 0,016, Baseline Voyage 0,003 → 0.
+- RO: `portfolio.html`: fețele Inter, Fraunces și JetBrains Mono (normal, latin + latin-ext) sunt declarate direct în pagină, iar cele două fișiere Inter au preload, ca fontul să fie gata la prima afișare chiar dacă `fonts.css` se încarcă asincron. În raportul Lighthouse din CI, saltul de 0,25 venea din schimbarea fontului în navigare și în titlul hero.
+- RO: Kygo World: etichetele de deasupra jocului (mod, nivel, scor, recompense, misiune) au în HTML textul inițial, ca zona de joc să nu mai coboare când le completează scriptul.
+- RO: Kygo: Arhipelagul, tema luminoasă: cyan `#0b7f96` → `#0a7489` și amber `#b05f00` → `#a35800` (contrast 4,3 → 5,0 și 4,9 pe fundalul `#f3f6fb`), pentru gate-ul „mobile accessibility”.
+- EN: `font-display: optional` site-wide to stop font-swap layout shifts; critical faces inlined and Inter preloaded on portfolio.html; Kygo World HUD pre-filled; Kygo: Arhipelagul light-theme accents darkened to pass WCAG AA.
+
+## 2026-11-22 — Verificări manuale + spațiu în portofoliu · Finalizat / Completed
+
+- RO: Intrările mai vechi din „Finalizat recent” (6) și din „Istoric” (lunile octombrie–mai) s-au mutat din `portfolio.html` în `data/now-log.json`; `assets/now-log.js` le adaugă când pagina e liberă sau când deschizi tab-ul. Cele mai noi rămân în HTML, iar la finalul Istoricului e un link spre CHANGELOG. `portfolio.html` scade de la ~149 KB la ~112 KB.
+- RO: Cele 3 articole despre jocuri apar în secțiunea Insights (titlul devine „Decizii și lecții: CRM SaaS și jocuri”).
+- RO: Pagină nouă, [`test-status/manual.html`](test-status/CHANGELOG.md): verificările pe care testele automate nu le pot face (iPhone, Android, Safari, Firefox, doar tastatura, cititor de ecran, zoom 200%), pe 12 proiecte, cu ce încerci la fiecare. Bifele se salvează local, iar raportul se copiază în Markdown pentru CHANGELOG-ul proiectului.
+- EN: Older Recently completed and History entries moved to `data/now-log.json` and loaded by `assets/now-log.js` (portfolio.html ~149 KB → ~112 KB); the 3 game articles now appear in Insights; new manual checklist page for what automated tests cannot cover, with a Markdown report.
+
 ## 2026-11-22 — Fonturi găzduite local (GDPR) / Self-hosted fonts (GDPR) · Finalizat / Completed
 
 - RO: Toate fonturile se servesc acum din [`assets/fonts/`](assets/fonts/README.md), nu de la Google Fonts. Avem 25 de familii, cu subseturile latin și latin-ext și licențe OFL incluse. Linkurile `fonts.googleapis.com`, `@import`-urile și `preconnect`-urile spre `fonts.gstatic.com` au fost înlocuite sau scoase din 103 fișiere, așa că vizitatorii nu mai trimit IP-ul către Google. Panourile CodePen (`*.pen.html`) folosesc URL-ul absolut al aceluiași fișier. Fișierul se regenerează cu `scripts/build-local-fonts.py`.

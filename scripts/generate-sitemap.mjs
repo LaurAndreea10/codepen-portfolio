@@ -2,10 +2,22 @@ import { existsSync, writeFileSync } from "node:fs";
 
 const origin = "https://laurandreea10.github.io/codepen-portfolio";
 const pages = [
-  ["legacy-projects.html", "yearly", "0.3", "2026-11-22"],
+  ["legacy-projects.html", "yearly", "0.3", "2026-11-29"],
+  ["produse-digitale/", "monthly", "0.8", "2026-11-26"],
+  ["produse-digitale/template-hub/", "monthly", "0.7", "2026-11-26"],
+  ["produse-digitale/widgets/", "monthly", "0.7", "2026-11-26"],
+  ["produse-digitale/dashboard-kit/", "monthly", "0.7", "2026-11-26"],
+  ["produse-digitale/starter-kit/", "monthly", "0.7", "2026-11-26"],
+  ["produse-digitale/printables/", "monthly", "0.7", "2026-11-26"],
+  ["produse-digitale/game-jam-kit/", "monthly", "0.7", "2026-11-26"],
+  ["crm-capacity-simulator.html", "monthly", "0.75", "2026-11-25"],
+  ["cornerlab/", "monthly", "0.8", "2026-11-23"],
+  ["cornerlab/case-study.html", "monthly", "0.6", "2026-11-23"],
+  ["accessible-preferences.html", "monthly", "0.75", "2026-11-23"],
   ["challenges/", "monthly", "0.8", "2026-11-21"],
   ["skill-map/", "monthly", "0.8", "2026-11-21"],
   ["test-status/", "monthly", "0.7", "2026-11-21"],
+  ["test-status/manual.html", "monthly", "0.5", "2026-11-22"],
   ["piata-digitala/", "monthly", "0.8", "2026-11-21"],
   ["webgpu-lab/", "monthly", "0.8", "2026-11-21"],
   ["insights/gambit-arcana-motor-web-worker.html", "monthly", "0.6", "2026-11-21"],

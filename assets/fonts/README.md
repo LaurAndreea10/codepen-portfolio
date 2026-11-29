@@ -6,6 +6,8 @@ Toate fonturile site-ului se servesc de aici, de pe GitHub Pages, nu de la Googl
 - `files/`: fișierele `.woff2`, în versiune variabilă acolo unde există.
 - `licenses/`: licențele SIL Open Font License 1.1 ale fiecărei familii.
 
+Subseturi românești: `scripts/build-ro-font-subsets.py` (rulat după generator) creează pentru fiecare față latin-ext un fișier `*-ro-*.woff2` doar cu Ă ă Ș ș Ț ț Ş ş Ţ ţ și scoate aceste litere din intervalul latin-ext, ca paginile în română să nu mai descarce fișierele latin-ext întregi.
+
 Sursa fonturilor sunt pachetele npm `@fontsource-variable/*` și `@fontsource/*`, cu aceleași fonturi ca pe Google Fonts. Fișierul se regenerează cu `scripts/build-local-fonts.py`.
 
 O pagină nouă folosește fonturile așa:
@@ -16,5 +18,7 @@ O pagină nouă folosește fonturile așa:
 ```
 
 Panourile pentru CodePen (`*.pen.html`) folosesc URL-ul absolut `https://laurandreea10.github.io/codepen-portfolio/assets/fonts/fonts.css`.
+
+Regulile folosesc `font-display: optional`: dacă un font nu e gata la prima afișare, pagina rămâne pe fontul de rezervă în loc să sară când sosește (fără layout shift); la vizitele următoare fontul vine din cache. Pentru o pagină importantă, declară direct în pagină fețele de care are nevoie și pune `preload` pe fișierele principale, ca în `portfolio.html`.
 
 Fraunces folosește axele `opsz` și `wght`. Axele decorative SOFT și WONK nu sunt incluse, ca fișierul să rămână mic.

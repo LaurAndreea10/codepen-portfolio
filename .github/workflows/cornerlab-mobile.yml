@@ -1,0 +1,24 @@
+name: Corner Lab mobile
+on:
+  pull_request:
+    paths: ['cornerlab/**', 'scripts/cornerlab-mobile.mjs', '.github/workflows/cornerlab-mobile.yml']
+  push:
+    branches: [main]
+    paths: ['cornerlab/**', 'scripts/cornerlab-mobile.mjs', '.github/workflows/cornerlab-mobile.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8000/cornerlab/ >/dev/null
+          node scripts/cornerlab-mobile.mjs
