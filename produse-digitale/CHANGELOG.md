@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.2.0 — imagini Open Graph dedicate
+
+- RO: Fiecare pagină are acum propria imagine de previzualizare (`assets/og/`), în estetica navy/cyan cu accent amber, Fraunces + Inter + JetBrains Mono, fără cifre. Paginile produselor au primit și `og:type`, `og:image:alt`, `twitter:card` și `twitter:image`.
+- RO: Descrierea Open Graph a Game Jam Kit nu mai folosește prescurtarea cu cifre pentru accesibilitate.
+- EN: Each page now has its own Open Graph image, plus `og:image:alt` and Twitter card tags; the Game Jam Kit description no longer uses the numeronym for accessibility.
+
 ## 1.1.0 — fără cifre pe ecran
 
 - RO: Demo-urile nu mai afișează cifre: dashboard-ul arată tendințe și cuvinte (noile atribute `note`, `direction`, `hide-values`, `hide-counts`), widgeturile au premii în cuvinte, coduri din litere și progres vizual la memory, șabloanele au puncte în loc de numerotare, jocul arată stelele și timpul ca simboluri și bară, Starter Kit alege lansarea dintr-o listă, fișele au niveluri în cuvinte. Formulele și exercițiile de calcul din fișe rămân, pentru că sunt conținutul în sine.
