@@ -2,7 +2,7 @@
 
 Pipeline de vânzări care răspunde instant, pentru că datele stau în browser: fiecare acțiune se vede imediat pe ecran, iar salvarea în IndexedDB se face în fundal.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Ce face
 

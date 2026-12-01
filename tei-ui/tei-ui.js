@@ -1,4 +1,4 @@
-/*! Tei UI 1.0.0 — a small Web Components design system · Laura Andreea, Iași · no dependencies */
+/*! Tei UI 1.0.0 — a small Web Components design system · Laura Andreea · no dependencies */
 (() => {
 'use strict';
 if (customElements.get('tei-button')) return;

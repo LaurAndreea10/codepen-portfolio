@@ -2,7 +2,7 @@
 
 15 proiecte de portofoliu: instrumente de marketing, analiză de date și front-end, într-o singură aplicație cu istoric de navigare. Totul rulează în browser, fără backend, gata pentru GitHub Pages. Interfața e în română și engleză, are temă dark/light și e accesibilă de la tastatură.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Proiecte
 

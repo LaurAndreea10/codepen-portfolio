@@ -2,7 +2,7 @@
 
 Un design system mic, scris de la zero cu Web Components. Numele vine de la teii Iașului.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Folosire
 
