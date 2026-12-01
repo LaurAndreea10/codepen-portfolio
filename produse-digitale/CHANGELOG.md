@@ -1,5 +1,10 @@
 # Changelog — Produse digitale
 
+## 1.2.1 — fără „A4” și „GA4” în texte
+
+- RO: Fișele printabile și pagina principală spun „fișe printabile” și „formatul standard de hârtie” în loc de „A4”; widgeturile trimit evenimentul în „Google Analytics” în loc de „GA4”. Formatul de printare din CSS rămâne neschimbat.
+- EN: Copy no longer shows “A4” or “GA4”: printables say “printable sheets” and “the standard paper size”, widgets say “Google Analytics”. The print CSS is unchanged.
+
 ## 1.2.0 — imagini Open Graph dedicate
 
 - RO: Fiecare pagină are acum propria imagine de previzualizare (`assets/og/`), în estetica navy/cyan cu accent amber, Fraunces + Inter + JetBrains Mono, fără cifre. Paginile produselor au primit și `og:type`, `og:image:alt`, `twitter:card` și `twitter:image`.
