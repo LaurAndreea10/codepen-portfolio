@@ -1,6 +1,6 @@
 # Laura Andreea — CodePen Portfolio
 
-**🌐 Portofoliu / Portfolio:** [laurandreea10.github.io/codepen-portfolio/portfolio.html](https://laurandreea10.github.io/codepen-portfolio/portfolio.html) · [English](https://laurandreea10.github.io/codepen-portfolio/en/) — dezvoltatoare front-end din Iași / front-end developer based in Iași, Romania
+**🌐 Portofoliu / Portfolio:** [laurandreea10.github.io/codepen-portfolio/portfolio.html](https://laurandreea10.github.io/codepen-portfolio/portfolio.html) · [English](https://laurandreea10.github.io/codepen-portfolio/en/) — dezvoltatoare front-end / front-end developer
 
 ## Finalizat / Completed — 2026-11-21
 
