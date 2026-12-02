@@ -60,16 +60,16 @@
         <div class="overlay" id="gk-overlay"><div><h3 style="font-size:1.8rem;color:#fff">⭐ Star Catch</h3><p id="gk-msg" data-en="Catch the stars, dodge the lightning, beat your record.">Prinde stelele, ferește-te de fulgere, bate-ți recordul.</p><button class="btn btn-amber" type="button" id="gk-start">Start</button></div></div>
       </div>
       <div class="hudbar" aria-live="off">
-        <span><span data-i18n="score">Scor</span>: <b id="gk-score">—</b></span>
-        <span><span data-i18n="lives">Vieți</span>: <b id="gk-lives">❤❤❤</b></span>
-        <span class="tbar"><span data-i18n="time">Timp</span>: <i aria-hidden="true"><b id="gk-time-bar"></b></i></span>
-        <span><span data-i18n="record">Record</span>: <b id="gk-best">—</b></span>
-        <button class="btn btn-sm" type="button" id="gk-mute" aria-pressed="true" aria-label="Sunet" data-i18n-label="mute">🔊</button>
+        <span><span data-t="score">Scor</span>: <b id="gk-score">—</b></span>
+        <span><span data-t="lives">Vieți</span>: <b id="gk-lives">❤❤❤</b></span>
+        <span class="tbar"><span data-t="time">Timp</span>: <i aria-hidden="true"><b id="gk-time-bar"></b></i></span>
+        <span><span data-t="record">Record</span>: <b id="gk-best">—</b></span>
+        <button class="btn btn-sm" type="button" id="gk-mute" aria-pressed="true" aria-label="Sunet" data-t-label="mute">🔊</button>
       </div>
       <div class="pad" id="gk-pad">
-        <button class="btn" type="button" data-gk-action="left" aria-label="Stânga" data-i18n-label="left">◀</button>
-        <button class="btn" type="button" data-gk-action="pause" aria-label="Pauză" data-i18n-label="pause">⏸</button>
-        <button class="btn" type="button" data-gk-action="right" aria-label="Dreapta" data-i18n-label="right">▶</button>
+        <button class="btn" type="button" data-gk-action="left" aria-label="Stânga" data-t-label="left">◀</button>
+        <button class="btn" type="button" data-gk-action="pause" aria-label="Pauză" data-t-label="pause">⏸</button>
+        <button class="btn" type="button" data-gk-action="right" aria-label="Dreapta" data-t-label="right">▶</button>
       </div>
     </div>
     <aside class="card">
@@ -88,19 +88,22 @@
       <div class="card"><dl class="api">
         <dt>createLoop({ update, render, fps })</dt><dd data-en="Fixed step, capped catch-up, stops when the tab is hidden.">Pas fix, recuperare limitată, se oprește când tabul e ascuns.</dd>
         <dt>createInput(map)</dt><dd data-en="Actions mapped to keys; isDown, wasPressed, bindPointer(canvas), bindButtons().">Acțiuni mapate pe taste; isDown, wasPressed, bindPointer(canvas), bindButtons().</dd>
-        <dt>createI18n(dict, key)</dt><dd data-en="t('key', {vars}), apply() on data-i18n and data-i18n-label, set('en').">t('cheie', {vars}), apply() pe data-i18n și data-i18n-label, set('en').</dd>
+        <dt>createLang(dict, key)</dt><dd data-en="t('key', {vars}), apply() on data-t and data-t-label, set('en').">t('cheie', {vars}), apply() pe data-t și data-t-label, set('en').</dd>
         <dt>createSave(name, version, defaults)</dt><dd data-en="Versioned localStorage: changing the version resets old saves safely.">localStorage versionat: o versiune nouă resetează în siguranță salvările vechi.</dd>
       </dl></div>
       <div class="card"><dl class="api">
         <dt>createAudio()</dt><dd data-en="Web Audio sounds without files: tone(), coin(), hit(), win(), muted.">Sunete Web Audio fără fișiere: tone(), coin(), hit(), win(), muted.</dd>
-        <dt>a11y.reducedMotion · a11y.announce(msg)</dt><dd data-en="Respect prefers-reduced-motion; announce score and events to screen readers.">Respectă prefers-reduced-motion; anunță scorul și evenimentele cititoarelor de ecran.</dd>
+        <dt>access.reducedMotion · access.announce(msg)</dt><dd data-en="Respect prefers-reduced-motion; announce score and events to screen readers.">Respectă prefers-reduced-motion; anunță scorul și evenimentele cititoarelor de ecran.</dd>
         <dt>createHud({ score: '#score' })</dt><dd data-en="Updates the DOM only when the value changes.">Actualizează DOM-ul doar când se schimbă valoarea.</dd>
         <dt>util.fitCanvas · clamp · rand · hit</dt><dd data-en="Sharp canvas on retina screens, circle collisions, helpers.">Canvas clar pe ecrane retina, coliziuni între cercuri, utilitare.</dd>
       </dl></div>
     </div>
     <pre class="code" style="margin-top:16px">const loop = GameKit.createLoop({
-  update(dt) { player.x += input.isDown("right") ? speed * dt : 0; input.endFrame(); },
-  render() { ctx.clearRect(0, 0, W, H); drawPlayer(); }
+  update(dt) {
+    if (input.isDown("right")) player.x += speed * dt;
+    input.endFrame();
+  },
+  render() { drawBackground(); drawPlayer(); }
 });
 loop.start();</pre>
   </section>
@@ -140,17 +143,17 @@ loop.start();</pre>
 <main>
   <div class="screen">
     <canvas id="gk-canvas" tabindex="0" aria-label="Star Catch"></canvas>
-    <div id="gk-overlay"><div><h1>⭐ Star Catch</h1><p id="gk-msg"></p><button id="gk-start" type="button" data-i18n="start">Start</button></div></div>
+    <div id="gk-overlay"><div><h1>⭐ Star Catch</h1><p id="gk-msg"></p><button id="gk-start" type="button" data-t="start">Start</button></div></div>
   </div>
-  <div class="hud"><span><span data-i18n="score"></span>: <b id="gk-score">—</b></span><span><span data-i18n="lives"></span>: <b id="gk-lives"></b></span><span><span data-i18n="time"></span>: <i style="display:inline-block;width:90px;height:10px;border-radius:6px;background:#ffffff22;overflow:hidden;vertical-align:middle"><b id="gk-time-bar" style="display:block;height:100%;width:100%;background:#ffb547"></b></i></span><span><span data-i18n="record"></span>: <b id="gk-best">—</b></span><button id="gk-mute" type="button" aria-pressed="true">🔊</button></div>
-  <div class="pad" id="gk-pad"><button type="button" data-gk-action="left" data-i18n-label="left">◀</button><button type="button" data-gk-action="pause" data-i18n-label="pause">⏸</button><button type="button" data-gk-action="right" data-i18n-label="right">▶</button></div>
+  <div class="hud"><span><span data-t="score"></span>: <b id="gk-score">—</b></span><span><span data-t="lives"></span>: <b id="gk-lives"></b></span><span><span data-t="time"></span>: <i style="display:inline-block;width:90px;height:10px;border-radius:6px;background:#ffffff22;overflow:hidden;vertical-align:middle"><b id="gk-time-bar" style="display:block;height:100%;width:100%;background:#ffb547"></b></i></span><span><span data-t="record"></span>: <b id="gk-best">—</b></span><button id="gk-mute" type="button" aria-pressed="true">🔊</button></div>
+  <div class="pad" id="gk-pad"><button type="button" data-gk-action="left" data-t-label="left">◀</button><button type="button" data-gk-action="pause" data-t-label="pause">⏸</button><button type="button" data-gk-action="right" data-t-label="right">▶</button></div>
 </main>
 <script src="gamekit.js"><\/script>
 <script src="game.js"><\/script>
 </body>
 </html>
 `;
-    const readme = `# GameKit starter — Star Catch\n\nLaura Andreea · MIT\n\nDeschide \`index.html\` în browser (sau rulează \`npx serve .\`). Schimbă \`game.js\`: obiectele, regulile, grafica.\n\n## Ce oferă gamekit.js\n\n- createLoop — pas fix, pauză când tabul e ascuns\n- createInput — tastatură, pointer, butoane tactile (\`data-gk-action\`)\n- createI18n — RO/EN pe \`data-i18n\`\n- createSave — localStorage versionat\n- createAudio — sunete generate, fără fișiere\n- a11y — mișcare redusă și anunțuri pentru cititoare de ecran\n\nDemo: https://laurandreea10.github.io/codepen-portfolio/produse-digitale/game-jam-kit/\n`;
+    const readme = `# GameKit starter — Star Catch\n\nLaura Andreea · MIT\n\nDeschide \`index.html\` în browser (sau rulează \`npx serve .\`). Schimbă \`game.js\`: obiectele, regulile, grafica.\n\n## Ce oferă gamekit.js\n\n- createLoop — pas fix, pauză când tabul e ascuns\n- createInput — tastatură, pointer, butoane tactile (\`data-gk-action\`)\n- createLang — RO/EN pe \`data-t\` și \`data-t-label\`\n- createSave — localStorage versionat\n- createAudio — sunete generate, fără fișiere\n- access — mișcare redusă și anunțuri pentru cititoare de ecran\n\nDemo: https://laurandreea10.github.io/codepen-portfolio/produse-digitale/game-jam-kit/\n`;
     download("gamekit-starter.zip", zip([{ name: "gamekit-starter/index.html", data: html }, { name: "gamekit-starter/gamekit.js", data: kit }, { name: "gamekit-starter/game.js", data: game }, { name: "gamekit-starter/README.md", data: readme }]));
     toast(t("ZIP descărcat ✓", "ZIP downloaded ✓"));
   };
