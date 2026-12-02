@@ -1,7 +1,7 @@
 /*! CRM Dashboard UI Kit v1.0.0 · Laura Andreea · MIT
  *  Web Components fără dependențe pentru dashboard-uri CRM:
  *  <lwd-kpi>, <lwd-sparkline>, <lwd-bars>, <lwd-donut>, <lwd-pipeline>, <lwd-table>, <lwd-activity>
- *  Temă: variabile CSS --lwd-bg, --lwd-surface, --lwd-text, --lwd-muted, --lwd-line, --lwd-c1…--lwd-c5
+ *  Temă: variabile CSS --lwd-bg, --lwd-surface, --lwd-text, --lwd-muted, --lwd-line, --lwd-brand, --lwd-accent, --lwd-pink, --lwd-green, --lwd-violet (vechile --lwd-c1…--lwd-c5 merg în continuare)
  *  Date: atributul `data` (JSON) sau proprietatea .data = […]
  *  Fără cifre pe ecran: `note` + `direction` pe <lwd-kpi>, `hide-values` pe bars/donut/pipeline, `hide-counts` pe <lwd-table>
  */
@@ -9,7 +9,7 @@
   "use strict";
   if (customElements.get("lwd-kpi")) return;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const PAL = ["var(--lwd-c1,#4fd1e8)", "var(--lwd-c2,#ffb547)", "var(--lwd-c3,#ff7aa8)", "var(--lwd-c4,#5ee0a0)", "var(--lwd-c5,#a78bfa)"];
+  const PAL = ["var(--lwd-brand,var(--lwd-c1,#4fd1e8))", "var(--lwd-accent,var(--lwd-c2,#ffb547))", "var(--lwd-pink,var(--lwd-c3,#ff7aa8))", "var(--lwd-green,var(--lwd-c4,#5ee0a0))", "var(--lwd-violet,var(--lwd-c5,#a78bfa))"];
   const CSS = `:host{display:block;font-family:var(--lwd-font,Inter,system-ui,sans-serif);color:var(--lwd-text,#eef3fb)}
     .s{background:var(--lwd-surface,#13203a);border:1px solid var(--lwd-line,#ffffff1c);border-radius:var(--lwd-radius,16px);padding:18px;height:100%;box-sizing:border-box}
     .t{font:600 .78rem var(--lwd-mono,"JetBrains Mono",monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--lwd-muted,#9fb0c9);margin:0 0 10px}
@@ -66,8 +66,8 @@
       this.root.innerHTML = `<style>${CSS}
         .wrap{display:flex;align-items:flex-end;gap:8px;height:var(--lwd-chart-h,180px);border-bottom:1px solid var(--lwd-line,#ffffff1c);padding-top:18px}
         .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;position:relative}
-        .bar{width:100%;border-radius:8px 8px 3px 3px;background:var(--lwd-c1,#4fd1e8);transition:height .5s cubic-bezier(.2,.8,.2,1)}
-        .b:last-child .bar{background:var(--lwd-c2,#ffb547)}
+        .bar{width:100%;border-radius:8px 8px 3px 3px;background:var(--lwd-brand,var(--lwd-c1,#4fd1e8));transition:height .5s cubic-bezier(.2,.8,.2,1)}
+        .b:last-child .bar{background:var(--lwd-accent,var(--lwd-c2,#ffb547))}
         .val{font:600 .72rem var(--lwd-mono,monospace)}
         .labels{display:flex;gap:8px;margin-top:6px}.labels span{flex:1;text-align:center;font-size:.72rem}
         @media (prefers-reduced-motion:reduce){.bar{transition:none}}</style>
@@ -124,7 +124,7 @@
         input{font:inherit;color:inherit;background:var(--lwd-bg,#0b1220);border:1px solid var(--lwd-line,#ffffff1c);border-radius:10px;padding:8px 10px;min-width:0;flex:1;max-width:240px}
         .sc{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}
         th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--lwd-line,#ffffff1c);white-space:nowrap}
-        th button{all:unset;cursor:pointer;font-weight:700}th button:focus-visible,.pg button:focus-visible,input:focus-visible{outline:2px solid var(--lwd-c2,#ffb547);outline-offset:2px}
+        th button{all:unset;cursor:pointer;font-weight:700}th button:focus-visible,.pg button:focus-visible,input:focus-visible{outline:2px solid var(--lwd-accent,var(--lwd-c2,#ffb547));outline-offset:2px}
         .pill{padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700;background:var(--lwd-line,#ffffff1c)}
         .pg{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:.82rem}
         .pg button{font:inherit;color:inherit;background:transparent;border:1px solid var(--lwd-line,#ffffff1c);border-radius:8px;padding:4px 10px;cursor:pointer}

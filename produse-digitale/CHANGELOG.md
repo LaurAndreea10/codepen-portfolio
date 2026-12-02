@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.2.2 — cod fără cifre pe ecran
+
+- RO: Exemplul de cod din Game Jam Kit nu mai are cifre. GameKit primește nume fără cifre pentru aceleași funcții: `createLang` (alias `createI18n`), `access` (alias `a11y`) și atributele `data-t` / `data-t-label` (`data-i18n` merge în continuare). Demo-ul și starterul ZIP folosesc numele noi.
+- RO: Dashboard Kit are variabile de culoare cu nume: `--lwd-brand`, `--lwd-accent`, `--lwd-pink`, `--lwd-green`, `--lwd-violet`. Vechile `--lwd-c1…--lwd-c5` sunt păstrate ca rezervă.
+- EN: On-screen code samples no longer contain digits. GameKit adds digit-free aliases (`createLang`, `access`, `data-t`); Dashboard Kit adds named colour variables. Old names keep working.
+
 ## 1.2.1 — fără „A4” și „GA4” în texte
 
 - RO: Fișele printabile și pagina principală spun „fișe printabile” și „formatul standard de hârtie” în loc de „A4”; widgeturile trimit evenimentul în „Google Analytics” în loc de „GA4”. Formatul de printare din CSS rămâne neschimbat.

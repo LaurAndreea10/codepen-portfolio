@@ -1,7 +1,7 @@
 /*! GameKit v1.0.0 — starter pentru jocuri de browser · Laura Andreea · MIT
  *  Extras din jocurile mele de la CodePen Challenges. Fără dependențe, un singur fișier.
- *  Module: loop (pas fix), input (tastatură, pointer, butoane tactile), i18n (RO/EN),
- *  save (localStorage versionat), audio (Web Audio), a11y (mișcare redusă, anunțuri), hud.
+ *  Module: loop (pas fix), input (tastatură, pointer, butoane tactile), limbă RO/EN (createLang, alias createI18n),
+ *  save (localStorage versionat), audio (Web Audio), access, alias a11y (mișcare redusă, anunțuri), hud.
  */
 (function (global) {
   "use strict";
@@ -64,7 +64,7 @@
     };
   }
 
-  /* ---------- i18n RO/EN pe data-i18n ---------- */
+  /* ---------- limbă RO/EN pe data-t (data-i18n merge în continuare) ---------- */
   function createI18n(dict, key = "gk-lang") {
     let lang;
     try { lang = localStorage.getItem(key); } catch (e) {}
@@ -74,8 +74,8 @@
       t(k, vars = {}) { const s = (dict[lang] && dict[lang][k]) ?? (dict.ro && dict.ro[k]) ?? k; return s.replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? ""); },
       apply(root = document) {
         document.documentElement.lang = lang;
-        root.querySelectorAll("[data-i18n]").forEach(el => (el.textContent = api.t(el.dataset.i18n)));
-        root.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", api.t(el.dataset.i18nLabel)));
+        root.querySelectorAll("[data-t], [data-i18n]").forEach(el => (el.textContent = api.t(el.dataset.t || el.dataset.i18n)));
+        root.querySelectorAll("[data-t-label], [data-i18n-label]").forEach(el => el.setAttribute("aria-label", api.t(el.dataset.tLabel || el.dataset.i18nLabel)));
       },
       set(l) { lang = l; try { localStorage.setItem(key, l); } catch (e) {} api.apply(); }
     };
@@ -142,5 +142,6 @@
     fitCanvas(canvas, w, h) { const d = Math.min(global.devicePixelRatio || 1, 2); canvas.width = w * d; canvas.height = h * d; canvas.dataset.w = w; canvas.dataset.h = h; const c = canvas.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return c; }
   };
 
-  global.GameKit = { version: "1.0.0", createLoop, createInput, createI18n, createSave, createAudio, createHud, a11y, util };
+  global.GameKit = { version: "1.0.0", createLoop, createInput, createI18n, createSave, createAudio, createHud, a11y, util,
+    /* nume fără cifre, aceleași funcții */ createLang: createI18n, access: a11y };
 })(typeof window !== "undefined" ? window : globalThis);
