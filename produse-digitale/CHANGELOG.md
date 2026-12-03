@@ -1,5 +1,13 @@
 # Changelog — Produse digitale
 
+## 1.2.2 — widgeturi mai prietenoase cu cititoarele de ecran
+
+- RO: Cardul de răzuit nu mai lasă cititorul de ecran să spună premiul înainte de Dezvăluie; după dezvăluire, focusul trece pe butonul de copiere.
+- RO: Quizul nu mai ține butoanele într-o regiune live: după fiecare răspuns, focusul merge pe întrebare și întrebarea e anunțată; la final se anunță recomandarea. Răspunsurile implicite nu mai au cifre („O echipă mică”, „O echipă mare”).
+- RO: Memory anunță „Pereche găsită” și „Nu se potrivesc”, perechile găsite sunt marcate ca inactive, iar iconițele cartonașelor ascunse nu se mai văd în niciun browser (și nu mai apar în oglindă).
+- RO: Copierea codului e anunțată; selectorul de widget de pe pagină folosește butoane apăsate, nu file fără panou.
+- EN: Screen reader fixes for the scratch card, quiz and memory widgets; quiz defaults without numbers; copy is announced; the widget picker uses pressed buttons instead of tabs.
+
 ## 1.2.1 — fără „A4” și „GA4” în texte
 
 - RO: Fișele printabile și pagina principală spun „fișe printabile” și „formatul standard de hârtie” în loc de „A4”; widgeturile trimit evenimentul în „Google Analytics” în loc de „GA4”. Formatul de printare din CSS rămâne neschimbat.
