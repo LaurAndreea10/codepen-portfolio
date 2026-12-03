@@ -46,11 +46,11 @@
 
   <section class="w-layout">
     <aside class="card">
-      <div class="tabs" role="tablist" aria-label="Widget">
-        <button class="chip-btn btn-sm" role="tab" type="button" data-w="lw-spin-wheel" aria-pressed="true" aria-selected="true" data-en="🎡 Wheel">🎡 Roată</button>
-        <button class="chip-btn btn-sm" role="tab" type="button" data-w="lw-scratch-card" aria-pressed="false" aria-selected="false" data-en="🪙 Scratch">🪙 Răzuit</button>
-        <button class="chip-btn btn-sm" role="tab" type="button" data-w="lw-quiz" aria-pressed="false" aria-selected="false">❓ Quiz</button>
-        <button class="chip-btn btn-sm" role="tab" type="button" data-w="lw-memory" aria-pressed="false" aria-selected="false">🃏 Memory</button>
+      <div class="tabs" role="group" aria-label="Widget">
+        <button class="chip-btn btn-sm" type="button" data-w="lw-spin-wheel" aria-pressed="true" data-en="🎡 Wheel">🎡 Roată</button>
+        <button class="chip-btn btn-sm" type="button" data-w="lw-scratch-card" aria-pressed="false" data-en="🪙 Scratch">🪙 Răzuit</button>
+        <button class="chip-btn btn-sm" type="button" data-w="lw-quiz" aria-pressed="false">❓ Quiz</button>
+        <button class="chip-btn btn-sm" type="button" data-w="lw-memory" aria-pressed="false">🃏 Memory</button>
       </div>
       <form id="cfg" onsubmit="return false">
         <div class="field" data-for="lw-spin-wheel lw-scratch-card lw-memory"><label for="cTitle" data-en="Title">Titlu</label><input id="cTitle" maxlength="50" placeholder="(implicit)" data-en-placeholder="(default)"></div>
@@ -107,8 +107,8 @@
   if (!/^lw-(spin-wheel|scratch-card|quiz|memory)$/.test(w)) w = "lw-spin-wheel";
   const SRC = "https://laurandreea10.github.io/codepen-portfolio/produse-digitale/widgets/lw-widgets.js";
   const QUIZ_JSON = {
-    ro: { title: "Ce plan ți se potrivește?", questions: [{ q: "Câți oameni sunt în echipă?", a: [["Doar eu", 0], ["2–10", 1], ["Peste 10", 2]] }, { q: "Ce vrei să rezolvi mai întâi?", a: [["Evidența clienților", 0], ["Emailuri automate", 1], ["Rapoarte", 2]] }], results: [["Starter", "Simplu și gratuit."], ["Growth", "Automatizări pentru echipe mici."], ["Scale", "Rapoarte și roluri pentru echipe mari."]] },
-    en: { title: "Which plan fits you?", questions: [{ q: "How big is your team?", a: [["Just me", 0], ["2–10", 1], ["More than 10", 2]] }, { q: "What do you want to solve first?", a: [["Customer records", 0], ["Automated emails", 1], ["Reports", 2]] }], results: [["Starter", "Simple and free."], ["Growth", "Automations for small teams."], ["Scale", "Reports and roles for large teams."]] }
+    ro: { title: "Ce plan ți se potrivește?", questions: [{ q: "Cât de mare e echipa?", a: [["Doar eu", 0], ["O echipă mică", 1], ["O echipă mare", 2]] }, { q: "Ce vrei să rezolvi mai întâi?", a: [["Evidența clienților", 0], ["Emailuri automate", 1], ["Rapoarte", 2]] }], results: [["Starter", "Simplu și gratuit."], ["Growth", "Automatizări pentru echipe mici."], ["Scale", "Rapoarte și roluri pentru echipe mari."]] },
+    en: { title: "Which plan fits you?", questions: [{ q: "How big is your team?", a: [["Just me", 0], ["A small team", 1], ["A large team", 2]] }, { q: "What do you want to solve first?", a: [["Customer records", 0], ["Automated emails", 1], ["Reports", 2]] }], results: [["Starter", "Simple and free."], ["Growth", "Automations for small teams."], ["Scale", "Reports and roles for large teams."]] }
   };
 
   function attrs() {
@@ -133,7 +133,7 @@
     if (once) el.setAttribute("once", "");
     if (w === "lw-quiz") { const s = document.createElement("script"); s.type = "application/json"; s.textContent = JSON.stringify(QUIZ_JSON[a.lang]); el.appendChild(s); }
     p.appendChild(el);
-    document.querySelectorAll("[data-w]").forEach(b => { const on = b.dataset.w === w; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-selected", String(on)); });
+    document.querySelectorAll("[data-w]").forEach(b => { const on = b.dataset.w === w; b.setAttribute("aria-pressed", String(on)); });
   }
   document.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => { w = b.dataset.w; update(); }));
   let tmr; $("cfg").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(update, 250); });
