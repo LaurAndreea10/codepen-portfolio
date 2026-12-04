@@ -1,5 +1,14 @@
 # Changelog — Produse digitale
 
+## 1.2.3 — widgeturi pregătite pentru testul pe telefon
+
+- RO: Roata și cardul de răzuit anunță acum copierea codului (lipsea zona de anunț); cititorul spune „Codul a fost copiat”, fără bifă citită ca simbol.
+- RO: Roata nu mai dezactivează butonul în timpul învârtirii, ca VoiceOver și TalkBack să nu piardă focusul; se anunță „Se învârte…”, iar cu o singură încercare focusul trece pe butonul de copiere sau pe rezultat.
+- RO: Memory spune în cuvinte câte mutări au rămas („destule”, „puține”, „niciuna”) și ce perechi s-au găsit, în loc de o etichetă goală.
+- RO: Butonul de copiere are o zonă de atingere mai mare pe telefon.
+- RO: Jurnalul de evenimente de pe pagina Widgets nu mai arată ora (cifre pe ecran) și nu mai citește JSON-ul cu voce.
+- EN: Copy is now announced in the wheel and scratch card; the wheel keeps focus while spinning; memory states moves left and pairs found in words; larger copy button; the event log no longer shows the time or reads JSON aloud.
+
 ## 1.2.2 — widgeturi mai prietenoase cu cititoarele de ecran
 
 - RO: Cardul de răzuit nu mai lasă cititorul de ecran să spună premiul înainte de Dezvăluie; după dezvăluire, focusul trece pe butonul de copiere.
