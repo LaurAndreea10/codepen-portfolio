@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Juggle Arena 3D
+
+- RO: Joc autonom de jonglerii de fotbal, cu arenă în perspectivă 3D, combo-uri, record local și cinci evenimente tematice. RO/EN, tastatură/mouse/atingere, contrast ridicat, mișcare redusă și anunțuri pentru cititoare de ecran.
+- RO: Adăugat în catalogul de proiecte și la „Finalizat recent”; pagină publică și URL inclus în sitemap.
+- EN: Added the Juggle Arena 3D football juggling game with themed events, local high scores and accessibility settings. Listed in the portfolio's completed projects and sitemap.
+
+
 ## 2026-11-26 — Produse digitale · Studio cu șase produse gratuite
 
 - RO: Pagină nouă `produse-digitale/` (RO/EN, dark/light, contrast ridicat) cu șase produse care combină Canva, front-end, marketing, jocuri și educație: Template Hub (șabloane Canva ca HTML/CSS, export HTML și PNG), Gamified Marketing Widgets (roată, răzuit, quiz, memory ca Web Components), CRM Dashboard UI Kit (7 Web Components, 3 teme), Marketing Starter Kit (ZIP cu 8 fișiere generat în browser), Fișe printabile (7 tipuri A4, PDF) și Game Jam Kit (`gamekit.js`, joc demo, ZIP de pornire). Fără backend și fără dependențe; ZIP writer propriu (STORE + CRC-32). Versiune într-un singur fișier: `produse-digitale/index.pen.html`.
