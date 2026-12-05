@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.2.3 — navy-ul din portofoliu și legende fără dimensiuni
+
+- RO: Template Hub folosește în tema întunecată a șabloanelor navy-ul portofoliului (#071226), atât în previzualizare, cât și în exportul HTML/PNG.
+- RO: Marketing Starter Kit: sub previzualizările pentru social apar etichete (Postare pătrată, Story, Postare LinkedIn), nu numele fișierelor cu dimensiuni; fișierele din ZIP se numesc acum post.svg, story.svg, linkedin.svg.
+- EN: Template Hub dark templates use the portfolio navy; Starter Kit social previews get readable captions and file names without sizes.
+
 ## 1.2.2 — widgeturi mai prietenoase cu cititoarele de ecran
 
 - RO: Cardul de răzuit nu mai lasă cititorul de ecran să spună premiul înainte de Dezvăluie; după dezvăluire, focusul trece pe butonul de copiere.
