@@ -26,6 +26,9 @@
     for (const k of ['contrast','motion','haptics']) if(typeof p[k]!=='boolean') throw Error('Invalid settings');
     for (const [k,min,max] of [['text',100,160],['buttons',100,150],['music',0,100],['sfx',0,100]]) if(!Number.isFinite(p[k])||p[k]<min||p[k]>max)throw Error('Invalid settings');
     if(p.keys!==undefined&&(!plain(p.keys)||Object.keys(p.keys).length>8||!Object.entries(p.keys).every(([k,v])=>['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyP','KeyB','KeyE'].includes(k)&&typeof v==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Enter|Shift(Left|Right))$/.test(v))||new Set(Object.values(p.keys)).size!==Object.values(p.keys).length))throw Error('Invalid keys');
+    if (x.quests!==undefined&&(!Array.isArray(x.quests)||x.quests.length>20||!x.quests.every(q=>typeof q==='string'&&/^[a-z-]{1,40}$/.test(q))||new Set(x.quests).size!==x.quests.length)) throw Error('Invalid quests');
+    if (x.birthday!==undefined&&(typeof x.birthday!=='string'||!/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x.birthday)||new Date('2024-'+x.birthday+'T12:00:00Z').toISOString().slice(5,10)!==x.birthday)) throw Error('Invalid birthday');
+    if (x.trainGoal!==undefined&&(!Number.isInteger(x.trainGoal)||x.trainGoal<1||x.trainGoal>10)) throw Error('Invalid training goal');
     if (!Array.isArray(x.journal) || x.journal.length>100 || !x.journal.every(v=>typeof v==='string'&&v.length<=200)) throw Error('Invalid journal');
     return JSON.parse(JSON.stringify(x));
   }

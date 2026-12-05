@@ -77,6 +77,40 @@ if (arcade) {
   if (html.includes('/* publication:kygo-arhipelagul */')) html = html.replace(/\/\* publication:kygo-arhipelagul \*\/[\s\S]*?\/\* \/publication:kygo-arhipelagul \*\//, registry);
   else html = html.replace('const ARCADE_EXPERIENCES = {', `const ARCADE_EXPERIENCES = {\n        ${registry}`);
   if (!html.includes(registry)) throw new Error('Arcade registry missing');
+  // Catalogue extension: every newer finished game gets one card and one launcher entry,
+  // generated from projects.json so versions and titles never drift.
+  const catalogue = [
+    { slug: 'gambit-arcana', key: 'gambitarcana', icon: '♞', ro: 'Șah FIDE cu AI pe șase niveluri și variante cu cărți arcane.', en: 'FIDE chess with six AI levels and arcane-card variants.' },
+    { slug: 'genoboard-evo-rush', key: 'genoboard', icon: '🧬', ro: 'De la celulă la genom: trick-uri, rivali, vedere 2D sau 3D.', en: 'From cell to genome: tricks, rivals, 2D or 3D view.' },
+    { slug: 'dice-drift-3d', key: 'dicedrift', icon: '🎲', ro: 'Zbor 3D în care CSS random() aruncă zarurile lumii.', en: '3D flight where CSS random() rolls the world’s dice.' },
+    { slug: 'void-oracle', key: 'voidoracle', icon: '🔮', ro: 'Shooter spațial: un oracol CSS alege fiecare val.', en: 'Space shooter: a CSS oracle shapes every wave.' },
+    { slug: 'void-hunter-random', key: 'voidhunterrandom', icon: '🚀', ro: 'VOID HUNTER, neschimbat, plus zaruri CSS random() între valuri.', en: 'VOID HUNTER, unchanged, plus CSS random() dice between waves.' },
+    { slug: 'baseline-voyage', key: 'chronopilot', icon: '🕹️', hash: '#game', name: { ro: 'CHRONO PILOT', en: 'CHRONO PILOT' }, ro: 'Bara de scroll e joystickul, în CHRONOSCROLL × Baseline Voyage.', en: 'The scrollbar is the joystick, inside CHRONOSCROLL × Baseline Voyage.' }
+  ].map(g => {
+    const matches = projects.filter(x => x.slug === g.slug);
+    if (matches.length !== 1) throw new Error(`Expected one project: ${g.slug}`);
+    const x = matches[0];
+    if (!x.version || !x.title?.ro || !x.title?.en || new URL(x.url).protocol !== 'https:') throw new Error(`Incomplete arcade game: ${g.slug}`);
+    const name = g.name ? `${g.name.ro} · ${x.title.ro}` : x.title.ro === x.title.en ? x.title.ro : `${x.title.ro} / ${x.title.en}`;
+    return { ...g, url: x.url + (g.hash || ''), title: `${name} · v${x.version}` };
+  });
+  if (new Set(catalogue.map(g => g.key)).size !== catalogue.length) throw new Error('Duplicate arcade key');
+  const cards = catalogue.map(g => `              <section class="sky-arcade-card" data-mini-game-id="${g.slug}${g.hash ? '-game' : ''}" aria-labelledby="arcade-${g.key}-title">
+                <strong id="arcade-${g.key}-title"><span aria-hidden="true">${g.icon}</span> ${escape(g.title)} <span class="pill green">NEW</span></strong>
+                <p>${escape(g.ro)} / ${escape(g.en)}</p>
+                <div class="sky-arcade-actions">
+                  <button type="button" onclick="openArcadeExperience('${g.key}')">▶ Joacă aici / Play here</button>
+                  <a href="${escape(g.url)}" target="_blank" rel="noopener noreferrer">↗ Tab separat / New tab</a>
+                </div>
+              </section>`).join('\n');
+  const catalogueBlock = `<!-- publication:arcade-catalogue -->\n              <!-- prettier-ignore -->\n${cards}\n              <!-- /publication:arcade-catalogue -->`;
+  if (html.includes('<!-- publication:arcade-catalogue -->')) html = html.replace(/<!-- publication:arcade-catalogue -->[\s\S]*?<!-- \/publication:arcade-catalogue -->/, catalogueBlock);
+  else html = html.replace('<!-- /publication:kygo-arhipelagul -->', `<!-- /publication:kygo-arhipelagul -->\n              ${catalogueBlock}`);
+  const entries = catalogue.map(g => `        ${g.key}: ${JSON.stringify({ url: g.url, title: g.title })},`).join('\n');
+  const catalogueRegistry = `/* publication:arcade-catalogue */\n        /* prettier-ignore */\n${entries}\n        /* /publication:arcade-catalogue */`;
+  if (html.includes('/* publication:arcade-catalogue */')) html = html.replace(/\/\* publication:arcade-catalogue \*\/[\s\S]*?\/\* \/publication:arcade-catalogue \*\//, catalogueRegistry);
+  else html = html.replace('/* /publication:kygo-arhipelagul */', `/* /publication:kygo-arhipelagul */\n        ${catalogueRegistry}`);
+  if (!html.includes(catalogueBlock) || !html.includes(catalogueRegistry)) throw new Error('Arcade catalogue insertion failed');
   await output(resolve(arcade, 'index.html'), html);
 }
 console.log(`Publication ${check ? 'check' : 'sync'} passed (${publications.length} projects${arcade ? ', including Arcade' : ''}).`);
