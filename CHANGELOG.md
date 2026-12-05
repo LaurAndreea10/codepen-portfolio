@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Juggle Arena 3D v2.0 · moduri, misiuni și progres
+
+- RO: Patru moduri: Antrenament, Jonglerii fără sfârșit, Provocare de 60 s și Precizie cu 10 atingeri. Misiuni pentru evenimente, niveluri cu XP, trofee persistente și monede pentru mingi, echipamente și stadioane deblocate.
+- RO: Accesibilitate extinsă cu viteză reglabilă, trei ferestre de sincronizare și asistență fără eșec; setările și progresul se păstrează local. Interfața rămâne RO/EN, compatibilă cu tastatură, atingere, contrast ridicat și mișcare redusă.
+- EN: Added four game modes, event missions, XP levels, saved trophies and coin-based unlockables, plus adjustable speed/timing and no-fail assist. Progress saves locally and the interface remains RO/EN and accessible.
+
+
 ## 2026-12-05 — Juggle Arena 3D · stadion realist și jonglerii cu fizică
 
 - RO: Scena Canvas plată a fost înlocuită cu un stadion WebGL 3D: teren cu marcaje și benzi, tribune, acoperiș, reflectoare și poartă cu plasă; jucător și minge texturată animată cu gravitație, rotație și ricoșeu. Evenimentele de iarnă, Halloween și primăvară au particule tematice; derby-ul acordă puncte duble.
