@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Juggle Arena 3D · stadion realist și jonglerii cu fizică
+
+- RO: Scena Canvas plată a fost înlocuită cu un stadion WebGL 3D: teren cu marcaje și benzi, tribune, acoperiș, reflectoare și poartă cu plasă; jucător și minge texturată animată cu gravitație, rotație și ricoșeu. Evenimentele de iarnă, Halloween și primăvară au particule tematice; derby-ul acordă puncte duble.
+- RO: Randarea Three.js este încărcată din CDN; dacă WebGL sau CDN-ul nu este disponibil, jocul rămâne funcțional cu scena Canvas de rezervă.
+- EN: Upgraded to a WebGL 3D stadium with pitch markings, stands, floodlights and a netted goal. The textured ball now spins and bounces under gravity; seasonal events have particles and derby night awards double points. Canvas 2D remains the fallback.
+
+
 ## 2026-12-05 — Juggle Arena 3D
 
 - RO: Joc autonom de jonglerii de fotbal, cu arenă în perspectivă 3D, combo-uri, record local și cinci evenimente tematice. RO/EN, tastatură/mouse/atingere, contrast ridicat, mișcare redusă și anunțuri pentru cititoare de ecran.
