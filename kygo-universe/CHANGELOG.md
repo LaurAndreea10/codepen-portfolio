@@ -1,5 +1,23 @@
 # Universul Kygo / Kygo Universe
 
+## 2026.12.05.1 — Friends, album, events and training
+
+- **Prietenii lui Kygo / Kygo’s friends:** Luna, Pip, Ofelia and Kygo give four quests in the Story tab. Quests are tracked only from real clears and handed in once.
+- **Dialogue:** RO/EN multi-speaker lines with Back, Next and Skip. It never advances by itself; focus moves to Next.
+- **Recap:** “The story so far” is written from real progress only.
+- **Album:** four characters and ten objects, each with a visible unlock hint.
+- **Events:** Kygo’s Birthday (month-day set by the player, default 11-12) and the Summer festival (21 June – 31 August), each with a once-a-year 🎂 / 👒 accessory.
+- **Leaderboards:** local event boards and per-adventure boards, with Standard and Assisted runs in separate tables.
+- **Training:** every recorded stage with a repetition goal of 1–10 and a replay link where the game supports one.
+- New `story.js` (pure functions) loaded by the shared panel; passport fields `quests`, `birthday` and `trainGoal` are optional and validated, so older saves and backups still load.
+- Script and service-worker cache versions bumped to `20261205-story` in the hub and all three games.
+- Ledger: 48 implemented now · 33 existing · 38 partial · 1 planned · 6 server. **The 126-item programme is still not finished.**
+
+### Verification
+
+`node --test kygo-world/joaca/tests/*.test.cjs kygo-universe/tests/*.test.cjs` — 49 tests pass (10 new in `story.test.cjs`).
+Chromium at 1280 and 390 px: quest flow end to end, no auto-advance, album unlocks, training goal saved, birthday reward and invalid-date refusal, Standard/Assisted boards, RO/EN switch, no horizontal scroll, no console errors; `story.js` also loads inside the Park page.
+
 ## 2026.11.12.3 — Park exploration, championship and resumable saves
 
 - All eight park extensions: activity animations, free walking, four scenes, four-stage championship/medals, visible accessories, one-hand controls/pace, active-round checkpoints and in-scene park portals.
