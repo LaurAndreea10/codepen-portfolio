@@ -8,7 +8,7 @@
 <header><a id="back" href="../">Kygo World</a><button type="button" id="lang">EN</button></header>
 <h1 id="title"></h1><p id="help"></p>
 <div id="board" role="group"></div><p id="feedback" role="status" aria-atomic="true"></p><button id="restart" type="button"></button>
-</main>
+
 <script>
 (() => {
  const $=id=>document.getElementById(id);
@@ -51,4 +51,180 @@
  reset();
 })();
 </script>
+<section id="winter">
+<h2 id="winterTitle"></h2>
+<div class="winter-controls">
+<label><span id="missionLabel"></span><select id="mission"></select></label>
+<label><span id="modeLabel"></span><select id="winterMode"></select></label>
+<label><span id="outfitLabel"></span><select id="outfit"></select></label>
+<label><input type="checkbox" id="assist" checked> <span id="assistLabel"></span></label>
+</div>
+<p id="winterHelp"></p>
+<div id="winterMap" role="group"></div>
+<div class="winter-controls" id="winterPad"></div>
+<p id="winterStatus" role="status"></p>
+<div class="winter-controls"><button id="restartWinter"></button><button id="winterScan"></button><button id="winterAlbum"></button><button id="editTrail"></button></div>
+<p id="winterRecord"></p>
+</section>
+<style>
+#winter{margin-top:36px;border-top:1px solid #7690b1;padding-top:12px}
+.winter-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+.winter-controls label{display:grid;gap:3px}
+.winter-controls select{font:inherit;color:#f0f7ff;background:#243654;border:1px solid #7690b1;border-radius:8px;padding:8px;max-width:100%;min-height:44px}
+#winterMap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;border-radius:12px;background:#a0bdd7;padding:7px;touch-action:manipulation}
+#winterMap button{min-width:0;padding:0;min-height:clamp(34px,10vw,61px);font-size:clamp(.9rem,4vw,1.35rem)}
+#winterMap .player{background:#713e49;border:2px solid #ffdc9b}
+#winterMap .visited{background:#3d526e}
+#winterMap .preview{border:2px solid #baf1df}
+#winterStatus{min-height:3em}
+</style>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const tr=pair=>pair.split('|')[document.documentElement.lang==='en'?1:0];
+const missions={
+ toy:['Jucăria pierdută|Lost toy',33,12,[9,15,23,29],'🧸','Adulmecă pentru a afla cât de aproape este jucăria.|Sniff to learn how close the toy is.'],
+ bone:['Sapă după os|Dig for a bone',17,12,[8,13,22,25],'🦴','Caută comoara sub zăpadă și sapă la destinație.|Find the buried treasure and dig at the destination.'],
+ run:['Slalom printre brazi|Fir-tree slalom',6,16,[1,9,17,19,23,26],'🏁','Ajungi la finish printre brazi.|Reach the finish between the fir trees.'],
+ disc:['Prinde discul|Catch the disc',27,13,[3,10,19,22],'🥏','Ridică discul din poiană. Poziția se schimbă la traseu nou.|Recover the disc in the clearing. Its position changes on restart.'],
+ jump:['Sari peste troiene|Jump snowdrifts',34,16,[10,18,24,29,30],'🏁','Folosește Sari când ai o troiană în față.|Use Jump when a snowdrift is ahead.'],
+ gift:['Cadou pentru cabană|Deliver a gift',20,13,[8,9,17,24],'🏠','Du cadoul la cabană.|Deliver the gift to the cabin.'],
+ mitten:['Mănușa pierdută|Lost mitten',18,12,[2,11,22,30],'🧤','Caută mănușa în pădure folosind indiciul de miros.|Find the mitten using the scent hint.'],
+ lake:['Lacul înghețat|Frozen lake',13,12,[8,17,25,30],'🧊','Fără asistență, aluneci un loc în plus pe gheață.|With assistance off, slide an extra tile on ice.'],
+ cookies:['Cursa biscuiților|Cookie run',34,16,[8,12,16,24],'🍪','Adună cei trei biscuiți înainte de sosire.|Collect three cookies before the finish.'],
+ home:['Drumul spre casă|The way home',5,13,[7,9,15,18,25],'🏡','Urmează poteca cu amprente spre casă.|Follow the pawprints home.']
+};
+const modes={explore:'Explorare|Explore',race:'Cursă|Race',practice:'Antrenament|Practice',daily:'Zilnic|Daily',zen:'Zen|Zen',duo:'Duo local|Local duo'};
+const outfits={plain:'Fără accesorii|No accessories',scarf:'Fular|Scarf',coat:'Hăinuță|Coat',medal:'Medalion|Medal'};
+const controls=[[-7,'↑','Sus|Up'],[-1,'←','Stânga|Left'],[1,'→','Dreapta|Right'],[7,'↓','Jos|Down']];
+const keys={ArrowUp:-7,ArrowLeft:-1,ArrowRight:1,ArrowDown:7};
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
+let record=read('kygo-snow-record',{}), album=read('kygo-snow-album',[]), savedRoute=read('kygo-snow-route',[]);
+let step=0,pos=0,goal=0,mission='toy',blocked=[],visited=new Set(),cookies=new Set(),jump=false,done=false,edit=false,duoTurn=0,duoScore=[],ghost=[],message='',scan=0,route=[],photo=false;
+function options(id,items,fallback){
+ const el=$(id), selected=el.value;
+ el.replaceChildren();
+ for(const [key,value] of Object.entries(items)){
+  const option=document.createElement('option');option.value=key;option.textContent=tr(Array.isArray(value)?value[0]:value);el.append(option);
+ }
+ el.value=Object.hasOwn(items,selected)?selected:fallback;
+}
+function makeButton(label,action){
+ const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;
+}
+const board=Array.from({length:35},(_,i)=>{
+ const btn=makeButton('',()=>choose(i));$('winterMap').append(btn);return btn;
+});
+const arrows=controls.map(([delta,mark])=>{
+ const btn=makeButton(mark,()=>walk(delta));$('winterPad').append(btn);return btn;
+});
+const jumpButton=makeButton('',()=>{jump=!jump;message=jump?'Săritură pregătită|Jump ready':'Săritură anulată|Jump cancelled';render();});
+$('winterPad').append(jumpButton);
+const field=$('winterMap');
+field.onkeydown=e=>{
+ if(!Object.hasOwn(keys,e.key)||edit)return;
+ e.preventDefault();walk(keys[e.key]);
+};
+const distance=(a,b)=>Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7));
+const ice=new Set([16,17,18,23,24,25]);
+function reset(){
+ const mode=$('winterMode').value;
+ const n=new Date(),date=n.getDate()+n.getMonth()*31;
+ mission=mode==='daily'?Object.keys(missions)[date%Object.keys(missions).length]:$('mission').value;
+ const spec=missions[mission];
+ goal=mission==='disc'?[27,33,20][Math.floor(Math.random()*3)]:spec[1];
+ blocked=spec[3].filter(i=>i!==goal);
+ if(savedRoute.length && mode==='practice')blocked=savedRoute.filter(i=>i!==goal&&i!==0);
+ ghost=Array.isArray(record[mission]?.route)?record[mission].route:[];
+ jump=done=edit=photo=false;step=pos=scan=0;cookies=new Set();visited=new Set([0]);route=[0];
+ message='';render();
+}
+function render(){
+ const spec=missions[mission], mode=$('winterMode').value, pulse=$('assist').checked;
+ const hidden=['toy','bone','mitten'].includes(mission)&&distance(pos,goal)>scan+1&&mode!=='zen';
+ const outfit=$('outfit').value;
+ const pieces={plain:'🐩',scarf:'🐩🧣',coat:'🐩🧥',medal:'🐩🏅'};
+ $('winterTitle').textContent=tr('Kygo în zăpadă|Kygo in the snow');
+ $('missionLabel').textContent=tr('Misiune|Mission');$('modeLabel').textContent=tr('Mod|Mode');$('outfitLabel').textContent=tr('Accesoriu|Accessory');
+ $('assistLabel').textContent=tr('Asistență la deplasare|Movement assistance');
+ $('winterHelp').textContent=tr(edit?'Atinge orice loc pentru a pune sau scoate un obstacol. Traseul personal se folosește în Antrenament.|Tap a tile to add or remove a barrier. Your trail is used in Practice.':spec[5]);
+ $('winterMap').setAttribute('aria-label',tr('Harta traseului|Trail map'));
+ arrows.forEach((b,i)=>b.setAttribute('aria-label',tr(controls[i][2])));
+ jumpButton.textContent=tr('Sari|Jump');jumpButton.setAttribute('aria-pressed',String(jump));
+ const ghostPos=mode==='race'?ghost[step]:-1;
+ board.forEach((btn,i)=>{
+  const obstacle=(edit?savedRoute:blocked).includes(i), start=i===0,
+    item=mission==='cookies'&&[5,19,28].includes(i)&&!cookies.has(i), target=i===goal&&!hidden;
+  btn.classList.toggle('player',i===pos&&!edit);
+  btn.classList.toggle('visited',visited.has(i)&&!edit);
+  btn.classList.toggle('preview',pulse&&!edit&&distance(i,pos)===1&&!obstacle);
+  btn.textContent=edit?(obstacle?'▲':'·'):i===pos?pieces[outfit]:obstacle?(mission==='jump'?'▰':'🌲'):target?spec[4]:item?'🍪':i===ghostPos?'◌':visited.has(i)?'🐾':mission==='lake'&&ice.has(i)?'◇':'·';
+  btn.setAttribute('aria-label',tr('Loc|Tile')+' '+(i+1)+(i===pos&&!edit?', Kygo':'')+(obstacle?', '+tr('obstacol|barrier'):'')+(target?', '+tr('destinație|destination'):'')+(start?', '+tr('start|start'):''));
+ });
+ $('winterStatus').textContent=(message?tr(message)+' · ':'')+tr('Pași|Steps')+' '+step+(mode==='duo'?' · '+tr('Jucător|Player')+' '+(duoTurn+1):'')+
+  (mode==='race'?' / '+(record[mission]?.steps??spec[2]):'');
+ $('restartWinter').textContent=tr('Traseu nou|New route');
+ $('winterScan').textContent=tr('Adulmecă / Sapă|Sniff / Dig');
+ $('winterAlbum').textContent=tr('Album|Album')+' ('+album.length+')';
+ $('editTrail').textContent=tr(edit?'Salvează traseul|Save trail':'Construiește traseu|Build trail');
+ $('winterRecord').textContent=photo?album.map(entry=>tr(missions[entry.mission]?.[0]??'Traseu|Trail')+' '+entry.steps).join(' · ') :
+  tr('Recompense|Rewards')+' '+Object.keys(record).length+(duoScore.length===2?' · '+duoScore.join('–'):'');
+}
+function finish(){
+ const mode=$('winterMode').value;
+ if(mission==='cookies'&&cookies.size<3){message='Mai caută biscuiți|Find the remaining cookies';return;}
+ done=true;
+ if(!record[mission]||step<record[mission].steps){record[mission]={steps:step,route:[...route]};write('kygo-snow-record',record);}
+ album=[...album,{mission,steps:step}].slice(-20);write('kygo-snow-album',album);
+ message='Misiune îndeplinită!|Mission complete!'
+ if(mode==='duo'){duoScore[duoTurn]=step;duoTurn=1-duoTurn;}
+}
+function walk(delta){
+ if(edit||done)return;
+ let next=pos+delta;
+ const inBounds=i=>i>=0&&i<35&&((Math.abs(delta)===7)||(Math.floor(i/7)===Math.floor(pos/7)));
+ if(!inBounds(next)){message='Marginea hărții|Map edge';render();return;}
+ if(blocked.includes(next)){
+  if(jump&&mission==='jump'&&inBounds(next+delta)&&!blocked.includes(next+delta))next+=delta;
+  else{message='Obstacol în față|Barrier ahead';render();return;}
+ }
+ if(mission==='lake'&&!$('assist').checked&&ice.has(next)&&inBounds(next+delta)&&!blocked.includes(next+delta))next+=delta;
+ pos=next;step++;visited.add(pos);route.push(pos);jump=false;message='';
+ if(mission==='cookies'&&[5,19,28].includes(pos))cookies.add(pos);
+ if(pos===goal&&mission!=='bone')finish();
+ render();
+}
+function choose(i){
+ if(edit){
+  if(i===0||i===goal)return;
+  savedRoute=savedRoute.includes(i)?savedRoute.filter(n=>n!==i):[...savedRoute,i];
+  write('kygo-snow-route',savedRoute);render();return;
+ }
+ if(distance(pos,i)===1)walk(i-pos);
+}
+$('winterScan').onclick=()=>{
+ if(done||edit)return;
+ if(pos===goal&&mission==='bone')finish();
+ else{scan=3;message=distance(pos,goal)<=3?'Kygo simte mirosul aproape!|Kygo catches a nearby scent!':'Mirosul e mai departe.|The scent is farther away.';}
+ render();
+};
+$('restartWinter').onclick=reset;
+$('mission').onchange=reset;
+$('winterMode').onchange=()=>{duoTurn=0;duoScore=[];reset();};
+$('outfit').onchange=()=>{write('kygo-winter-outfit',$('outfit').value);render();};
+$('assist').onchange=render;
+$('winterAlbum').onclick=()=>{photo=!photo;render();};
+$('editTrail').onclick=()=>{if(edit){$('winterMode').value='practice';reset();}else{edit=true;render();}};
+function language(){
+ options('mission',missions,'toy');options('winterMode',modes,'explore');options('outfit',outfits,'plain');
+ render();
+}
+options('mission',missions,'toy');options('winterMode',modes,'explore');options('outfit',outfits,'plain');
+const chosen=read('kygo-winter-outfit','plain');if(Object.hasOwn(outfits,chosen))$('outfit').value=chosen;
+$('lang').addEventListener('click',()=>queueMicrotask(language));
+reset();
+})();
+</script>
+</main>
 </html>
