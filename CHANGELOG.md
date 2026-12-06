@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.3.0 · alegere de mod și start clar
+
+- RO: Formularul inițial permite alegerea unuia dintre cele 17 moduri și a dificultății; alegerile sunt salvate pentru rundele următoare.
+- RO: Butonul „ÎNCEPE JOCUL” pornește acum numărătoarea vizibilă 3–2–1, apoi schimbă statusul în „JOC ÎN DESFĂȘURARE”. Tutorialul este separat și opțional.
+- EN: The setup form now lets players choose any of the 17 modes and a difficulty, and remembers those choices.
+- EN: START GAME shows a visible 3–2–1 countdown before play. The tutorial is separate and optional.
+
 ## 2026-12-06 — Juggle Arena 3D v4.2.0 · joystick tactil
 
 - RO: Joystick tactil activat implicit pe ecrane tactile: deplasare analogică stânga/dreapta, atingere în centru sau împingere în sus pentru jonglerie cu asistență de timing. În slalom și dribling, joystickul schimbă banda și trece jaloanele.
