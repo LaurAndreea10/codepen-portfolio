@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.6.0 · înscriere accesibilă în fiecare mod
+
+- RO: Asistența fără eșec este activată implicit: o atingere acordă puncte chiar și în afara ferestrei de timing, ținta șuturilor se sincronizează automat, iar butonul principal avansează jaloanele. Jucătoarea poate opri asistența din Accesibilitate pentru provocarea de timing și țintire.
+- EN: No-fail assist is on by default: touches score outside the timing window, shots align with the active target, and the main action button advances course gates. Players can turn assist off for timing and aiming challenges.
+
 ## 2026-12-06 — Juggle Arena 3D v4.5.0 · scene distincte pentru fiecare mod
 
 - RO: Fiecare dintre cele 17 moduri are acum paletă și accent propriu; terenurile 2D și 3D se schimbă la selecție. Porțile, inelele aeriene, zidul de lovituri libere, cercurile de preluare, țintele reactive și obstacolele oferă recuzită specifică modului.
