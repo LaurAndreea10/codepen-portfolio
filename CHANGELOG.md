@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.2.0 · joystick tactil
+
+- RO: Joystick tactil activat implicit pe ecrane tactile: deplasare analogică stânga/dreapta, atingere în centru sau împingere în sus pentru jonglerie cu asistență de timing. În slalom și dribling, joystickul schimbă banda și trece jaloanele.
+- RO: Butonul mare de lovire este înlocuit pe telefoane de joystick; utilizatoarea îl poate reactiva din Accesibilitate. Joystickul poate fi pornit/oprit, răspunde la tastatură și păstrează alternativa cu buton pe desktop.
+- EN: Added a touch joystick enabled by default on touchscreens: analog left/right movement, center tap or upward push to juggle with timing assistance. In slalom and dribbling, steer between lanes and cones.
+- EN: The large kick button is replaced on phones; it can be restored in Accessibility. The joystick can be toggled, supports keyboard focus, and leaves the button alternative on desktop.
+
+
 ## 2026-12-06 — Juggle Arena 3D v4.1.0 · jonglerii și animație pe întreaga scenă
 
 - RO: Jucătorul are un ciclu continuu de jonglerii cu picioare alternate, ridicarea genunchiului, balansul brațelor și trunchiului; la slalom trece în alergare, iar atingerea mingii declanșează o lovire vizibilă.
