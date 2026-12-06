@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v3.0 · carieră, exerciții și accesibilitate
+
+- RO: 11 moduri de joc, inclusiv penalty, pase la țintă, reflexe de portar, control aerian și duel 1v1 cu rival local. Cupă locală în trei meciuri.
+- RO: Carieră cu post, atribute ce cresc prin antrenament, plan de antrenament, feedback de la antrenor, energie, recuperare, contract și istoric de rezultate.
+- RO: Personalizare pentru tonul pielii și unghiuri de cameră; distribuirea scorurilor prin link de provocare.
+- RO: Ghid vocal și subtitrări audio, comenzi cu un singur comutator, taste configurabile, palete alternative și salvarea setărilor de accesibilitate.
+- EN: Added 11 game modes, including penalties, target passing, goalkeeper reflexes, aerial control, and a 1v1 local rival; plus a three-match local cup.
+- EN: Career progression adds a position, training-based attributes, a training plan, coach feedback, energy, recovery, contract, and match history.
+- EN: Added skin tone and camera customization, shareable score challenges, voice guidance, audio captions, single-switch control, remappable keys, alternative palettes, and persistent accessibility settings.
+
+
+
 ## 2026-12-06 — Juggle Arena 3D v2.1.1 · limbă la pornire
 
 - RO: Formularul inițial permite alegerea românei sau englezei înainte de configurarea jucătorului. Alegerea se salvează și se aplică imediat întregii interfețe.
