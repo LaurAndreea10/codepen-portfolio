@@ -56,6 +56,7 @@
 <div class="winter-controls">
 <label><span id="missionLabel"></span><select id="mission"></select></label>
 <label><span id="modeLabel"></span><select id="winterMode"></select></label>
+<label><span id="blizzardLabel"></span><select id="blizzardDifficulty"></select></label>
 <label><span id="outfitLabel"></span><select id="outfit"></select></label>
 <label><input type="checkbox" id="assist" checked> <span id="assistLabel"></span></label>
 </div>
@@ -104,7 +105,14 @@ const missions={
  cookies:['Cursa biscuiților|Cookie run',34,16,[8,12,16,24],'🍪','Adună cei trei biscuiți înainte de sosire.|Collect three cookies before the finish.'],
  home:['Drumul spre casă|The way home',5,13,[7,9,15,18,25],'🏡','Urmează poteca cu amprente spre casă.|Follow the pawprints home.']
 };
-const modes={explore:'Explorare|Explore',race:'Cursă|Race',practice:'Antrenament|Practice',daily:'Zilnic|Daily',zen:'Zen|Zen',duo:'Duo local|Local duo'};
+const expeditionZones=[
+ ['Poiana înghețată|Frozen clearing',20,12,[8,9,16,24],'❄','Caută intrarea în pădure.|Find the way into the forest.'],
+ ['Pădurea în viscol|Blizzard forest',32,13,[3,10,16,19,23,27],'🌲','Urmărește mirosul spre trecătoare.|Follow the scent towards the pass.'],
+ ['Trecătoarea albă|White pass',34,16,[9,17,23,25,29,30],'🧸','Găsește jucăria lui Kygo.|Find Kygo’s toy.']
+];
+const blizzardLevels={easy:'Ușor|Easy',normal:'Normal|Normal',hard:'Greu|Hard'};
+const blizzardRules={easy:{hints:9,prints:16000},normal:{hints:5,prints:9000},hard:{hints:2,prints:4200}};
+const modes={expedition:'Expediția prin viscol|Blizzard expedition',explore:'Explorare|Explore',race:'Cursă|Race',practice:'Antrenament|Practice',daily:'Zilnic|Daily',zen:'Zen|Zen',duo:'Duo local|Local duo'};
 const outfits={plain:'Fără accesorii|No accessories',scarf:'Fular|Scarf',coat:'Hăinuță|Coat',medal:'Medalion|Medal'};
 const controls=[[-7,'↑','Sus|Up'],[-1,'←','Stânga|Left'],[1,'→','Dreapta|Right'],[7,'↓','Jos|Down']];
 const keys={ArrowUp:-7,ArrowLeft:-1,ArrowRight:1,ArrowDown:7};
@@ -112,12 +120,17 @@ function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fa
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 let record=read('kygo-snow-record',{}), album=read('kygo-snow-album',[]), savedRoute=read('kygo-snow-route',[]);
 let step=0,pos=0,goal=0,mission='toy',blocked=[],visited=new Map(),cookies=new Set(),jump=false,done=false,edit=false,duoTurn=0,duoScore=[],ghost=[],message='',scan=0,route=[],photo=false;
+let zone=0, expeditionSteps=0, expeditionRoute=[], hintsLeft=0;
+const isExpedition=()=>$('winterMode').value==='expedition';
+const expeditionSpec=()=>expeditionZones[zone];
+const zoneSpec=()=>isExpedition()?expeditionSpec():missions[mission];
+const expeditionRules=()=>blizzardRules[$('blizzardDifficulty').value]??blizzardRules.normal;
 let photos=read('kygo-winter-photos',[]), snowfallTimer=null, scentHint='';
 if(!Array.isArray(photos))photos=[];
-function snowy(){return ['toy','bone','mitten','home'].includes(mission)&&$('winterMode').value!=='zen';}
+function snowy(){return isExpedition()||['toy','bone','mitten','home'].includes(mission)&&$('winterMode').value!=='zen';}
 function hasPrint(i){
  if(!visited.has(i))return false;
- return !snowy()||Date.now()-visited.get(i)<9000;
+ return !snowy()||Date.now()-visited.get(i)<(isExpedition()?expeditionRules().prints:9000);
 }
 function watchSnow(){
  clearInterval(snowfallTimer);
@@ -165,11 +178,15 @@ field.onkeydown=e=>{
 const distance=(a,b)=>Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7));
 const ice=new Set([16,17,18,23,24,25]);
 function reset(){
+ zone=expeditionSteps=0;expeditionRoute=[];hintsLeft=expeditionRules().hints;
+ loadZone();
+}
+function loadZone(){
  const mode=$('winterMode').value;
  const n=new Date(),date=n.getDate()+n.getMonth()*31;
  mission=mode==='daily'?Object.keys(missions)[date%Object.keys(missions).length]:$('mission').value;
- const spec=missions[mission];
- goal=mission==='disc'?[27,33,20][Math.floor(Math.random()*3)]:spec[1];
+ const spec=zoneSpec();
+ goal=!isExpedition()&&mission==='disc'?[27,33,20][Math.floor(Math.random()*3)]:spec[1];
  blocked=spec[3].filter(i=>i!==goal);
  if(savedRoute.length && mode==='practice')blocked=savedRoute.filter(i=>i!==goal&&i!==0);
  ghost=Array.isArray(record[mission]?.route)?record[mission].route:[];
@@ -177,11 +194,14 @@ function reset(){
  message='';scentHint='';watchSnow();render();renderGallery();
 }
 function render(){
- const spec=missions[mission], mode=$('winterMode').value, pulse=$('assist').checked;
- const hidden=['toy','bone','mitten'].includes(mission)&&distance(pos,goal)>scan+1&&mode!=='zen';
+ const spec=zoneSpec(), mode=$('winterMode').value, pulse=$('assist').checked;
+ const hidden=(isExpedition()||['toy','bone','mitten'].includes(mission))&&distance(pos,goal)>scan+1&&mode!=='zen';
  const outfit=$('outfit').value;
  const pieces={plain:'🐩',scarf:'🐩🧣',coat:'🐩🧥',medal:'🐩🏅'};
- $('winterTitle').textContent=tr('Kygo în zăpadă|Kygo in the snow');
+ $('winterTitle').textContent=tr(isExpedition()?'Expediția prin viscol|Blizzard expedition':'Kygo în zăpadă|Kygo in the snow');
+ $('blizzardLabel').textContent=tr('Dificultate expediție|Expedition difficulty');
+ $('blizzardDifficulty').disabled=!isExpedition();
+ $('mission').disabled=isExpedition();
  $('missionLabel').textContent=tr('Misiune|Mission');$('modeLabel').textContent=tr('Mod|Mode');$('outfitLabel').textContent=tr('Accesoriu|Accessory');
  $('assistLabel').textContent=tr('Asistență la deplasare|Movement assistance');
  $('winterHelp').textContent=tr(edit?'Atinge orice loc pentru a pune sau scoate un obstacol. Traseul personal se folosește în Antrenament.|Tap a tile to add or remove a barrier. Your trail is used in Practice.':spec[5]);
@@ -199,7 +219,7 @@ function render(){
   btn.textContent=edit?(obstacle?'▲':'·'):i===pos?pieces[outfit]:obstacle?(mission==='jump'?'▰':'🌲'):target?spec[4]:item?'🍪':i===ghostPos?'◌':hasPrint(i)?'🐾':mission==='lake'&&ice.has(i)?'◇':'·';
   btn.setAttribute('aria-label',tr('Loc|Tile')+' '+(i+1)+(i===pos&&!edit?', Kygo':'')+(obstacle?', '+tr('obstacol|barrier'):'')+(target?', '+tr('destinație|destination'):'')+(start?', '+tr('start|start'):''));
  });
- $('winterStatus').textContent=(message?tr(message)+' · ':'')+tr('Pași|Steps')+' '+step+(mode==='duo'?' · '+tr('Jucător|Player')+' '+(duoTurn+1):'')+
+ $('winterStatus').textContent=(message?tr(message)+' · ':'')+tr('Pași|Steps')+' '+(isExpedition()?expeditionSteps+step:step)+(isExpedition()?' · '+tr('Zona|Zone')+' '+(zone+1)+'/3 · '+tr(spec[0])+' · '+tr('Indicii|Hints')+' '+hintsLeft:'')+(mode==='duo'?' · '+tr('Jucător|Player')+' '+(duoTurn+1):'')+
   (mode==='race'?' / '+(record[mission]?.steps??spec[2]):'')+(scentHint?' · '+tr('Direcția mirosului|Scent direction')+' · '+tr(scentHint):'');
  $('restartWinter').textContent=tr('Traseu nou|New route');
  $('winterScan').textContent=tr('Adulmecă / Sapă|Sniff / Dig');
@@ -210,7 +230,18 @@ function render(){
  $('winterRecord').textContent=photo?album.map(entry=>tr(missions[entry.mission]?.[0]??'Traseu|Trail')+' '+entry.steps).join(' · ') :
   tr('Recompense|Rewards')+' '+Object.keys(record).length+(duoScore.length===2?' · '+duoScore.join('–'):'');
 }
+function snapshotZone(){return {zone,goal,steps:step,blocked:[...blocked],route:[...route]};}
 function finish(){
+ if(isExpedition()){
+  expeditionRoute.push(snapshotZone());
+  if(zone<expeditionZones.length-1){
+   expeditionSteps+=step;zone++;loadZone();message='Zonă trecută. Continuă expediția.|Zone cleared. Continue the expedition.';return;
+  }
+  done=true;
+  const total=expeditionSteps+step,bestKey='expedition-'+$('blizzardDifficulty').value;
+  if(!record[bestKey]||total<record[bestKey].steps){record[bestKey]={steps:total};write('kygo-snow-record',record);}
+  message='L-ai găsit! Expediție completă.|You found it! Expedition complete.';return;
+ }
  const mode=$('winterMode').value;
  if(mission==='cookies'&&cookies.size<3){message='Mai caută biscuiți|Find the remaining cookies';return;}
  done=true;
@@ -231,7 +262,7 @@ function walk(delta){
  if(mission==='lake'&&!$('assist').checked&&ice.has(next)&&inBounds(next+delta)&&!blocked.includes(next+delta))next+=delta;
  pos=next;step++;visited.set(pos,Date.now());route.push(pos);jump=false;message='';scentHint='';
  if(mission==='cookies'&&[5,19,28].includes(pos))cookies.add(pos);
- if(pos===goal&&mission!=='bone')finish();
+ if(pos===goal&&(isExpedition()||mission!=='bone'))finish();
  render();
 }
 function choose(i){
@@ -244,22 +275,42 @@ function choose(i){
 }
 $('winterScan').onclick=()=>{
  if(done||edit)return;
+ if(isExpedition()){
+  if(!hintsLeft){message='Ai folosit toate indiciile.|You used all your hints.';render();return;}
+  hintsLeft--;scan=3;scentHint=scentDirection()??'';
+  message='Kygo a prins mirosul.|Kygo caught the scent.';render();return;
+ }
  if(pos===goal&&mission==='bone')finish();
  else{scan=3;scentHint=scentDirection()??'';message=distance(pos,goal)<=3?'Kygo simte mirosul aproape!|Kygo catches a nearby scent!':'Mirosul e mai departe.|The scent is farther away.';}
  render();
 };
 $('restartWinter').onclick=reset;
 $('mission').onchange=reset;
+$('blizzardDifficulty').onchange=reset;
 $('winterMode').onchange=()=>{duoTurn=0;duoScore=[];reset();};
 $('outfit').onchange=()=>{write('kygo-winter-outfit',$('outfit').value);render();};
 $('assist').onchange=render;
 $('winterAlbum').onclick=()=>{photo=!photo;render();renderGallery();};
 $('editTrail').onclick=()=>{if(edit){$('winterMode').value='practice';reset();}else{edit=true;render();}};
+function photoLabel(entry){return tr(entry.mission==='expedition'?'Expediția prin viscol|Blizzard expedition':missions[entry.mission][0]);}
 function paintWinterPhoto(canvas,entry){
- canvas.width=480;canvas.height=380;
- const g=canvas.getContext('2d');g.fillStyle='#182a43';g.fillRect(0,0,480,380);
+ canvas.width=480;canvas.height=entry.zones?780:380;
+ const g=canvas.getContext('2d');g.fillStyle='#182a43';g.fillRect(0,0,480,canvas.height);
  g.fillStyle='#ffdc9b';g.font='600 25px system-ui';g.fillText('Kygo World',22,37);
- g.fillStyle='#d5e7ff';g.font='16px system-ui';g.fillText(tr(missions[entry.mission][0]),22,62);
+ g.fillStyle='#d5e7ff';g.font='16px system-ui';g.fillText(photoLabel(entry),22,62);
+ if(entry.zones){
+  entry.zones.forEach((v,index)=>{
+   const top=86+index*214;
+   g.fillStyle='#ffdc9b';g.font='600 16px system-ui';g.fillText(tr(expeditionZones[index][0]),22,top);
+   for(let i=0;i<35;i++){
+    const x=22+(i%7)*62,y=top+10+Math.floor(i/7)*34;
+    g.fillStyle=v.blocked.includes(i)?'#557783':v.route.includes(i)?'#a9d8e4':'#d7e9f5';g.fillRect(x,y,58,31);
+    g.fillStyle='#28466c';g.font='17px system-ui';
+    g.fillText(i===v.goal?'✓':v.route.includes(i)?'•':'',x+23,y+23);
+   }
+  });
+  g.fillStyle='#e7f2ff';g.font='16px system-ui';g.fillText(tr('Pași|Steps')+' '+entry.steps,22,753);return;
+ }
  for(let i=0;i<35;i++){
   const x=22+(i%7)*62,y=79+Math.floor(i/7)*49;
   g.fillStyle=entry.blocked.includes(i)?'#557783':'#d7e9f5';g.fillRect(x,y,58,45);
@@ -279,10 +330,10 @@ function downloadPhoto(canvas){
 function renderGallery(){
  const gallery=$('winterGallery');gallery.hidden=!photo;gallery.replaceChildren();
  if(!photo)return;
- photos.filter(entry=>Object.hasOwn(missions,entry.mission)&&Array.isArray(entry.route)&&Array.isArray(entry.blocked)).slice().reverse().forEach(entry=>{
+ photos.filter(entry=>entry.mission==='expedition'?Array.isArray(entry.zones)&&entry.zones.length===3:Object.hasOwn(missions,entry.mission)&&Array.isArray(entry.route)&&Array.isArray(entry.blocked)).slice().reverse().forEach(entry=>{
   const figure=document.createElement('figure');figure.className='winter-print';
   const canvas=document.createElement('canvas');canvas.setAttribute('role','img');
-  canvas.setAttribute('aria-label',tr(missions[entry.mission][0])+' · '+tr('Pași|Steps')+' '+entry.steps);
+  canvas.setAttribute('aria-label',photoLabel(entry)+' · '+tr('Pași|Steps')+' '+entry.steps);
   paintWinterPhoto(canvas,entry);
   const download=makeButton(tr('Descarcă PNG|Download PNG'),()=>downloadPhoto(canvas));
   figure.append(canvas);figure.append(download);gallery.append(figure);
@@ -290,16 +341,16 @@ function renderGallery(){
 }
 $('winterPhoto').onclick=()=>{
  if(!done)return;
- const entry={mission,goal,steps:step,blocked:[...blocked],route:[...route]};
+ const entry=isExpedition()?{mission:'expedition',steps:expeditionSteps+step,zones:expeditionRoute}:{mission,goal,steps:step,blocked:[...blocked],route:[...route]};
  const last=photos.at(-1);
  if(JSON.stringify(last)!==JSON.stringify(entry)){photos=[...photos,entry].slice(-10);write('kygo-winter-photos',photos);}
  photo=true;message='Fotografie salvată în album|Photo saved to album';render();renderGallery();
 };
 function language(){
- options('mission',missions,'toy');options('winterMode',modes,'explore');options('outfit',outfits,'plain');
+ options('mission',missions,'toy');options('winterMode',modes,'explore');options('blizzardDifficulty',blizzardLevels,'normal');options('outfit',outfits,'plain');
  render();renderGallery();
 }
-options('mission',missions,'toy');options('winterMode',modes,'explore');options('outfit',outfits,'plain');
+options('mission',missions,'toy');options('winterMode',modes,'explore');options('blizzardDifficulty',blizzardLevels,'normal');options('outfit',outfits,'plain');
 const chosen=read('kygo-winter-outfit','plain');if(Object.hasOwn(outfits,chosen))$('outfit').value=chosen;
 $('lang').addEventListener('click',()=>queueMicrotask(language));
 reset();
