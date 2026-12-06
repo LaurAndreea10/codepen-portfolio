@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v2.1 · control, antrenament și carieră
+
+- RO: Mișcarea și indicatorul de sincronizare sunt mai lente; mingea este mărită și are o umbră mai clară. Sunetul poate fi pornit/oprit.
+- RO: Configurare inițială pentru profilul jucătorului: gen opțional, număr pe tricou, dificultate, mărimea echipei și echipă de start. Se poate face transfer între echipe.
+- RO: Două exerciții noi cu obiective și progres: șut la țintă și slalom printre jaloane. Controale cu tastatură și atingere.
+- EN: Slower movement and timing, a larger ball with a clearer shadow, and toggleable sound.
+- EN: Initial player setup adds optional gender, jersey number, difficulty, squad size and starting team; players can transfer between teams.
+- EN: Added objective based target shooting and cone slalom drills with keyboard and touch controls.
+
+
+
 ## 2026-12-05 — Juggle Arena 3D v2.0 · moduri, misiuni și progres
 
 - RO: Patru moduri: Antrenament, Jonglerii fără sfârșit, Provocare de 60 s și Precizie cu 10 atingeri. Misiuni pentru evenimente, niveluri cu XP, trofee persistente și monede pentru mingi, echipamente și stadioane deblocate.
