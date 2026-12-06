@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.0.0 · extindere în 70 de puncte
+
+- RO: 17 moduri de joc și reguli configurabile: durata rundelor, numărul de șuturi și jaloane, tipul atingerii și dificultatea adaptivă. Adaugă tutorial, reluarea ultimei runde, obiective zilnice/săptămânale și cupă locală în cinci runde.
+- RO: Carieră cu capitole, post, atribute, plan săptămânal, antrenor și încredere, probe, contract, bonusuri, recuperare, transferuri și progres local. Include rival AI, clasament local și linkuri de provocare.
+- RO: Scenă 3D extinsă cu avatar, portari și adversari, animații, echipament, minge, teren, vreme și cameră personalizabile. Mingea rămâne mare și contrastantă în fallback-ul 2D; ritmul implicit al indicatorului este mai lent.
+- RO: Profilul inițial permite selectarea limbii, genului opțional, postului, numărului de tricou, lotului și dificultății. Setările, cariera, trofeele și provocările se păstrează local.
+- RO: Accesibilitate extinsă: un singur comutator, tastă configurabilă, butoane mari, asistență, dificultate adaptivă, viteză reglabilă, ghid vocal, subtitrări audio, contrast ridicat, palete alternative, text mărit, interfață simplificată, mișcare redusă și flash dezactivabil.
+- RO: Multiplayer-ul și clasamentul global necesită un backend; versiunea statică oferă rival AI, cupă și clasament local.
+- EN: Expanded to 17 modes with configurable round length, shot/gate limits, touch type, adaptive difficulty, tutorial, last-round replay, daily/weekly goals, and a five-round local cup.
+- EN: Career chapters, positions, attributes, weekly training, coach trust, tryouts, contracts, bonuses, recovery, transfers, AI rival, local leaderboard, and shareable challenge links.
+- EN: Expanded 3D scene with avatar, goalkeeper and opponents, animation, customizable kit, ball, pitch, weather, and camera. The ball remains large and high contrast in the 2D fallback; default timing is slower.
+- EN: Initial profile now includes language, optional gender, position, jersey number, squad size, and difficulty. Settings, career, trophies, and challenges persist locally.
+- EN: Added single-switch input, remappable key, large controls, assistance, adaptive difficulty, adjustable speed, voice guidance, audio captions, high contrast, alternative palettes, larger text, simplified UI, reduced motion, and a no-flash option.
+- EN: Online multiplayer and a global leaderboard require a backend; the static release includes an AI rival, local cup, and local leaderboard.
+
+
 ## 2026-12-06 — Juggle Arena 3D v3.0 · carieră, exerciții și accesibilitate
 
 - RO: 11 moduri de joc, inclusiv penalty, pase la țintă, reflexe de portar, control aerian și duel 1v1 cu rival local. Cupă locală în trei meciuri.
