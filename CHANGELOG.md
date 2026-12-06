@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.5.0 · scene distincte pentru fiecare mod
+
+- RO: Fiecare dintre cele 17 moduri are acum paletă și accent propriu; terenurile 2D și 3D se schimbă la selecție. Porțile, inelele aeriene, zidul de lovituri libere, cercurile de preluare, țintele reactive și obstacolele oferă recuzită specifică modului.
+- RO: Poarta, portarul și adversarii apar doar în modurile relevante; set-piece-ul se actualizează imediat când se schimbă selecția.
+- EN: Added distinct palettes and scene props for all 17 modes across both 2D and 3D. Passing gates, aerial hoops, free-kick wall, first-touch zones, reaction targets, and obstacles now match the selected mode.
+- EN: Goals, goalkeeper, and rivals are shown only in relevant modes; selecting a mode updates the scene immediately.
+
 ## 2026-12-06 — Juggle Arena 3D v4.4.0 · comenzi mobile și moduri vizibile
 
 - RO: Modurile de joc și dificultatea sunt disponibile prin selectoare compacte, vizibile deasupra terenului, și rămân sincronizate cu formularul de start.
