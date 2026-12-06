@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.1.0 · jonglerii și animație pe întreaga scenă
+
+- RO: Jucătorul are un ciclu continuu de jonglerii cu picioare alternate, ridicarea genunchiului, balansul brațelor și trunchiului; la slalom trece în alergare, iar atingerea mingii declanșează o lovire vizibilă.
+- RO: Portarul se aruncă spre ținta aleasă, adversarii se deplasează și presează în funcție de modul și banda jucătorului, iar camera urmărește discret deplasarea.
+- RO: Fallback-ul 2D animează jucătorul, portarul, doi adversari și publicul; ritmul este controlat de setarea de mișcare redusă.
+- EN: Added continuous alternating-foot juggling with knee lift, arm and torso sway; slalom switches to a running cycle, and touches trigger a visible kick.
+- EN: The goalkeeper dives toward the selected target, opponents reposition and press according to the game mode and player lane, and the camera subtly follows movement.
+- EN: The 2D fallback animates the player, goalkeeper, two opponents, and crowd. Motion respects reduced-motion settings.
+
+
 ## 2026-12-06 — Juggle Arena 3D v4.0.0 · extindere în 70 de puncte
 
 - RO: 17 moduri de joc și reguli configurabile: durata rundelor, numărul de șuturi și jaloane, tipul atingerii și dificultatea adaptivă. Adaugă tutorial, reluarea ultimei runde, obiective zilnice/săptămânale și cupă locală în cinci runde.
