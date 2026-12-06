@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.7.0 · teren tactil interactiv
+
+- RO: Atingerile și glisările pe teren sunt controale contextuale: stânga/dreapta deplasează jucătorul, selectează ținta sau trece de jaloane; centrul execută acțiunea modului.
+- RO: Instrucțiunile de sub scenă se adaptează modurilor cu ținte și trasee. Interacțiunile directe funcționează împreună cu joystickul și tastatura.
+- EN: Added contextual tap and swipe controls to the field: move left/right, aim, or clear cones; center taps perform the mode action.
+- EN: Stage instructions now reflect target and course controls, alongside joystick and keyboard input.
+
 ## 2026-12-06 — Juggle Arena 3D v4.6.0 · înscriere accesibilă în fiecare mod
 
 - RO: Asistența fără eșec este activată implicit: o atingere acordă puncte chiar și în afara ferestrei de timing, ținta șuturilor se sincronizează automat, iar butonul principal avansează jaloanele. Jucătoarea poate opri asistența din Accesibilitate pentru provocarea de timing și țintire.
