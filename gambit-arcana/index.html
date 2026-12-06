@@ -1614,7 +1614,15 @@ function computeLegal() {
   } else G.legal = G.fullLegal;
 }
 
+const escHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function newGame(cfg) {
+  // URL parameters and the stored "current" game both arrive here: allowlist them.
+  cfg = Object.assign({}, cfg);
+  if (!VARIANTS.some(x => x.id === cfg.variant)) cfg.variant = 'classic';
+  if (!['ai', 'local'].includes(cfg.mode)) cfg.mode = 'ai';
+  cfg.human = cfg.human === 1 ? 1 : 0;
+  { const lv = Math.floor(Number(cfg.level)); cfg.level = lv >= 1 && lv < LEVELS.length ? lv : 3; }
+  if (typeof cfg.style !== 'string' || !/^[a-z0-9_-]{0,24}$/i.test(cfg.style)) cfg.style = '';
   G.gameId++;
   Object.assign(G, {
     variant: cfg.variant || 'classic', mode: cfg.mode || 'ai', human: cfg.human ?? 0, level: cfg.level || 3, style: cfg.style || '',
@@ -1912,7 +1920,7 @@ function renderMeta() {
     }
   }
   $('#opening').textContent = op ? t('opening', { o: op }) : '';
-  $('#infoText').innerHTML = `<p><b>${v}.</b> ${t('v_' + G.variant + 'D')}</p>` +
+  $('#infoText').innerHTML = `<p><b>${escHTML(v)}.</b> ${escHTML(t('v_' + G.variant + 'D'))}</p>` +
     (G.variant === 'arcana' ? '<ul style="padding-left:1.1rem;margin:.4rem 0">' + CARDS.map(c => `<li>${c.ic} <b>${t('c_' + c.id)}</b> (${c.cost}⚡): ${t('c_' + c.id + 'D')}</li>`).join('') + '</ul>' : '');
 }
 

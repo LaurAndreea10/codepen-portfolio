@@ -15,6 +15,9 @@ export function createArenaServer({
   ttl = 30 * 60 * 1000,
   storeFile = "",
   maxRooms = 50,
+  maxRoomsPerClient = 3,
+  waitTtl = 5 * 60 * 1000,
+  doneTtl = 2 * 60 * 1000,
 } = {}) {
   const rooms = new Map(),
     rates = new Map();
@@ -130,6 +133,9 @@ export function createArenaServer({
       if (!body || Array.isArray(body) || typeof body !== "object")
         throw fail("Invalid request");
       if (req.url === "/rooms") {
+        // One client must not be able to hold the shared room pool.
+        if ([...rooms.values()].filter((r) => r.creator === ip).length >= maxRoomsPerClient)
+          throw fail("Too many open rooms", 429);
         if (rooms.size >= maxRooms) throw fail("Room limit reached", 503);
         const name = playerName(body.name);
         let roomId;
@@ -139,7 +145,8 @@ export function createArenaServer({
         const puzzle = presetAdventure("classic", roomId, 8),
           room = {
             puzzle,
-            expires: now() + ttl,
+            creator: ip,
+            expires: now() + Math.min(ttl, waitTtl),
             players: [],
             results: null,
             best: solveAdventure(puzzle).total,
@@ -175,6 +182,7 @@ export function createArenaServer({
           picks: null,
         };
         room.players.push(player);
+        room.expires = now() + ttl;
         res.end(
           JSON.stringify({
             room: body.room,
@@ -215,6 +223,7 @@ export function createArenaServer({
         try {
           persist();
           room.results = results;
+          room.expires = Math.min(room.expires, now() + doneTtl);
         } catch {
           leaderboard = previous;
           player.picks = null;

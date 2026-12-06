@@ -57,7 +57,8 @@ keys.forEach(k=>{const b=B(labelFor?labelFor(k):'',()=>{current=k;paint()},label
 // ——— Galeria
 function thumb(src,w,h){const c=document.createElement('canvas');c.width=400;c.height=Math.round(400*h/w);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
 function saveImage(url){const d=read();d.gallery=Array.isArray(d.gallery)?d.gallery:[];d.gallery.unshift({img:url,t:new Date().toLocaleDateString('en-CA')});let full=false;if(d.gallery.length>8){d.gallery.length=8;full=true}if(!save(d)){say(tx('storageFull'),false);return false}say(full?tx('galleryFull'):tx('saved'));drawGallery();return true}
-function drawGallery(){if(!galleryBox)return;const list=read().gallery||[];galleryBox.replaceChildren();if(!list.length){galleryBox.append(E('p',tx('galleryEmpty'),'small'));return}const grid=E('div','','draw-gallery');
+const SAFE_IMG=/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+function drawGallery(){if(!galleryBox)return;const list=(Array.isArray(read().gallery)?read().gallery:[]).filter(it=>it&&typeof it.img==='string'&&SAFE_IMG.test(it.img));galleryBox.replaceChildren();if(!list.length){galleryBox.append(E('p',tx('galleryEmpty'),'small'));return}const grid=E('div','','draw-gallery');
 list.forEach((it,i)=>{const f=E('figure'),img=E('img'),label=tx('drawingN',{n:i+1});img.src=it.img;img.alt=`${label} · ${it.t}`;const row=E('div','','gallery-actions'),a=E('a','⬇️','btn');a.href=it.img;a.download=`${tx('fileName')}-${i+1}.jpg`;a.setAttribute('aria-label',`${tx('download')} · ${label}`);const del=B('🗑️',()=>{const d=read();d.gallery.splice(i,1);save(d);drawGallery()});del.setAttribute('aria-label',`${tx('delete')} · ${label}`);row.append(a,del);f.append(img,E('figcaption',it.t),row);grid.append(f)});galleryBox.append(grid)}
 
 // ——— Desen liber pe canvas

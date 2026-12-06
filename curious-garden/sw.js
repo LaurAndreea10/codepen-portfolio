@@ -1,7 +1,7 @@
 // Grădina Curioasă — service worker pentru joc offline.
 // Strategie: întâi rețeaua (versiunea nouă apare imediat după publicare),
 // iar fără internet se folosește copia salvată.
-const CACHE = 'gradina-curioasa-v19';
+const CACHE = 'gradina-curioasa-v20';
 const FILES = [
   './', 'index.html', 'insigna.html', 'diploma.html', 'feedback.html', 'approved-feedback.json', 'feedback-display.js',
   'expansion.css', 'premium.css', 'arcade.css', 'home.css', 'learning.css', 'extras.css',
@@ -17,7 +17,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('gradina-curioasa-') && key !== CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
