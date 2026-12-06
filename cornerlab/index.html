@@ -26,7 +26,8 @@
         const t = localStorage.getItem('cornerlab-theme');
         const theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         document.documentElement.dataset.theme = theme;
-        const l = localStorage.getItem('cornerlab-lang');
+        const requested = new URLSearchParams(location.search).get('lang');
+        const l = ['ro', 'en'].includes(requested) ? requested : localStorage.getItem('cornerlab-lang');
         if (l === 'en' || l === 'ro') document.documentElement.lang = l;
       } catch (e) {}
     })();
@@ -363,6 +364,11 @@
       .spectrum, .game { padding: 16px; }
     }
     @media (hover: none) { .shortcut-hint { display: none; } }
+    @media (forced-colors: active) {
+      #game button, .game-stage { border: 1px solid ButtonText; }
+      #game button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+      #game .game-stage path { fill: CanvasText; stroke: CanvasText; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .component-card:hover, .poster-panel:hover .poster-glyph { transform: none; }
