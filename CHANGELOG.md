@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v2.1.1 · limbă la pornire
+
+- RO: Formularul inițial permite alegerea românei sau englezei înainte de configurarea jucătorului. Alegerea se salvează și se aplică imediat întregii interfețe.
+- EN: The initial setup now lets players choose Romanian or English before configuring their player. The choice is saved and applied to the full interface.
+
+
+
 ## 2026-12-06 — Juggle Arena 3D v2.1 · control, antrenament și carieră
 
 - RO: Mișcarea și indicatorul de sincronizare sunt mai lente; mingea este mărită și are o umbră mai clară. Sunetul poate fi pornit/oprit.
