@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.4.0 · comenzi mobile și moduri vizibile
+
+- RO: Modurile de joc și dificultatea sunt disponibile prin selectoare compacte, vizibile deasupra terenului, și rămân sincronizate cu formularul de start.
+- RO: Joystickul tactil este mai mic și ancorat în colțul din stânga jos; mingea 2D/3D și umbra ei sunt redimensionate.
+- EN: Added compact, always-visible game mode and difficulty selectors above the field, synchronized with setup.
+- EN: Reduced the touch joystick, anchored it in the bottom-left corner, and scaled down the 2D/3D ball and shadow.
+
 ## 2026-12-06 — Juggle Arena 3D v4.3.0 · alegere de mod și start clar
 
 - RO: Formularul inițial permite alegerea unuia dintre cele 17 moduri și a dificultății; alegerile sunt salvate pentru rundele următoare.
