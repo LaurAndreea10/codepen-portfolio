@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kygo World · Urme în zăpadă</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111b2c;color:#f0f7ff;font:1rem/1.5 system-ui}main{max-width:680px;margin:auto;padding:clamp(14px,5vw,36px)}a{color:#ffdc9b}button{font:inherit;font-weight:650;min-height:44px;background:#243654;color:inherit;border:1px solid #7690b1;border-radius:10px;padding:8px 14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffdc9b;outline-offset:3px}button[aria-disabled=true]{background:#18263e}#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:16px;background:#abc4df;margin:16px 0}#board button{min-height:clamp(52px,13vw,90px);font-size:1.2rem}#board button[aria-disabled=true]{color:#ffdc9b}header{display:flex;align-items:center;justify-content:space-between}#feedback{min-height:3em}h1{line-height:1.1;margin-bottom:8px}
+</style>
+<main>
+<header><a id="back" href="../">Kygo World</a><button type="button" id="lang">EN</button></header>
+<h1 id="title"></h1><p id="help"></p>
+<div id="board" role="group"></div><p id="feedback" role="status" aria-atomic="true"></p><button id="restart" type="button"></button>
+</main>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const copy={
+ ro:{title:'Urmele lui Kygo în zăpadă',help:'Alege urmele în ordine, de la 1 la 9, și urmărește-l pe Kygo prin zăpadă.',tile:'Urma',found:'găsită',next:'Următoarea urmă',wrong:'Încearcă urma',win:'L-ai găsit pe Kygo! Toate cele nouă urme sunt descoperite.',restart:'Traseu nou',switch:'Switch to English'},
+ en:{title:'Kygo’s tracks in the snow',help:'Pick the tracks in order, from 1 to 9, and follow Kygo through the snow.',tile:'Track',found:'found',next:'Next track',wrong:'Try track',win:'You found Kygo! All nine tracks have been discovered.',restart:'New trail',switch:'Schimbă limba în română'}
+ };
+ let lang=new URL(location.href).searchParams.get('lang')==='en'?'en':'ro', order=[],next=1,feedback='next';
+ const buttons=Array.from({length:9},(_,i)=>{
+  const button=document.createElement('button');button.type='button';
+  button.onclick=()=>{
+   if(order[i]<next)return;
+   if(order[i]===next){next++;feedback=next===10?'win':'next';}
+   else feedback='wrong';
+   render();
+  };
+  $('board').append(button);return button;
+ });
+ function render(){
+  const t=copy[lang];document.documentElement.lang=lang;document.title='Kygo World · '+t.title;
+  $('title').textContent=t.title;$('help').textContent=t.help;
+  $('lang').textContent=lang==='ro'?'EN':'RO';$('lang').setAttribute('aria-label',t.switch);
+  $('restart').textContent=t.restart;$('board').setAttribute('aria-label',t.title);
+  $('back').href='../?lang='+lang;
+  buttons.forEach((b,i)=>{
+   const n=order[i], found=n<next;
+   b.textContent=(found?'✓ ':'🐾 ')+n;
+   b.setAttribute('aria-label',t.tile+' '+n+(found?' · '+t.found:''));
+   b.setAttribute('aria-disabled',String(found));
+  });
+  $('feedback').textContent=feedback==='win'?t.win:t[feedback]+' '+next+' / 9';
+ }
+ function reset(){
+  order=Array.from({length:9},(_,i)=>i+1);
+  for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  next=1;feedback='next';render();
+ }
+ $('restart').onclick=()=>{reset();buttons[0].focus();};
+ $('lang').onclick=()=>{lang=lang==='ro'?'en':'ro';render();};
+ reset();
+})();
+</script>
+</html>
