@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-06 — Juggle Arena 3D v4.8.0 · goluri, trucuri și provocări active
+
+- RO: Penalty-urile au portar cu direcție de salt, goluri și parade numărate, minge animată până la poartă și rezultat clar după seria de șuturi.
+- RO: Modul de trucuri acceptă glisări în patru direcții, săgeți și joystick; combinațiile alternează mișcările și dau bonus. Duelul afișează scorul ambelor echipe, iar jaloanele raportează treceri, greșeli și timp.
+- RO: Provocarea zilnică rotește modul selectat și urmărește progresul acelui mod. Cariera păstrează golurile și paradele, iar prima victorie deblochează o realizare.
+- EN: Penalties now feature goalkeeper dive directions, counted goals and saves, a ball flight into the goal, and a clear shootout result.
+- EN: Trick mode accepts four-way swipes, arrow keys, and joystick input; alternating moves build a bonus chain. Duels show both scores, and cone courses report clears, errors, and time.
+- EN: The daily challenge rotates its game mode and tracks progress for that mode. Career history stores goals and saves, and the first career win unlocks a trophy.
+
 ## 2026-12-06 — Juggle Arena 3D v4.7.0 · teren tactil interactiv
 
 - RO: Atingerile și glisările pe teren sunt controale contextuale: stânga/dreapta deplasează jucătorul, selectează ținta sau trece de jaloane; centrul execută acțiunea modului.
