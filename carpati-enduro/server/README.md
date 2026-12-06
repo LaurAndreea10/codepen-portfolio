@@ -17,6 +17,12 @@ Environment variables:
 - `PORT`: server port.
 - `ENDURO_DATA`: persistent private directory; do not put it in a publicly served static folder.
 - `ENDURO_ORIGINS`: comma-separated exact allowed origins. Add the local preview origin only for local testing.
+- `HOST`: listen address (default: all interfaces). Use `127.0.0.1` behind a local reverse proxy.
+- `ENDURO_MAX_USERS`: account cap; when reached, accounts not seen for `ENDURO_PRUNE_DAYS` (default 90) are pruned before new sign-ups are refused.
+- `ENDURO_INVITE`: optional invite code required for registration.
+- `ENDURO_TRUST_PROXY=1`: use the last `X-Forwarded-For` hop as the client IP for rate limits. Only set this behind a proxy you control.
+
+Abuse limits: at most 5 registrations per IP per day, 2 open rooms per host, unstarted rooms expire after 2 hours. Players can delete their account and cloud save with `DELETE /account`.
 
 Place the server behind HTTPS on a host with persistent disk. In the game, enter that HTTPS origin; create an account or sign in. No default destination, credentials or account are embedded. Tokens stay in page memory and expire after 24 hours; a server restart also signs everyone out. Passwords use salted scrypt hashes. There is no third-party identity service or email collection.
 
