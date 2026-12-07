@@ -74,8 +74,8 @@
       t(k, vars = {}) { const s = (dict[lang] && dict[lang][k]) ?? (dict.ro && dict.ro[k]) ?? k; return s.replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? ""); },
       apply(root = document) {
         document.documentElement.lang = lang;
-        root.querySelectorAll("[data-i18n]").forEach(el => (el.textContent = api.t(el.dataset.i18n)));
-        root.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", api.t(el.dataset.i18nLabel)));
+        root.querySelectorAll("[data-i18n],[data-text]").forEach(el => (el.textContent = api.t(el.dataset.text || el.dataset.i18n)));
+        root.querySelectorAll("[data-i18n-label],[data-text-label]").forEach(el => el.setAttribute("aria-label", api.t(el.dataset.textLabel || el.dataset.i18nLabel)));
       },
       set(l) { lang = l; try { localStorage.setItem(key, l); } catch (e) {} api.apply(); }
     };
@@ -135,6 +135,8 @@
 
   /* ---------- utilitare ---------- */
   const util = {
+    /* Șterge tot canvasul, indiferent de transformarea curentă. */
+    clear(ctx) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); },
     clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
     rand: (a, b) => a + Math.random() * (b - a),
     hit: (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r),
@@ -142,5 +144,5 @@
     fitCanvas(canvas, w, h) { const d = Math.min(global.devicePixelRatio || 1, 2); canvas.width = w * d; canvas.height = h * d; canvas.dataset.w = w; canvas.dataset.h = h; const c = canvas.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return c; }
   };
 
-  global.GameKit = { version: "1.0.0", createLoop, createInput, createI18n, createSave, createAudio, createHud, a11y, util };
+  global.GameKit = { version: "1.0.0", createLoop, createInput, createI18n, createLang: createI18n, createSave, createAudio, createHud, a11y, access: a11y, util };
 })(typeof window !== "undefined" ? window : globalThis);

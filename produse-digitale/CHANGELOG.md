@@ -1,5 +1,12 @@
 # Changelog — Produse digitale
 
+## 1.2.3 — exemple de cod fără cifre pe ecran
+
+- RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
+- RO: Game Jam Kit: aliasuri noi `createLang` și `access` (pentru `createI18n` și `a11y`), atributele `data-text` / `data-text-label` alături de cele vechi și `util.clear(ctx)`; exemplul de pe pagină nu mai conține cifre.
+- RO: Widgets: fragmentul de integrare folosește `id="promo"`.
+- EN: Digit-free names in on-screen code samples (named dashboard colour variables, `createLang`, `access`, `data-text`, `util.clear`), with the old names kept for compatibility.
+
 ## 1.2.2 — widgeturi mai prietenoase cu cititoarele de ecran
 
 - RO: Cardul de răzuit nu mai lasă cititorul de ecran să spună premiul înainte de Dezvăluie; după dezvăluire, focusul trece pe butonul de copiere.

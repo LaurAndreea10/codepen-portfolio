@@ -88,19 +88,19 @@
       <div class="card"><dl class="api">
         <dt>createLoop({ update, render, fps })</dt><dd data-en="Fixed step, capped catch-up, stops when the tab is hidden.">Pas fix, recuperare limitată, se oprește când tabul e ascuns.</dd>
         <dt>createInput(map)</dt><dd data-en="Actions mapped to keys; isDown, wasPressed, bindPointer(canvas), bindButtons().">Acțiuni mapate pe taste; isDown, wasPressed, bindPointer(canvas), bindButtons().</dd>
-        <dt>createI18n(dict, key)</dt><dd data-en="t('key', {vars}), apply() on data-i18n and data-i18n-label, set('en').">t('cheie', {vars}), apply() pe data-i18n și data-i18n-label, set('en').</dd>
+        <dt>createLang(dict, key)</dt><dd data-en="t('key', {vars}), apply() on data-text and data-text-label, set('en').">t('cheie', {vars}), apply() pe data-text și data-text-label, set('en').</dd>
         <dt>createSave(name, version, defaults)</dt><dd data-en="Versioned localStorage: changing the version resets old saves safely.">localStorage versionat: o versiune nouă resetează în siguranță salvările vechi.</dd>
       </dl></div>
       <div class="card"><dl class="api">
         <dt>createAudio()</dt><dd data-en="Web Audio sounds without files: tone(), coin(), hit(), win(), muted.">Sunete Web Audio fără fișiere: tone(), coin(), hit(), win(), muted.</dd>
-        <dt>a11y.reducedMotion · a11y.announce(msg)</dt><dd data-en="Respect prefers-reduced-motion; announce score and events to screen readers.">Respectă prefers-reduced-motion; anunță scorul și evenimentele cititoarelor de ecran.</dd>
+        <dt>access.reducedMotion · access.announce(msg)</dt><dd data-en="Respect prefers-reduced-motion; announce score and events to screen readers.">Respectă prefers-reduced-motion; anunță scorul și evenimentele cititoarelor de ecran.</dd>
         <dt>createHud({ score: '#score' })</dt><dd data-en="Updates the DOM only when the value changes.">Actualizează DOM-ul doar când se schimbă valoarea.</dd>
-        <dt>util.fitCanvas · clamp · rand · hit</dt><dd data-en="Sharp canvas on retina screens, circle collisions, helpers.">Canvas clar pe ecrane retina, coliziuni între cercuri, utilitare.</dd>
+        <dt>util.fitCanvas · clear · clamp · rand · hit</dt><dd data-en="Sharp canvas on retina screens, full clear, circle collisions, helpers.">Canvas clar pe ecrane retina, ștergere completă, coliziuni între cercuri, utilitare.</dd>
       </dl></div>
     </div>
     <pre class="code" style="margin-top:16px">const loop = GameKit.createLoop({
-  update(dt) { player.x += input.isDown("right") ? speed * dt : 0; input.endFrame(); },
-  render() { ctx.clearRect(0, 0, W, H); drawPlayer(); }
+  update(dt) { if (input.isDown("right")) player.x += speed * dt; input.endFrame(); },
+  render() { GameKit.util.clear(ctx); drawPlayer(); }
 });
 loop.start();</pre>
   </section>
