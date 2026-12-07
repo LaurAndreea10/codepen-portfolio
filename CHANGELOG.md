@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Snowfall · Cabana dintre fulgi v1.0.0 · CodePen Challenge, Finalizat
+
+- RO: Proiect nou în `snowfall/`: intrarea mea Winter Wonderland — cabană de iarnă cu geam de dezghețat, foc, artificii, fulgi de prins, atelier de zăpadă, curtea de iarnă, sanie și patinaj, laborator de cristale și calendar Advent. Versiune CodePen completă în `snowfall/index.pen.html`.
+- RO: Apare în Challenges (decembrie 2026), în sezoanele de challenge, la „Finalizat recent”, în „Istoric” și în rezumatul de 30 de secunde. Numărul de proiecte live: 99.
+- EN: New project in `snowfall/`: my Winter Wonderland entry — a winter cabin with a window to defrost, a fire, fireworks, flakes to catch, a snow workshop, a winter yard, sledding and skating, a crystal lab and an Advent calendar. Full CodePen version in `snowfall/index.pen.html`.
+- EN: Listed in Challenges (December 2026), the challenge seasons, "Recently completed", "History" and the 30-second summary. Live project count: 99.
+
 ## 2026-12-06 — Juggle Arena 3D v4.8.0 · goluri, trucuri și provocări active
 
 - RO: Penalty-urile au portar cu direcție de salt, goluri și parade numărate, minge animată până la poartă și rezultat clar după seria de șuturi.

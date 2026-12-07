@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowfall · Cabana dintre fulgi</title>
+<meta name="description" content="Snowfall · Cabana dintre fulgi: dezgheață geamul, aprinde focul, prinde fulgi, construiește în zăpadă, creează cristale și pornește artificiile. Joc de iarnă RO/EN pentru CodePen Challenge.">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/snowfall/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<div><h1>Snowfall</h1><p data-i="intro">Dezgheață geamul, încălzește cabana și pregătește artificiile.</p></div>
+<div class="controls">
+<button id="lang">EN</button>
+<button id="theme" data-i="theme">Schimbă tema</button>
+<button id="contrast" data-i="contrast" aria-pressed="false">Contrast ridicat</button>
+<button id="motion" data-i="motion" aria-pressed="false">Mișcare redusă</button>
+<button id="sound" data-i="sound" aria-pressed="false">Sunet</button>
+</div>
+</header>
+<nav class="controls chapters" id="chapters" aria-label="Capitole / Chapters"></nav>
+<p id="chapterGoal"></p>
+<nav class="controls snow-quick" aria-label="Snowfall">
+<button id="goCatch" data-p="Prinde fulgi|Catch flakes">Prinde fulgi</button>
+<button id="goBuild" data-p="Construiește|Build">Construiește</button>
+<button id="goCrystal" data-p="Creează un fulg|Create a crystal">Creează un fulg</button>
+</nav>
+<div class="layout">
+<div class="scene">
+<canvas id="scene" width="1200" height="800" role="img"></canvas>
+<div id="scratch" aria-hidden="true"></div>
+<div id="counter" aria-hidden="true" hidden></div>
+</div>
+<aside>
+<section><h2 data-i="snow">Zăpadă și gheață</h2><p data-i="snowHelp">Trasează cu degetul sau cu mouse-ul direct pe geam.</p><button id="clear" data-i="clear">Dezgheață geamul</button><progress id="progress" max="100" value="0"></progress></section>
+<section><h2 data-i="cozy">La căldură</h2><p data-i="cozyHelp">Aprinde focul și pune o cană caldă pe masă.</p><div class="controls"><button id="fire" data-i="fire" aria-pressed="false">Șemineu</button><button id="cocoa" data-i="cocoa" aria-pressed="false">Ciocolată caldă</button></div></section>
+<section><h2 data-i="party">Petrecere de iarnă</h2><p data-i="partyHelp">Aprinde bradul și pornește numărătoarea de 10 secunde.</p><div class="controls"><button id="lights" data-i="lights" aria-pressed="false">Lumini în brad</button><button id="launch" data-i="launch">Pornește</button></div></section>
+<p id="status" role="status" aria-atomic="true"></p>
+<button id="reset" data-i="reset">Ia-o de la capăt</button>
+</aside>
+</div>
+
+<section id="snowfallPlay" class="snow-feature">
+<h2 data-p="Prinde fulgii|Catch the flakes">Prinde fulgii</h2>
+<p data-p="Prinde fulgii din scenă sau folosește butonul fix. Schimbă trei fulgi pe un bulgăre pentru atelier și curte.|Catch flakes in the scene or use the fixed button. Trade three flakes for a snowball in the workshop and yard.">Prinde fulgii din scenă sau folosește butonul fix. Schimbă trei fulgi pe un bulgăre pentru atelier și curte.</p>
+<div class="snow-fields">
+<label><span data-p="Mod|Mode">Mod</span><select id="catchMode"><option value="relax" data-p="Relaxare|Relax">Relaxare</option><option value="timed" data-p="30 de secunde|30 seconds">30 de secunde</option><option value="daily" data-p="Fulgii zilei|Daily flakes">Fulgii zilei</option><option value="duo" data-p="Doi jucători|Two players">Doi jucători</option></select></label>
+<label><span data-p="Dificultate|Difficulty">Dificultate</span><select id="catchLevel"><option value="easy" data-p="Ușor|Easy">Ușor</option><option value="normal" data-p="Normal|Normal">Normal</option><option value="hard" data-p="Greu|Hard">Greu</option></select></label>
+<label><span data-p="Zona de curățat|Shovel zone">Zona de curățat</span><select id="snowZone"><option value="path" data-p="Potecă|Path">Potecă</option><option value="gate" data-p="Intrare|Entrance">Intrare</option><option value="yard" data-p="Curte|Yard">Curte</option></select></label>
+<label><span data-p="Vânt|Wind">Vânt</span><input id="snowWind" type="range" min="-100" max="100" value="15"></label>
+</div>
+<div id="snowField" role="group" aria-label="Snowfall">
+<div id="snowDecor" aria-hidden="true"></div>
+<div id="snowTargets"></div>
+<button id="fixedFlake" data-p="Prinde un fulg|Catch a flake">Prinde un fulg</button>
+</div>
+<div class="controls">
+<button id="roundStart" data-p="Pornește runda|Start round">Pornește runda</button>
+<button id="roundPause" aria-pressed="false" data-p="Pauză|Pause">Pauză</button>
+<button id="tradeFlakes" data-p="3 fulgi → 1 bulgăre|3 flakes → 1 snowball">3 fulgi → 1 bulgăre</button>
+<button id="pathSnow" data-p="Curăță poteca|Clear the path">Curăță poteca</button>
+<button id="snowFull" data-p="Ecran complet|Fullscreen">Ecran complet</button>
+</div>
+<p id="snowHUD"></p><p id="snowAnnounce" role="status"></p>
+</section>
+<section id="crystalLab" class="snow-feature">
+<h2 data-p="Laboratorul de cristale|Crystal lab">Laboratorul de cristale</h2>
+<div class="snow-fields">
+<label><span data-p="Model|Shape">Model</span><select id="crystalShape"><option value="tree" data-p="Dendrită|Dendrite">Dendrită</option><option value="star" data-p="Stea|Star">Stea</option><option value="plate" data-p="Placă hexagonală|Hexagonal plate">Placă hexagonală</option></select></label>
+<label><span data-p="Ramuri|Branches">Ramuri</span><input type="range" id="crystalCount" min="2" max="7" value="4"></label>
+<label><span data-p="Unghi|Angle">Unghi</span><input type="range" id="crystalAngle" min="15" max="75" value="40"></label>
+<label><span data-p="Lungime|Length">Lungime</span><input type="range" id="crystalLength" min="8" max="27" value="16"></label>
+<label><span data-p="Grosime|Thickness">Grosime</span><input type="range" id="crystalWidth" min="1" max="5" value="2"></label>
+<label><span data-p="Zoom|Zoom">Zoom</span><input type="range" id="crystalZoom" min="70" max="125" value="100"></label>
+</div>
+<div class="snow-compare"><div id="crystalCSS" aria-hidden="true"></div><div id="crystalSVG" role="img"></div></div>
+<div class="snow-fields">
+<label><span data-p="Numele fulgului|Crystal name">Numele fulgului</span><input id="crystalName" maxlength="28"></label>
+<label><input id="nativeGeometry" type="checkbox" checked> <span data-p="Geometrie CSS nativă|Native CSS geometry">Geometrie CSS nativă</span></label>
+<label><span data-p="Favorite|Favorites">Favorite</span><select id="crystalFavorites"></select></label>
+</div>
+<div class="controls">
+<button id="crystalNew" data-p="Fulg nou|New crystal">Fulg nou</button>
+<button id="crystalDaily" data-p="Fulgul zilei|Daily crystal">Fulgul zilei</button>
+<button id="crystalSave" data-p="Salvează favoritul|Save favorite">Salvează favoritul</button>
+<button id="crystalSVGOut" data-p="Descarcă SVG|Download SVG">Descarcă SVG</button>
+<button id="crystalPNG" data-p="PNG transparent|Transparent PNG">PNG transparent</button>
+<button id="crystalSheet" data-p="Planșă cu șase fulgi|Six-crystal sheet">Planșă cu șase fulgi</button>
+<button id="crystalLink" data-p="Link către fulg|Crystal link">Link către fulg</button>
+<button id="crystalTree" data-p="Pune fulgul în brad|Hang crystal on the tree">Pune fulgul în brad</button>
+<button id="crystalPuzzle" data-p="Puzzle cu ramuri lipsă|Missing-branch puzzle">Puzzle cu ramuri lipsă</button>
+</div>
+<input id="crystalShare" aria-label="Link" readonly hidden>
+<p id="crystalSupport"></p><p id="crystalNotice" role="status"></p>
+</section>
+<div id="workshop">
+<details id="outdoors"><summary data-p="Afară|Outdoors">Afară</summary>
+<label data-p="Vreme|Weather" for="weather">Vreme</label><select id="weather"><option value="snow" data-p="Ninsoare|Snowfall">Ninsoare</option><option value="flurry" data-p="Fulguială|Flurry">Fulguială</option><option value="storm" data-p="Viscol care se liniștește|Fading blizzard">Viscol care se liniștește</option><option value="clear" data-p="Cer senin|Clear skies">Cer senin</option></select>
+<label data-p="Cer|Sky" for="sky">Cer</label><select id="sky"><option value="night" data-p="Noapte|Night">Noapte</option><option value="dusk" data-p="Amurg|Dusk">Amurg</option><option value="dawn" data-p="Răsărit|Dawn">Răsărit</option><option value="auto" data-p="Ciclu lent|Slow cycle">Ciclu lent</option></select>
+<label data-p="Faza lunii|Moon phase" for="moon">Faza lunii</label><select id="moon"><option value="crescent" data-p="Semilună|Crescent">Semilună</option><option value="half" data-p="Jumătate|Half">Jumătate</option><option value="full" data-p="Lună plină|Full moon">Lună plină</option><option value="new" data-p="Lună nouă|New moon">Lună nouă</option></select>
+<label><input id="aurora" type="checkbox"> <span data-p="Auroră boreală|Northern lights">Auroră boreală</span></label>
+<label><input id="snowFog" type="checkbox"> <span data-p="Ceață pe lac|Lake mist">Ceață pe lac</span></label><label><input id="tracks" type="checkbox"> <span data-p="Urme în zăpadă|Tracks in the snow">Urme în zăpadă</span></label>
+<label><input id="refrost" type="checkbox"> <span data-p="Bruma se reface|Frost returns">Bruma se reface</span></label>
+<button id="newFrost" data-p="Cristale noi|New crystals">Cristale noi</button>
+</details>
+<details id="interior"><summary data-p="În cabană|Inside the cabin">În cabană</summary>
+<label data-p="Băutură|Drink" for="drink">Băutură</label><select id="drink"><option value="cocoa" data-p="Cacao|Cocoa">Cacao</option><option value="tea" data-p="Ceai|Tea">Ceai</option><option value="mulled" data-p="Vin fiert|Mulled wine">Vin fiert</option></select>
+<button id="wood" data-p="Adaugă lemne|Add logs">Adaugă lemne</button>
+<label><input id="candles" type="checkbox"> <span data-p="Lumânări|Candles">Lumânări</span></label>
+<label><input id="curtains" type="checkbox" checked> <span data-p="Perdele deschise|Open curtains">Perdele deschise</span></label>
+<label data-p="Decor|Decor" for="decor">Decor</label><select id="decor"><option value="rustic" data-p="Rustic|Rustic">Rustic</option><option value="festive" data-p="Festiv|Festive">Festiv</option></select>
+<label data-p="Instalație|Tree lights" for="palette">Instalație</label><select id="palette"><option value="warm" data-p="Aurie|Golden">Aurie</option><option value="ice" data-p="Albastră|Ice blue">Albastră</option><option value="mix" data-p="Multicoloră|Multicolor">Multicoloră</option></select>
+<div class="controls"><button id="ornament" data-p="Pune un glob|Hang ornament">Pune un glob</button><button id="star" aria-pressed="true" data-p="Steaua din vârf|Tree topper">Steaua din vârf</button><button id="hiddenObject" data-p="Caută în cabană|Search the cabin">Caută în cabană</button></div>
+</details>
+<details id="celebration"><summary data-p="Artificii și felicitare|Fireworks and greeting card">Artificii și felicitare</summary>
+<label data-p="Model|Pattern" for="pattern">Model</label><select id="pattern"><option value="round" data-p="Cerc|Round">Cerc</option><option value="heart" data-p="Inimă|Heart">Inimă</option><option value="star" data-p="Stea|Star">Stea</option></select>
+<label data-p="Culoare|Color" for="burstColor">Culoare</label><input id="burstColor" type="color" value="#ffd284">
+<label data-p="Ritm|Tempo" for="tempo">Ritm</label><select id="tempo"><option value="1.5" data-p="Lent|Slow">Lent</option><option value="1" data-p="Normal|Normal">Normal</option><option value=".55" data-p="Rapid|Fast">Rapid</option></select>
+<label data-p="Mesaj pe geam|Window message" for="greeting">Mesaj pe geam</label><input id="greeting" type="text" maxlength="70">
+<label><input type="checkbox" id="midnight"> <span data-p="Numărătoare până la miezul nopții local|Count down to local midnight">Numărătoare până la miezul nopții local</span></label>
+<div class="controls"><button id="card" data-p="Descarcă felicitarea PNG|Download PNG card">Descarcă felicitarea PNG</button><button id="share" data-p="Creează link cu decorul|Create decor link">Creează link cu decorul</button></div>
+<input id="shareLink" type="text" aria-label="Link" readonly hidden>
+</details>
+<details id="activities"><summary data-p="Mini-jocuri și Advent|Mini-games and Advent">Mini-jocuri și Advent</summary>
+<div class="controls" id="gameButtons"></div>
+<details id="snowStudio" open><summary data-p="Atelier de zăpadă|Snow workshop">Atelier de zăpadă</summary>
+<div class="controls" id="snowModes"></div>
+<canvas id="snowYard" width="600" height="330" tabindex="0" role="img"></canvas>
+<p id="snowHint"></p><p id="snowStock" role="status"></p>
+<label id="scarfLabel" data-p="Culoarea fularului|Scarf colour" for="scarf">Culoarea fularului</label><input id="scarf" type="color" value="#ca5366">
+<div class="controls"><button id="snowAction"></button><button id="snowReset" data-p="Curăță curtea|Clear the yard">Curăță curtea</button></div>
+</details>
+<p id="gameStatus" role="status"></p><div id="gameGrid"></div>
+<p id="achievements"></p><div id="advent" aria-label="Advent"></div><p id="gift" role="status"></p>
+</details>
+<details id="winterPark">
+<summary data-p="Curtea de iarnă|Winter yard">Curtea de iarnă</summary>
+<label for="yardSlot" data-p="Curte salvată|Saved yard">Curte salvată</label><select id="yardSlot"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select>
+<label for="yardMode" data-p="Mod de joc|Game mode">Mod de joc</label><select id="yardMode"></select>
+<label for="yardTool" data-p="Activitate|Activity">Activitate</label><select id="yardTool"></select>
+<label for="yardName" data-p="Numele creației|Creation name">Numele creației</label><input id="yardName" maxlength="24">
+<label><input id="yardSteady" type="checkbox"> <span data-p="Ținte fixe|Fixed targets">Ținte fixe</span></label>
+<p id="yardFeedback" role="status"></p><div id="yardCells" aria-label="Curtea de iarnă / Winter yard"></div>
+<div class="controls"><button id="yardAct"></button><button id="yardPhoto" data-p="Fotografiază curtea|Photograph yard">Fotografiază curtea</button><button id="yardShare" data-p="Distribuie decorul|Share yard">Distribuie decorul</button></div>
+<input id="yardLink" aria-label="Link" readonly hidden><p id="yardAlbum"></p>
+</details>
+<details id="winterRide">
+<summary data-p="Sanie și patinaj|Sledding and skating">Sanie și patinaj</summary>
+<div class="ride-options">
+<label for="rideType" data-p="Sport|Sport">Sport</label><select id="rideType"><option value="sled" data-p="Sanie|Sledding">Sanie</option><option value="skate" data-p="Patinaj|Skating">Patinaj</option></select>
+<label for="rideMode" data-p="Probă|Event">Probă</label><select id="rideMode"><option value="free" data-p="Liber|Free ride">Liber</option><option value="timed" data-p="Cronometrat|Timed">Cronometrat</option><option value="cup" data-p="Cupa de iarnă|Winter Cup">Cupa de iarnă</option></select>
+<label for="cupDifficulty" data-p="Dificultate Cupă|Cup difficulty">Dificultate Cupă</label><select id="cupDifficulty"><option value="easy" data-p="Ușor|Easy">Ușor</option><option value="normal" data-p="Normal|Normal">Normal</option><option value="hard" data-p="Greu|Hard">Greu</option></select>
+</div>
+<p id="rideHelp"></p>
+<div class="ride-scene">
+<canvas id="rideCanvas" width="600" height="420" tabindex="0" role="img"></canvas>
+<button type="button" id="rideStick" class="ride-stick" disabled><span aria-hidden="true"></span></button>
+</div>
+<div class="controls"><button id="rideStart" type="button"></button><button id="rideBrake" type="button" data-p="Frână|Brake">Frână</button><button id="cupRetry" type="button" data-p="Reia de la reper|Retry from checkpoint" hidden>Reia de la reper</button></div>
+<p id="rideStats"></p><p id="rideStatus" role="status"></p><p id="cupResult" role="status" hidden></p>
+</details>
+<details id="quiet"><summary data-p="Relaxare și accesibilitate|Relaxation and accessibility">Relaxare și accesibilitate</summary>
+<div class="controls"><button id="fullscreen" data-p="Scenă pe tot ecranul|Fullscreen scene">Scenă pe tot ecranul</button><button id="relax" aria-pressed="false" data-p="Relaxare 5 minute|Relax for 5 minutes">Relaxare 5 minute</button><button id="single" data-p="Parcurge povestea cu un buton|Play story with one button">Parcurge povestea cu un buton</button></div>
+<p id="relaxTime" role="timer"></p>
+<label><input id="steady" type="checkbox"> <span data-p="Fără clipiri|No flashing">Fără clipiri</span></label>
+<label><input id="describe" type="checkbox" checked> <span data-p="Anunțuri despre scenă|Scene announcements">Anunțuri despre scenă</span></label>
+<label data-p="Volum efecte|Effects volume" for="fx">Volum efecte</label><input id="fx" type="range" min="0" max="1" step=".05" value=".7">
+<label data-p="Volum foc|Fire volume" for="fireVolume">Volum foc</label><input id="fireVolume" type="range" min="0" max="1" step=".05" value=".2">
+<label data-p="Volum vânt|Wind volume" for="windVolume">Volum vânt</label><input id="windVolume" type="range" min="0" max="1" step=".05" value=".12">
+</details>
+</div>
+<footer><div class="controls"><a href="https://cabana-dintre-fulgi.plugaru-laura10.chatgpt.site" target="_blank" rel="noopener" data-p="Cabana completă|Full cabin">Cabana completă</a><a href="https://laurandreea10.github.io/codepen-portfolio/kygo-world/urme-in-zapada/" target="_blank" rel="noopener" data-p="Kygo World · Expediția prin viscol|Kygo World · Blizzard expedition">Kygo World · Expediția prin viscol</a></div>Snowbound Cabin · CodePen Winter Wonderland · Laura Andreea</footer>
+</main>
+<script src="script.js" defer></script>
+</body>
+</html>

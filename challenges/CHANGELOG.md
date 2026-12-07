@@ -1,5 +1,10 @@
 # Changelog — CodePen Challenges
 
+## 1.1.0 — 2026-12-07
+
+- RO: Adăugat decembrie 2026: Snowfall · Cabana dintre fulgi (Winter Wonderland), Finalizat.
+- EN: Added December 2026: Snowfall · Snowbound Cabin (Winter Wonderland), completed.
+
 ## 1.0.0 — 2026-11-21 · Finalizat / Completed
 
 - RO: Pagină nouă cu toate intrările mele la CodePen Challenge, grupate pe luni (noiembrie, octombrie, mai și primele pen-uri fără dată): regula oficială a fiecărui challenge, ce am construit pe deasupra, teste și istoric. Filtre pe tehnologie, cronologie pe luni, RO/EN, dark/light.
