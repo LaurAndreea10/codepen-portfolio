@@ -171,7 +171,7 @@
 </svg>
 `;
   }
-  const SOC = [["post-1080x1080.svg", 1080, 1080, "post"], ["story-1080x1920.svg", 1080, 1920, "story"], ["linkedin-1200x627.svg", 1200, 627, "linkedin"]];
+  const SOC = [["post.svg", 1080, 1080, "post", ["Postare pătrată", "Square post"]], ["story.svg", 1080, 1920, "story", ["Story", "Story"]], ["linkedin.svg", 1200, 627, "linkedin", ["Postare LinkedIn", "LinkedIn post"]]];
 
   function tracker(d) {
     const en = PD.lang === "en";
@@ -215,7 +215,7 @@
     const d = v();
     $("utmOut").textContent = utm(d).map(x => `# ${x.ch}\n${x.url}`).join("\n\n") || t("Alege cel puțin un canal.", "Pick at least one channel.");
     $("emailFrame").srcdoc = emailHTML(d);
-    $("svgs").innerHTML = SOC.map(s => `<figure>${svg(d, s[1], s[2], s[3])}<figcaption>${s[0]}</figcaption></figure>`).join("");
+    $("svgs").innerHTML = SOC.map(s => `<figure>${svg(d, s[1], s[2], s[3])}<figcaption>${esc(t(s[4][0], s[4][1]))}</figcaption></figure>`).join("");
     const tr = tracker(d);
     $("csvView").innerHTML = `<table class="csv"><thead><tr>${tr.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${tr.rows.map(r => `<tr>${r.map((c, i) => `<td>${i === 2 ? `<span title="${esc(c)}">${esc(c.slice(0, 32))}…</span>` : String(c).startsWith("=") ? `<span class="muted" title="${t("formulă", "formula")}">ƒ ${t("formulă", "formula")}</span>` : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     const fl = files();
