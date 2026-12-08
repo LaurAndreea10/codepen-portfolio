@@ -1,5 +1,13 @@
 # Changelog — Produse digitale
 
+## 1.2.4 — widgeturi: verificare automată cu cititor de ecran
+
+- RO: Roata: butonul nu mai pierde focusul cât se învârte (`aria-disabled` în loc de `disabled`), deci VoiceOver/TalkBack nu mai sare la începutul paginii; apăsările repetate sunt ignorate; cu „o singură încercare”, focusul trece pe butonul de copiere după câștig.
+- RO: Memory: progresul are și text pentru cititoarele de ecran, în cuvinte, fără cifre („Mutări: multe rămase”, „Perechi: unele găsite”).
+- RO: Pagina Widgets: configuratorul are un titlu ascuns (ordinea titlurilor e corectă) și nu mai e `aside` în interiorul `main`.
+- RO: Verificat automat cu axe-core în dark și light, cu tastatura și cu mișcare redusă. Testul de mână pe iPhone cu VoiceOver și pe Android cu TalkBack rămâne de făcut.
+- EN: Wheel keeps focus while spinning; memory progress has word-only screen-reader text; widgets page heading order and landmark fixed.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
