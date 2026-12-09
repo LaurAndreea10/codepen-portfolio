@@ -8,7 +8,8 @@ fails=[]
 def check(c,msg):
     print(('OK   ' if c else 'FAIL ')+msg)
     if not c: fails.append(msg)
-T=datetime.date.today()
+T=datetime.date(2026,6,15)
+TEST_TIME=datetime.datetime(2026,6,15,12,0)
 def start(pg,age,birthday=True):
     if birthday: dob=f'{T.year-age}-{T.month:02d}-{T.day:02d}'
     else:
@@ -20,10 +21,10 @@ def status(pg): return pg.inner_text('#birthday .party-status')
 with sync_playwright() as p:
     br=p.chromium.launch(); errs=[]
     def page(age,birthday=True):
-        pg=br.new_page(viewport={'width':390,'height':844}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL); start(pg,age,birthday); return pg
+        pg=br.new_page(viewport={'width':390,'height':844}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.clock.install(time=TEST_TIME); pg.goto(URL); start(pg,age,birthday); return pg
     # În afara zilei de naștere: doar tortul; baloanele și camera sunt blocate (previzualizare pentru adulți)
     pg=page(7,False)
-    check(pg.locator('.party-home').count()==0,'no party banner on Home outside the birthday window')
+    check(pg.locator('.party-home:not(.festival-home)').count()==0,'no party banner on Home outside the birthday window')
     pg.click('.garden-nav button[data-go=birthday]'); pg.wait_for_timeout(100)
     check(pg.locator('.party-tabs button[data-tab=balloons]').is_disabled() and pg.locator('.party-tabs button[data-tab=room]').is_disabled(),'balloons and party room are locked before the birthday')
     check('se deschid de ziua ta' in pg.inner_text('.party-locked') and pg.locator('#decorations button').count()>0,'locked note explains when it opens; the cake stays available')
@@ -32,8 +33,8 @@ with sync_playwright() as p:
     pg.close()
     # Ziua de naștere, 4 ani: mesaj pe Acasă, 3 baloane, fără să se spargă
     pg=page(4)
-    check('La mulți ani, Ana' in pg.inner_text('.party-home'),'Home says Happy Birthday with the child’s nickname')
-    pg.click('.party-home button'); pg.wait_for_timeout(100)
+    check('La mulți ani, Ana' in pg.inner_text('.party-home:not(.festival-home)'),'Home says Happy Birthday with the child’s nickname')
+    pg.click('.party-home:not(.festival-home) button'); pg.wait_for_timeout(100)
     check(pg.evaluate("document.getElementById('app').dataset.view")=='birthday' and pg.get_attribute('#birthday','data-party')=='balloons','the Home button opens the balloons')
     check(pg.locator('#birthday #bases').is_hidden(),'cake controls are hidden while blowing up balloons')
     pg.click('.party-tie'); check('mic' in status(pg),'a small balloon cannot be tied yet')
@@ -56,7 +57,7 @@ with sync_playwright() as p:
     check('Felicitări' in pg.inner_text('#cakeFeedback'),'the cake still works inside the party')
     pg.screenshot(path=SHOTS+'party-4.png'); pg.close()
     # 7 ani: comandă pe culori, balonul se sparge dacă e umflat prea tare, camera după listă
-    pg=page(7); pg.click('.party-home button'); pg.wait_for_timeout(80)
+    pg=page(7); pg.click('.party-home:not(.festival-home) button'); pg.wait_for_timeout(80)
     want=json.loads(pg.get_attribute('#birthday .party-stage','data-want'))
     other=[c for c in ['red','blue','yellow','green','purple','pink'] if c not in want][0]
     pg.click(f'.party-colors button[data-c={other}]')
@@ -83,7 +84,7 @@ with sync_playwright() as p:
     pg.click('.party-finish'); check(wins(pg,'party-room')==1,'age 7: the room matches the list')
     pg.close()
     # 10 ani: aer în ml, apăsări exacte; buget pentru decorațiuni
-    pg=page(10); pg.click('.party-home button'); pg.wait_for_timeout(80)
+    pg=page(10); pg.click('.party-home:not(.festival-home) button'); pg.wait_for_timeout(80)
     step=int(pg.get_attribute('#birthday .party-stage','data-step')); ml=int(pg.get_attribute('#birthday .party-stage','data-ml'))
     for _ in range(ml//step+1): pg.click('.party-pump')
     pg.click('.party-tie'); check('exact' in status(pg),'age 10: one press too many is not a perfect balloon')
@@ -108,17 +109,17 @@ with sync_playwright() as p:
     check(any('\u0400'<=c<='\u04ff' for c in pg.inner_text('.party-tabs')),'party tabs are translated (Ukrainian)')
     pg.close()
     # Numele vine din profilul salvat: alt nume, schimbarea profilului, profil fără nume
-    pg=br.new_page(viewport={'width':390,'height':844}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(URL)
+    pg=br.new_page(viewport={'width':390,'height':844}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.clock.install(time=TEST_TIME); pg.goto(URL)
     pg.fill('#dob',f'{T.year-6}-{T.month:02d}-{T.day:02d}'); pg.fill('#nickname','Mihai'); pg.click('#start'); pg.wait_for_timeout(350)
-    check('La mulți ani, Mihai!' in pg.inner_text('.party-home'),'the greeting uses the nickname saved in the profile (Mihai)')
-    pg.click('.party-home button'); pg.click('.party-tabs button[data-tab=room]'); pg.wait_for_timeout(80)
+    check('La mulți ani, Mihai!' in pg.inner_text('.party-home:not(.festival-home)'),'the greeting uses the nickname saved in the profile (Mihai)')
+    pg.click('.party-home:not(.festival-home) button'); pg.click('.party-tabs button[data-tab=room]'); pg.wait_for_timeout(80)
     check(pg.inner_text('.party-banner')=='La mulți ani, Mihai!','the party-room banner uses the same nickname')
     pg.evaluate(f"gardenProfileApi.add({{id:'p2',name:'Ioana',dob:'{T.year-8}-{T.month:02d}-{T.day:02d}',world:'nature',done:0,attempts:0,days:[],album:[]}});gardenProfileApi.select('p2')"); pg.wait_for_timeout(300)
     pg.evaluate("gardenGo('home')"); pg.wait_for_timeout(100)
-    check('La mulți ani, Ioana!' in pg.inner_text('.party-home'),'switching profile switches the name (Ioana)')
+    check('La mulți ani, Ioana!' in pg.inner_text('.party-home:not(.festival-home)'),'switching profile switches the name (Ioana)')
     pg.evaluate(f"gardenProfileApi.add({{id:'p3',name:'',dob:'{T.year-5}-{T.month:02d}-{T.day:02d}',world:'nature',done:0,attempts:0,days:[],album:[]}});gardenProfileApi.select('p3')"); pg.wait_for_timeout(300)
     pg.evaluate("gardenGo('home')"); pg.wait_for_timeout(100)
-    t=pg.inner_text('.party-home'); check('La mulți ani!' in t and 'Ioana' not in t and 'Mihai' not in t,'without a nickname the greeting is simply “La mulți ani!”')
+    t=pg.inner_text('.party-home:not(.festival-home)'); check('La mulți ani!' in t and 'Ioana' not in t and 'Mihai' not in t,'without a nickname the greeting is simply “La mulți ani!”')
     pg.close()
     check(not errs,f'no page errors {errs[:3]}')
 print('\nFAILURES:',len(fails))
