@@ -3,15 +3,28 @@
   'use strict';
   const G = window.KygoSalon;
   const $ = id => document.getElementById(id);
-  const canvas = $('stage'), ctx = canvas.getContext('2d'), W = 960, H = 600;
+  const canvas = $('stage'), ctx = canvas.getContext('2d'), H = 600;
   const sprite = new Image();
   const SPRITE_URL = window.KYGO_SALON_SPRITE || '../kygo-sprite.webp';
   if (window.KYGO_SALON_SPRITE) sprite.crossOrigin = 'anonymous';
-  const S = 1.12, OX = 480 - 150 * S, OY = 86;
+  /* Două încadrări: lată (960×600) și verticală pentru telefon (640×600), ca Kygo și țintele să fie mai mari pe ecranele înguste. */
+  let W = 960, S = 1.12, OX = 312, OY = 86, portrait = false, PAW_POS = [], EAR, MOUTH, HEART, BELLY, FACE, INSET;
   const toC = (sx, sy) => [OX + sx * S, OY + sy * S];
-  const PAW_POS = [[42, 318], [92, 356], [178, 292], [258, 324]].map(p => toC(p[0], p[1]));
-  const EAR = toC(96, 138), MOUTH = toC(192, 170), HEART = toC(150, 236), BELLY = toC(176, 282), FACE = toC(185, 120);
-  const INSET = { x: 805, y: 205, r: 118 };
+  const INSET_V = { x: 805, y: 205, r: 118 };
+  function applyLayout(p) {
+    portrait = p; W = p ? 640 : 960; S = p ? 1 : 1.12; OX = p ? 140 : 480 - 150 * S; OY = p ? 112 : 86;
+    INSET = p ? { x: W - 92, y: 118, r: 86 } : { ...INSET_V };
+    PAW_POS = [[42, 318], [92, 356], [178, 292], [258, 324]].map(q => toC(q[0], q[1]));
+    EAR = toC(96, 138); MOUTH = toC(192, 170); HEART = toC(150, 236); BELLY = toC(176, 282); FACE = toC(185, 120);
+    if (canvas.width !== W) { canvas.width = W; canvas.height = H; }
+    canvas.parentElement.style.aspectRatio = W + ' / ' + H;
+    layer = null; if (spriteReady) buildCells();
+  }
+  const wantPortrait = () => window.innerWidth <= 700 && window.innerHeight > window.innerWidth;
+  const k = () => INSET.r / INSET_V.r;
+  const fromInset = w => ({ x: INSET.x + (w.x - INSET_V.x) * k(), y: INSET.y + (w.y - INSET_V.y) * k(), ref: w });
+  const toInset = (x, y) => ({ x: INSET_V.x + (x - INSET.x) / k(), y: INSET_V.y + (y - INSET.y) / k() });
+  const centerX = () => OX + 150 * S;
   const PADS = [[0, 34, 34], [-50, -18, 17], [-18, -46, 17], [18, -46, 17], [50, -18, 17]];
   let storage = null; try { storage = window.localStorage; storage.getItem('x'); } catch { storage = null; }
   let save = storage ? G.load(storage) : G.fresh();
@@ -20,7 +33,7 @@
   if (['ro', 'en'].includes(params.get('lang'))) prefs.lang = params.get('lang');
   let mode = params.get('mode') === 'vet' ? 'vet' : 'groom';
   let diff = params.get('daily') === '1' ? 'daily' : 'normal', caseId = params.get('case') && G.caseById(params.get('case')) ? params.get('case') : G.nextCase(save);
-  let cells = [], edgeCells = [], spriteReady = false, spriteOk = false, run = null, paused = false, last = performance.now(), msgUntil = 0;
+  let layer = null, cells = [], edgeCells = [], spriteReady = false, spriteOk = false, run = null, paused = false, last = performance.now(), msgUntil = 0;
   const cursor = { x: 480, y: 300 }, pointer = { down: false, x: 0, y: 0, t: 0, id: null };
   let holdKey = false;
 
@@ -45,6 +58,7 @@
       left: 'Stânga', right: 'Dreapta', up: 'Sus', down: 'Jos',
       mood: 'Bună dispoziție', calm: 'Liniște', time: 'Timp', treats: 'Recompense', mistakes: 'Greșeli', step: 'Pas', progress: 'Progresul pasului',
       coverGroom: 'Kygo vine la salon', coverGroomText: 'Blănița lui e plină de noroi de la joacă. Fă-l din nou pufos și fericit!',
+      themes: { mud: ['Kygo vine de la joacă', 'Blănița lui e plină de noroi. Fă-l din nou pufos și fericit!'], sand: ['Kygo vine de la plajă', 'Are nisip prin toată blănița. Fă-l din nou pufos și fericit!'], leaves: ['Kygo vine din pădure', 'Are frunze și scaieți prinși în blăniță. Fă-l din nou pufos și fericit!'], snow: ['Kygo vine din zăpadă', 'Are bulgărași de zăpadă prinși în blăniță. Fă-l din nou pufos și fericit!'] },
       coverVet: 'Pacient nou', loading: 'Se încarcă Kygo…', pausedTitle: 'Pauză', pausedText: 'Kygo te așteaptă. Continuă când ești gata.',
       steps: { brush: 'Perie', water: 'Apă', shampoo: 'Șampon', rinse: 'Clătire', dry: 'Uscare', trim: 'Tuns', nails: 'Unghii', style: 'Accesoriu', thermo: 'Temperatură', stetho: 'Stetoscop', diagnose: 'Diagnostic', vaccine: 'Vaccin', paws: 'Lăbuțe', splinter: 'Spin', bandage: 'Bandaj', otoscope: 'Ureche', earclean: 'Curățare', drops: 'Picături', mouth: 'Gură', toothbrush: 'Periaj', magnifier: 'Lupă', tickRemove: 'Căpușă', food: 'Dietă', warm: 'Încălzire', pawclean: 'Curățare lăbuță', balm: 'Balsam' },
       inst: {
@@ -69,7 +83,7 @@
         drops: 'Pune 3 picături în ureche, cu Kygo liniștit.',
         mouth: 'Uită-te la dinți: atinge gura lui Kygo.',
         toothbrush: 'Periază petele galbene de pe dinți.',
-        magnifier: 'Caută cu lupa prin blăniță: ceva mic s-a agățat după plimbarea prin pădure.',
+        magnifier: 'Plimbă lupa prin blăniță (cu degetul, mouse-ul sau săgețile): ceva mic s-a agățat după plimbarea prin pădure. Ține lupa o clipă peste el.',
         tickRemove: 'Scoate căpușa cu scoțătorul: ține apăsat ca să o rotești ușor și să o tragi.',
         food: 'Ce mâncare îi dai lui Kygo azi?',
         warm: 'Încălzește lăbuța cu prosopul călduț: ține apăsat.',
@@ -126,6 +140,7 @@
       left: 'Left', right: 'Right', up: 'Up', down: 'Down',
       mood: 'Mood', calm: 'Calm', time: 'Time', treats: 'Treats', mistakes: 'Mistakes', step: 'Step', progress: 'Step progress',
       coverGroom: 'Kygo visits the salon', coverGroomText: 'His coat is muddy after playtime. Make him fluffy and happy again!',
+      themes: { mud: ['Kygo is back from playtime', 'His coat is full of mud. Make him fluffy and happy again!'], sand: ['Kygo is back from the beach', 'There is sand all through his coat. Make him fluffy and happy again!'], leaves: ['Kygo is back from the forest', 'Leaves and burrs are caught in his coat. Make him fluffy and happy again!'], snow: ['Kygo is back from the snow', 'Little snowballs are stuck in his coat. Make him fluffy and happy again!'] },
       coverVet: 'New patient', loading: 'Loading Kygo…', pausedTitle: 'Paused', pausedText: 'Kygo is waiting. Resume when you are ready.',
       steps: { brush: 'Brush', water: 'Water', shampoo: 'Shampoo', rinse: 'Rinse', dry: 'Dry', trim: 'Trim', nails: 'Nails', style: 'Accessory', thermo: 'Temperature', stetho: 'Stethoscope', diagnose: 'Diagnosis', vaccine: 'Vaccine', paws: 'Paws', splinter: 'Splinter', bandage: 'Bandage', otoscope: 'Ear', earclean: 'Cleaning', drops: 'Drops', mouth: 'Mouth', toothbrush: 'Brushing', magnifier: 'Magnifier', tickRemove: 'Tick', food: 'Diet', warm: 'Warming', pawclean: 'Paw cleaning', balm: 'Paw balm' },
       inst: {
@@ -150,7 +165,7 @@
         drops: 'Put 3 drops in the ear while Kygo is calm.',
         mouth: 'Check his teeth: tap Kygo’s mouth.',
         toothbrush: 'Brush the yellow spots off his teeth.',
-        magnifier: 'Search the coat with the magnifier: something tiny hitched a ride on the forest walk.',
+        magnifier: 'Move the magnifier through the coat (finger, mouse or arrows): something tiny hitched a ride on the forest walk. Hold the lens over it for a moment.',
         tickRemove: 'Remove the tick with the tick tool: hold to twist it gently and lift it out.',
         food: 'What should Kygo eat today?',
         warm: 'Warm the paw with the cosy towel: hold.',
@@ -244,14 +259,23 @@
   const KIND = { brush: 'rub', shampoo: 'rub', rinse: 'rub', dry: 'rub', earclean: 'rub', toothbrush: 'rub', trim: 'tap', paws: 'tap', magnifier: 'tap', bandage: 'tap', otoscope: 'tap', mouth: 'tap', stetho: 'tap', nails: 'timing', thermo: 'hold', splinter: 'hold', tickRemove: 'hold', drops: 'press', vaccine: 'press', water: 'choice', diagnose: 'choice', food: 'choice', style: 'choice', warm: 'hold', pawclean: 'rub', balm: 'rub' };
   const TOOL = { brush: '🪮', shampoo: '🧴', rinse: '🚿', dry: '💨', earclean: '☁️', toothbrush: '🪥', trim: '✂️', paws: '👆', magnifier: '🔍', bandage: '🩹', otoscope: '🔦', mouth: '👆', stetho: '🩺', thermo: '🌡️', splinter: '🪡', tickRemove: '🪝', drops: '💧', vaccine: '💉', warm: '🧣', pawclean: '🧽', balm: '🧴' };
 
+  const INSET_STEPS = { earclean: 'wax', toothbrush: 'tartar', pawclean: 'ice', balm: 'balm' };
+  /* Tema murdăriei: noroi, nisip, frunze sau (iarna) zăpadă. Provocarea zilei are aceeași temă pentru toți. */
+  let pendingTheme = 'mud';
+  function pickTheme() {
+    const month = Number(G.day().slice(5, 7)), list = ['mud', 'sand', 'leaves'].concat([12, 1, 2].includes(month) ? ['snow'] : []);
+    const r = diff === 'daily' ? G.rng(G.daySeed(G.day()) + 99)() : Math.random();
+    pendingTheme = list[Math.floor(r * list.length)];
+  }
   function newRun() {
+    if (wantPortrait() !== portrait) applyLayout(wantPortrait());
     const today = G.day(), isDaily = mode === 'groom' && diff === 'daily';
     const seed = isDaily ? G.daySeed(today) : (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, r = G.rng(seed);
     if (mode === 'groom') {
       const d = G.DIFFS[isDaily ? 'normal' : diff];
       for (const c of cells) { c.dirt = r() < 0.38 ? 1 : 0; c.foam = 0; c.rinsed = 0; c.wet = 0; c.dry = 0; }
       const body = cells.filter(c => !c.edge);
-      run = { mode, diff: isDaily ? 'normal' : diff, daily: isDaily ? today : null, steps: G.GROOM_STEPS.slice(), i: 0, mood: 80, treats: d.treats, t0: performance.now(), elapsed: 0, seed, data: {},
+      run = { mode, theme: pendingTheme, diff: isDaily ? 'normal' : diff, daily: isDaily ? today : null, steps: G.GROOM_STEPS.slice(), i: 0, mood: 80, treats: d.treats, t0: performance.now(), elapsed: 0, seed, data: {},
         knots: G.pick(body, d.knots, seed).map(c => ({ x: c.x + (r() - .5) * 8, y: c.y + (r() - .5) * 8, hp: 1 })),
         tufts: G.pick(edgeCells, d.tufts, seed + 7).map(c => { const [cx, cy] = toC(160, 220); return { x: c.x, y: c.y, ang: Math.atan2(c.y - cy, c.x - cx), cut: false, fall: 0 }; }),
         nails: [false, false, false, false], style: save.style, sparkles: [] };
@@ -263,23 +287,24 @@
         sore: [2, 3][Math.floor(r() * 2)], tick: { x: tickCell.x, y: tickCell.y, found: false, out: false }, splinterOut: false, bandaged: false, waxOpen: false, teethOpen: false, plaster: false, flinched: {}, sparkles: [] };
       run.wax = insetSpots(seed + 3, 'ear'); run.tartar = insetSpots(seed + 5, 'teeth'); run.ice = insetSpots(seed + 9, 'paw'); run.balm = insetSpots(seed + 11, 'pads'); run.pawOpen = false;
     }
-    paused = false; enterStep(); hideCover(); renderAll(); canvas.focus({ preventScroll: true });
+    paused = false; run.idleAt = performance.now(); enterStep(); hideCover(); renderAll(); canvas.focus({ preventScroll: true });
+    if (window.innerWidth <= 700) { const r = $('stage').getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) $('stage').scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); }
   }
   function insetSpots(seed, kind) {
     const r = G.rng(seed), out = [];
-    if (kind === 'ear') { for (let a = 0; a < 26; a++) { const ang = r() * Math.PI * 2, d = Math.sqrt(r()) * 70; out.push({ x: INSET.x + Math.cos(ang) * d * 0.8, y: INSET.y + Math.sin(ang) * d, dirty: 1, s: 6 + r() * 6 }); } }
-    else if (kind === 'paw' || kind === 'pads') { for (const [px, py, pr] of PADS) { const n = kind === 'paw' ? 5 : 4; for (let k = 0; k < n; k++) { const a = r() * Math.PI * 2, d = (kind === 'paw' ? pr + 6 : pr * 0.55) * Math.sqrt(r()); out.push({ x: INSET.x + px + Math.cos(a) * d, y: INSET.y + py + Math.sin(a) * d, dirty: 1, s: kind === 'paw' ? 4 + r() * 5 : 9 + r() * 4 }); } } }
-    else { for (let i = 0; i < 8; i++) for (const row of [-1, 1]) { const x = INSET.x - 84 + i * 24, y = INSET.y + row * 26; if (r() < 0.7) out.push({ x: x + (r() - .5) * 6, y: y + row * (4 + r() * 6), dirty: 1, s: 7 + r() * 4 }); } }
+    if (kind === 'ear') { for (let a = 0; a < 26; a++) { const ang = r() * Math.PI * 2, d = Math.sqrt(r()) * 70; out.push({ x: INSET_V.x + Math.cos(ang) * d * 0.8, y: INSET_V.y + Math.sin(ang) * d, dirty: 1, s: 6 + r() * 6 }); } }
+    else if (kind === 'paw' || kind === 'pads') { for (const [px, py, pr] of PADS) { const n = kind === 'paw' ? 5 : 4; for (let k = 0; k < n; k++) { const a = r() * Math.PI * 2, d = (kind === 'paw' ? pr + 6 : pr * 0.55) * Math.sqrt(r()); out.push({ x: INSET_V.x + px + Math.cos(a) * d, y: INSET_V.y + py + Math.sin(a) * d, dirty: 1, s: kind === 'paw' ? 4 + r() * 5 : 9 + r() * 4 }); } } }
+    else { for (let i = 0; i < 8; i++) for (const row of [-1, 1]) { const x = INSET_V.x - 84 + i * 24, y = INSET_V.y + row * 26; if (r() < 0.7) out.push({ x: x + (r() - .5) * 6, y: y + row * (4 + r() * 6), dirty: 1, s: 7 + r() * 4 }); } }
     return out;
   }
   function enterStep() {
-    const s = stepName(); run.data = { progress: 0, hold: 0, beats: 0, seq: 0, drops: 0, place: false, still: 0, auto: false, autoT: 0, nail: 0, nailT: 0 };
+    const s = stepName(); run.idleAt = performance.now(); run.data = { progress: 0, hold: 0, beats: 0, seq: 0, drops: 0, place: false, still: 0, auto: false, autoT: 0, nail: 0, nailT: 0 };
     if (s === 'water') run.data.temp = 30;
     if (s === 'nails') run.data.nail = run.nails.findIndex(n => !n);
     if (s === 'earclean' || s === 'drops') run.waxOpen = true;
     if (s === 'toothbrush') run.teethOpen = true;
     if (s === 'pawclean' || s === 'balm') run.pawOpen = true;
-    const tgt = nextTarget(); if (tgt) { cursor.x = tgt.x; cursor.y = tgt.y; } else { cursor.x = 480; cursor.y = 300; }
+    const tgt = nextTarget(); if (tgt) { cursor.x = tgt.x; cursor.y = tgt.y; } else { cursor.x = centerX(); cursor.y = 300; }
     let text = L().inst[s];
     if (s === 'stetho') text = L().inst.stetho;
     say(text, true); renderChoices(); renderControls(); renderSteps(); updateHud();
@@ -289,18 +314,21 @@
     const s = stepName(); sfx.good(); vibrate(25);
     if (s === 'balm') run.balmed = true;
     burst(cursor.x, cursor.y);
-    if (run.mode === 'groom') run.mood = G.clamp(run.mood + 3, 0, 100);
+    if (run.mode === 'groom') run.mood = G.clamp(run.mood + 1, 0, 100);
+    emote('💗'); if (s === 'rinse') { run.shakeOff = 1.1; for (let i = 0; i < 3; i++) burst(centerX() + (i - 1) * 90, OY + 200, '#8fd3ff'); }
     say((extra ? extra + ' ' : '') + fill(L().msg.stepDone, { s: L().steps[s] }));
     run.i++;
     if (run.i >= run.steps.length) return finish();
-    setTimeout(() => { if (run && !run.over) { const keep = msgUntil; enterStep(); if (extra) { say(extra + ' ' + L().inst[stepName()]); msgUntil = keep; } } }, 650);
+    const token = run;
+    setTimeout(() => { if (run === token && !run.over) { const keep = msgUntil; enterStep(); if (extra) { say(extra + ' ' + L().inst[stepName()]); msgUntil = keep; } } }, 650);
     run.data = { progress: 1, hold: 0, waiting: true };
     renderSteps();
   }
-  function mistake(text) { run.mistakes++; sfx.bad(); vibrate([40, 30, 40]); say(text); updateHud(); }
+  function emote(e, t = 1.3) { if (run) run.emote = { e, t, max: t }; }
+  function mistake(text) { emote('😣'); run.mistakes++; sfx.bad(); vibrate([40, 30, 40]); say(text); updateHud(); }
   function moodLoss(n, text) {
     const k = assisted() ? 0.4 : G.DIFFS[run.diff].moodLoss;
-    run.mood = G.clamp(run.mood - n * k, 0, 100); if (text) { say(text); sfx.bad(); } updateHud();
+    run.mood = G.clamp(run.mood - n * k, 0, 100); if (text) { say(text); sfx.bad(); emote(n >= 10 ? '😣' : '😟'); } updateHud();
   }
   function calmOk(step) { const need = G.CALM_NEEDED[step]; if (!need || run.calm >= need) return true; if (!run.flinched[step]) { run.flinched[step] = true; mistake(L().msg.calmFirst); } else say(L().msg.calmFirst); run.data.shake = 0.5; return false; }
 
@@ -312,10 +340,7 @@
     if (s === 'rinse') return cells.filter(c => !c.rinsed);
     if (s === 'dry') return cells.filter(c => !c.dry);
     if (s === 'trim') return run.tufts.filter(t => !t.cut).map(t => ({ x: t.x + Math.cos(t.ang) * 14, y: t.y + Math.sin(t.ang) * 14, ref: t }));
-    if (s === 'earclean') return run.wax.filter(w => w.dirty > 0);
-    if (s === 'toothbrush') return run.tartar.filter(w => w.dirty > 0);
-    if (s === 'pawclean') return run.ice.filter(w => w.dirty > 0);
-    if (s === 'balm') return run.balm.filter(w => w.dirty > 0);
+    if (INSET_STEPS[s]) return run[INSET_STEPS[s]].filter(w => w.dirty > 0).map(fromInset);
     if (s === 'paws') return PAW_POS.map((p, i) => ({ x: p[0], y: p[1], i }));
     if (s === 'otoscope') return [{ x: EAR[0], y: EAR[1] }];
     if (s === 'mouth') return [{ x: MOUTH[0], y: MOUTH[1] }];
@@ -340,7 +365,7 @@
     if (s === 'brush') {
       const speed = dt > 0 ? dist / dt : 0;
       if (speed > 2.6 && !assisted() && performance.now() - (run.data.lastGentle || 0) > 800) { run.data.lastGentle = performance.now(); moodLoss(4, L().msg.gentle); run.data.shake = 0.3; }
-      for (const k of run.knots) if (k.hp > 0 && Math.hypot(k.x - x, k.y - y) < 42 * big) { k.hp -= Math.min(dist, 40) / (assisted() ? 70 : 130); if (k.hp <= 0) { k.hp = 0; say(L().msg.knot); tone(900, .06, 'triangle'); burst(k.x, k.y, '#ffe5b0'); } }
+      for (const k of run.knots) if (k.hp > 0 && Math.hypot(k.x - x, k.y - y) < 42 * big) { k.hp -= Math.min(dist, 40) / (assisted() ? 70 : 130); if (k.hp <= 0) { k.hp = 0; say(L().msg.knot); tone(900, .06, 'triangle'); burst(k.x, k.y, '#ffe5b0'); emote('✨', 0.8); } }
       const left = run.knots.filter(k => k.hp > 0).length; run.data.progress = 1 - left / run.knots.length; if (!left) completeStep();
       return;
     }
@@ -348,8 +373,8 @@
     if (s === 'rinse') { G.applyTool(cells, x, y, 50 * big, c => { if (c.rinsed) return false; c.foam = 0; c.dirt = 0; c.rinsed = 1; c.wet = 1; return true; }); drops(x, y); return checkCover('rinsed'); }
     if (s === 'dry') { G.applyTool(cells, x, y, 48 * big, c => { if (c.dry) return false; c.wet = Math.max(0, (c.wet || 1) - Math.min(dist + 4, 30) / 90); if (c.wet <= 0) { c.dry = 1; return true; } return false; }); return checkCover('dry'); }
     if (['earclean', 'toothbrush', 'pawclean', 'balm'].includes(s)) {
-      const list = { earclean: run.wax, toothbrush: run.tartar, pawclean: run.ice, balm: run.balm }[s];
-      for (const w of list) if (w.dirty > 0 && Math.hypot(w.x - x, w.y - y) < 30 * big) w.dirty = Math.max(0, w.dirty - Math.min(dist + 4, 30) / 60);
+      const list = run[INSET_STEPS[s]], v = toInset(x, y);
+      for (const w of list) if (w.dirty > 0 && Math.hypot(w.x - v.x, w.y - v.y) < 32 * big) w.dirty = Math.max(0, w.dirty - Math.min(dist + 4, 30) / 60);
       const left = list.filter(w => w.dirty > 0).length; run.data.progress = 1 - left / list.length; if (!left) completeStep();
     }
   }
@@ -360,7 +385,8 @@
   }
   function tapAt(x, y) {
     const s = stepName(); if (!run || run.data.waiting || paused) return;
-    const near = (p, r) => Math.hypot(p.x - x, p.y - y) <= r * (assisted() ? 1.8 : 1);
+    const minHit = 24 * W / Math.max(1, canvas.getBoundingClientRect().width); // cel puțin ~24 px pe ecran
+    const near = (p, r) => Math.hypot(p.x - x, p.y - y) <= Math.max(r * (assisted() ? 1.8 : 1), minHit);
     if (s === 'trim') {
       let t = run.tufts.find(t => !t.cut && near({ x: t.x + Math.cos(t.ang) * 14, y: t.y + Math.sin(t.ang) * 14 }, 30));
       if (!t && assisted()) t = run.tufts.find(t => !t.cut);
@@ -437,7 +463,7 @@
     if (!run || run.over || paused) return;
     if (run.treats <= 0) return say(L().msg.noTreats);
     run.treats--; if (run.mode === 'groom') run.mood = G.clamp(run.mood + 15, 0, 100); else run.calm = G.clamp(run.calm + 35, 0, 100);
-    sfx.woof(); burst(MOUTH[0], MOUTH[1], '#ffcf7d'); say(L().msg.treatGiven); updateHud();
+    sfx.woof(); burst(MOUTH[0], MOUTH[1], '#ffcf7d'); emote('😋'); say(L().msg.treatGiven); updateHud();
   }
   function pet() {
     if (!run || run.over || paused) return;
@@ -492,6 +518,7 @@
     }
     if (unlocked.length) text += ' ' + fill(L().newStyle, { s: unlocked.map(k => L().styles[k]).join(', ') });
     const added = worldBadges(badges); if (added.length) text += ' ' + fill(L().msg.worldBadge, { b: added.join(' ') });
+    if (run.mode === 'groom') pickTheme();
     persist(); sfx.win(); for (let i = 0; i < 24; i++) setTimeout(() => burst(300 + Math.random() * 360, 120 + Math.random() * 300, ['#ffd36e', '#ff9fc4', '#9fe3ff'][i % 3]), i * 40);
     showCover('★'.repeat(stars) + '☆'.repeat(3 - stars), title, text, run.mode === 'groom' ? L().again : L().nextCase, true, fill(L().starsLabel, { n: stars }));
     renderRecords(); renderSetup(); renderChoices(); renderControls();
@@ -516,6 +543,8 @@
     if (run.mode === 'vet') run.calm = G.clamp(run.calm - dt * (assisted() ? 0.6 : 1.6), 0, 100);
     if (d.shake) d.shake = Math.max(0, d.shake - dt);
     if (d.heart) d.heart = Math.max(0, d.heart - dt);
+    if (run.emote && (run.emote.t -= dt) <= 0) run.emote = null;
+    if (run.shakeOff) run.shakeOff = Math.max(0, run.shakeOff - dt);
     if (d.dropAnim) d.dropAnim = Math.max(0, d.dropAnim - dt * 2);
     if (s === 'nails' && !d.waiting) d.nailT += dt;
     if (s === 'stetho' && d.place && !d.waiting) { const p = assisted() ? 1.2 : 0.85, before = d.beatT % p; d.beatT += dt; if (d.beatT % p < before) sfx.beat(); }
@@ -527,6 +556,8 @@
       d.progress = d.hold; updateProgress();
     }
     if (s === 'dry' && pointer.down && !d.waiting) { d.still += dt; const moved = Math.hypot(cursor.x - (d.sx ?? cursor.x), cursor.y - (d.sy ?? cursor.y)); if (moved > 26) { d.still = 0; d.sx = cursor.x; d.sy = cursor.y; } if (d.still > 1.3) { d.still = 0; moodLoss(4, L().msg.tooHot); d.shake = 0.3; } }
+    if (s === 'magnifier' && !d.waiting) { if (Math.hypot(run.tick.x - cursor.x, run.tick.y - cursor.y) < (assisted() ? 48 : 34)) { d.lens = (d.lens || 0) + dt; if (d.lens > 0.45) { run.tick.found = true; completeStep(L().msg.tickFound); } } else d.lens = 0; }
+    if (d.progress > (d.lastP ?? 0)) { d.lastP = d.progress; run.idleAt = performance.now(); }
     if (d.auto && !d.waiting) autoStep(dt);
     for (const t of run.tufts || []) if (t.fall > 0) t.fall = Math.max(0, t.fall - dt * 1.4);
     run.sparkles = run.sparkles.filter(p => (p.life -= dt) > 0);
@@ -570,41 +601,40 @@
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, prefs.contrast ? '#000' : '#cfe9e3'); g.addColorStop(1, prefs.contrast ? '#000' : '#9fcfc6'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (!prefs.contrast) { ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 1; for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 380); ctx.stroke(); } for (let y = 0; y < 380; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
     ctx.fillStyle = prefs.contrast ? '#222' : '#e9d3b4'; ctx.fillRect(0, 380, W, 220);
-    ctx.fillStyle = prefs.contrast ? '#000' : '#fff7'; ctx.beginPath(); ctx.ellipse(130, 150, 70, 90, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c9a46a'; ctx.lineWidth = 8; ctx.stroke();
-    ctx.font = '42px serif'; ctx.textAlign = 'center'; ctx.fillText('🧴', 840, 120); ctx.fillText('🪮', 890, 120); ctx.fillText('🎀', 860, 300);
-    const s = stepName(); if (['water', 'shampoo', 'rinse'].includes(s)) { ctx.fillStyle = prefs.contrast ? '#333' : '#f6fbff'; roundRect(250, 430, 460, 140, 60); ctx.fill(); ctx.fillStyle = '#7fc7e899'; roundRect(270, 440, 420, 40, 20); ctx.fill(); }
+    ctx.fillStyle = prefs.contrast ? '#000' : '#fff7'; ctx.beginPath(); if (portrait) ctx.ellipse(62, 110, 42, 58, 0, 0, Math.PI * 2); else ctx.ellipse(130, 150, 70, 90, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#c9a46a'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.font = (portrait ? 30 : 42) + 'px serif'; ctx.textAlign = 'center'; ctx.fillText('🧴', W - 110, portrait ? 300 : 120); ctx.fillText('🪮', W - 66, portrait ? 300 : 120); ctx.fillText('🎀', W - 90, portrait ? 360 : 300);
+    const s = stepName(); if (['water', 'shampoo', 'rinse'].includes(s)) { ctx.fillStyle = prefs.contrast ? '#333' : '#f6fbff'; roundRect(centerX() - 230, 430, 460, 140, 60); ctx.fill(); ctx.fillStyle = '#7fc7e899'; roundRect(centerX() - 210, 440, 420, 40, 20); ctx.fill(); }
   }
   function drawClinic() {
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, prefs.contrast ? '#000' : '#dcebf7'); g.addColorStop(1, prefs.contrast ? '#000' : '#b9d3e8'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = prefs.contrast ? '#000' : '#fff'; roundRect(60, 60, 120, 120, 18); ctx.fill(); ctx.fillStyle = '#2bb673'; ctx.fillRect(105, 80, 30, 80); ctx.fillRect(80, 105, 80, 30);
-    ctx.fillStyle = prefs.contrast ? '#444' : '#a8b8c4'; roundRect(230, 500, 500, 26, 10); ctx.fill(); ctx.fillStyle = prefs.contrast ? '#222' : '#7f909c'; ctx.fillRect(300, 526, 16, 74); ctx.fillRect(644, 526, 16, 74);
-    ctx.font = '38px serif'; ctx.textAlign = 'center'; ctx.fillText('🩺', 120, 260); ctx.fillText('💊', 120, 320);
+    { const [cx, cy, z] = portrait ? [24, 86, 0.6] : [60, 60, 1]; ctx.fillStyle = prefs.contrast ? '#000' : '#fff'; roundRect(cx, cy, 120 * z, 120 * z, 18 * z); ctx.fill(); ctx.fillStyle = '#2bb673'; ctx.fillRect(cx + 45 * z, cy + 20 * z, 30 * z, 80 * z); ctx.fillRect(cx + 20 * z, cy + 45 * z, 80 * z, 30 * z); }
+    ctx.fillStyle = prefs.contrast ? '#444' : '#a8b8c4'; roundRect(centerX() - 250, 500, 500, 26, 10); ctx.fill(); ctx.fillStyle = prefs.contrast ? '#222' : '#7f909c'; ctx.fillRect(centerX() - 180, 526, 16, 74); ctx.fillRect(centerX() + 164, 526, 16, 74);
+    ctx.font = (portrait ? 28 : 38) + 'px serif'; ctx.textAlign = 'center'; ctx.fillText('🩺', portrait ? 60 : 120, portrait ? 220 : 260); ctx.fillText('💊', portrait ? 60 : 120, portrait ? 268 : 320);
   }
   function drawKygo(time) {
     const d = run?.data || {}; let jx = 0, jy = 0;
     const nervous = run && (run.mode === 'vet' ? run.calm < 30 : run.mood < 30);
-    if (!reduced() && (d.shake > 0 || nervous)) { jx = Math.sin(time * 60) * (d.shake > 0 ? 5 : 2); }
+    if (!reduced() && (d.shake > 0 || nervous || run?.shakeOff > 0)) { jx = Math.sin(time * (run?.shakeOff > 0 ? 45 : 60)) * (run?.shakeOff > 0 ? 9 * run.shakeOff : d.shake > 0 ? 5 : 2); }
     if (!reduced() && run && run.over) jy = -Math.abs(Math.sin(time * 5)) * 10;
     ctx.save(); ctx.translate(jx, jy);
-    ctx.fillStyle = '#0003'; ctx.beginPath(); ctx.ellipse(480, 548, 150, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0003'; ctx.beginPath(); ctx.ellipse(centerX(), OY + 400 * S + 10, 150 * S, 18, 0, 0, Math.PI * 2); ctx.fill();
     if (spriteOk) {
       const wet = run && run.mode === 'groom' && cells.some(c => c.wet > 0.3);
       if (wet) ctx.filter = 'brightness(0.78) saturate(1.1)';
       ctx.drawImage(sprite, OX, OY, 300 * S, 400 * S); ctx.filter = 'none';
-    } else { ctx.font = '260px serif'; ctx.textAlign = 'center'; ctx.fillText('🐩', 480, 440); }
+    } else { ctx.font = '260px serif'; ctx.textAlign = 'center'; ctx.fillText('🐩', centerX(), OY + 350 * S); }
     if (run && run.mode === 'groom') drawGroomLayer(time);
     if (run && run.mode === 'vet') drawVetLayer(time);
     drawAccessory();
     ctx.restore();
   }
-  let layer = null;
   function drawGroomLayer(time) {
-    layer = layer || Object.assign(document.createElement('canvas'), { width: W, height: H });
+    if (!layer || layer.width !== W) layer = Object.assign(document.createElement('canvas'), { width: W, height: H });
     const l = layer.getContext('2d'); l.clearRect(0, 0, W, H);
     const s = stepName();
     for (const c of cells) {
       const j = c.j || [.5, .5, .5, .5, .5, .5, .5, .5, .5, .5];
-      if (c.dirt && !c.rinsed) { l.fillStyle = 'rgba(88,58,28,.42)'; l.beginPath(); l.ellipse(c.x + (j[0] - .5) * 12, c.y + (j[1] - .5) * 12, 9 + j[2] * 9, 6 + j[3] * 7, j[4] * 3, 0, Math.PI * 2); l.fill(); l.fillStyle = 'rgba(70,45,20,.35)'; l.beginPath(); l.arc(c.x + (j[5] - .5) * 16, c.y + (j[6] - .5) * 14, 2 + j[7] * 3, 0, Math.PI * 2); l.fill(); }
+      if (c.dirt && !c.rinsed) drawDirt(l, c, j, run.theme);
       if (c.wet > 0.05) { l.fillStyle = `rgba(70,120,180,${0.2 * c.wet})`; l.beginPath(); l.arc(c.x, c.y, 14, 0, Math.PI * 2); l.fill(); }
     }
     for (const c of cells) if (c.foam) {
@@ -631,8 +661,15 @@
     if (s === 'dry' && pointer.down && !reduced()) { ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const o = (time * 120 + k * 18) % 60; ctx.beginPath(); ctx.moveTo(cursor.x - 50 + o, cursor.y - 10 + k * 7); ctx.lineTo(cursor.x - 30 + o, cursor.y - 10 + k * 7); ctx.stroke(); } }
     if (s === 'water') drawThermoDial(run.data.temp);
   }
+  function drawDirt(l, c, j, theme) {
+    const x = c.x + (j[0] - .5) * 12, y = c.y + (j[1] - .5) * 12;
+    if (theme === 'sand') { l.fillStyle = 'rgba(232,206,140,.85)'; for (let q = 0; q < 6; q++) { l.beginPath(); l.arc(x + (j[q] - .5) * 22, y + (j[(q + 3) % 10] - .5) * 22, 1.6 + j[(q + 5) % 10] * 2, 0, Math.PI * 2); l.fill(); } return; }
+    if (theme === 'leaves') { l.save(); l.translate(x, y); l.rotate(j[4] * 6.28); l.fillStyle = j[2] > .5 ? 'rgba(196,110,40,.9)' : 'rgba(110,140,50,.9)'; l.beginPath(); l.ellipse(0, 0, 9, 4.5, 0, 0, Math.PI * 2); l.fill(); l.strokeStyle = 'rgba(60,40,20,.6)'; l.lineWidth = 1; l.beginPath(); l.moveTo(-9, 0); l.lineTo(9, 0); l.stroke(); l.restore(); if (j[7] > .6) { l.fillStyle = 'rgba(90,70,40,.85)'; l.beginPath(); l.arc(c.x + (j[5] - .5) * 16, c.y + (j[6] - .5) * 16, 3, 0, Math.PI * 2); l.fill(); } return; }
+    if (theme === 'snow') { l.fillStyle = 'rgba(240,248,255,.95)'; l.beginPath(); l.arc(x, y, 4 + j[2] * 4, 0, Math.PI * 2); l.fill(); l.strokeStyle = 'rgba(160,200,235,.8)'; l.lineWidth = 1; l.stroke(); return; }
+    l.fillStyle = 'rgba(88,58,28,.42)'; l.beginPath(); l.ellipse(x, y, 9 + j[2] * 9, 6 + j[3] * 7, j[4] * 3, 0, Math.PI * 2); l.fill(); l.fillStyle = 'rgba(70,45,20,.35)'; l.beginPath(); l.arc(c.x + (j[5] - .5) * 16, c.y + (j[6] - .5) * 14, 2 + j[7] * 3, 0, Math.PI * 2); l.fill();
+  }
   function drawNailBar() {
-    const z = G.nailZones(run.diff, assisted()), x0 = 230, w = 500, y = 26, h = 26;
+    const z = G.nailZones(run.diff, assisted()), w = portrait ? 520 : 500, x0 = (W - w) / 2, y = 26, h = portrait ? 32 : 26;
     ctx.fillStyle = '#ffffffcc'; roundRect(x0 - 6, y - 6, w + 12, h + 12, 12); ctx.fill();
     ctx.fillStyle = '#9aa7b0'; ctx.fillRect(x0, y, w * z.start, h);
     ctx.fillStyle = '#38c172'; ctx.fillRect(x0 + w * z.start, y, w * (z.end - z.start), h);
@@ -642,10 +679,10 @@
     ctx.font = '600 14px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#17332d'; ctx.fillText('✓', x0 + w * (z.start + z.end) / 2, y + 18); ctx.fillText('⚠', x0 + w * (z.quick + 1) / 2, y + 18);
   }
   function drawThermoDial(t) {
-    ctx.fillStyle = '#ffffffdd'; roundRect(720, 330, 200, 120, 18); ctx.fill();
+    const dx = portrait ? W - 220 : 720, dy = portrait ? 456 : 330; ctx.fillStyle = '#ffffffdd'; roundRect(dx, dy, 200, 120, 18); ctx.fill();
     const ok = G.tempOk(t, assisted()); ctx.fillStyle = ok ? '#1d8a50' : t < 37 ? '#2a6fd1' : '#c0392b';
-    ctx.font = '700 44px system-ui'; ctx.textAlign = 'center'; ctx.fillText(t + ' °C', 820, 395);
-    ctx.font = '600 15px system-ui'; ctx.fillText(ok ? '✓ 37–39 °C' : t < 37 ? '❄' : '🔥', 820, 428);
+    ctx.font = '700 44px system-ui'; ctx.textAlign = 'center'; ctx.fillText(t + ' °C', dx + 100, dy + 65);
+    ctx.font = '600 15px system-ui'; ctx.fillText(ok ? '✓ 37–39 °C' : t < 37 ? '❄' : '🔥', dx + 100, dy + 98);
   }
   function drawVetLayer(time) {
     const s = stepName(), d = run.data;
@@ -674,8 +711,9 @@
   }
   function ring(x, y, r, time) { ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 4; ctx.setLineDash([6, 6]); ctx.lineDashOffset = reduced() ? 0 : -time * 30; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
   function drawInset(kind) {
-    const { x, y, r } = INSET, d = run.data;
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+    const C = INSET, d = run.data, { x, y, r } = INSET_V;
+    ctx.save(); ctx.beginPath(); ctx.arc(C.x, C.y, C.r, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(C.x, C.y); ctx.scale(k(), k()); ctx.translate(-x, -y);
     if (kind === 'ear') {
       ctx.fillStyle = '#c47b4e'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.fillStyle = '#f2a99a'; ctx.beginPath(); ctx.ellipse(x, y, 74, 92, 0, 0, Math.PI * 2); ctx.fill();
@@ -696,8 +734,8 @@
       for (let i = 0; i < 8; i++) for (const row of [-1, 1]) { ctx.fillStyle = '#fbf7ee'; roundRect(x - 96 + i * 24, row < 0 ? y - 46 : y + 8, 20, 38, 7); ctx.fill(); }
       for (const w of run.tartar) if (w.dirty > 0) { ctx.fillStyle = `rgba(214,170,40,${0.3 + w.dirty * 0.65})`; ctx.beginPath(); ctx.arc(w.x, w.y, w.s, 0, Math.PI * 2); ctx.fill(); }
     }
-    ctx.restore(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-    const src = kind === 'ear' ? EAR : kind === 'paw' ? PAW_POS[run.sore] : MOUTH; ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(src[0], src[1]); ctx.lineTo(x - r * 0.9, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(C.x, C.y, C.r, 0, Math.PI * 2); ctx.stroke();
+    const src = kind === 'ear' ? EAR : kind === 'paw' ? PAW_POS[run.sore] : MOUTH; ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(src[0], src[1]); ctx.lineTo(C.x - C.r * 0.9, C.y + (portrait ? C.r * 0.5 : 0)); ctx.stroke(); ctx.setLineDash([]);
   }
   function drawAccessory() {
     const st = run?.mode === 'groom' ? run.style : save.style;
@@ -708,18 +746,18 @@
   function drawCursor() {
     if (!run || run.over || paused) return; const s = stepName(), kind = KIND[s];
     if (!['rub', 'tap'].includes(kind) || s === 'magnifier' || (s === 'stetho' && run.data.place)) return;
-    const big = assisted() ? 1.4 : 1, r = { brush: 42, shampoo: 46, rinse: 50, dry: 48, earclean: 30, toothbrush: 30, pawclean: 30, balm: 30 }[s];
+    const big = assisted() ? 1.4 : 1, r = { brush: 42, shampoo: 46, rinse: 50, dry: 48, earclean: 32 * k(), toothbrush: 32 * k(), pawclean: 32 * k(), balm: 32 * k() }[s];
     if (r) { ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, r * big, 0, Math.PI * 2); ctx.stroke(); }
     ctx.font = '40px serif'; ctx.textAlign = 'center'; ctx.fillText(TOOL[s] || '👆', cursor.x + 18, cursor.y + 4);
   }
   function drawHold() {
     if (!run || run.over) return; const s = stepName(); if (KIND[s] !== 'hold' && s !== 'vaccine' && s !== 'drops') return;
-    let x = 480, y = 300;
+    let x = centerX(), y = 300;
     if (s === 'thermo') [x, y] = toC(40, 210);
     if (s === 'splinter' || s === 'warm') [x, y] = PAW_POS[run.sore];
     if (s === 'tickRemove') ({ x, y } = run.tick);
     if (s === 'vaccine') [x, y] = toC(118, 228);
-    if (s === 'drops') { x = INSET.x; y = INSET.y - 90; }
+    if (s === 'drops') { x = INSET.x; y = INSET.y - INSET.r * 0.76; }
     ctx.font = '44px serif'; ctx.textAlign = 'center'; ctx.fillText(TOOL[s], x + 34, y - 18);
     if (KIND[s] === 'hold') { ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, y, 38, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#38c172'; ctx.beginPath(); ctx.arc(x, y, 38, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * run.data.hold); ctx.stroke(); }
     if (s === 'thermo' && run.data.hold > 0) { ctx.fillStyle = '#17332dcc'; roundRect(x - 50, y + 46, 100, 30, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 16px system-ui'; ctx.fillText((36 + run.data.hold * (G.caseById(run.caseId).temp - 36)).toFixed(1) + ' °C', x, y + 67); }
@@ -730,12 +768,31 @@
     ctx.fillStyle = '#d9e2e8'; ctx.fillRect(36, 48, 186, 10); ctx.fillStyle = run.calm >= need ? '#38c172' : '#f0a43a'; ctx.fillRect(36, 48, 186 * run.calm / 100, 10);
     ctx.fillStyle = '#17332d'; ctx.fillRect(36 + 186 * need / 100 - 1, 44, 3, 18); ctx.font = '600 13px system-ui'; ctx.textAlign = 'left'; ctx.fillText(L().calm + (run.calm >= need ? ' ✓' : ' …'), 36, 42);
   }
+  /* Balonul de deasupra capului: reacția lui Kygo la ce se întâmplă, plus îngrijorarea când e prea agitat. */
+  function drawEmote(time) {
+    if (!run) return; const low = run.mode === 'vet' ? run.calm < 30 : run.mood < 35;
+    const e = run.emote ? run.emote.e : run.over ? '💗' : low ? '😟' : null; if (!e) return;
+    const a = run.emote ? Math.min(1, run.emote.t / 0.3) : 1, [hx, hy] = toC(250, 30), bob = reduced() ? 0 : Math.sin(time * 4) * 3;
+    ctx.globalAlpha = a; ctx.fillStyle = '#ffffffee'; ctx.beginPath(); ctx.arc(hx, hy + bob, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(hx - 12, hy + 20 + bob); ctx.lineTo(hx - 24, hy + 38 + bob); ctx.lineTo(hx, hy + 24 + bob); ctx.fill();
+    ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.fillText(e, hx, hy + 11 + bob); ctx.globalAlpha = 1;
+  }
+  /* Indiciu: după câteva secunde fără progres, o mânuță arată ținta următoare. */
+  function drawHint(time) {
+    if (!run || run.over || paused || run.data.waiting || run.data.auto) return;
+    const s = stepName(), kind = KIND[s]; if (!['rub', 'tap'].includes(kind) || s === 'magnifier' || (s === 'stetho' && run.data.place)) return;
+    if (performance.now() - (run.idleAt || 0) < 6000) return;
+    const t = s === 'paws' ? null : targets()[0]; if (!t) return;
+    const bob = reduced() ? 0 : Math.sin(time * 5) * 8;
+    ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y, 22 + (reduced() ? 0 : (time * 30) % 16), 0, Math.PI * 2); ctx.stroke();
+    ctx.font = '38px serif'; ctx.textAlign = 'center'; ctx.fillText(kind === 'rub' ? '👉' : '👆', t.x + (kind === 'rub' ? -34 + bob : 0), t.y + (kind === 'rub' ? 12 : 46 + bob));
+  }
   function burst(x, y, color = '#ffe28a') { if (!run || reduced()) return; for (let i = 0; i < 12; i++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 140; run.sparkles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.7 + Math.random() * 0.4, color }); } }
   function drops(x, y) { if (!run || reduced() || Math.random() > 0.5) return; run.sparkles.push({ x: x + (Math.random() - .5) * 40, y: y + 10, vx: (Math.random() - .5) * 40, vy: 60, life: 0.5, color: '#8fd3ff' }); }
   function draw(time) {
     ctx.clearRect(0, 0, W, H);
     (mode === 'vet' ? drawClinic : drawSalon)();
-    drawKygo(time); drawHold(); drawMeter(); drawCursor();
+    drawKygo(time); drawHold(); drawMeter(); drawCursor(); drawEmote(time); drawHint(time);
     if (run) for (const p of run.sparkles) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
   }
 
@@ -748,8 +805,8 @@
   }
   function hideCover() { $('cover').hidden = true; }
   function introCover() {
-    if (mode === 'groom' && diff === 'daily') { const d = G.day(), r = save.daily && save.daily.date === d ? save.daily : null; showCover(fill(L().coverDaily, { d }).toUpperCase(), L().coverGroom, L().dailyHelp + (r ? ' ' + fill(L().best, { s: r.stars, t: fmtTime(r.time) }) : ''), spriteReady ? L().start : L().loading); }
-    else if (mode === 'groom') showCover(L().groomTitle.toUpperCase(), L().coverGroom, L().coverGroomText + ' ' + L().groomHelp, spriteReady ? L().start : L().loading);
+    if (mode === 'groom' && diff === 'daily') { const d = G.day(), r = save.daily && save.daily.date === d ? save.daily : null; showCover(fill(L().coverDaily, { d }).toUpperCase(), L().themes[pendingTheme][0], L().themes[pendingTheme][1] + ' ' + L().dailyHelp + (r ? ' ' + fill(L().best, { s: r.stars, t: fmtTime(r.time) }) : ''), spriteReady ? L().start : L().loading); }
+    else if (mode === 'groom') showCover(L().groomTitle.toUpperCase(), L().themes[pendingTheme][0], L().themes[pendingTheme][1] + ' ' + L().groomHelp, spriteReady ? L().start : L().loading);
     else { const c = L().cases[caseId]; showCover(L().coverVet.toUpperCase() + ' · ' + G.caseById(caseId).icon, c[0], c[1] + ' ' + L().vetHelp, spriteReady ? L().start : L().loading); }
     $('start').disabled = !spriteReady;
   }
@@ -886,7 +943,7 @@
   $('start').onclick = () => { if (paused) return togglePause(false); if (!spriteReady) return; newRun(); };
   $('photo').onclick = () => { draw(performance.now() / 1000); try { canvas.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'kygo-salon.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); } catch {} };
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-  $('diff').onchange = e => { diff = e.target.value; if (!run || run.over) { run = null; introCover(); } updateHud(); };
+  $('diff').onchange = e => { diff = e.target.value; pickTheme(); if (!run || run.over) { run = null; introCover(); } updateHud(); };
   $('case').onchange = e => { caseId = e.target.value; run = null; renderSteps(); introCover(); updateHud(); };
   $('language').onchange = e => { prefs.lang = e.target.value; persist(); renderAll(); if (!run) introCover(); };
   $('theme').onclick = () => { prefs.theme = prefs.theme === 'light' ? 'dark' : 'light'; persist(); applyPrefs(); };
@@ -904,10 +961,12 @@
   };
   window.__kygoSalonDebug = { get run() { return run; }, cells: () => cells, finishStep: () => completeStep(), state: () => save };
 
+  applyLayout(wantPortrait());
+  window.addEventListener('resize', () => { if ((!run || run.over) && wantPortrait() !== portrait) { applyLayout(wantPortrait()); if (run && run.over) run = null; } });
   sprite.onload = () => { spriteReady = true; spriteOk = true; buildCells(); introCover(); };
   sprite.onerror = () => { spriteReady = true; buildCells(); introCover(); };
   sprite.src = SPRITE_URL;
-  renderAll(); introCover();
+  pickTheme(); renderAll(); introCover();
   requestAnimationFrame(frame);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.KYGO_SALON_SPRITE) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

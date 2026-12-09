@@ -1,5 +1,10 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-09 · Salon 3: analiză și îmbunătățiri / Salon 3: review and improvements
+- RO: după o analiză de accesibilitate, de folosire pe telefon și de echilibru, salonul are scenă verticală pe telefon (ținte cu ~50% mai mari), ținte de minimum ~24 px, lupă care găsește căpușa fără atingere exactă, reacții ale lui Kygo, indiciu vizual după 6 secunde, patru teme de murdărie și stele care țin mai mult cont de greșeli.
+- EN: portrait phone stage, larger touch targets, hover magnifier, Kygo reactions, idle hint, dirt themes and rebalanced stars.
+- [Istoric detaliat / Release notes](salon/CHANGELOG.md)
+
 ## 2026-12-09 · Salon 2: iarnă, provocarea zilei, album / Salon 2: winter, daily, album
 - RO: clinica primește cazul **❄️ Lăbuțe înghețate**, salonul are **📅 Provocarea zilei**, iar sesiunile adaugă insigne (✂️ 🛁 📅 🩺 ❄️ 🏥) în albumul din Kygo World. În Poveste, ecranul de rezultat propune salonul la finalul fiecărui capitol și clinica după un nivel pierdut. Salonul are și versiune CodePen (`salon/index.pen.html`) și o listă de verificat pe telefon.
 - EN: “Frozen paws” winter case, daily salon challenge, World album badges, salon/clinic links on Story results, a CodePen build and a phone checklist.

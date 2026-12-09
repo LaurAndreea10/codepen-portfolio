@@ -1,5 +1,19 @@
 # Salonul și clinica lui Kygo / Kygo’s Salon & Vet Clinic
 
+## 2026.12.09.3 — Analiză și îmbunătățiri / Review and improvements
+
+Analiza (axe-core în temele întunecată, luminoasă și cu contrast ridicat; geometria pe un telefon de 390 px; o sesiune jucată doar din tastatură, fără mod asistat) a găsit: **nicio problemă axe**, dar pe telefon scena avea doar 350×218 px și începea sub marginea ecranului, smocurile aveau ~22 px, căpușa ~17 px, iar lupa cerea o atingere exactă. Buna dispoziție creștea cu +3 la fiecare pas și ascundea greșelile.
+
+- **Scenă verticală pe telefon:** încadrare 640×600 în loc de 960×600, cu Kygo mai mare și imaginea mărită mutată sus-dreapta. Pe 390 px scena are acum 350×328 px, iar țintele sunt cu ~50% mai mari. Antet compact; la „Începe”, scena se derulează în ecran.
+- **Ținte de cel puțin ~24 px** pe ecran pentru orice atingere (smocuri, lăbuțe, bandaj, gură, ureche).
+- **Lupa** găsește căpușa când o ții o clipă peste ea: merge cu degetul, mouse-ul sau săgețile, fără atingere la milimetru.
+- **Kygo reacționează:** balon deasupra capului (💗 la pas reușit, 😣 la greșeli, 😋 la recompensă, ✨ la nod, 😟 când e agitat) și se scutură de apă după clătire.
+- **Indiciu vizual:** după 6 secunde fără progres, o mânuță și un cerc arată ținta următoare.
+- **Patru teme de murdărie:** noroi, nisip, frunze și scaieți, iar iarna (decembrie–februarie) și bulgărași de zăpadă. Provocarea zilei are aceeași temă pentru toți.
+- **Echilibru:** buna dispoziție crește doar cu +1 pe pas, așa că greșelile contează pentru stele.
+- **Corectură:** trecerea întârziată la pasul următor nu mai poate atinge o sesiune nouă pornită între timp.
+- EN: portrait 640×600 stage on phones (+50% target size, compact header, auto-scroll), ≥24 px touch targets, hover-to-find magnifier, Kygo reactions and shake-off, idle hint, four dirt themes, rebalanced mood and a stale-timer fix.
+
 ## 2026.12.09.2 — Iarnă, provocarea zilei și legături / Winter, daily challenge and links
 
 - **❄️ Caz nou: Lăbuțe înghețate.** Găsești lăbuța care îl doare, alegi diagnosticul (gheață și sare între pernuțe), o încălzești cu prosopul, cureți cristalele în imaginea mărită a pernuțelor și întinzi balsamul. Sfatul de final: șters cu prosop călduț după plimbări de iarnă, balsam sau botoșei. Clinica are acum 7 cazuri; coroana deja câștigată rămâne.
