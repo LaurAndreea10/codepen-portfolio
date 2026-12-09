@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09 — Farul Epocilor v1.1.0 · Muzeul Epocilor, Kygo din Blender, studiu de caz
+
+- RO: [Farul Epocilor](farul-epocilor/) devine muzeu: trei exponate noi construite în Blender (Cabana din pădure, Ceainăria, Neon 2084), selector și galerie, linkuri directe pe exponat și epocă. [Studiu de caz](farul-epocilor/case-study.html) și [articol în Insights](insights/blender-din-cod-sapte-epoci.html).
+- RO: Forge3D 1.1: `models.kygo` și `kygoHead` folosesc Kygo modelat în Blender (`assets/forge3d/kygo-blender.json`, ~10 800 triunghiuri, AO copt), cu aceleași pivoturi și culorile de blană din joc. Modelul procedural rămâne rezerva; dezactivare cu `{ blender: false }` sau `Forge3D.config.blenderKygo = false`. Folosit acum în Kygo: Arhipelagul.
+- EN: [Era Lighthouse](farul-epocilor/) becomes a museum with three new Blender-built exhibits, an exhibit picker, a gallery and deep links, plus a [case study](farul-epocilor/case-study.html) and an [Insights article](insights/blender-din-cod-sapte-epoci.html).
+- EN: Forge3D 1.1: `models.kygo` and `kygoHead` swap in a Blender-made Kygo with the same pivots and in-game coat colours; the procedural model stays as the fallback.
+
 ## 2026-12-09 — Farul Epocilor v1.0.0
 
 - RO: [Farul Epocilor](farul-epocilor/) adăugat la Finalizat, Istoric și rezumatul de 30 s; numărul de proiecte trece la 101. Un diorama construit din cod în Blender 5 (bpy, headless) cu skill-urile din arjun988/blender-skills (Geometry Nodes, LOD0/LOD1, AO copt, export GLB, randare Cycles), redat în browser prin 7 epoci de grafică cu comparație glisantă, zi/noapte, CRT și VHS. Spre deosebire de Forge3D, aici modelele chiar sunt generate în Blender și livrate ca .glb.

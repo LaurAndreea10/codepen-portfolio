@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farul Epocilor · Era Lighthouse</title>
-<meta name="claude:search" content="Un viewer 3D interactiv cu un diorama low-poly (far, căsuță, debarcader, barcă) construit procedural în Blender și redat în timp real prin șapte epoci de grafică: vector, poligoane plate, PS1, PS2, PS3, PS4 și PS5. Vizitatorul alege epoca, compară două epoci cu un separator glisant, comută zi/noapte și filtre CRT sau VHS. Seamănă cu un muzeu al graficii din jocuri video sau cu un demo de shadere retro.">
+<meta name="claude:search" content="Un muzeu 3D interactiv cu patru diorame low-poly (insulă cu far, cabană horror în pădure, ceainărie cozy, oraș neon) construite procedural în Blender și redat în timp real prin șapte epoci de grafică: vector, poligoane plate, PS1, PS2, PS3, PS4 și PS5. Vizitatorul alege exponatul și epoca, compară două epoci cu un separator glisant, comută zi/noapte și filtre CRT sau VHS. Seamănă cu un muzeu al graficii din jocuri video sau cu un demo de shadere retro.">
 <meta name="description" content="Farul Epocilor: un diorama construit din cod în Blender, redat live prin 7 epoci de grafică — de la vectori și PS1 la PBR modern. Compară epoci, zi/noapte, CRT/VHS.">
 <meta name="author" content="Laura Andreea">
 <link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/farul-epocilor/">
@@ -66,7 +66,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 </style>
 <section class="band hero"><div class="wrap">
   <h1 data-ro="Farul Epocilor" data-en="Era Lighthouse">Farul Epocilor</h1>
-  <p data-ro="Un diorama construit din cod în Blender, redat live prin șapte generații de grafică. Același fișier .glb, aceeași cameră — doar epoca se schimbă." data-en="A diorama built from code in Blender, rendered live through seven generations of graphics. Same .glb file, same camera — only the era changes.">Un diorama construit din cod în Blender, redat live prin șapte generații de grafică. Același fișier .glb, aceeași cameră — doar epoca se schimbă.</p>
+  <p data-ro="Patru diorame construite din cod în Blender, redate live prin șapte generații de grafică. Același fișier .glb, aceeași cameră — doar epoca se schimbă." data-en="Four dioramas built from code in Blender, rendered live through seven generations of graphics. Same .glb file, same camera — only the era changes.">Patru diorame construite din cod în Blender, redate live prin șapte generații de grafică. Același fișier .glb, aceeași cameră — doar epoca se schimbă.</p>
   <div class="meta"><span class="tag mono">Blender 5 · bpy</span><span class="tag mono">Geometry Nodes</span><span class="tag mono">three.js · WebGL2</span><span class="tag mono">GLSL</span><span class="tag" data-ro="Status: în dezvoltare" data-en="Status: in development">Status: în dezvoltare</span></div>
 </div></section>
 
@@ -82,6 +82,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .divider{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;display:none;touch-action:none}
 .divider::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#f2b84b;box-shadow:0 0 0 4px #0006}
 .divider::before{content:"⇆";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);z-index:1;color:#2a1d07;font-weight:700}
+.loading[hidden]{display:none}
 .loading{position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#cfe7ef;text-align:center;background:var(--stage);z-index:2}
 .bar{width:min(320px,70vw);height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#f2b84b}
 .fallback img{max-width:100%;border-radius:10px}
@@ -99,6 +100,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 
 <style>
 .rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 6px;scrollbar-width:thin}
+.exh{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exb{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600;font-size:15px}
+.exb img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.exb[aria-checked=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 .era{flex:1 0 140px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:84px}
 .era .y{font:600 13px "JetBrains Mono",monospace;color:var(--mute)}
 .era .n{display:block;font:700 19px/1.15 Fraunces,serif;margin:2px 0}
@@ -111,6 +116,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .keys{font-size:13px;color:var(--mute);margin:10px 0 0}
 kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg2)}
 </style>
+  <div class="exh" id="exh" role="radiogroup" aria-label="Exponat"></div>
   <div class="rail" id="rail" role="radiogroup" aria-label="Epoca grafică"></div>
   <div class="controls">
     <button class="pill" id="tCompare" type="button" aria-pressed="false" data-ro="Compară două epoci" data-en="Compare two eras">Compară două epoci</button>
@@ -148,6 +154,23 @@ td:first-child{white-space:nowrap}
 tr.on td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:14px;overflow:hidden;padding:0;cursor:pointer}
+.card img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;height:auto}
+.card div{padding:12px 14px 14px}
+.card h3{font-size:21px;margin:0 0 4px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .chips{margin-top:8px}
+.card[aria-current=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.tri{font:12px "JetBrains Mono",monospace;color:var(--mute);margin-top:8px}
+</style>
+<section class="band sec" id="muzeu" style="padding-top:12px"><div class="wrap">
+  <h2 data-ro="Muzeul: patru exponate" data-en="The museum: four exhibits">Muzeul: patru exponate</h2>
+  <p class="lede" data-ro="Fiecare diorama e construit în Blender cu alte skill-uri de stil din blender-skills, dar cu același pipeline: LOD0 și LOD1, AO copt, export GLB. Alege un exponat și trece-l prin toate cele șapte epoci." data-en="Each diorama is built in Blender with different style skills from blender-skills, but with the same pipeline: LOD0 and LOD1, baked AO, GLB export. Pick an exhibit and run it through all seven eras.">Fiecare diorama e construit în Blender cu alte skill-uri de stil din blender-skills, dar cu același pipeline: LOD0 și LOD1, AO copt, export GLB. Alege un exponat și trece-l prin toate cele șapte epoci.</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
 <section class="band sec" id="epoci"><div class="wrap">
   <h2 data-ro="Ce schimbă fiecare epocă" data-en="What each era changes">Ce schimbă fiecare epocă</h2>
   <p class="lede" data-ro="Nicio epocă nu are propriul model. Diferențele vin doar din cum e redată geometria: rezoluția internă, nivelul de detaliu (LOD), modelul de iluminare, filtrarea texturilor și post-procesarea. Rândul evidențiat e epoca activă." data-en="No era has its own model. The differences come only from how the geometry is rendered: internal resolution, level of detail (LOD), lighting model, texture filtering and post-processing. The highlighted row is the active era.">Nicio epocă nu are propriul model. Diferențele vin doar din cum e redată geometria: rezoluția internă, nivelul de detaliu (LOD), modelul de iluminare, filtrarea texturilor și post-procesarea. Rândul evidențiat e epoca activă.</p>
@@ -194,7 +217,7 @@ pre{background:var(--stage);color:#d6e6f0;border-radius:10px;padding:14px 16px;f
       <figure><img src="__RENDER__" width="1200" height="630" loading="lazy" alt="Randare Cycles a dioramei: insulă cu far roșu cu alb, căsuță cu acoperiș albastru, pini, debarcader și barcă, pe un soclu de lemn." data-ro-alt="Randare Cycles a dioramei: insulă cu far roșu cu alb, căsuță cu acoperiș albastru, pini, debarcader și barcă, pe un soclu de lemn." data-en-alt="Cycles render of the diorama: island with a red-and-white lighthouse, blue-roofed cottage, pines, a dock and a boat, on a wooden plinth.">
         <figcaption data-ro="Referința offline: aceeași scenă randată în Cycles (path tracing), direct din scriptul de build." data-en="The offline reference: the same scene rendered in Cycles (path tracing), straight from the build script.">Referința offline: aceeași scenă randată în Cycles (path tracing), direct din scriptul de build.</figcaption></figure>
       <div class="kpis" id="kpis"></div>
-      <h3 style="font-size:19px" data-ro="Triunghiuri pe obiect: LOD0 față de LOD1" data-en="Triangles per object: LOD0 vs LOD1">Triunghiuri pe obiect: LOD0 față de LOD1</h3>
+      <h3 style="font-size:19px" id="rowsT">Triunghiuri pe obiect</h3>
       <div class="legend"><span>LOD0 (PS3 → PS5)</span><span data-ro="LOD1 (vector → PS2)" data-en="LOD1 (vector → PS2)">LOD1 (vector → PS2)</span></div>
       <div class="rows" id="rows"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 style="font-size:19px">Geometry Nodes</h3><button class="pill" type="button" id="copyGN" data-ro="Copiază" data-en="Copy">Copiază</button></div>
@@ -219,13 +242,23 @@ Group Input ─► Distribute Points on Faces (Poisson, min 0.42 m, seed 11)
 </div></footer>
 
 <script type="application/json" id="stats">__STATS__</script>
+<script type="application/json" id="mstats">__MSTATS__</script>
 __GLB_INLINE__
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
 /* textul paginii (fără WebGL): limbă, tabel, pași, statistici */
 {
 const STATS = JSON.parse(document.getElementById('stats').textContent);
-window.FARUL_STATS = STATS;
+STATS.skills = ['blender-director', 'procedural-modeling', 'prop-artist', 'geometry-nodes', 'lod-pipeline', 'texture-workflow', 'export-pipeline'];
+const ALL = Object.assign({farul: STATS}, JSON.parse(document.getElementById('mstats').textContent));
+window.FARUL_STATS = ALL;
+let CUR = 'farul';
+window.FARUL_EXHIBITS = [
+ {id:'farul', file:'farul-epocilor', img:'__IMG_farul__', night:false, ty:1.1, ro:['Farul','Insulă cu far, căsuță, debarcader și Kygo. Pipeline-ul complet.'], en:['The Lighthouse','Island with a lighthouse, cottage, dock and Kygo. The full pipeline.']},
+ {id:'cabana', file:'cabana', img:'__IMG_cabana__', night:true, ty:.9, ro:['Cabana din pădure','Horror în stil PS1: bârne vechi, felinar, fântână, morminte, copaci uscați.'], en:['The Forest Cabin','PS1-style horror: old logs, a lantern, a well, graves, dead trees.']},
+ {id:'ceainaria', file:'ceainaria', img:'__IMG_ceainaria__', night:false, ty:1.0, ro:['Ceainăria','Cozy: casă rotundă, moară de vânt, iaz cu pod, flori și felinare.'], en:['The Tea House','Cozy: a round house, a windmill, a pond with a bridge, flowers and lanterns.']},
+ {id:'neon', file:'neon', img:'__IMG_neon__', night:true, ty:1.4, ro:['Neon 2084','Retrofuturism: turnuri cu neon, hologramă și o mașină zburătoare.'], en:['Neon 2084','Retrofuturism: neon towers, a hologram and a flying car.']},
+];
 let LANG = 'ro';
 try { LANG = localStorage.getItem('farul-lang') || (navigator.language || 'ro').slice(0, 2) === 'en' && 'en' || 'ro'; } catch (e) {}
 if (LANG !== 'en') LANG = 'ro';
@@ -272,12 +305,15 @@ function renderText() {
   tb.tHead.rows[0].innerHTML = COLS[LANG].map(c => `<th scope="col">${esc(c)}</th>`).join('');
   tb.tBodies[0].innerHTML = FARUL_ERAS.map(e => `<tr data-era="${e.id}"><td data-l="${esc(COLS[LANG][0])}"><b>${e.year}</b> · ${esc(e[LANG][0])}</td>${e.t[LANG].map((c, i) => `<td data-l="${esc(COLS[LANG][i + 1])}">${esc(c)}</td>`).join('')}</tr>`).join('');
   document.getElementById('steps').innerHTML = STEPS.map(s => `<li><h3>${esc(s[LANG][0])}</h3><p>${esc(s[LANG][1])}</p><div class="chips">${s.sk.map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div></li>`).join('');
-  const L0 = STATS.lods.LOD0, L1 = STATS.lods.LOD1;
+  const S = ALL[CUR] || STATS, L0 = S.lods.LOD0, L1 = S.lods.LOD1;
+  document.getElementById('gal').innerHTML = FARUL_EXHIBITS.map(e => { const st = ALL[e.id]; return `<button type="button" class="card" data-ex="${e.id}" aria-current="${e.id === CUR}"><img src="${e.img}" alt="" loading="lazy" width="1200" height="630"><div><h3>${esc(e[LANG][0])}</h3><p>${esc(e[LANG][1])}</p><div class="chips">${(st.skills || []).slice(0, 4).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div><p class="tri">LOD0 ${fmt(st.lods.LOD0.tris)} · LOD1 ${fmt(st.lods.LOD1.tris)} tris</p></div></button>`; }).join('');
+  const exName = (FARUL_EXHIBITS.find(e => e.id === CUR) || FARUL_EXHIBITS[0])[LANG][0];
+  document.getElementById('rowsT').textContent = (LANG === 'ro' ? 'Triunghiuri pe obiect: ' : 'Triangles per object: ') + exName;
   const K = LANG === 'ro'
-    ? [[fmt(L0.tris), 'triunghiuri LOD0'], [fmt(L1.tris), 'triunghiuri LOD1'], [Math.round(STATS.ratio_lod1 * 100) + '%', 'LOD1 din LOD0'], [(STATS.glb_bytes / 1048576).toFixed(2).replace('.', ',') + ' MB', 'fișier .glb'], [STATS.materials, 'materiale'], [STATS.build_seconds.toFixed(1).replace('.', ',') + ' s', 'build + bake + randare']]
-    : [[fmt(L0.tris), 'LOD0 triangles'], [fmt(L1.tris), 'LOD1 triangles'], [Math.round(STATS.ratio_lod1 * 100) + '%', 'LOD1 of LOD0'], [(STATS.glb_bytes / 1048576).toFixed(2) + ' MB', '.glb file'], [STATS.materials, 'materials'], [STATS.build_seconds.toFixed(1) + ' s', 'build + bake + render']];
+    ? [[fmt(L0.tris), 'triunghiuri LOD0'], [fmt(L1.tris), 'triunghiuri LOD1'], [Math.round(S.ratio_lod1 * 100) + '%', 'LOD1 din LOD0'], [(S.glb_bytes / 1048576).toFixed(2).replace('.', ',') + ' MB', 'fișier .glb'], [S.materials, 'materiale'], [S.build_seconds.toFixed(1).replace('.', ',') + ' s', 'build + bake + randare']]
+    : [[fmt(L0.tris), 'LOD0 triangles'], [fmt(L1.tris), 'LOD1 triangles'], [Math.round(S.ratio_lod1 * 100) + '%', 'LOD1 of LOD0'], [(S.glb_bytes / 1048576).toFixed(2) + ' MB', '.glb file'], [S.materials, 'materials'], [S.build_seconds.toFixed(1) + ' s', 'build + bake + render']];
   document.getElementById('kpis').innerHTML = K.map(k => `<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
-  const names = Object.keys(L0.breakdown).filter(n => !n.startsWith('SM_FX_Cloud_0') || n.endsWith('1'));
+  const names = Object.keys(L0.breakdown).filter(n => (!n.startsWith('SM_FX_Cloud_0') || n.endsWith('1')) && L0.breakdown[n] > 0);
   const max = Math.max(...names.map(n => L0.breakdown[n]));
   document.getElementById('rows').innerHTML = names.sort((a, b) => L0.breakdown[b] - L0.breakdown[a]).map(n => {
     const a = L0.breakdown[n], b = L1.breakdown[n] || 0;
@@ -297,6 +333,8 @@ document.getElementById('copyGN').addEventListener('click', async e => {
   catch (err) { b.textContent = LANG === 'ro' ? 'Nu s-a putut copia' : 'Copy failed'; }
   setTimeout(() => b.textContent = b.getAttribute('data-' + LANG), 1600);
 });
+document.getElementById('gal').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) window.dispatchEvent(new CustomEvent('farul-pick', {detail: c.dataset.ex})); });
+window.addEventListener('farul-exhibit', e => { CUR = e.detail; renderText(); });
 renderText();
 }
 </script>
@@ -328,7 +366,7 @@ const R = {
  ps5:  {lod:0, h:'native', dpr:2, msaa:4, tone:THREE.AgXToneMapping, exp:1.25, bloom:[.36,.55,.85], g:{sat:1.1, con:1.04, grain:.018}, shadows:true},
 };
 const ERAS = window.FARUL_ERAS.map(e => Object.assign(e, R[e.id]));
-const state = {a: 2, b: 5, split: false, pos: .5, night: false, crt: false, vhs: false, rotate: !reduce, ready: false};
+const state = {ex: 'farul', a: 2, b: 5, split: false, pos: .5, night: false, crt: false, vhs: false, rotate: !reduce, ready: false};
 
 /* ---------- renderer ---------- */
 let renderer;
@@ -456,7 +494,7 @@ void main(){
 };
 
 /* ---------- materiale pe epocă ---------- */
-const recs = [];
+let recs = [];
 const matCache = new Map();
 function getMat(id, rec) {
   const key = id + '|' + rec.src.uuid + '|' + rec.ao;
@@ -486,43 +524,71 @@ function applyTime(m) {
   if (m.isMeshPhysicalMaterial) { m.envMap = state.night ? envNight : envDay; m.envMapIntensity = state.night ? .6 : .9; }
 }
 
-/* ---------- încărcare GLB ---------- */
-let pivots = [], anims = [], clouds = new THREE.Group();
+/* ---------- încărcare exponate (GLB) ---------- */
+const EXH = window.FARUL_EXHIBITS;
+let pivots = [], spinX = [], spinY = [], lightNode = null, anims = [], clouds = new THREE.Group(), cur = null, loadingId = null;
 scene.add(clouds);
+const cache = {};
 const lodOf = o => { for (let p = o; p; p = p.parent) { if (p.name === 'LOD0') return 0; if (p.name === 'LOD1') return 1; } return -1; };
 const topNode = (o, pre) => { for (let p = o; p; p = p.parent) if (p.name.startsWith(pre)) return p; return null; };
-function onGLTF(g) {
-  const root = g.scene;
-  scene.add(root);
+function prepare(id, g) {
+  const root = g.scene, X = {id, root, recs: [], pivots: [], spinX: [], spinY: [], light: null, anims: [], clouds: new THREE.Group()};
   root.updateMatrixWorld(true);
   const cloudNodes = new Set();
   root.traverse(o => {
-    if (o.name.startsWith('PIV_Lamp')) pivots.push(o);
+    if (o.name.startsWith('PIV_Lamp')) X.pivots.push(o);
+    if (o.name.startsWith('PIV_SpinX')) X.spinX.push(o);
+    if (o.name.startsWith('PIV_SpinY')) X.spinY.push(o);
+    if ((o.name.startsWith('PIV_Light') || o.name.startsWith('PIV_Lamp')) && !X.light) X.light = o;
     if (!o.isMesh) return;
     const lod = lodOf(o), src = o.material, beam = src.name === 'MAT_FX_Beam', cloud = src.name === 'MAT_Cloud';
-    const rec = {mesh: o, lod, src, beam, cloud, ao: !!o.geometry.attributes.color};
+    const rec = {mesh: o, lod, src, beam, cloud, ao: !!o.geometry.attributes.color && !/Pond|Sea|Water/.test(src.name)};
     if (beam) o.material = beamMat;
     if (cloud) cloudNodes.add(topNode(o, 'SM_FX_Cloud'));
-    if (lod === 1 && !beam) {
-      rec.lines = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), lineMat);
-      rec.lines.visible = false; o.add(rec.lines);
-    }
-    recs.push(rec);
+    if (lod === 1 && !beam) { rec.lines = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), lineMat); rec.lines.visible = false; o.add(rec.lines); }
+    X.recs.push(rec);
   });
-  for (const n of cloudNodes) if (n) clouds.attach(n);
-  for (const pre of ['SM_Vehicle_Boat', 'SM_Char_Kygo']) for (const l of ['_LOD0', '_LOD1']) { const n = root.getObjectByName(pre + l); if (n) anims.push({n, y: n.position.y, kind: pre}); }
+  for (const n of cloudNodes) if (n) X.clouds.attach(n);
+  for (const pre of ['SM_Vehicle_Boat', 'SM_Char_Kygo']) for (const l of ['_LOD0', '_LOD1']) { const n = root.getObjectByName(pre + l); if (n) X.anims.push({n, y: n.position.y, kind: pre}); }
+  return X;
+}
+function show(X) {
+  if (cur) { scene.remove(cur.root); scene.remove(cur.clouds); }
+  cur = X; scene.add(X.root); scene.add(X.clouds);
+  recs = X.recs; pivots = X.pivots; spinX = X.spinX; spinY = X.spinY; lightNode = X.light; anims = X.anims; clouds = X.clouds;
+  const E = EXH.find(e => e.id === X.id);
+  controls.target.set(0, E.ty || 1.1, 0);
   state.ready = true;
-  $('#loading').remove();
-  resize(); setEra(state.a, true);
+  $('#loading').hidden = true;
+  resize(); syncUI(); window.dispatchEvent(new CustomEvent('farul-exhibit', {detail: X.id}));
 }
 const loader = new GLTFLoader();
+function loadingUI(on) {
+  const l = $('#loading'); l.hidden = !on;
+  if (on) { $('#barI').style.width = '0'; $('#loadTxt').textContent = '…'; }
+}
 const onProg = e => { const kb = Math.round(e.loaded / 1024); $('#loadTxt').textContent = e.total ? `${kb} / ${Math.round(e.total / 1024)} KB` : `${kb} KB`; if (e.total) $('#barI').style.width = (e.loaded / e.total * 100) + '%'; };
-const onErr = err => { console.error(err); $('#loading').innerHTML = `<p>${lang() === 'ro' ? 'Diorama nu s-a putut încărca.' : 'The diorama could not be loaded.'}</p>`; };
-if (window.FARUL_GLB_B64) {
-  const bin = atob(window.FARUL_GLB_B64), buf = new Uint8Array(bin.length);
+const onErr = err => { console.error(err); loadingId = null; $('#loading').hidden = false; $('#loadTxt').textContent = lang() === 'ro' ? 'Exponatul nu s-a putut încărca.' : 'The exhibit could not be loaded.'; };
+function parseB64(b64, cb) {
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-  loader.parse(buf.buffer, '', onGLTF, onErr);
-} else loader.load('assets/farul-epocilor.glb', onGLTF, onProg, onErr);
+  loader.parse(buf.buffer, '', cb, onErr);
+}
+function loadExhibit(id) {
+  const E = EXH.find(e => e.id === id) || EXH[0];
+  state.ex = E.id;
+  if (cache[E.id]) { show(cache[E.id]); return; }
+  if (loadingId === E.id) return;
+  loadingId = E.id; loadingUI(true);
+  const done = g => { if (loadingId !== E.id) return; loadingId = null; cache[E.id] = prepare(E.id, g); if (state.ex === E.id) show(cache[E.id]); };
+  const B = window.MUZEU_B64 || {};
+  if (B[E.file]) return parseB64(B[E.file], done);
+  if (window.MUZEU_MODE === 'artifact') {
+    const sc = document.createElement('script'); sc.src = `assets/${E.file}.glb.js`;
+    sc.onload = () => parseB64((window.MUZEU_B64 || {})[E.file], done); sc.onerror = onErr; document.head.appendChild(sc); return;
+  }
+  loader.load((window.MUZEU_BASE || 'assets/') + E.file + '.glb', done, onProg, onErr);
+}
 
 /* ---------- compositoare pe epocă ---------- */
 function sizeOf(E) {
@@ -628,7 +694,9 @@ new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }).observe(sta
 function animate(dt) {
   t += dt;
   for (const p of pivots) p.rotation.y = t * .85;
-  if (pivots[0]) { pivots[0].getWorldPosition(lamp.position); PS1U.uLampPos.value.copy(lamp.position); }
+  for (const p of spinX) p.rotation.x = t * 1.1;
+  for (const p of spinY) p.rotation.y = -t * .35;
+  if (lightNode) { lightNode.getWorldPosition(lamp.position); PS1U.uLampPos.value.copy(lamp.position); }
   waterN.offset.set(t * .012, t * .007);
   clouds.rotation.y = t * .015;
   for (const a of anims) a.n.position.y = a.kind === 'SM_Vehicle_Boat' ? a.y + Math.sin(t * 1.4) * .025 : a.y + Math.pow(Math.max(0, Math.sin(t * 2.2)), 12) * .09;
@@ -670,7 +738,29 @@ const ro = new ResizeObserver(resize); ro.observe(stage);
 /* ---------- interfață ---------- */
 const rail = $('#rail'), selB = $('#selB');
 function eraLabel(E) { return `${E.year} · ${E[lang()][0]}`; }
+const exh = $('#exh');
+function exName(id) { return (EXH.find(e => e.id === (id || state.ex)) || EXH[0])[lang()][0]; }
+function buildExh() {
+  exh.innerHTML = EXH.map(E => `<button type="button" class="exb" role="radio" data-ex="${E.id}" aria-checked="${E.id === state.ex}" tabindex="${E.id === state.ex ? 0 : -1}"><img src="${E.img}" alt=""><span></span></button>`).join('');
+  [...exh.children].forEach((b, i) => b.querySelector('span').textContent = EXH[i][lang()][0]);
+}
+function selectExhibit(id, quiet) {
+  const E = EXH.find(e => e.id === id) || EXH[0];
+  state.night = !!E.night;
+  for (const m of matCache.values()) if (m !== black) applyTime(m);
+  loadExhibit(E.id); syncUI();
+  try { history.replaceState(null, '', hashFor()); } catch (e) {}
+  if (!quiet) live.textContent = (lang() === 'ro' ? 'Exponat: ' : 'Exhibit: ') + E[lang()][0];
+}
+exh.addEventListener('click', e => { const b = e.target.closest('.exb'); if (b) { selectExhibit(b.dataset.ex); b.focus(); } });
+exh.addEventListener('keydown', e => {
+  const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!d) return;
+  e.preventDefault(); const i = (EXH.findIndex(x => x.id === state.ex) + d + EXH.length) % EXH.length; selectExhibit(EXH[i].id); exh.children[i].focus();
+});
+addEventListener('farul-pick', e => { selectExhibit(e.detail); stage.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'}); });
+function hashFor() { const e = ERAS[state.a].id; return '#' + (state.ex === 'farul' ? e : state.ex + '-' + e); }
 function buildRail() {
+  buildExh();
   rail.innerHTML = ERAS.map((E, i) => `<button type="button" class="era" role="radio" data-i="${i}" aria-checked="${i === state.a}" tabindex="${i === state.a ? 0 : -1}"><span class="y">${E.year} · ${i + 1}</span><span class="n"></span><span class="d"></span></button>`).join('');
   [...rail.children].forEach((b, i) => { b.querySelector('.n').textContent = ERAS[i][lang()][0]; b.querySelector('.d').textContent = ERAS[i][lang()][1]; });
   selB.innerHTML = ERAS.map((E, i) => `<option value="${i}"></option>`).join('');
@@ -681,17 +771,18 @@ function buildRail() {
 function syncUI() {
   [...rail.children].forEach((b, i) => { b.setAttribute('aria-checked', i === state.a); b.tabIndex = i === state.a ? 0 : -1; b.classList.toggle('isb', state.split && i === state.b); });
   const A = ERAS[state.a], B = ERAS[state.b];
-  $('#plateA small').textContent = A.year; $('#plateA strong').textContent = A[lang()][0];
+  $('#plateA small').textContent = A.year + ' · ' + exName(); $('#plateA strong').textContent = A[lang()][0];
+  if (exh.children.length) [...exh.children].forEach(b => { const on = b.dataset.ex === state.ex; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
   $('#plateB').hidden = !state.split; $('#plateB small').textContent = B.year; $('#plateB strong').textContent = B[lang()][0];
   selB.hidden = !state.split; $('#divider').style.display = state.split ? 'block' : 'none';
   for (const [id, v] of [['tCompare', state.split], ['tNight', state.night], ['tCRT', state.crt], ['tVHS', state.vhs], ['tRotate', state.rotate]]) $('#' + id).setAttribute('aria-pressed', v);
   for (const tr of document.querySelectorAll('#eraTable tbody tr')) tr.classList.toggle('on', tr.dataset.era === A.id || (state.split && tr.dataset.era === B.id));
-  canvas.setAttribute('aria-label', (lang() === 'ro' ? 'Diorama 3D cu far, redată în stilul: ' : '3D lighthouse diorama rendered in the style of: ') + eraLabel(A) + ' — ' + A[lang()][1] + (state.split ? ' | ' + eraLabel(B) : ''));
+  canvas.setAttribute('aria-label', (lang() === 'ro' ? 'Diorama 3D „' + exName() + '”, redată în stilul: ' : '3D diorama “' + exName() + '” rendered in the style of: ') + eraLabel(A) + ' — ' + A[lang()][1] + (state.split ? ' | ' + eraLabel(B) : ''));
   updateHud();
 }
 function updateHud() {
   const A = ERAS[state.a];
-  const tri = STATS.lods['LOD' + A.lod].tris.toLocaleString(lang() === 'ro' ? 'ro-RO' : 'en-GB');
+  const tri = (STATS[state.ex] || STATS.farul).lods['LOD' + A.lod].tris.toLocaleString(lang() === 'ro' ? 'ro-RO' : 'en-GB');
   hud.textContent = `${A.w || '–'}×${A.h2 || '–'} · ${tri} tris · ${fps} fps` + (state.split ? `\n${ERAS[state.b].w || '–'}×${ERAS[state.b].h2 || '–'}` : '');
   hud.style.whiteSpace = 'pre';
 }
@@ -699,7 +790,7 @@ function setEra(i, quiet) {
   state.a = (i + ERAS.length) % ERAS.length;
   if (state.split && state.b === state.a) { state.b = (state.a + 3) % ERAS.length; selB.value = state.b; }
   syncUI();
-  try { history.replaceState(null, '', '#' + ERAS[state.a].id); } catch (e) {}
+  try { history.replaceState(null, '', hashFor()); } catch (e) {}
   if (!quiet) live.textContent = (lang() === 'ro' ? 'Epoca: ' : 'Era: ') + eraLabel(ERAS[state.a]);
 }
 rail.addEventListener('click', e => { const b = e.target.closest('.era'); if (b) { setEra(+b.dataset.i); b.focus(); } });
@@ -733,10 +824,16 @@ div.addEventListener('pointermove', e => { if (!div.hasPointerCapture(e.pointerI
 div.addEventListener('pointerup', e => { div.releasePointerCapture(e.pointerId); controls.enabled = true; });
 div.addEventListener('keydown', e => { const d = {ArrowLeft: -.05, ArrowRight: .05}[e.key]; if (d) { e.preventDefault(); state.pos = Math.min(.95, Math.max(.05, state.pos + d)); placeDivider(); } });
 /* hash: #ps1, #ps5 … */
-function fromHash() { const i = ERAS.findIndex(E => '#' + E.id === location.hash); if (i >= 0) setEra(i, true); }
-addEventListener('hashchange', fromHash);
+function fromHash() {
+  const h = location.hash.slice(1); if (!h) return null;
+  let [a, b] = h.split('-'), ex = 'farul', era = a;
+  if (EXH.some(x => x.id === a)) { ex = a; era = b; }
+  const i = ERAS.findIndex(E => E.id === era); if (i >= 0) { state.a = i; syncUI(); }
+  return ex;
+}
+addEventListener('hashchange', () => { const ex = fromHash(); if (ex && ex !== state.ex) selectExhibit(ex, true); });
 addEventListener('farul-lang', () => { buildRail(); });
-fromHash(); buildRail(); placeDivider();
+buildRail(); const ex0 = fromHash() || 'farul'; placeDivider(); selectExhibit(ex0, true);
 
 function fallback() {
   const l = document.getElementById('loading');

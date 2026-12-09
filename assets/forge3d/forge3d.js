@@ -1,5 +1,5 @@
 /*!
- * Forge3D 1.0 — kit 3D comun pentru jocurile lui Laura Andreea
+ * Forge3D 1.1 — kit 3D comun pentru jocurile lui Laura Andreea
  * Principiile din pachetul „blender-skills” (modelare, lookdev, iluminare, optimizare,
  * stil unitar), adaptate pentru browser: totul e generat procedural în Three.js,
  * fără fișiere externe, fără backend. Merge cu Three r128 … r170.
@@ -14,6 +14,12 @@
 (function (root) {
   'use strict';
   if (root.Forge3D) return;
+  // Folderul scriptului: de aici se încarcă kygo-blender.json (Kygo modelat în Blender).
+  var BASE = (function () {
+    try { var cs = document.currentScript && document.currentScript.src; if (cs) return cs.replace(/[^\/]*$/, ''); } catch (e) {}
+    return 'https://laurandreea10.github.io/codepen-portfolio/assets/forge3d/';
+  })();
+  var CONFIG = { blenderKygo: true };
 
   /* ------------------------------------------------------------------ *
    * Stil unitar: aceeași paletă și același limbaj de lumină în toate jocurile
@@ -286,7 +292,8 @@
       var EL = []; fluff(THREE, EL, sd * 0.04, -0.17, 0, 0.1, 0.2, 0.09, 26, 0.06, s + 10 + i, deep, 0.06);
       var em = new THREE.Mesh(merge(THREE, EL), furMat); em.castShadow = true; e.add(em); e.rotation.z = sd * 0.12; return e;
     });
-    head.userData = { ears: ears, eyes: eyes, forgeModel: 'kygo-head' };
+    head.userData = { ears: ears, eyes: eyes, forgeModel: 'kygo-head', fur: { head: headMesh, earL: ears[0].children[0], earR: ears[1].children[0] }, coats: [coat, deep, muzzle] };
+    if (!o._inBody) blenderize(THREE, head.userData.fur, head.userData.coats, o);
     return head;
   }
   function poodle(THREE, o) {
@@ -303,7 +310,7 @@
     fluff(THREE, L, 0, 0.8, 0.3, 0.26, 0.28, 0.2, 34, 0.085, s + 1, muzzle, 0.05);
     var body = new THREE.Mesh(merge(THREE, L), furMat); body.castShadow = true; b.add(body);
     // cap
-    var head = poodleHead(THREE, o, furMat); head.position.set(0, 1.15, 0.42); b.add(head);
+    var head = poodleHead(THREE, Object.assign({}, o, { _inBody: true }), furMat); head.position.set(0, 1.15, 0.42); b.add(head);
     var ears = head.userData.ears, eyes = head.userData.eyes;
     head.scale.setScalar(o.headScale || 1.14); // cap mare, de ursuleț — proporțiile lui Kygo
     if (o.bow !== false) { // papion alb cu buline maro, ca în modelul din Kygo World
@@ -327,7 +334,52 @@
     var TL = []; fluff(THREE, TL, 0, 0.1, -0.03, 0.05, 0.1, 0.05, 6, 0.05, s + 40, coat); fluff(THREE, TL, 0, 0.27, -0.07, 0.13, 0.13, 0.13, 24, 0.06, s + 41, coat);
     var tm = new THREE.Mesh(merge(THREE, TL), furMat); tm.castShadow = true; tail.add(tm);
     g.userData = { b: b, head: head, legs: legs, tail: tail, ears: ears, eyes: eyes, forgeModel: 'kygo' };
+    var fur = head.userData.fur; fur.body = body; fur.tail = tm;
+    legs.forEach(function (l, i) { fur['leg' + i] = l.children[0]; });
+    blenderize(THREE, fur, [coat, deep, muzzle], o);
     return g;
+  }
+
+  /* ---------- Kygo modelat în Blender (blana pe părți, aceleași pivoturi) ---------- */
+  // assets/forge3d/kygo-blender.json vine din farul-epocilor/blender/build_kygo.py: metaball + bucle
+  // sculptate, decimat la buget, AO copt în Blender. Modelul procedural rămâne până se încarcă
+  // fișierul și rămâne de tot dacă fișierul lipsește. Dezactivare: { blender: false } sau
+  // Forge3D.config.blenderKygo = false.
+  var kygoData = null;
+  function loadKygo() {
+    if (kygoData) return kygoData;
+    kygoData = (typeof fetch === 'function' ? fetch(BASE + 'kygo-blender.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }) : Promise.reject(new Error('no fetch')))
+      .catch(function () { return null; });
+    return kygoData;
+  }
+  function b64(str, Type) {
+    var bin = atob(str), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Type(u8.buffer);
+  }
+  function blenderGeo(THREE, part, cols) {
+    var pos = b64(part.p, Float32Array), k = b64(part.k, Uint8Array), sh = b64(part.s, Uint8Array), idx = b64(part.i, Uint16Array);
+    var n = part.count, col = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) { var c = cols[k[i]] || cols[0], f = sh[i] / 255; col[i * 3] = c.r * f; col[i * 3 + 1] = c.g * f; col[i * 3 + 2] = c.b * f; }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+  function blenderize(THREE, fur, coats, o) {
+    if ((o && o.blender === false) || !CONFIG.blenderKygo) return;
+    loadKygo().then(function (data) {
+      if (!data || !data.parts) return;
+      var cols = coats.map(function (h) { return new THREE.Color(h); });
+      Object.keys(fur).forEach(function (name) {
+        var mesh = fur[name], part = data.parts[name];
+        if (!mesh || !mesh.isMesh || !part) return;
+        var old = mesh.geometry; mesh.geometry = blenderGeo(THREE, part, cols); old.dispose();
+        mesh.userData.forgeSource = 'blender';
+      });
+    });
   }
 
   /* ---------- modele gata de pus în scenă ---------- */
@@ -589,7 +641,7 @@
   }
 
   root.Forge3D = {
-    version: '1.0.0',
+    version: '1.1.0', config: CONFIG, loadKygo: loadKygo,
     PALETTE: PALETTE, MOODS: MOODS,
     rng: rng, facet: facet, tint: tint, merge: merge, matrix: M4,
     geo: GEO, models: MODELS, scatter: scatter, lod: lod,

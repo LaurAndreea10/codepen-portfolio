@@ -20,6 +20,14 @@ const geo  = Forge3D.geo.rock(THREE, { seed: 7 });           // doar geometria, 
 const kygo = Forge3D.models.kygo(THREE, { coat: '#c8623a' }); // userData: b, head, legs, tail, ears
 ```
 
+## Kygo modelat în Blender (1.1)
+
+Din versiunea 1.1, `Forge3D.models.kygo` și `kygoHead` își schimbă singure blana cu cea din `kygo-blender.json`: Kygo modelat în Blender 5 cu scriptul [`farul-epocilor/blender/build_kygo.py`](../../farul-epocilor/blender/build_kygo.py) (metaball, bucle teddy sculptate pe normală, decimat la ~10 800 triunghiuri, AO copt în Blender). Fișierul are părțile în aceleași pivoturi ca modelul procedural (corp, cap, urechi, picioare, coadă), deci animațiile din jocuri merg neschimbate. Culorile de blană alese în joc se aplică în continuare, pentru că fișierul ține tipul de blană și umbrirea, nu culoarea finală.
+
+- Modelul procedural apare imediat și rămâne dacă fișierul nu se încarcă (offline, `file://`).
+- Dezactivare: `Forge3D.models.kygo(THREE, { blender: false })` sau, global, `Forge3D.config.blenderKygo = false`.
+- Pentru CodePen (fără fișiere locale), fișierul se încarcă de pe GitHub Pages.
+
 ## Unde e folosit
 
 | Joc | Ce s-a schimbat | Mood |
