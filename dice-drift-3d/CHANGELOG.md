@@ -2,8 +2,8 @@
 
 ## 2026-12-09 — v1.1.0 · Forge3D
 
-- RO: Cristalele devin grupuri de prisme hexagonale sculptate, iar zarurile au muchii rotunjite și puncte gravate (instanțiate, un draw call). Mediu de lumină procedural în stil neon, contur rece, vinietă discretă și rezoluție adaptivă după FPS. Același lucru în `index.pen.html`. Copia de dinainte rămâne jucabilă în `arhiva-3d-dice-drift-3d/`, iar tag-ul git `pre-3d-2026-12-09` marchează punctul exact de revenire.
-- EN: Crystals become sculpted hexagonal prism clusters; dice get rounded edges and instanced pips. Procedural neon light environment, cool rim light, subtle vignette and FPS-adaptive resolution. Same in `index.pen.html`. The previous version stays playable in `arhiva-3d-dice-drift-3d/`; the git tag `pre-3d-2026-12-09` marks the exact restore point.
+- RO: Cristalele devin grupuri de prisme hexagonale sculptate, iar zarurile au muchii rotunjite și puncte gravate (instanțiate, un draw call). Mediu de lumină procedural în stil neon, contur rece, vinietă discretă și rezoluție adaptivă după FPS. Același lucru în `index.pen.html`. Copia de dinainte rămâne jucabilă în `arhiva-3d-dice-drift-3d/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
+- EN: Crystals become sculpted hexagonal prism clusters; dice get rounded edges and instanced pips. Procedural neon light environment, cool rim light, subtle vignette and FPS-adaptive resolution. Same in `index.pen.html`. The previous version stays playable in `arhiva-3d-dice-drift-3d/`; the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.
 
 ## 2026-11-03 — v1.0.0 · Finalizat / Completed
 

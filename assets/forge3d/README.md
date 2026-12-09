@@ -36,9 +36,9 @@ const kygo = Forge3D.models.kygo(THREE, { coat: '#c8623a' }); // userData: b, he
 Fiecare joc are o copie neatinsă, jucabilă, în `arhiva-3d-<joc>/` (de exemplu `arhiva-3d-carpati-enduro/`). Copiile sunt blocate în `robots.txt`, ca să nu apară ca duplicate în Google.
 
 - **Un singur joc:** copiază conținutul din `arhiva-3d-<joc>/` peste folderul jocului.
-- **Exact cum era tot repo-ul:** tag-ul git `pre-3d-2026-12-09`, de exemplu `git checkout pre-3d-2026-12-09 -- carpati-enduro/`.
+- **Exact cum era tot repo-ul:** ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`), de exemplu `git checkout 4060e3f -- carpati-enduro/`.
 - **Doar fără kit, fără să ștergi nimic:** scoate linia `<script src="../assets/forge3d/forge3d.js">` din pagina jocului; codul are peste tot varianta veche ca rezervă.
 
 ---
 
-**EN.** Shared 3D kit for the portfolio's Three.js games, inspired by the blender-skills pack but generated procedurally in the browser. It provides sculpted low-poly models (pines, trees, bushes, rocks, clouds, crystals, dice, a football and Kygo the poodle), a procedural PBR light environment with a rim light, FPS-adaptive resolution, instancing/LOD helpers and five shared moods. `enhance()` attaches to an existing renderer without touching game logic. Untouched playable backups live in `arhiva-3d-<game>/`, and the git tag `pre-3d-2026-12-09` marks the exact restore point.
+**EN.** Shared 3D kit for the portfolio's Three.js games, inspired by the blender-skills pack but generated procedurally in the browser. It provides sculpted low-poly models (pines, trees, bushes, rocks, clouds, crystals, dice, a football and Kygo the poodle), a procedural PBR light environment with a rim light, FPS-adaptive resolution, instancing/LOD helpers and five shared moods. `enhance()` attaches to an existing renderer without touching game logic. Untouched playable backups live in `arhiva-3d-<game>/`, and the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.

@@ -2,8 +2,8 @@
 
 ## 2.1.2 — 2026-12-09 · Forge3D
 
-- Brazii (inclusiv cei cu zăpadă), bolovanii și pietrele de pe traseu sunt sculptate procedural, cu gradient de culoare; fiecare tip rămâne un singur InstancedMesh. Mediu de lumină PBR, contur rece, umbre mai fine pe desktop și rezoluție adaptivă după FPS. Kitul e precache-uit de service worker (cache v2.1.2). Copia de dinainte rămâne jucabilă în `arhiva-3d-carpati-enduro/`, iar tag-ul git `pre-3d-2026-12-09` marchează punctul exact de revenire.
-- Pines (snowy ones too), boulders and track stones are sculpted procedurally with colour gradients; each type is still one InstancedMesh. PBR light environment, cool rim light, finer desktop shadows and FPS-adaptive resolution. The kit is precached by the service worker (cache v2.1.2). The previous version stays playable in `arhiva-3d-carpati-enduro/`; the git tag `pre-3d-2026-12-09` marks the exact restore point.
+- Brazii (inclusiv cei cu zăpadă), bolovanii și pietrele de pe traseu sunt sculptate procedural, cu gradient de culoare; fiecare tip rămâne un singur InstancedMesh. Mediu de lumină PBR, contur rece, umbre mai fine pe desktop și rezoluție adaptivă după FPS. Kitul e precache-uit de service worker (cache v2.1.2). Copia de dinainte rămâne jucabilă în `arhiva-3d-carpati-enduro/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
+- Pines (snowy ones too), boulders and track stones are sculpted procedurally with colour gradients; each type is still one InstancedMesh. PBR light environment, cool rim light, finer desktop shadows and FPS-adaptive resolution. The kit is precached by the service worker (cache v2.1.2). The previous version stays playable in `arhiva-3d-carpati-enduro/`; the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.
 
 ## 2.1.0 — 2026-10-29 · Advanced trails and online server
 

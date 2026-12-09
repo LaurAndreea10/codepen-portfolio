@@ -2,8 +2,8 @@
 
 ## 2026-12-09 · Forge3D
 
-- RO: Stâncile sunt sculptate procedural, norii sunt 14 obiecte în loc de 70 (aceeași formă, mai puține draw call-uri). Mediu de lumină PBR, contur și rezoluție adaptivă și în Kygo: Pe Urme (lună, ceață). Modelul lui Kygo din aceste jocuri rămâne cel original. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-world/`, iar tag-ul git `pre-3d-2026-12-09` marchează punctul exact de revenire.
-- EN: Stones are sculpted procedurally; clouds are 14 objects instead of 70 (same shape, fewer draw calls). PBR light environment, rim light and adaptive resolution, also in Kygo: Pe Urme (moonlight, fog). Kygo's own model in these games is unchanged. The previous version stays playable in `arhiva-3d-kygo-world/`; the git tag `pre-3d-2026-12-09` marks the exact restore point.
+- RO: Stâncile sunt sculptate procedural, norii sunt 14 obiecte în loc de 70 (aceeași formă, mai puține draw call-uri). Mediu de lumină PBR, contur și rezoluție adaptivă și în Kygo: Pe Urme (lună, ceață). Modelul lui Kygo din aceste jocuri rămâne cel original. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-world/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
+- EN: Stones are sculpted procedurally; clouds are 14 objects instead of 70 (same shape, fewer draw calls). PBR light environment, rim light and adaptive resolution, also in Kygo: Pe Urme (moonlight, fog). Kygo's own model in these games is unchanged. The previous version stays playable in `arhiva-3d-kygo-world/`; the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.
 
 ## 2026-11-22 · performanță / performance
 - Three.js r128 găzduit local și încărcat la prima interacțiune (înainte se descărca de pe cdnjs imediat la deschidere); până atunci jocul rulează pe canvasul 2D.
