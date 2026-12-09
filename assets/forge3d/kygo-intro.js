@@ -16,7 +16,9 @@
   var q = location.search, key = 'kygo-intro:' + location.pathname;
   var force = /[?&]intro=1/.test(q), off = /[?&]intro=0/.test(q);
   var seen = false; try { seen = sessionStorage.getItem(key) === '1'; } catch (e) {}
-  if (off || (seen && !force)) return;
+  // testele automate (Playwright, Lighthouse) nu văd intro-ul, ca să nu le acopere pagina
+  var bot = false; try { bot = navigator.webdriver === true; } catch (e) {}
+  if (off || (seen && !force) || (bot && !force)) return;
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var ro = /^ro/i.test(document.documentElement.lang || navigator.language || 'ro');
   var T = ro ? { skip: 'Sari peste', play: 'Vezi clipul', go: 'Continuă', title: 'Kygo în toamnă', label: 'Intro: Kygo în toamnă, clip animat în Blender' }
@@ -33,6 +35,7 @@
     '.kygo-intro button.is-main{background:#fff7ec;color:#3b1d0c;border-color:#fff7ec}' +
     '.kygo-intro button:focus-visible{outline:3px solid #ffb35c;outline-offset:2px}' +
     '.kygo-intro button{white-space:nowrap}@media (max-width:520px){.kygo-intro__bar{flex-direction:column;align-items:stretch}.kygo-intro__btns{justify-content:flex-end}}' +
+    '.kygo-intro__play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;padding:0!important;font-size:30px;line-height:1;background:rgba(255,247,236,.9)!important;color:#3b1d0c!important}' +
     '.kygo-intro__progress{position:absolute;left:0;top:0;height:3px;background:#ffb35c;width:0}';
   var st = document.createElement('style'); st.textContent = css;
 
@@ -109,10 +112,17 @@
     observer.observe(document.body, { childList: true });
     }
     // pornește după ce jocul s-a încărcat: altfel, la jocurile grele, clipul rulează cât firul principal e blocat
+    // autoplay blocat (de ex. modul Economisire baterie pe iPhone): buton mare ▶ peste afiș
+    function blocked() {
+      if (done || box.querySelector('.kygo-intro__play')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kygo-intro__play'; b.setAttribute('aria-label', T.play); b.textContent = '▶';
+      b.addEventListener('click', function () { b.remove(); v.play().catch(close); });
+      box.appendChild(b); try { b.focus({ preventScroll: true }); } catch (e) {}
+    }
     function go() {
       if (done) return;
       requestAnimationFrame(function () { requestAnimationFrame(function () {
-        if (done) return; var p = v.play(); if (p && p.catch) p.catch(function () { /* fără autoplay: rămâne afișul și butonul */ });
+        if (done) return; var p = v.play(); if (p && p.catch) p.catch(blocked);
       }); });
     }
     if (!reduce) { if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 150); }); }

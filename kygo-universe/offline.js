@@ -23,7 +23,7 @@ self.addEventListener('fetch',event=>{
     const cache=await caches.open(CACHE),navigation=event.request.mode==='navigate';
     if(!navigation){const found=await cache.match(event.request);if(found)return found;}
     try{
-      const response=await fetch(event.request);
+      const response=await fetch(navigation?new Request(event.request.url,{cache:'no-cache',credentials:'same-origin'}):event.request);
       if(response.ok||response.type==='opaque')await cache.put(event.request,response.clone());
       return response;
     }catch{
