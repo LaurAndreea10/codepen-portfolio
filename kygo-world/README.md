@@ -15,6 +15,10 @@ Joc browser RO/EN inspirat de Kygo. Pornește direct din `index.html`, fără bu
 - **Traseu creat:** pune până la 40 de oase sau pietre pe trei benzi, joacă traseul, exportă și importă cod JSON validat. Progresul Poveștii nu este schimbat.
 - **Cursă**, **Campionat**, **Endless**, **Labirint**, **Comoară**, **Grădină / Zen** și **Duo** oferă provocări distincte. Labirintul are și provocare zilnică.
 
+## Salonul și clinica lui Kygo
+
+[`salon/`](salon/) are două moduri. **Salonul de grooming** trece prin opt etape: perie, apă călduță (37–39 °C), șampon, clătire, uscare, tuns, unghii și accesoriu; buna dispoziție a lui Kygo dă stelele. **Clinica veterinară** are șase cazuri cu examinare (termometru, stetoscop, otoscop, lupă), diagnostic și tratament; Kygo trebuie liniștit înainte de pașii care îl sperie. Modul asistat lărgește zonele și poate face singur orice pas fără alegeri. Progresul (`kygo-salon-v1`) intră în pașaport și în backupul comun. Jocul e educativ, nu sfat medical.
+
 ## Ediții de sărbătoare
 
 Edițiile pornesc automat după data locală a dispozitivului: **Paște ortodox** de luni din Săptămâna Mare până luni după Înviere (intervalul se încheie marți la 00:00), **Halloween** 24–31 octombrie și **Crăciun** 24 decembrie–6 ianuarie. În meniu apare numărătoarea inversă până la următoarea ediție sau până la încheierea celei active; în joc apare cronometrul ediției active. Celelalte ediții nu pot fi selectate în afara perioadei lor. Poți alege Clasic în timpul evenimentului; trecerea automată se face la următoarea schimbare de perioadă. Fiecare ediție are decor, sunete sintetice și progres separat pentru cele 100 de niveluri. Halloween cere spargerea dovlecilor cu „Sparge!”, de Paște aduni ouă, iar de Crăciun cadouri. Trei din cele cinci obiective ale nivelului acordă insigna ediției.

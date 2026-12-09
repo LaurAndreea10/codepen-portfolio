@@ -1,5 +1,10 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-09 · Salonul și clinica lui Kygo / Kygo’s Salon & Vet Clinic
+- RO: joc nou cu două moduri: **✂️ Salon de grooming** (perie, apă călduță, șampon, clătire, uscare, tuns, unghii, accesoriu; trei dificultăți, stele după buna dispoziție) și **🩺 Clinica veterinară** (șase cazuri cu examinare, diagnostic și tratament: control și vaccin, spin în lăbuță, ureche, dinți, căpușă, burtică). Mod asistat cu „Fă pasul pentru mine”, tastatură completă, RO/EN, progres în pașaport și în backupul comun.
+- EN: new game with two modes — an eight-stage grooming salon and a six-case vet clinic — with assisted mode, full keyboard play, RO/EN, passport rewards and shared backup.
+- [Joacă / Play](salon/) · [Istoric detaliat / Release notes](salon/CHANGELOG.md). Kygo World are două linkuri noi în bara de aventuri. / Two new links on the World adventure bar.
+
 ## 2026-12-09 · Forge3D
 
 - RO: Stâncile sunt sculptate procedural, norii sunt 14 obiecte în loc de 70 (aceeași formă, mai puține draw call-uri). Mediu de lumină PBR, contur și rezoluție adaptivă și în Kygo: Pe Urme (lună, ceață). Modelul lui Kygo din aceste jocuri rămâne cel original. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-world/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
