@@ -1,4 +1,4 @@
-/*! Gamified Marketing Widgets v1.1.0 · Laura Andreea · MIT
+/*! Gamified Marketing Widgets v1.1.1 · Laura Andreea · MIT
  *  Web Components fără dependențe: <lw-spin-wheel>, <lw-scratch-card>, <lw-quiz>, <lw-memory>.
  *  Fiecare widget emite evenimentul `lw-win` cu { widget, prize, code } — îl poți lega de analytics.
  *  Atribute comune: lang="ro|en", primary, accent, code, once (o singură încercare per vizitator).
@@ -89,7 +89,7 @@
       <div class="box" part="box"><h3>${esc(this.attr("title", L.spin))}</h3>
         <div class="wheel-wrap"><div class="pin"></div><div class="wheel" role="img" aria-label="${esc(prizes.join(", "))}">${labels}</div><div class="hub" aria-hidden="true">🎁</div></div>
         <button type="button" class="go">${L.spin}</button>
-        <div class="result" role="status" aria-live="polite"></div></div>`;
+        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
       this.rot = 0;
       const go = this.root.querySelector(".go");
       if (this.used()) { go.disabled = true; this.root.querySelector(".result").textContent = L.used; }
@@ -98,6 +98,7 @@
     spin() {
       const L = this.L, go = this.root.querySelector(".go"), wheel = this.root.querySelector(".wheel"), out = this.root.querySelector(".result");
       const n = this.prizes.length, seg = 360 / n;
+      const hadFocus = this.root.activeElement === go;
       const idx = crypto.getRandomValues(new Uint32Array(1))[0] % n;
       go.disabled = true; go.textContent = L.spinning; out.textContent = "";
       // segmentul idx trebuie să ajungă sub indicatorul de sus (0deg)
@@ -107,11 +108,12 @@
       const done = () => {
         const prize = this.prizes[idx];
         const lose = /încearcă|try again|nimic|nothing/i.test(prize);
-        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) this.markUsed(); return; }
+        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) { this.markUsed(); if (hadFocus) { out.tabIndex = -1; out.focus(); } } return; }
         const code = this.attr("code", "ROATA") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ"[v % 24]).join("");
         out.innerHTML = `${L.won}: <strong>${esc(prize)}</strong><br>${this.codeHTML(code)}`;
         this.bindCopy(); go.textContent = L.spin; go.disabled = this.hasAttribute("once");
         this.win(prize, code);
+        if (hadFocus) out.querySelector("[data-copy]")?.focus();
       };
       setTimeout(done, reduced() ? 300 : 4300);
     }
@@ -132,7 +134,7 @@
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Scratch & win" : "Răzuiește și câștigă"))}</h3><p>${L.scratch}</p>
         <div class="card" role="img" aria-label="${esc(L.covered)}"><div class="prize" aria-hidden="true">${esc(prize)}</div><canvas aria-hidden="true"></canvas></div>
         <button type="button" class="ghost rv">${L.reveal}</button>
-        <div class="result" role="status" aria-live="polite"></div></div>`;
+        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
       const canvas = this.root.querySelector("canvas"), card = this.root.querySelector(".card");
       const out = this.root.querySelector(".result"), rv = this.root.querySelector(".rv");
       let done = false;
@@ -217,7 +219,7 @@
       }
       this.root.innerHTML = `<style>${BASE_CSS}.opts{display:grid;gap:10px}.opt{border-radius:14px;text-align:left}.opt:hover{background:var(--p);color:var(--on-p);border-color:transparent}</style>
         <div class="box"><h3>${esc(c.title)}</h3>${prog}<div class="q">${body}</div>${this.srHTML}</div>`;
-      this.root.querySelectorAll(".opt").forEach(b => b.onclick = () => { this.scores.push(qs[this.step].a[+b.dataset.i][1]); this.step++; this.draw(); this.root.querySelector(".qt")?.focus(); this.say(this.step < qs.length ? L.question + ": " + qs[this.step].q : L.result + ": " + this.root.querySelector(".qt").textContent); });
+      this.root.querySelectorAll(".opt").forEach(b => b.onclick = () => { this.scores.push(qs[this.step].a[+b.dataset.i][1]); this.step++; this.draw(); this.root.querySelector(".qt")?.focus(); });
       const rs = this.root.querySelector(".rs"); if (rs) rs.onclick = () => this.render();
       this.bindCopy();
     }
@@ -254,7 +256,7 @@
         if (lock || b.classList.contains("ok") || b.getAttribute("aria-pressed") === "true") return;
         b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", deck[+b.dataset.i].v);
         open.push(b);
-        if (open.length < 2) return;
+        if (open.length < 2) { this.say(deck[+b.dataset.i].v); return; }
         moves++; this.root.querySelector(".mv").style.width = Math.max(0, (max - moves) / max * 100) + "%";
         const [x, y] = open; open = [];
         if (deck[+x.dataset.i].v === deck[+y.dataset.i].v) {
