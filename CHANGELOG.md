@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09 — Farul Epocilor v1.2.0 · Mai realist
+
+- RO: [Farul Epocilor](farul-epocilor/) mai realist: modele cu teșituri, iarbă și pietriș din Geometry Nodes și texturi fără cusături cu hărți normale; epoci mai fidele (4:3 cu CRT automat, cadrele pe secundă ale fiecărei console, fosfor cu persistență, PS3 sub-HD); PS5 fotorealist (cer fizic, lumină de mediu din cer, GTAO, umbre 4K, tilt-shift, ceață atmosferică); mod Peisaj fără soclu. GLB-uri cuantizate, 1,4–2,3 MB.
+- EN: [Era Lighthouse](farul-epocilor/) made more realistic: detailed models and seamless textures, more faithful eras, a photoreal PS5 and a Landscape mode; quantised GLBs.
+
 ## 2026-12-09 — Farul Epocilor v1.1.0 · Muzeul Epocilor, Kygo din Blender, studiu de caz
 
 - RO: [Farul Epocilor](farul-epocilor/) devine muzeu: trei exponate noi construite în Blender (Cabana din pădure, Ceainăria, Neon 2084), selector și galerie, linkuri directe pe exponat și epocă. [Studiu de caz](farul-epocilor/case-study.html) și [articol în Insights](insights/blender-din-cod-sapte-epoci.html).

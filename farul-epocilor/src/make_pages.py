@@ -19,8 +19,10 @@ for _, (glb, rnd) in EX.items():  # imagini web din randările Cycles
 
 src = open(os.path.join(ROOT, "src", "index.src.html"), encoding="utf-8").read()
 js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
-stats = js(json.load(open(A("stats.json"), encoding="utf-8")))
-mstats = js(json.load(open(A("museum-stats.json"), encoding="utf-8")))
+_st = json.load(open(A("stats.json"), encoding="utf-8")); _st["glb_bytes"] = os.path.getsize(A("farul-epocilor.glb"))
+_ms = json.load(open(A("museum-stats.json"), encoding="utf-8"))
+for _k in _ms: _ms[_k]["glb_bytes"] = os.path.getsize(A(_k + ".glb"))
+stats = js(_st); mstats = js(_ms)
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 
 def page(imgs, render, inline):
@@ -35,7 +37,7 @@ open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page(local, 
 farul_jpg = "data:image/jpeg;base64," + b64(A("render-cycles.jpg"))
 pen_imgs = {k: (farul_jpg if k == "farul" else PAGES + r + ".jpg") for k, (g, r) in EX.items()}
 pen_inline = ('<script>window.MUZEU_B64={"farul-epocilor":"' + b64(A("farul-epocilor.glb")) + '"};'
-              'window.MUZEU_BASE="' + PAGES + '";</script>')
+              'window.MUZEU_BASE="' + PAGES + '";window.MUZEU_TEX="' + PAGES + 'tex/";</script>')
 open(os.path.join(ROOT, "index.pen.html"), "w", encoding="utf-8").write(page(pen_imgs, farul_jpg, pen_inline))
 
 art = os.path.join(ROOT, "artifact")
@@ -48,4 +50,5 @@ for _, (g, r) in EX.items():
     open(os.path.join(art, "assets", g + ".glb.js"), "w").write(
         '(window.MUZEU_B64=window.MUZEU_B64||{})["' + g + '"]="' + b64(A(g + ".glb")) + '";')
     shutil.copy(A(r + ".webp"), os.path.join(art, "assets"))
+shutil.copytree(A("tex"), os.path.join(art, "assets", "tex"))
 print("ok", {f: os.path.getsize(os.path.join(ROOT, f)) for f in ("index.html", "index.pen.html")})

@@ -18,7 +18,8 @@ Același fișier `.glb`, aceeași cameră. Se schimbă doar felul în care e red
 - Alegi epoca (tastele `1`–`7` sau banda de epoci); linkurile directe funcționează: `#vec`, `#flat`, `#ps1`, `#ps2`, `#ps3`, `#ps4`, `#ps5`
 - **Compari două epoci** cu un separator glisant (`S`), care merge și cu mouse-ul, și cu atingerea, și cu săgețile
 - Comuți zi/noapte (`N`): la noapte se aprind farul, ferestrele și fasciculul
-- Adaugi filtre de afișaj **CRT** (`C`) și **VHS** (`V`)
+- Comuți **Peisaj** (`P`): fără soclu, scena continuă până la orizont
+- CRT (`C`): automat pe epocile SD (4:3), mereu sau oprit; VHS (`V`)
 - Faci o captură PNG a vederii curente
 - RO/EN, navigare completă din tastatură, `prefers-reduced-motion`, temă light/dark, layout pentru mobil
 
@@ -48,7 +49,7 @@ farul-epocilor/
 │  └─ kygo-blender.json    Kygo din Blender (copiat în assets/forge3d/)
 ├─ case-study.html         studiul de caz
 ├─ CODEPEN.md              titlu, descriere și tag-uri pentru pen
-├─ blender/                build_diorama.py, build_museum.py, build_kygo.py
+├─ blender/                build_diorama.py, build_museum.py, build_kygo.py, detail_pass.py, make_textures.py
 └─ src/                    sursa paginii + make_pages.py
 ```
 
@@ -58,6 +59,8 @@ pip install bpy                          # Blender 5.x ca modul Python
 python3 blender/build_diorama.py         # farul: scena, bake, GLB, randare, stats (~20 s pe CPU)
 python3 blender/build_museum.py          # cabana, ceainăria, neon (~20 s fiecare)
 python3 blender/build_kygo.py            # Kygo pentru Forge3D -> assets/kygo-blender.json
+python3 blender/make_textures.py         # texturi fără cusături -> assets/tex/
+sh src/optimize_glb.sh                   # cuantizare GLB (gltfpack)
 python3 src/make_pages.py                # index.html + index.pen.html
 ```
 
