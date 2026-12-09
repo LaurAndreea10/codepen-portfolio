@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09 — Farul Epocilor v1.0.0
+
+- RO: [Farul Epocilor](farul-epocilor/) adăugat la Finalizat, Istoric și rezumatul de 30 s; numărul de proiecte trece la 101. Un diorama construit din cod în Blender 5 (bpy, headless) cu skill-urile din arjun988/blender-skills (Geometry Nodes, LOD0/LOD1, AO copt, export GLB, randare Cycles), redat în browser prin 7 epoci de grafică cu comparație glisantă, zi/noapte, CRT și VHS. Spre deosebire de Forge3D, aici modelele chiar sunt generate în Blender și livrate ca .glb.
+- EN: [Era Lighthouse](farul-epocilor/) added to completed projects, history and the 30-second summary; the project count moves to 101. A diorama built from code in Blender 5 (bpy, headless) with the arjun988/blender-skills pack (Geometry Nodes, LOD0/LOD1, baked AO, GLB export, Cycles render), rendered in the browser through 7 graphics eras with a split comparison, day/night, CRT and VHS. Unlike Forge3D, the models here really are generated in Blender and shipped as a .glb.
+
 ## 2026-12-09 — Atelier de Text v2.0.0
 
 - RO: [Atelier de Text](atelier-de-text/) adăugat la Finalizat, Marketing-Tech și Produse digitale. Editor RO/EN cu completări în timp ce scrii, corectare, rescriere și traducere. Include șabloane pentru e-mailuri, postări și suport clienți, comparație și ciorne locale. Pachetul complet include serverul opțional și extensia.
