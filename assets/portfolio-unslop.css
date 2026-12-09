@@ -1,0 +1,217 @@
+/*
+  Portfolio polish pass, following "unslop" by Damir Sokolovsky (@heydamir), CC BY 4.0.
+  Polish mode: same palette (navy, blue accent, amber "now" signal), same type,
+  same sections and content. Only the AI tells are removed. The Alpis hero
+  carousel (.hero-preview) is excluded on purpose and stays unchanged.
+  Loaded last, so it overrides earlier layers without editing them.
+*/
+
+/* Color: one accent instead of blue-to-violet. Every accent → accent-2
+   gradient in the older layers now renders as a single flat colour. */
+:root,
+body.light {
+  --accent-2: var(--accent);
+  --accent-ink: #2563eb; /* accent with white text: 5.2:1 */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* No colour washes behind content: depth from surface steps and hairlines */
+body {
+  background: linear-gradient(180deg, var(--bg-2), var(--bg));
+}
+.hero-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .01));
+}
+.snapshot-hero-strip {
+  border-color: var(--line);
+  background: var(--panel-2);
+  box-shadow: none;
+}
+.plus-season-cover {
+  background: var(--panel, rgba(13, 24, 46, .78));
+  border-color: var(--line);
+}
+.plus-pass-meter span { background: #22c55e; }
+
+/* Buttons: one control radius, flat accent, no glow, no lift */
+.btn:not(.hero-preview *),
+.mini-btn:not(.hero-preview *) {
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .1s var(--ease);
+}
+.btn-primary:not(.hero-preview *),
+.mini-btn:not(.hero-preview *).primary {
+  background: var(--accent-ink);
+  box-shadow: none;
+  color: #fff;
+}
+.btn-primary:not(.hero-preview *):hover,
+.mini-btn:not(.hero-preview *).primary:hover { background: #1d4ed8; }
+.btn:not(.hero-preview *):hover,
+.mini-btn:not(.hero-preview *):hover,
+.project-card:hover,
+.cred-item:hover,
+.growth-suite-card:hover,
+.plus-pass-tile:hover,
+.bento-link:hover,
+.collection-tab:hover,
+.now-tab:hover { transform: none; }
+.btn:not(.hero-preview *):active,
+.mini-btn:not(.hero-preview *):active { transform: scale(.98); }
+:is(.btn, .mini-btn, .collection-tab, .now-tab, .bento-link):not(.hero-preview *):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Type: sentence case, no wide tracking, weights 400 to 600 */
+.eyebrow,
+.chapter-kicker,
+.nowbar-label,
+.scan-eyebrow,
+.plus-step,
+.top-rank,
+.growth-suite-number,
+.bento-kicker,
+.tag:not(.hero-preview *),
+.project-proof strong,
+.scan-col-title,
+.now-history-label,
+.plus-gh-label,
+.plus-pal-group,
+.lt-title,
+#changelog summary {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Short codes (CRM, ZIP, PDF, NEW) stay as caps meta, but without wide tracking */
+.bento-tag,
+.badge-new,
+.implementation-badge,
+.plus-pal-kind,
+.plus-cert-issuer,
+.thumb-title,
+.thumb-subtitle { letter-spacing: .02em; }
+.eyebrow,
+.top-rank,
+.growth-suite-number,
+.brand,
+.snapshot-hero-mark { font-weight: 500; }
+.growth-suite-card a,
+.growth-suite-status,
+.paths-more > summary,
+.featured-more > summary,
+.nowbar-all,
+.score-value,
+.plus-status,
+.plus-pass-name,
+.plus-pass-play,
+.plus-played-stamp,
+.plus-gh-label,
+.plus-pal-group,
+.plus-pal-played,
+.ecosystem-hub-card a { font-weight: 600; }
+
+/* Hero headline: same words, fewer lines, 600 instead of bold */
+.hero h1:not(.hero-preview *) {
+  max-width: 17ch;
+  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -.03em;
+}
+
+/* Rank labels are numbers, not gradient bars */
+.top-rank {
+  padding: 2px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.snapshot-hero-mark {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* "New" is quiet meta text; "live" keeps the status dot, the page's signature */
+.bento-badge {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+.bento-badge.is-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  color: var(--muted);
+}
+.bento-badge.is-live::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  content: "";
+}
+
+/* Emoji used as icons or decoration go; the text beside them stays */
+.pow-icon,
+.plus-season-emoji,
+.plus-season-moon { display: none; }
+
+/* No looping attention-seekers; the "now" dot keeps its pulse because it is live */
+.now-badge { animation: none; }
+
+/* Work log: the emoji status becomes the same small dot as the "now" bar.
+   Green = shipped, amber = in progress. Text and order stay as they are. */
+.now-status {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: .55em;
+  border-radius: 50%;
+  background: #34d399;
+  font-size: 0;
+  line-height: 0;
+  vertical-align: top;
+}
+.now-item-active .now-status { background: var(--amber, #f59e0b); }
+
+/* Preserve the original carousel palette and keep accessibility modes authoritative. */
+.hero-preview { --accent-2: #8b5cf6; }
+body.light .hero-preview { --accent-2: #7c3aed; }
+body.high-contrast .hero-preview { --accent-2: #b8a0ff; }
+body.high-contrast .btn-primary:not(.hero-preview *),
+body.high-contrast .mini-btn.primary:not(.hero-preview *) {
+  background: #000; color: #fff; border: 2px solid #fff;
+}
+body.high-contrast .btn-primary:not(.hero-preview *):hover,
+body.high-contrast .mini-btn.primary:not(.hero-preview *):hover {
+  background: #fff; color: #000;
+}
+body.high-contrast .now-status,
+body.high-contrast .bento-badge.is-live::before { border: 1px solid currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:not(.hero-preview *), .mini-btn:not(.hero-preview *) { transition: none; }
+  .btn:not(.hero-preview *):active, .mini-btn:not(.hero-preview *):active { transform: none; }
+}
+
+/* Accessibility pass (WCAG 2.1 AA, Dec 2026) */
+/* Work log: title on its own line, then text and links flowing inline.
+   The old grid put every link and "·" on a separate full-width row. */
+html body #now-panel-active .now-item > span:last-child { display: block; }
+html body #now-panel-active .now-item > span:last-child > strong { display: block; margin-bottom: 4px; }
+/* Done items used opacity .75, which pulled links under 4.5:1. Muted colour instead. */
+.now-item-done { opacity: 1; color: var(--muted); }
+.now-item-done strong { color: var(--text); }
+/* Text-style buttons in section heads get a 24 px hit area (WCAG 2.2 2.5.8) */
+.bento-head .btn,
+.chapter-bento .bento-head .card-actions .btn,
+.card-actions.no-auto-margin .btn { min-height: 24px; }

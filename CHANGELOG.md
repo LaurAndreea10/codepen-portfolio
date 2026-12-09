@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-08 — Portofoliu: pass de finisare (unslop)
+
+- RO: Un singur accent albastru în locul gradientelor albastru–violet; fără halouri colorate și umbre-glow pe butoane. Butoanele principale au contrast 5.2:1.
+- RO: Etichetele trec din MAJUSCULE spațiate în scriere normală; titlul din hero are greutate 600 și ocupă mai puține rânduri. Caruselul Alpis din hero rămâne neschimbat.
+- RO: Emoji-urile folosite ca iconițe din meniu, rezumatul de 30 s și jurnal au devenit text simplu sau puncte de status (verde = livrat, chihlimbar = în curs). Conținutul și ordinea secțiunilor sunt aceleași.
+- EN: One blue accent instead of blue-to-violet gradients; no coloured glows on buttons. Primary buttons reach 5.2:1 contrast.
+- EN: Labels move from tracked caps to sentence case; the hero headline uses weight 600 and fewer lines. The Alpis hero carousel is unchanged.
+- EN: Emoji used as icons in the menu, the 30-second summary and the work log became plain text or status dots (green = shipped, amber = in progress). Content and section order are unchanged.
+- RO: Audit de accesibilitate WCAG 2.1 AA (axe-core, tastatură, zoom 200%): 0 probleme automate în dark și light, pe desktop și mobil. Numele accesibile ale linkurilor încep acum cu textul vizibil (2.5.3), jurnalul „La ce lucrez” nu mai pune linkurile pe rânduri separate, iar elementele finalizate au contrast corect în locul opacității de 75%. Cardul CodePen arată 99 de proiecte, ca restul paginii.
+- EN: WCAG 2.1 AA accessibility audit (axe-core, keyboard, 200% zoom): 0 automated issues in dark and light, desktop and mobile. Link names now start with their visible text (2.5.3), the "Now" log no longer puts each link on its own row, and done items get proper contrast instead of 75% opacity. The CodePen card shows 99 projects, like the rest of the page.
+- Polish pass following [unslop](https://heydamir.design/unslop) by Damir Sokolovsky, CC BY 4.0. All overrides live in `assets/portfolio-unslop.css`.
+
 ## 2026-12-07 — Snowfall · Cabana dintre fulgi v1.0.0 · CodePen Challenge, Finalizat
 
 - RO: Proiect nou în `snowfall/`: intrarea mea Winter Wonderland — cabană de iarnă cu geam de dezghețat, foc, artificii, fulgi de prins, atelier de zăpadă, curtea de iarnă, sanie și patinaj, laborator de cristale și calendar Advent. Versiune CodePen completă în `snowfall/index.pen.html`.
