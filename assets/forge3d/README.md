@@ -54,14 +54,22 @@ anim.update(dt);                             // în bucla jocului
 - Exportul citește poza evaluată din Blender la fiecare cadru, deci o acțiune ajustată de mână în `kygo-animat.blend` ajunge în jocuri rulând din nou scriptul.
 - Același schelet și aceleași acțiuni sunt și în `farul-epocilor/assets/kygo-animat.glb`, pentru alte unelte.
 
+## Blană în straturi (1.3)
+
+Din versiunea 1.3, Kygo din Blender are și blană în timp real, după principiul firelor de păr din clipul randat. Peste fiecare parte a blănii se adaugă 10 straturi (6 pe telefon), umflate pe normală. Fiecare strat păstrează doar buclele, iar buclele se subțiază spre vârf. Rădăcinile sunt mai închise și vârfurile mai deschise. Pe bot blana e mai scurtă, iar ochii și nasul rămân liberi.
+
+- Un singur draw call în plus pentru fiecare parte (9 în total); straturile nu aruncă umbre.
+- Dezactivare: `Forge3D.models.kygo(THREE, { fur: false })` sau, global, `Forge3D.config.shellFur = false`. Opțiuni: `furLayers`, `furLength`.
+- Se aplică doar modelului din Blender, deci și doar după ce se încarcă `kygo-blender.json`.
+
 ## Unde e folosit
 
 | Joc | Ce s-a schimbat | Mood |
 |---|---|---|
 | Carpați Enduro | brazi, bolovani și pietre sculptate, tot instanțiate | day |
 | DICE DRIFT 3D | cristale hexagonale, zaruri rotunjite cu puncte | neon |
-| Kygo: Arhipelagul | modelul nou al lui Kygo cu clipurile din Blender, cutii rotunjite | day |
-| Kygo World + Pe Urme | Kygo 3D din Blender cu clipurile animate (rezervă: `?kygo=sprite`, respectiv `?kygo=classic`), stânci sculptate, nori 14 în loc de 70 de obiecte | day / night |
+| Kygo: Arhipelagul | Kygo din Blender cu blană în straturi și clipurile animate, cutii rotunjite | day |
+| Kygo World + Pe Urme | Pe Urme: Kygo 3D din Blender, cu blană în straturi și clipurile animate (modelul vechi cu `?kygo=classic`). Kygo World: imaginea realistă rămâne implicită, Kygo 3D se vede cu `?kygo=3d`., stânci sculptate, nori 14 în loc de 70 de obiecte | day / night |
 | Juggle Arena 3D | scaune de tribună rotunjite | night |
 | GENOBOARD: Evo Rush | munți fațetați, obstacole-stâncă, placă rotunjită | dusk |
 
@@ -75,4 +83,4 @@ Fiecare joc are o copie neatinsă, jucabilă, în `arhiva-3d-<joc>/` (de exemplu
 
 ---
 
-**EN.** Shared 3D kit for the portfolio's Three.js games, inspired by the blender-skills pack but generated procedurally in the browser. It provides sculpted low-poly models (pines, trees, bushes, rocks, clouds, crystals, dice, a football and Kygo the poodle), a procedural PBR light environment with a rim light, FPS-adaptive resolution, instancing/LOD helpers and five shared moods. `enhance()` attaches to an existing renderer without touching game logic. Since 1.2, `Forge3D.animate()` plays seven Blender-made clips (idle, walk, run, jump, sniff, sit, happy) from `kygo-anim.json` on Kygo's joints, with crossfades and the coded animation as a fallback. Untouched playable backups live in `arhiva-3d-<game>/`, and the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.
+**EN.** Shared 3D kit for the portfolio's Three.js games, inspired by the blender-skills pack but generated procedurally in the browser. It provides sculpted low-poly models (pines, trees, bushes, rocks, clouds, crystals, dice, a football and Kygo the poodle), a procedural PBR light environment with a rim light, FPS-adaptive resolution, instancing/LOD helpers and five shared moods. `enhance()` attaches to an existing renderer without touching game logic. Since 1.2, `Forge3D.animate()` plays seven Blender-made clips (idle, walk, run, jump, sniff, sit, happy) from `kygo-anim.json` on Kygo's joints, with crossfades and the coded animation as a fallback; 1.3 adds real-time shell fur (10 curly layers, 6 on phones) to the Blender Kygo. Untouched playable backups live in `arhiva-3d-<game>/`, and the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.

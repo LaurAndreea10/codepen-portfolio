@@ -2,9 +2,9 @@
 
 ## 2026-12-09 · Kygo animat în Blender
 
-- RO: În modul 3D, Kygo nu mai e o imagine: e modelul 3D din Blender, cu clipuri animate în Blender. Merge în Grădină, aleargă în curse și în poveste, sare cu ghemuire și aterizare, iar după 6 s pe loc se așază. Căciulile de sezon, alunecarea și umbra merg ca înainte. Imaginea veche rămâne rezerva: fără Forge3D sau cu `?kygo=sprite` în adresă.
-- RO: Kygo: Pe Urme folosește același Kygo animat: aleargă (merge la viteză mică), adulmecă lângă o țintă și țopăie la victorie. Modelul vechi rămâne cu `?kygo=classic`. Cache-ul offline include clipurile.
-- EN: In 3D mode Kygo is now the Blender-made 3D model with Blender-animated clips: walks in the Garden, runs in races and story, jumps with a crouch and landing, and sits after 6 s standing still. Seasonal hats, sliding and the shadow work as before; the old sprite stays as the fallback (`?kygo=sprite`). Pe Urme uses the same animated Kygo: runs, sniffs near a target and hops on a win (`?kygo=classic` for the old model). The offline cache includes the clips.
+- RO: Kygo: Pe Urme folosește Kygo 3D din Blender, cu blană creață în straturi și clipuri animate în Blender: aleargă (merge la viteză mică), adulmecă lângă o țintă și țopăie la victorie. Modelul vechi rămâne cu `?kygo=classic`. Cache-ul offline include clipurile.
+- RO: În Kygo World rămâne imaginea realistă a lui Kygo. Kygo 3D animat, cu blană, se poate încerca în modul 3D cu `?kygo=3d`: merge, aleargă, sare și se așază după 6 s pe loc.
+- EN: Pe Urme uses the Blender-made 3D Kygo with curly shell fur and Blender-animated clips: runs, sniffs near a target and hops on a win (`?kygo=classic` for the old model). Kygo World keeps its realistic sprite; the animated, furry 3D Kygo can be tried in 3D mode with `?kygo=3d`.
 
 ## 2026-12-09 · Forge3D
 

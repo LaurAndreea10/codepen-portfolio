@@ -2,8 +2,8 @@
 
 ## 2026-12-09 — v2.2.0 · animații din Blender
 
-- RO: Kygo aleargă și stă pe loc cu clipurile animate în Blender (galop, respirație, coada și urechile), în loc de animația scrisă în cod. Dacă fișierul cu clipuri nu se încarcă, rămâne animația veche. Cache-ul offline include clipurile.
-- EN: Kygo runs and idles with Blender-animated clips (gallop, breathing, tail and ears) instead of coded motion; the old animation stays as the fallback. The offline cache includes the clips.
+- RO: Kygo are blană creață în straturi și aleargă și stă pe loc cu clipurile animate în Blender (galop, respirație, coada și urechile), în loc de animația scrisă în cod. Dacă fișierul cu clipuri nu se încarcă, rămâne animația veche. Cache-ul offline include clipurile.
+- EN: Kygo gets curly shell fur and runs and idles with Blender-animated clips (gallop, breathing, tail and ears) instead of coded motion; the old animation stays as the fallback. The offline cache includes the clips.
 
 ## 2026-12-09 — v2.1.0 · Forge3D
 

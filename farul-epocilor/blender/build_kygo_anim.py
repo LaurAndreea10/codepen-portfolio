@@ -45,6 +45,7 @@ BODY_CENTER = (0, 0.7, -0.02)  # corpul se rotește în jurul centrului, nu al o
 PARENT = {"body": None, "head": "body", "earL": "head", "earR": "head", "tail": "body",
           "leg0": "body", "leg1": "body", "leg2": "body", "leg3": "body"}
 BONES = list(PARENT)
+SHINE_DOTS = True  # randarea realistă le oprește: ochii lucioși reflectă lumina singuri
 COATS = ("#d8762e", "#b85e22", "#e48d4a")
 
 def srgb2lin(h):
@@ -211,15 +212,17 @@ def build_kygo(extras=True):
             bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=16, ring_count=10, location=at)
             o = bpy.context.active_object; o.name = name; o.scale = scl
             o.data.materials.append(mat); bpy.ops.object.shade_smooth(); o["bone"] = bone; return o
-        dark = mat_simple("MAT_Kygo_Dark", (0.012, 0.008, 0.006), 0.25)
-        pink = mat_simple("MAT_Kygo_Tongue", (0.85, 0.16, 0.24), 0.45)
+        dark = mat_simple("MAT_Kygo_Dark", (0.006, 0.004, 0.003), 0.06)
+        nosem = mat_simple("MAT_Kygo_Nose", (0.01, 0.007, 0.006), 0.22)
+        pink = mat_simple("MAT_Kygo_Tongue", (0.9, 0.22, 0.32), 0.3)
         shine = mat_simple("MAT_Kygo_Shine", (1, 1, 1), 0.1, emit=2.0)
         cream = mat_simple("MAT_Kygo_Bow", (0.95, 0.91, 0.84), 0.6)
-        parts["nose"] = ball("SM_Kygo_Nose", head_pt(0, -0.07, 0.47), 0.055 * HS, (1.25, 0.9, 0.9), dark, "head")
+        parts["nose"] = ball("SM_Kygo_Nose", head_pt(0, -0.07, 0.47), 0.055 * HS, (1.25, 0.9, 0.9), nosem, "head")
         parts["tongue"] = ball("SM_Kygo_Tongue", head_pt(0, -0.2, 0.39), 0.05 * HS, (1, 1.3, 0.4), pink, "head")
         for k, x in enumerate((-0.12, 0.12)):
             parts[f"eye{k}"] = ball(f"SM_Kygo_Eye{k}", head_pt(x, 0.07, 0.33), 0.055 * HS, (1, 1, 1), dark, "head")
-            parts[f"shine{k}"] = ball(f"SM_Kygo_Shine{k}", head_pt(x + 0.018, 0.095, 0.382), 0.016 * HS, (1, 1, 1), shine, "head")
+            if SHINE_DOTS:
+                parts[f"shine{k}"] = ball(f"SM_Kygo_Shine{k}", head_pt(x + 0.018, 0.095, 0.382), 0.016 * HS, (1, 1, 1), shine, "head")
         for k, sd in enumerate((-1, 1)):
             bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.11, depth=0.2, location=B(sd * 0.1, 0.93, 0.5))
             o = bpy.context.active_object; o.name = f"SM_Kygo_Bow{k}"

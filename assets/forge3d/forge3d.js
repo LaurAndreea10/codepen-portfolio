@@ -1,5 +1,5 @@
 /*!
- * Forge3D 1.2 — kit 3D comun pentru jocurile lui Laura Andreea
+ * Forge3D 1.3 — kit 3D comun pentru jocurile lui Laura Andreea
  * Principiile din pachetul „blender-skills” (modelare, lookdev, iluminare, optimizare,
  * stil unitar), adaptate pentru browser: totul e generat procedural în Three.js,
  * fără fișiere externe, fără backend. Merge cu Three r128 … r170.
@@ -19,7 +19,7 @@
     try { var cs = document.currentScript && document.currentScript.src; if (cs) return cs.replace(/[^\/]*$/, ''); } catch (e) {}
     return 'https://laurandreea10.github.io/codepen-portfolio/assets/forge3d/';
   })();
-  var CONFIG = { blenderKygo: true };
+  var CONFIG = { blenderKygo: true, shellFur: true };
 
   /* ------------------------------------------------------------------ *
    * Stil unitar: aceeași paletă și același limbaj de lumină în toate jocurile
@@ -366,7 +366,73 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+    g.userData.kind = k;
     return g;
+  }
+
+  /* ---------- Blană în straturi (shell fur) pentru Kygo din Blender ---------- */
+  // Același principiu ca firele de păr din clipul randat, dar în timp real: 6–10 copii ale blănii,
+  // umflate pe normală; fiecare strat păstrează doar bucle (celule Worley) care se subțiază spre vârf.
+  // Rădăcinile sunt mai închise, vârfurile mai deschise, ca la blana creață de toy poodle.
+  // Dezactivare: { fur: false } sau Forge3D.config.shellFur = false.
+  var FUR_LEN = { body: 0.05, head: 0.045, earL: 0.055, earR: 0.055, tail: 0.05 };
+  function furLayers(o) {
+    if (o && o.furLayers) return o.furLayers;
+    var coarse = false; try { coarse = root.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    return coarse ? 6 : 10;
+  }
+  function shellMaterial(THREE, len) {
+    var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uFurLen = { value: len };
+      sh.vertexShader = 'attribute float aShell;\nattribute float aLen;\nuniform float uFurLen;\nvarying float vShell;\nvarying vec3 vRoot;\n' +
+        sh.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n vShell = aShell; vRoot = position * 24.0;\n' +
+          ' transformed += normalize(objectNormal) * uFurLen * aShell * aLen; transformed.y -= uFurLen * 0.35 * aShell * aShell * aLen; if (aLen < 0.02) vShell = 2.0;');
+      sh.fragmentShader = 'varying float vShell;\nvarying vec3 vRoot;\n' +
+        'vec3 fHash(vec3 p){ p = vec3(dot(p,vec3(127.1,311.7,74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453); }\n' +
+        'vec2 fCell(vec3 p){ vec3 i = floor(p), f = fract(p); float d = 8.0, id = 0.0;\n' +
+        ' for (int z=-1; z<=1; z++) for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++){ vec3 g = vec3(float(x),float(y),float(z)); vec3 h = fHash(i+g); vec3 r = g + h - f; float q = dot(r,r); if (q < d){ d = q; id = h.x; } }\n' +
+        ' return vec2(sqrt(d), id); }\n' +
+        sh.fragmentShader.replace('#include <color_fragment>',
+          '#include <color_fragment>\n' +
+          ' vec2 cc = fCell(vRoot); vec2 c2 = fCell(vRoot * 2.7 + 7.0);\n' +
+          ' float tuft = mix(cc.x, c2.x, 0.35);\n' +
+          ' if (tuft > 0.78 * (1.0 - vShell * 0.92)) discard;\n' +
+          ' diffuseColor.rgb *= mix(0.62, 1.06, vShell) * (0.94 + 0.12 * cc.y);');
+    };
+    return m;
+  }
+  function addShells(THREE, mesh, name, o) {
+    if (mesh.userData.furShells) { mesh.remove(mesh.userData.furShells); mesh.userData.furShells.geometry.dispose(); }
+    var g = mesh.geometry, L = furLayers(o), n = g.attributes.position.count, idx = g.index.array, m = idx.length;
+    var pos = new Float32Array(n * 3 * L), nor = new Float32Array(n * 3 * L), col = new Float32Array(n * 3 * L), sh = new Float32Array(n * L);
+    var I = new (n * L > 65535 ? Uint32Array : Uint16Array)(m * L);
+    var P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, K = g.userData.kind;
+    // lungimea pe vârf: bot scurt, fără blană peste ochi și nas (capul e în spațiul lui local, nescalat)
+    var len = new Float32Array(n), avoid = name === 'head' ? [[-0.12, 0.07, 0.33, 0.1], [0.12, 0.07, 0.33, 0.1], [0, -0.07, 0.47, 0.1], [0, -0.2, 0.39, 0.08]] : [];
+    for (var v = 0; v < n; v++) {
+      var w = K && K[v] === 2 ? 0.4 : 1;
+      for (var a = 0; a < avoid.length; a++) {
+        var A = avoid[a], dx = P[v * 3] - A[0], dy = P[v * 3 + 1] - A[1], dz = P[v * 3 + 2] - A[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) / A[3];
+        if (d < 1.6) w = Math.min(w, Math.max(0, (d - 0.9) / 0.7));
+      }
+      len[v] = w;
+    }
+    var ln = new Float32Array(n * L);
+    for (var l = 0; l < L; l++) {
+      pos.set(P, l * n * 3); nor.set(N, l * n * 3); col.set(C, l * n * 3);
+      for (var i = 0; i < n; i++) sh[l * n + i] = (l + 1) / L;
+      ln.set(len, l * n);
+      for (var k = 0; k < m; k++) I[l * m + k] = idx[k] + l * n;
+    }
+    var sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    sg.setAttribute('color', new THREE.BufferAttribute(col, 3)); sg.setAttribute('aShell', new THREE.BufferAttribute(sh, 1)); sg.setAttribute('aLen', new THREE.BufferAttribute(ln, 1));
+    sg.setIndex(new THREE.BufferAttribute(I, 1)); sg.boundingSphere = g.boundingSphere.clone(); sg.boundingSphere.radius += 0.08;
+    var shells = new THREE.Mesh(sg, shellMaterial(THREE, (FUR_LEN[name] || 0.035) * (o.furLength || 1)));
+    shells.castShadow = false; shells.receiveShadow = true; shells.userData.forgeFur = true;
+    mesh.add(shells); mesh.userData.furShells = shells;
   }
   function blenderize(THREE, fur, coats, o) {
     if ((o && o.blender === false) || !CONFIG.blenderKygo) return;
@@ -378,6 +444,7 @@
         if (!mesh || !mesh.isMesh || !part) return;
         var old = mesh.geometry; mesh.geometry = blenderGeo(THREE, part, cols); old.dispose();
         mesh.userData.forgeSource = 'blender';
+        if (o && o.fur !== false && CONFIG.shellFur) addShells(THREE, mesh, name, o);
       });
     });
   }
@@ -737,7 +804,7 @@
   }
 
   root.Forge3D = {
-    version: '1.2.0', config: CONFIG, loadKygo: loadKygo, loadKygoAnim: loadKygoAnim, animate: animate,
+    version: '1.3.0', config: CONFIG, loadKygo: loadKygo, loadKygoAnim: loadKygoAnim, animate: animate,
     PALETTE: PALETTE, MOODS: MOODS,
     rng: rng, facet: facet, tint: tint, merge: merge, matrix: M4,
     geo: GEO, models: MODELS, scatter: scatter, lod: lod,

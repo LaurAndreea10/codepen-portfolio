@@ -193,7 +193,7 @@ const K3D=(()=>{
     clouds=new THREE.Group();const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xffffff,emissiveIntensity:.25});const r=rng(5);
     const cGeo=window.Forge3D?[1,2,3].map(sd=>Forge3D.geo.cloud(THREE,{seed:sd,puffs:6})):null,cvm=cGeo?new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,emissive:0xffffff,emissiveIntensity:.22}):null;
     for(let i=0;i<14;i++){const g=new THREE.Group();if(cGeo){const c=new THREE.Mesh(cGeo[i%3],cvm);c.scale.setScalar(2.1);g.add(c)}else for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.4+r()*1.4,14,10),cm);s.position.set(k*1.6-3,r()*.8,r()*1.2);g.add(s)}g.position.set(-40+i*12+r()*6,9+r()*7,-26-r()*22);g.scale.setScalar(.8+r()*.9);clouds.add(g)}scene.add(clouds);
-    dog=(window.Forge3D&&Forge3D.animate&&!/[?&]kygo=sprite/.test(location.search))?makeForgeDog():makeSpriteDog();scene.add(dog);
+    dog=(window.Forge3D&&Forge3D.animate&&/[?&]kygo=3d/.test(location.search))?makeForgeDog():makeSpriteDog();scene.add(dog);
     ready=true;R.mode=null;
     if('ResizeObserver' in window)new ResizeObserver(place).observe(canvas);window.addEventListener('resize',place);
     apply();requestAnimationFrame(loop);
@@ -204,7 +204,7 @@ const K3D=(()=>{
   /* ---------- Kygo: the original sprite (with the bow tie), as a billboard ---------- */
   function makeSpriteDog(){const g=new THREE.Group(),body=new THREE.Group();g.add(body);const tx=new THREE.Texture(sprite);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=4;const upd=()=>{tx.needsUpdate=true};if(sprite.complete&&sprite.naturalWidth)upd();else sprite.addEventListener('load',upd);const h=2.3,w=h*.75;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:.08,depthWrite:true}));sp.scale.set(w,h,1);sp.center.set(.5,0);sp.position.y=.02;body.add(sp);const shadow=new THREE.Mesh(new THREE.CircleGeometry(.62,24),new THREE.MeshBasicMaterial({color:0x182846,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.25,.6,1);shadow.position.y=.03;g.add(shadow);const emo=e=>{const t=tex(96,96,(x)=>{x.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,48,54)});const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));m.scale.set(.55,.55,1);m.position.set(-.72,h*1.02,0);m.visible=false;body.add(m);return m};const st={rotation:{},scale:{}};dogParts={body,legs:[],ears:[],tail:st,tongue:{scale:{}},sprite:sp,tex:tx,shadow,hats:{halloween:emo('🧙'),easter:emo('🐰'),christmas:emo('🎅')}};return g}
   /* ---------- Kygo 3D din Blender, cu clipurile animate în Blender (Forge3D 1.2) ---------- */
-  // Sprite-ul rămâne rezerva: fără Forge3D sau cu ?kygo=sprite în adresă.
+  // Deocamdată se vede doar cu ?kygo=3d în adresă; implicit rămâne sprite-ul realist.
   function makeForgeDog(){const g=new THREE.Group(),k=Forge3D.models.kygo(THREE,{coat:'#b5521a',dark:'#8c3c10',muzzle:'#c76426'});k.scale.setScalar(1.5);k.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(k);const u=k.userData;
     const shadow=new THREE.Mesh(new THREE.CircleGeometry(.62,24),new THREE.MeshBasicMaterial({color:0x182846,transparent:true,opacity:.18,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.1,1.4,1);shadow.position.y=.03;g.add(shadow);
     const sp=(r,n=10)=>new THREE.SphereGeometry(r,n,Math.max(6,n-3));

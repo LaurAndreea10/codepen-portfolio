@@ -11,6 +11,8 @@ Coregrafia (secunde): repaus → mers → alergare → săritură → bucurie �
 Pozele vin din build_kygo_anim.py (aceleași funcții care au generat acțiunile pentru jocuri).
 """
 import bpy, bmesh, math, os, sys, random, subprocess, time, importlib.util
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kygo_fur
 from mathutils import Vector, Matrix, Euler, Quaternion, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,10 +22,11 @@ KA = importlib.util.module_from_spec(spec); spec.loader.exec_module(KA)
 ARGS = sys.argv[1:]
 PREVIEW = "--preview" in ARGS
 OUT = os.path.join(HERE, "..", "assets")
-FR_DIR = os.path.join("/tmp", "kygo-film-frames")
+FR_DIR = os.path.join("/tmp", "kygo-film-frames-fur")
 FPS = 24
 W, H = (480, 270) if PREVIEW else (960, 540)
 SAMPLES = 6 if PREVIEW else 14
+FUR_Q = 0.3 if PREVIEW else 0.55
 
 SEG = [  # (clip, start s, end s, viteză m/s)
     ("idle", 0.0, 2.2, 0.0), ("walk", 2.2, 4.6, 1.15), ("run", 4.6, 6.6, 3.6),
@@ -79,8 +82,8 @@ def grass_mat():
     m = bpy.data.materials.new("MAT_Meadow"); m.use_nodes = True; nt = m.node_tree
     b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.95
     n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 3.0; n.inputs["Detail"].default_value = 6
-    r = nt.nodes.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color = (0.13, 0.22, 0.05, 1)
-    r.color_ramp.elements[1].color = (0.36, 0.33, 0.08, 1)
+    r = nt.nodes.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color = (0.2, 0.2, 0.05, 1)
+    r.color_ramp.elements[1].color = (0.42, 0.3, 0.08, 1)
     nt.links.new(n.outputs["Fac"], r.inputs["Fac"]); nt.links.new(r.outputs["Color"], b.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25
     n2 = nt.nodes.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 60
@@ -136,6 +139,7 @@ def pumpkin(x, y, s):
 # ------------------------------------------------------------------ main
 KA.bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
+KA.SHINE_DOTS = False
 parts = KA.build_kygo(extras=True)
 furm = vcol_mat("MAT_Kygo_Fur", 0.88, 0.08)
 try:
@@ -151,6 +155,13 @@ for name, o in parts.items():
     vg = o.vertex_groups.new(name=bone); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
     o.parent = rig; m = o.modifiers.new("Armature", "ARMATURE"); m.object = rig
 rig.rotation_euler = (0, 0, math.pi / 2)  # botul spre +X
+# blana realistă: fire de păr cu bucle (kygo_fur.py); pielea de sub ea, caisă închis
+skin = mat("MAT_Kygo_Skin", (0.55, 0.2, 0.05), 0.9)
+for n in kygo_fur.ZONES:
+    if n in parts: parts[n].data.materials.clear(); parts[n].data.materials.append(skin)
+def _hp(x, y, z): return KA.B(KA.HEAD[0] + x * KA.HS, KA.HEAD[1] + y * KA.HS, KA.HEAD[2] + z * KA.HS)
+AVOID = [(_hp(-0.12, 0.07, 0.33), 0.11), (_hp(0.12, 0.07, 0.33), 0.11), (_hp(0, -0.07, 0.47), 0.1), (_hp(0, -0.2, 0.39), 0.09)]
+kygo_fur.add_fur(parts, AVOID, quality=FUR_Q, tone=0.5)
 
 bark = mat("MAT_Bark", (0.12, 0.07, 0.04), 0.9)
 orange = mat("MAT_Pumpkin", (0.75, 0.25, 0.02), 0.5); stem = mat("MAT_Stem", (0.2, 0.16, 0.05), 0.8)
@@ -166,17 +177,19 @@ for x, y, s in ((3.2, 1.6, 0.32), (3.7, 2.1, 0.22), (13.2, 1.4, 0.36), (12.6, 1.
     pumpkin(x, y, s)
 
 # lumină: soare jos, cald, plus cer
-sun = bpy.data.lights.new("LGT_Key_Sun", "SUN"); sun.energy = 3.6; sun.angle = math.radians(3); sun.color = (1.0, 0.82, 0.62)
+sun = bpy.data.lights.new("LGT_Key_Sun", "SUN"); sun.energy = 4.6; sun.angle = math.radians(9); sun.color = (1.0, 0.82, 0.62)
 so = link(bpy.data.objects.new("LGT_Key_Sun", sun)); so.rotation_euler = (math.radians(62), 0, math.radians(-35))
 rim = bpy.data.lights.new("LGT_Rim", "SUN"); rim.energy = 1.4; rim.color = (1.0, 0.7, 0.45)
 ro = link(bpy.data.objects.new("LGT_Rim", rim)); ro.rotation_euler = (math.radians(70), 0, math.radians(160))
+fill = bpy.data.lights.new("LGT_Fill", "SUN"); fill.energy = 1.6; fill.angle = math.radians(25); fill.color = (1.0, 0.86, 0.72)
+fo = link(bpy.data.objects.new("LGT_Fill", fill)); fo.rotation_euler = (math.radians(78), 0, math.radians(15))  # umple blana dinspre cameră
 w = bpy.data.worlds.new("W_Autumn"); scene.world = w; w.use_nodes = True
-nt = w.node_tree; bg = nt.nodes["Background"]; bg.inputs["Strength"].default_value = 1.0
+nt = w.node_tree; bg = nt.nodes["Background"]; bg.inputs["Strength"].default_value = 1.15
 tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
 ramp = nt.nodes.new("ShaderNodeValToRGB")  # cer de după-amiază târzie: piersică la orizont, albastru sus
 ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (1.0, 0.62, 0.36, 1)
-ramp.color_ramp.elements[1].position = 0.45; ramp.color_ramp.elements[1].color = (0.32, 0.5, 0.82, 1)
-e = ramp.color_ramp.elements.new(0.12); e.color = (0.98, 0.78, 0.55, 1)
+ramp.color_ramp.elements[1].position = 0.5; ramp.color_ramp.elements[1].color = (0.62, 0.72, 0.88, 1)
+e = ramp.color_ramp.elements.new(0.12); e.color = (1.0, 0.88, 0.72, 1)
 nt.links.new(tc.outputs["Generated"], sep.inputs[0]); nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
 nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
 
@@ -202,10 +215,10 @@ for f in range(NFR + 1):
 
 scene.frame_start, scene.frame_end = 0, NFR; scene.render.fps = FPS
 scene.render.engine = "CYCLES"; scene.cycles.device = "CPU"; scene.cycles.samples = SAMPLES
-scene.cycles.use_denoising = True; scene.cycles.max_bounces = 3; scene.cycles.diffuse_bounces = 2; scene.cycles.adaptive_threshold = 0.04
-scene.cycles.glossy_bounces = 1; scene.cycles.transmission_bounces = 1; scene.cycles.use_adaptive_sampling = True
+scene.cycles.use_denoising = True; scene.cycles.max_bounces = 8; scene.cycles.diffuse_bounces = 2; scene.cycles.adaptive_threshold = 0.04
+scene.cycles.glossy_bounces = 6; scene.cycles.transmission_bounces = 6;  # culoarea părului vine din împrăștieri multiple scene.cycles.use_adaptive_sampling = True
 scene.render.resolution_x, scene.render.resolution_y = W, H; scene.render.resolution_percentage = 100
-scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Medium High Contrast"
+scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Base Contrast"
 scene.render.image_settings.file_format = "PNG"
 scene.render.threads_mode = "AUTO"
 
