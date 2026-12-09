@@ -17,7 +17,7 @@ Joc browser RO/EN inspirat de Kygo. Pornește direct din `index.html`, fără bu
 
 ## Salonul și clinica lui Kygo
 
-[`salon/`](salon/) are două moduri. **Salonul de grooming** trece prin opt etape: perie, apă călduță (37–39 °C), șampon, clătire, uscare, tuns, unghii și accesoriu; buna dispoziție a lui Kygo dă stelele. **Clinica veterinară** are șase cazuri cu examinare (termometru, stetoscop, otoscop, lupă), diagnostic și tratament; Kygo trebuie liniștit înainte de pașii care îl sperie. Modul asistat lărgește zonele și poate face singur orice pas fără alegeri. Progresul (`kygo-salon-v1`) intră în pașaport și în backupul comun. Jocul e educativ, nu sfat medical.
+[`salon/`](salon/) are două moduri. **Salonul de grooming** trece prin opt etape: perie, apă călduță (37–39 °C), șampon, clătire, uscare, tuns, unghii și accesoriu; buna dispoziție a lui Kygo dă stelele. **Clinica veterinară** are șase cazuri cu examinare (termometru, stetoscop, otoscop, lupă), diagnostic și tratament; Kygo trebuie liniștit înainte de pașii care îl sperie. Modul asistat lărgește zonele și poate face singur orice pas fără alegeri. Clinica are șapte cazuri, inclusiv cazul de iarnă „Lăbuțe înghețate”, iar salonul are și o **provocare a zilei**, cu același traseu pentru toți în aceeași zi. Sesiunile adaugă insigne în album, iar în Poveste ecranul de final de capitol propune salonul, iar un nivel pierdut propune clinica. Progresul (`kygo-salon-v1`) intră în pașaport și în backupul comun. Jocul e educativ, nu sfat medical. Versiunea CodePen se generează cu `node kygo-world/salon/build-pen.mjs`; lista de verificat pe telefon e în [`salon/TESTARE-TELEFON.md`](salon/TESTARE-TELEFON.md).
 
 ## Ediții de sărbătoare
 

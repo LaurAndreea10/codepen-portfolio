@@ -23,10 +23,11 @@ test('stars come from mood in the salon and from mistakes in the clinic',()=>{
   assert.deepEqual([0,1,2,3,9].map(G.vetStars),[3,2,2,1,1]);
 });
 test('every clinic case has a valid answer, steps and a diagnose step',()=>{
-  assert.equal(G.CASES.length,6);
+  assert.equal(G.CASES.length,7);assert.equal(new Set(G.CASES.map(c=>c.id)).size,7);
   for(const c of G.CASES){assert.ok(c.steps.includes('diagnose'));assert.ok(c.answer>=0&&c.answer<c.options.length);assert.equal(new Set(c.options).size,c.options.length);
     if(c.steps.includes('thermo'))assert.ok(c.temp>=38&&c.temp<=39.2,'normal dog temperature');}
-  assert.equal(G.caseById('tummy').steps.at(-1),'food');assert.ok(G.FOODS.includes(G.GOOD_FOOD));
+  assert.equal(G.caseById('tummy').steps.at(-1),'food');
+  const w=G.caseById('snowpaw');assert.deepEqual(w.steps,['paws','diagnose','warm','pawclean','balm']);assert.equal(w.options[w.answer],'ice');assert.ok(G.FOODS.includes(G.GOOD_FOOD));
 });
 test('coverage and tools only change cells inside the tool circle',()=>{
   const cells=[{x:0,y:0},{x:10,y:0},{x:100,y:0}];
@@ -57,4 +58,25 @@ test('salon progress joins the shared Kygo backup, profiles and old backups',()=
   const bad=C.backup(memory(),C.fresh());bad.saves[G.KEY]=JSON.stringify({...s,groom:{normal:{stars:9,time:1,assisted:false}}});assert.throws(()=>C.parseBackup(JSON.stringify(bad)));
   assert.equal(C.switchProfile(st,'two'),true);assert.equal(st.getItem(G.KEY),null);C.switchProfile(st,'one');assert.equal(G.load(st).groom.easy.stars,3);
   const p=C.fresh();assert.equal(C.record(p,{game:'world',id:'salon:vet:checkup',score:100,time:1}),true);assert.equal(C.record(p,{game:'world',id:'salon:vet:checkup',score:80,time:1}),false);
+});
+
+test('daily challenge: one seed per Bucharest day, best result kept, old days replaced',()=>{
+  assert.equal(G.day(new Date('2026-12-09T22:30:00Z')),'2026-12-10');assert.equal(G.daySeed('2026-12-09'),G.daySeed('2026-12-09'));assert.notEqual(G.daySeed('2026-12-09'),G.daySeed('2026-12-10'));
+  const s=G.fresh();let r=G.recordDaily(s,'2026-12-09',2,50000,false);assert.equal(r.first,true);assert.deepEqual(r.unlocked,['bandana']);assert.equal(s.dailyDays,1);
+  G.recordDaily(s,'2026-12-09',1,10000,false);assert.equal(s.daily.stars,2);G.recordDaily(s,'2026-12-09',3,90000,false);assert.equal(s.daily.stars,3);assert.equal(s.dailyDays,1);
+  G.recordDaily(s,'2026-12-10',1,20000,true);assert.deepEqual(s.daily,{date:'2026-12-10',stars:1,time:20000,assisted:true});assert.equal(s.dailyDays,2);
+  assert.deepEqual(G.validateSave(JSON.parse(JSON.stringify(s))),s);assert.throws(()=>G.recordDaily(s,'azi',3,1,false));
+  assert.throws(()=>G.validateSave({...s,daily:{date:'x',stars:3,time:1,assisted:false}}));assert.throws(()=>G.validateSave({...s,dailyDays:-1}));
+});
+test('old saves without daily fields and with six cases stay valid; crown is kept once earned',()=>{
+  const s=G.fresh();G.recordGroom(s,'easy',3,1,false);for(const c of G.CASES.slice(0,6))G.recordVet(s,c.id,0,false);
+  assert.equal(s.styles.includes('crown'),false);s.styles.push('crown');const old=JSON.parse(JSON.stringify(s));delete old.daily;delete old.dailyDays;
+  assert.ok(G.validateSave(old));G.recordVet(old,'snowpaw',0,false);assert.ok(old.styles.includes('crown'));
+});
+test('CodePen file is generated from the current sources and has no local references',()=>{
+  const {execFileSync}=require('node:child_process'),path=require('node:path'),fs=require('node:fs');
+  execFileSync(process.execPath,[path.join(__dirname,'..','build-pen.mjs'),'--check']);
+  const pen=fs.readFileSync(path.join(__dirname,'..','index.pen.html'),'utf8');
+  for(const x of ['src="game.js','src="app.js','href="style.css','src="../'])assert.equal(pen.includes(x),false,x);
+  assert.ok(pen.includes('window.KYGO_SALON_SPRITE'));assert.ok(pen.includes('Laura Andreea'));
 });

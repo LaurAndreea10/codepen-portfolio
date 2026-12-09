@@ -1,5 +1,10 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-09 · Salon 2: iarnă, provocarea zilei, album / Salon 2: winter, daily, album
+- RO: clinica primește cazul **❄️ Lăbuțe înghețate**, salonul are **📅 Provocarea zilei**, iar sesiunile adaugă insigne (✂️ 🛁 📅 🩺 ❄️ 🏥) în albumul din Kygo World. În Poveste, ecranul de rezultat propune salonul la finalul fiecărui capitol și clinica după un nivel pierdut. Salonul are și versiune CodePen (`salon/index.pen.html`) și o listă de verificat pe telefon.
+- EN: “Frozen paws” winter case, daily salon challenge, World album badges, salon/clinic links on Story results, a CodePen build and a phone checklist.
+- [Istoric detaliat / Release notes](salon/CHANGELOG.md)
+
 ## 2026-12-09 · Salonul și clinica lui Kygo / Kygo’s Salon & Vet Clinic
 - RO: joc nou cu două moduri: **✂️ Salon de grooming** (perie, apă călduță, șampon, clătire, uscare, tuns, unghii, accesoriu; trei dificultăți, stele după buna dispoziție) și **🩺 Clinica veterinară** (șase cazuri cu examinare, diagnostic și tratament: control și vaccin, spin în lăbuță, ureche, dinți, căpușă, burtică). Mod asistat cu „Fă pasul pentru mine”, tastatură completă, RO/EN, progres în pașaport și în backupul comun.
 - EN: new game with two modes — an eight-stage grooming salon and a six-case vet clinic — with assisted mode, full keyboard play, RO/EN, passport rewards and shared backup.
