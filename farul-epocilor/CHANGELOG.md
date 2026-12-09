@@ -1,5 +1,13 @@
 # Changelog · Farul Epocilor
 
+## 1.1.0 — 2026-12-09 · Muzeul Epocilor
+
+- RO: Trei exponate noi construite în Blender cu `blender/build_museum.py`: Cabana din pădure (psx-horror-style, folk-horror-style), Ceainăria (cozy-wholesome-mood, stylized-style) și Neon 2084 (neon-retrofuturism, sci-fi-punk-worlds). Fiecare are LOD0/LOD1, AO copt, GLB și randare Cycles.
+- RO: Viewer-ul devine muzeu: selector de exponate, galerie, statistici pe exponat, linkuri directe de tipul `#cabana-ps1`, noapte implicită pentru cabană și oraș, palele morii și mașina zburătoare animate.
+- RO: Kygo modelat în Blender (`blender/build_kygo.py`), folosit de Forge3D 1.1 în jocuri, cu modelul procedural ca rezervă.
+- RO: Studiu de caz (`case-study.html`) și articol în Insights.
+- EN: Three new Blender-built exhibits (Forest Cabin, Tea House, Neon 2084), an exhibit picker and gallery, per-exhibit stats and deep links, a Blender-made Kygo for the Forge3D games, a case study and an Insights article.
+
 ## 1.0.0 — 2026-12-09
 
 - RO: Prima versiune. Diorama construit din cod în Blender 5 (bpy, headless) după skill-urile din arjun988/blender-skills: teren și roci procedurale, pădure cu Geometry Nodes, LOD0 (22 162 tris) și LOD1 (4 298 tris), AO copt în vertex colors, export GLB și randare Cycles.

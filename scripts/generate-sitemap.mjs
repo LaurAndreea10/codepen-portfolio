@@ -3,6 +3,8 @@ import { existsSync, writeFileSync } from "node:fs";
 const origin = "https://laurandreea10.github.io/codepen-portfolio";
 const pages = [
   ["farul-epocilor/", "monthly", "0.8", "2026-12-09"],
+  ["farul-epocilor/case-study.html", "monthly", "0.7", "2026-12-09"],
+  ["insights/blender-din-cod-sapte-epoci.html", "monthly", "0.6", "2026-12-09"],
   ["atelier-de-text/", "monthly", "0.8", "2026-12-09"],
   ["juggle-arena-3d/", "monthly", "0.6", "2026-12-06"],
   ["produse-digitale/", "monthly", "0.8", "2026-11-26"],

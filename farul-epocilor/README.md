@@ -1,10 +1,18 @@
 # Farul Epocilor · Era Lighthouse
 
-Un diorama 3D construit **doar din cod în Blender** (bpy, headless) și redat live în browser prin **șapte epoci de grafică**: vector (1980), poligoane plate (1993), era PS1 (1995), PS2 (2001), PS3 (2007), PS4 (2013) și PS5 (2020).
+Un muzeu cu **patru diorame 3D construite doar din cod în Blender** (bpy, headless), redate live în browser prin **șapte epoci de grafică**: vector (1980), poligoane plate (1993), era PS1 (1995), PS2 (2001), PS3 (2007), PS4 (2013) și PS5 (2020).
 
 Același fișier `.glb`, aceeași cameră. Se schimbă doar felul în care e redată geometria: rezoluția internă, LOD-ul, modelul de iluminare, filtrarea texturilor și post-procesarea.
 
 **Autor:** Laura Andreea · **Status:** în dezvoltare
+
+## Exponate
+| Exponat | Skill-uri de stil | Link |
+|---|---|---|
+| Farul | lowpoly-style, prop-artist | `#ps1` |
+| Cabana din pădure | psx-horror-style, folk-horror-style, lighting | `#cabana-ps1` |
+| Ceainăria | cozy-wholesome-mood, stylized-style | `#ceainaria-ps4` |
+| Neon 2084 | neon-retrofuturism, sci-fi-punk-worlds | `#neon-ps5` |
 
 ## Ce poți face
 - Alegi epoca (tastele `1`–`7` sau banda de epoci); linkurile directe funcționează: `#vec`, `#flat`, `#ps1`, `#ps2`, `#ps3`, `#ps4`, `#ps5`
@@ -33,18 +41,23 @@ farul-epocilor/
 ├─ index.html              pagina pentru GitHub Pages
 ├─ index.pen.html          versiune într-un singur fișier pentru CodePen (GLB inclus în base64)
 ├─ assets/
-│  ├─ farul-epocilor.glb   LOD0 + LOD1, COLOR_0 = AO
+│  ├─ farul-epocilor.glb   LOD0 + LOD1, COLOR_0 = AO (la fel: cabana, ceainaria, neon)
 │  ├─ farul-epocilor.blend scena Blender
 │  ├─ render-cycles.webp/.jpg/.png
-│  └─ stats.json           triunghiuri, raport LOD, timpi de build
-├─ blender/build_diorama.py  scriptul care generează tot
+│  ├─ stats.json, museum-stats.json   triunghiuri, raport LOD, timpi de build
+│  └─ kygo-blender.json    Kygo din Blender (copiat în assets/forge3d/)
+├─ case-study.html         studiul de caz
+├─ CODEPEN.md              titlu, descriere și tag-uri pentru pen
+├─ blender/                build_diorama.py, build_museum.py, build_kygo.py
 └─ src/                    sursa paginii + make_pages.py
 ```
 
 ## Regenerare
 ```bash
 pip install bpy                          # Blender 5.x ca modul Python
-python3 blender/build_diorama.py         # scena, bake, GLB, randare, stats (~20 s pe CPU)
+python3 blender/build_diorama.py         # farul: scena, bake, GLB, randare, stats (~20 s pe CPU)
+python3 blender/build_museum.py          # cabana, ceainăria, neon (~20 s fiecare)
+python3 blender/build_kygo.py            # Kygo pentru Forge3D -> assets/kygo-blender.json
 python3 src/make_pages.py                # index.html + index.pen.html
 ```
 

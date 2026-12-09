@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Un shader PS1 și alte șase epoci, pe același model din Blender — Laura Andreea</title>
+  <meta name="description" content="Cum redă Farul Epocilor același .glb, construit din cod în Blender, prin șapte epoci: vârfuri pe grila de pixeli, texturi afine fără noperspective, dither pe 15 biți, LOD pe epocă și comparație fără recompilări." />
+  <meta name="author" content="Laura Andreea" />
+  <link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/insights/blender-din-cod-sapte-epoci.html" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <meta property="og:title" content="Un shader PS1 și alte șase epoci, pe același model din Blender — Laura Andreea" />
+  <meta property="og:description" content="Cum redă Farul Epocilor același .glb, construit din cod în Blender, prin șapte epoci: vârfuri pe grila de pixeli, texturi afine fără noperspective, dither pe 15 biți, LOD pe epocă și comparație fără recompilări." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://laurandreea10.github.io/codepen-portfolio/insights/blender-din-cod-sapte-epoci.html" />
+  <meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/farul-epocilor/assets/render-cycles.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Un shader PS1 și alte șase epoci, pe același model din Blender","author":{"@type":"Person","name":"Laura Andreea"},"datePublished":"2026-12-09","inLanguage":["ro","en"],"url":"https://laurandreea10.github.io/codepen-portfolio/insights/blender-din-cod-sapte-epoci.html"}</script>
+  <link rel="stylesheet" href="../style.css" />
+  <style>.insight-hero{padding:3rem 0 2rem}.insight-back{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:#8089a0;text-decoration:none;margin-bottom:2rem;transition:color .15s}.insight-back:hover{color:#6aa6ff}.insight-tag{display:inline-block;font-size:.72rem;padding:.2rem .6rem;border-radius:4px;background:rgba(106,166,255,.12);color:#6aa6ff;border:1px solid rgba(106,166,255,.25);margin-bottom:1rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}.insight-title{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15;margin:0 0 1rem;color:#f1f4fa}.insight-meta{font-size:.82rem;color:#8089a0;margin-bottom:2.5rem;display:flex;gap:1rem;flex-wrap:wrap}.insight-meta span{display:flex;align-items:center;gap:.3rem}.insight-body{max-width:720px}.insight-body h2{font-size:1.15rem;color:#f1f4fa;margin:2rem 0 .6rem}.insight-body p,.insight-body ul{color:#c4cbd9;line-height:1.7;margin:0 0 1rem;font-size:.97rem}.insight-body ul{padding-left:1.2rem}.insight-body li{margin-bottom:.4rem}.insight-body strong{color:#f1f4fa}.insight-callout{background:rgba(106,166,255,.07);border-left:3px solid #6aa6ff;padding:1rem 1.2rem;border-radius:0 6px 6px 0;margin:1.5rem 0}.insight-callout p{margin:0;color:#9cc2ff}.insight-footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:1rem;flex-wrap:wrap;align-items:center}.insight-footer p{font-size:.82rem;color:#8089a0;margin:0}.insight-body code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.86em;background:rgba(106,166,255,.1);padding:.1em .35em;border-radius:4px;color:#cfe0ff}.insight-body pre{background:#0b1426;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:1rem;overflow-x:auto;margin:0 0 1.2rem}.insight-body pre code{background:none;padding:0;font-size:.82rem;line-height:1.55;color:#cfe0ff}.insight-en{margin-top:2.5rem;padding:1.2rem;border:1px solid rgba(255,255,255,.08);border-radius:8px}.insight-en h2{margin-top:0}.insight-series{font-size:.85rem;color:#8089a0;margin:2rem 0 0}.insight-series a{color:#6aa6ff}</style>
+</head>
+<body>
+  <div class="topbar"><div class="container"><nav class="nav glass" aria-label="Navigare"><a class="brand" href="../portfolio.html" aria-label="Înapoi la portofoliu"><span class="badge" aria-hidden="true">CP</span><span>Portofoliu</span></a><div class="nav-links"><a class="pill" href="../portfolio.html#insights">← Toate insights</a><a class="pill" href="../farul-epocilor/">Deschide proiectul</a></div></nav></div></div>
+  <main><article class="insight-hero"><div class="container"><a class="insight-back" href="../portfolio.html#insights">← Înapoi la insights</a><span class="insight-tag">Blender · GLSL</span><h1 class="insight-title">Un shader PS1 și alte șase epoci, pe același model din Blender</h1><div class="insight-meta"><span>✍️ Laura Andreea</span><span>📅 Decembrie 2026</span><span>⏱ 6 min lectură</span><span>🇷🇴 RO · 🇬🇧 EN summary</span></div><div class="insight-body">
+
+    <p>În <a href="../farul-epocilor/">Farul Epocilor</a>, patru diorame construite din cod în Blender trec prin șapte epoci de grafică: vector, poligoane plate, PS1, PS2, PS3, PS4 și PS5. Nu există un model separat pentru fiecare epocă. <strong>Se schimbă doar felul în care desenez aceeași geometrie.</strong> Iată trucurile care contează.</p>
+
+    <h2>1. Blender, fără interfață</h2>
+    <p>Blender se instalează ca modul Python (<code>pip install bpy</code>), deci un script poate construi o scenă întreagă și o poate exporta fără să deschidă aplicația. Am urmat pipeline-ul din pachetul blender-skills: brief, modelare procedurală, Geometry Nodes pentru vegetație, două niveluri de detaliu, ambient occlusion copt în culorile vârfurilor și export GLB. Același script randează în Cycles imaginea de referință. Un exponat durează sub 20 de secunde pe procesor.</p>
+<pre><code>bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")   # AO în COLOR_0
+bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB",
+    export_apply=True, export_yup=True, export_vertex_color="ACTIVE")</code></pre>
+
+    <h2>2. Vârfuri care tremură: grila de pixeli</h2>
+    <p>Consola din 1995 nu avea precizie sub-pixel pentru vârfuri. Efectul se reproduce rotunjind poziția din spațiul ecranului la grila rezoluției interne, după împărțirea la <code>w</code>, apoi înmulțind înapoi:</p>
+<pre><code>vec4 p = projectionMatrix * mv;
+p.xy = floor(p.xy / p.w * uSnap + .5) / uSnap * p.w;   // uSnap = rezoluția / 2</code></pre>
+
+    <h2>3. Texturi afine, fără <code>noperspective</code></h2>
+    <p>Primul impuls a fost calificatorul <code>noperspective</code>, dar nu există în GLSL ES 3.00, deci nici în WebGL2. Trucul vechi merge oriunde: trimit spre fragment <code>uv · w</code> și <code>w</code>, interpolate cu corecție de perspectivă, și le împart în fragment. Corecțiile se anulează și rămâne o interpolare liniară pe ecran, adică exact deformarea texturilor de pe PS1.</p>
+<pre><code>// vertex
+vUvw = vec3(uv * p.w, p.w);
+// fragment
+vec3 t = texture(uTex, vUvw.xy / vUvw.z).rgb;</code></pre>
+
+    <h2>4. Culoare pe 15 biți cu dither Bayer</h2>
+    <p>Etapa de grading cuantizează culoarea la 5 biți pe canal, după ce adaugă un prag dintr-o matrice Bayer 4×4. La 320×240, scalat cu filtrare <em>nearest</em>, apare tiparul cunoscut. Aceeași etapă face fosforul verde pentru epoca vector și filtrul maro-auriu pentru PS3.</p>
+
+    <h2>5. Geometria potrivită pentru fiecare epocă</h2>
+    <p>Fiecare GLB conține ambele niveluri de detaliu. Epocile retro afișează LOD1 (12–31% din triunghiuri), cele HD afișează LOD0. Epoca vector desenează muchiile LOD1 peste fețe negre, decalate cu <code>polygonOffset</code>, ca liniile din spate să fie ascunse.</p>
+
+    <h2>6. Două epoci în același cadru, fără recompilări</h2>
+    <p>Comparația cu separator randează două epoci la fiecare cadru. Dacă aș comuta proprietăți care intră în cheia programului (umbre pornite sau oprite, ceață, hartă de mediu), three.js ar recompila shaderele de două ori pe cadru. Așa că:</p>
+    <ul><li>fiecare epocă are propriile materiale, create o singură dată, iar trecerea dintre epoci schimbă doar <code>mesh.material</code>;</li><li><code>receiveShadow</code> e un uniform, deci îl pot comuta liber; harta de umbre se actualizează doar pentru epocile care o folosesc;</li><li>harta de mediu stă pe materialele PS5, nu pe scenă;</li><li>tone mapping-ul îl face <code>OutputPass</code> din pipeline-ul fiecărei epoci, iar compoziția finală (separator, CRT, VHS) e un singur shader pe tot ecranul.</li></ul>
+
+    <div class="insight-callout"><p><strong>Ce am învățat:</strong> „retro” nu înseamnă un filtru peste o imagine modernă. Fiecare epocă a avut alte limite (rezoluție, precizie, lumină pe vârf sau pe pixel, câte triunghiuri), iar efectul convinge doar când reproduci limitele, nu aspectul.</p></div>
+
+    <h2>Ce n-am verificat</h2>
+    <ul><li>Testele automate au rulat în Chromium cu randare software (SwiftShader), la 1280 și 390 px. Performanța pe plăci video reale nu e măsurată.</li><li>Telefoanele fizice, Safari și cititorul de ecran rămân de confirmat.</li></ul>
+
+    <section class="insight-en" lang="en"><h2>In English: a PS1 shader and six other eras on one Blender model</h2><p>Era Lighthouse renders four dioramas, built from code with Blender's Python module, through seven graphics eras. Nothing is remodelled per era: vertices snap to the internal resolution's pixel grid; textures go affine by passing <code>uv·w</code> and <code>w</code> and dividing in the fragment shader, because <code>noperspective</code> does not exist in GLSL ES 3.00; a grading pass quantises to 15-bit colour with a 4×4 Bayer threshold; retro eras show LOD1 and HD eras LOD0 from the same GLB. To compare two eras every frame without recompiling shaders, each era owns materials created once, <code>receiveShadow</code> is toggled as a uniform, the environment map lives on the PS5 materials and each era's tone mapping happens in its own OutputPass. Tested in Chromium with software rendering only.</p></section>
+    <p class="insight-series">Seria „Cum am construit jocurile”: <a href="dice-drift-css-random-webgl.html">CSS random() ca generator de numere pentru WebGL</a> · <a href="kygo-stare-2d-randare-3d.html">Starea în 2D, imaginea în 3D</a> · <a href="gambit-arcana-motor-web-worker.html">Un motor de șah într-un Web Worker</a></p>
+  </div><div class="insight-footer"><p>Ai întrebări sau vrei să discuți despre asta?</p><a class="btn btn-primary" href="mailto:andreealaurap@gmail.com?subject=Re: Farul Epocilor">Scrie-mi</a><a class="btn btn-secondary" href="../farul-epocilor/">Deschide proiectul</a><a class="btn btn-secondary" href="../farul-epocilor/case-study.html">Studiu de caz</a><a class="btn btn-secondary" href="../portfolio.html#insights">← Toate insights</a></div></div></article></main>
+  <footer class="footer"><div class="container"><p class="footer-copy">© 2026 Laura Andreea · laurandreea10.github.io</p></div></footer>
+</body>
+</html>
