@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-09 — Atelier de Text v2.0.0
+
+- RO: [Atelier de Text](atelier-de-text/) adăugat la Finalizat, Marketing-Tech și Produse digitale. Editor RO/EN cu completări în timp ce scrii, corectare, rescriere și traducere. Include șabloane pentru e-mailuri, postări și suport clienți, comparație și ciorne locale. Pachetul complet include serverul opțional și extensia.
+- EN: [Atelier de Text](atelier-de-text/) added to completed projects, Marketing-Tech and Digital Products. RO/EN editor with inline suggestions, proofreading, rewriting and translation. Includes email, social and customer support templates, change comparison and local drafts. The full package includes the optional server and extension.
+
 ## 2026-12-09 — Forge3D: kit 3D comun pentru cele 6 jocuri Three.js
 
 - RO: Kit nou `assets/forge3d/forge3d.js`, inspirat de pachetul blender-skills, dar generat procedural direct în browser (fără Blender, fără fișiere de modele): brazi, copaci, tufișuri, stânci, nori, cristale, zaruri, minge și Kygo (toy poodle roșu tuns teddy). Adaugă un mediu de lumină PBR procedural, contur rece, umbre mai fine, vinietă discretă și rezoluție adaptivă după FPS. Merge cu Three r128–r170.
