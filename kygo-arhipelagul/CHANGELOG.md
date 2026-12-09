@@ -1,5 +1,10 @@
 # Kygo: Arhipelagul — Version History
 
+## 2026-12-09 — v2.1.0 · Forge3D
+
+- RO: Kygo are un model nou: toy poodle roșu tuns teddy, cu blană creață din bucle sculptate, cap mare, urechi lungi, papion cu buline și ochi cu reflex. Culorile de blană și accesoriile din magazin funcționează ca înainte. Cutiile din toate jocurile au muchii rotunjite; lumină PBR, contur și rezoluție adaptivă. Același lucru în `index.pen.html`. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-arhipelagul/`, iar tag-ul git `pre-3d-2026-12-09` marchează punctul exact de revenire.
+- EN: Kygo gets a new model: a red teddy-cut toy poodle with sculpted curls, a big head, long ears, a polka-dot bow tie and glinting eyes. Shop coats and hats work as before. Boxes in every mini-game have rounded edges; PBR light, rim light and adaptive resolution. Same in `index.pen.html`. The previous version stays playable in `arhiva-3d-kygo-arhipelagul/`; the git tag `pre-3d-2026-12-09` marks the exact restore point.
+
 ## 2026-11-24 — v2.0.2 · prima afișare mai rapidă
 
 - RO: Fonturile (Nunito, Fraunces, JetBrains Mono, Inter) sunt declarate inline, iar `fonts.css`, care era inclus de două ori, nu mai blochează randarea. Scripturile universului Kygo se cer după primul paint, în aceeași ordine, iar fundalul cu insule se încarcă după `load`. Local, LCP 3,8 → 3,2 s, CLS 0.

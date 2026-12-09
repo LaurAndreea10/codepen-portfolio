@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 — Forge3D: kit 3D comun pentru cele 6 jocuri Three.js
+
+- RO: Kit nou `assets/forge3d/forge3d.js`, inspirat de pachetul blender-skills, dar generat procedural direct în browser (fără Blender, fără fișiere de modele): brazi, copaci, tufișuri, stânci, nori, cristale, zaruri, minge și Kygo (toy poodle roșu tuns teddy). Adaugă un mediu de lumină PBR procedural, contur rece, umbre mai fine, vinietă discretă și rezoluție adaptivă după FPS. Merge cu Three r128–r170.
+- RO: Aplicat în Carpați Enduro, DICE DRIFT 3D, Kygo: Arhipelagul, Kygo World (plus Pe Urme), Juggle Arena 3D și GENOBOARD: Evo Rush. Dacă kitul nu se încarcă, fiecare joc rulează exact ca înainte.
+- RO: Copii de siguranță jucabile în `arhiva-3d-*/` (blocate în robots.txt) și tag-ul git `pre-3d-2026-12-09`.
+- EN: New shared kit `assets/forge3d/forge3d.js`, inspired by the blender-skills pack but generated procedurally in the browser (no Blender, no model files): pines, trees, bushes, rocks, clouds, crystals, dice, a football and Kygo (red teddy-cut toy poodle). Adds a procedural PBR light environment, cool rim light, finer shadows, a subtle vignette and FPS-adaptive resolution. Works with Three r128–r170.
+- EN: Applied to Carpați Enduro, DICE DRIFT 3D, Kygo: Arhipelagul, Kygo World (plus Pe Urme), Juggle Arena 3D and GENOBOARD: Evo Rush. If the kit fails to load, every game runs exactly as before.
+- EN: Playable backups in `arhiva-3d-*/` (blocked in robots.txt) and the git tag `pre-3d-2026-12-09`.
+
 ## 2026-12-08 — Portofoliu: pass de finisare (unslop)
 
 - RO: Un singur accent albastru în locul gradientelor albastru–violet; fără halouri colorate și umbre-glow pe butoane. Butoanele principale au contrast 5.2:1.

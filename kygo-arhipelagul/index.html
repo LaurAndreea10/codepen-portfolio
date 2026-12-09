@@ -137,6 +137,7 @@ canvas#gl{display:block;border-radius:0 0 14px 14px}
 :root:not(.light):not(.hc) .coat[aria-pressed="true"],:root:not(.light):not(.hc) .seg button[aria-pressed="true"]{background:rgba(255,216,121,.24);border-color:#ffd879}
 :root:not(.light):not(.hc) .trail li::before{background:#16111f}
 </style>
+<script src="../assets/forge3d/forge3d.js" defer></script>
 </head>
 <body><a href="../kygo-universe/" style="position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;color:inherit;background:#182b49;color:#fff;border:1px solid #ffe3a1;border-radius:12px;margin:8px;text-decoration:none;z-index:10">🐾 Universul Kygo / Kygo Universe</a>
 <div id="app">
@@ -1017,7 +1018,7 @@ GAMES.snow={
    The 2D canvas stays on top for input, particles and score pop-ups, and is the full fallback when WebGL is missing. */
 const T={on:false,failed:false,r:null,scene:null,cam:null,wall:false,tg:null,cp:null,U:1};
 let t3=null,GEO=null;const MATS=new Map(),G3={};
-function initGeo(){const g={sph:new THREE.SphereGeometry(1,16,12),box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,20),ico:new THREE.IcosahedronGeometry(1,0),oct:new THREE.OctahedronGeometry(1,0),
+function initGeo(){const g={sph:new THREE.SphereGeometry(1,16,12),box:window.Forge3D?Forge3D.geo.roundedBox(THREE,1,1,1,.07,2):new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,20),ico:new THREE.IcosahedronGeometry(1,0),oct:new THREE.OctahedronGeometry(1,0),
  cone:new THREE.ConeGeometry(1,1,14),tet:new THREE.ConeGeometry(1,1,3),tor:new THREE.TorusGeometry(1,.16,8,28),ring:new THREE.RingGeometry(.88,1,48),hemi:new THREE.SphereGeometry(1,16,8,0,TAU,0,Math.PI/2)};
  for(const k in g)g[k].userData.shared=1;GEO=g}
 function M(c,o){const k=c+'|'+(o?JSON.stringify(o):'');let m=MATS.get(k);if(!m){m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));m.userData.shared=1;MATS.set(k,m)}return m}
@@ -1048,7 +1049,7 @@ T.unproj=function(sx,sy){const v=V3().set(sx/W*2-1,-(sy/H*2-1),.5).unproject(T.c
  if(T.wall){const k=-o.z/d.z;return[(o.x+d.x*k)*T.U+W/2,-(o.y+d.y*k)*T.U+H/2]}
  if(d.y>-.01)return[sx,sy];const k=-o.y/d.y;return[(o.x+d.x*k)*T.U+W/2,(o.z+d.z*k)*T.U+H/2]};
 function cvMode(b){cv.classList.toggle('over',b);const el=T.r&&T.r.domElement;if(el)el.style.display=b?'block':'none'}
-T.ensure=function(){if(T.r)return;T.r=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});T.r.shadowMap.enabled=true;T.r.shadowMap.type=THREE.PCFSoftShadowMap;T.r.domElement.id='gl';T.r.domElement.setAttribute('aria-hidden','true');initGeo()};
+T.ensure=function(){if(T.r)return;T.r=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});T.r.shadowMap.enabled=true;T.r.shadowMap.type=THREE.PCFSoftShadowMap;T.r.domElement.id='gl';if(window.Forge3D)Forge3D.enhance({THREE,renderer:T.r,mood:'day'});T.r.domElement.setAttribute('aria-hidden','true');initGeo()};
 T.start=function(){T.on=false;if(!S.set.g3d||!window.THREE||T.failed)return cvMode(false);
  try{T.ensure();T.raw=false;T.kick=0;
   if(T.scene){T.scene.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();const m=o.material;if(m&&m.userData&&!m.userData.shared)m.dispose()});if(t3)t3.trash.forEach(x=>x.dispose())}
@@ -1065,7 +1066,7 @@ T.frame=function(dt){const c=G3[R.id].sync(dt),rg=t3.ring;
  const originalPosition=T.cam.position.clone(),originalQuaternion=T.cam.quaternion.clone();const up=window.KygoUniverse?.prefs;if(up){const cap=up.quality==='low'?1:up.quality==='medium'?1.5:2;const ratio=Math.min(devicePixelRatio||1,cap);if(T.r.getPixelRatio()!==ratio)T.r.setPixelRatio(ratio);T.r.shadowMap.enabled=up.quality!=='low';if(T.tg&&!T.wall&&R.id!=='tower'){const target=T.tg.clone();if(up.camera==='overview')T.cam.position.y+=5;else if(up.camera==='side')T.cam.position.x+=5;else if(up.camera==='close')T.cam.position.lerp(target,.1);T.cam.lookAt(target);T.cam.updateMatrixWorld(true);}}T.r.render(T.scene,T.cam);T.cam.position.copy(originalPosition);T.cam.quaternion.copy(originalQuaternion);T.cam.updateMatrixWorld(true)};
 
 /* ----- shared 3D models ----- */
-function makeHead(){const c=COATS[S.coat]||COATS[0],fur=M(c.c,{roughness:.95}),fd=M(c.d,{roughness:.95}),mz=M(c.m,{roughness:.9}),dk=M('#14100e',{roughness:.3}),h=new THREE.Group();
+function makeHead(){if(window.Forge3D){const c=COATS[S.coat]||COATS[0],h=Forge3D.models.kygoHead(THREE,{coat:c.c,dark:c.d,muzzle:c.m});hat3(h);return h}const c=COATS[S.coat]||COATS[0],fur=M(c.c,{roughness:.95}),fd=M(c.d,{roughness:.95}),mz=M(c.m,{roughness:.9}),dk=M('#14100e',{roughness:.3}),h=new THREE.Group();
  const s=(r,m,x,y,z,sx,sy,sz)=>at(mesh(GEO.sph,m,r*(sx||1),r*(sy||1),r*(sz||1)),x,y,z,h);
  s(.34,fur,0,0,0);s(.24,fur,0,.3,-.03);s(.15,fur,-.17,.24,0);s(.15,fur,.17,.24,0);s(.17,mz,0,-.08,.29,1,.8,1.1);s(.06,dk,0,-.03,.46,1.2,.9,.9);
  for(const x of[-.13,.13]){s(.055,dk,x,.08,.29);s(.17,fd,x*2.6,-.14,-.02,.75,1.7,.8)}hat3(h);return h}
@@ -1075,7 +1076,7 @@ function hat3(h){const k=S.hat;if(!k)return;const g=new THREE.Group();g.position
  else if(k===3){const m=M('#3a1f5c');at(mesh(GEO.cyl,m,.38,.04,.38),0,0,0,g);const c=at(mesh(GEO.cone,m,.22,.55,.22),0,.28,0,g);c.rotation.z=.2;at(mesh(GEO.cyl,M('#ff8a1f'),.225,.07,.225),0,.06,0,g)}
  else if(k===4){const c=at(mesh(GEO.cone,M('#d62828'),.24,.5,.24),0,.26,0,g);c.rotation.z=-.3;const r=at(mesh(GEO.tor,M('#ffffff'),.22),0,.02,0,g);r.rotation.x=Math.PI/2;at(mesh(GEO.sph,M('#ffffff'),.08),.16,.5,0,g)}
  else for(const x of[-.12,.12]){at(mesh(GEO.sph,M('#ffffff'),.07,.3,.04),x,.28,0,g).rotation.z=-x;at(mesh(GEO.sph,M('#ffb3cf'),.04,.22,.02),x,.28,.03,g).rotation.z=-x}}
-function makeDog(){const c=COATS[S.coat]||COATS[0],fur=M(c.c,{roughness:.95}),fd=M(c.d,{roughness:.95}),g=new THREE.Group(),b=new THREE.Group();g.add(b);
+function makeDog(){if(window.Forge3D){const c=COATS[S.coat]||COATS[0],d=Forge3D.models.kygo(THREE,{coat:c.c,dark:c.d,muzzle:c.m});hat3(d.userData.head);return d}const c=COATS[S.coat]||COATS[0],fur=M(c.c,{roughness:.95}),fd=M(c.d,{roughness:.95}),g=new THREE.Group(),b=new THREE.Group();g.add(b);
  at(mesh(GEO.sph,fur,.4,.36,.5),0,.7,0,b);at(mesh(GEO.sph,fur,.28),0,.78,.3,b);at(mesh(GEO.sph,fd,.26),0,.74,-.32,b);
  const head=makeHead();head.position.set(0,1.15,.42);b.add(head);
  const legs=[[-.2,.28],[.2,.28],[-.2,-.28],[.2,-.28]].map(([x,z])=>{const l=new THREE.Group();l.position.set(x,.5,z);at(mesh(GEO.sph,fur,.11,.2,.11),0,-.18,0,l);at(mesh(GEO.sph,fd,.14),0,-.38,0,l);b.add(l);return l});

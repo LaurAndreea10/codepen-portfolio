@@ -59,7 +59,8 @@ body:not(.light):not(.contrast) .history-list a,body:not(.light):not(.contrast) 
 body:not(.light):not(.contrast) .story-episode{border-color:rgba(255,216,121,.5);background:rgba(255,216,121,.08)}
 @media(max-width:800px){body:not(.light):not(.contrast){background-attachment:scroll}body:not(.light):not(.contrast) .pad{background:rgba(22,18,34,.72)}body.game-focus:not(.light):not(.contrast) .game-panel{background:#16111f}}
 </style>
-<script src="joaca/game.js?v=20261112-park4" defer></script><script src="../kygo-universe/core.js?v=20261112-park4" defer></script><script src="../kygo-universe/universe.js?v=20261112-park4" defer></script></head>
+<script src="joaca/game.js?v=20261112-park4" defer></script><script src="../kygo-universe/core.js?v=20261112-park4" defer></script><script src="../kygo-universe/universe.js?v=20261112-park4" defer></script><script src="../assets/forge3d/forge3d.js" defer></script>
+</head>
 <body><a class="kygo-universe-home" href="../kygo-universe/" style="position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;color:inherit;background:#182b49;color:#fff;border:1px solid #ffe3a1;border-radius:12px;margin:8px;text-decoration:none;z-index:10">🐾 Universul Kygo / Kygo Universe</a><a class="skip" href="#gameTitle">Sari la joc / Skip to game</a>
 <header><img class="logo" src="kygo-sprite.webp" alt="" width="70" height="70"><div><span class="eyebrow">Kygo World</span><h1 id="gameTitle" data-i="title">Insulele din Nori</h1></div><div class="top-controls"><label><span class="sr">Language / Limbă</span><select id="language" aria-label="Language / Limbă"><option value="ro">Română</option><option value="en">English</option></select></label><button id="theme" data-i="theme">☀️ Temă</button><button id="contrast" aria-pressed="false" data-i="contrast">Contrast</button><button id="motion" aria-pressed="false" data-i="motion">Mișcare redusă</button></div></header>
 <main><nav class="modes related-games" aria-label="Alte aventuri Kygo / More Kygo adventures"><a class="mode-link" href="../kygo-arhipelagul/" data-i="archipelago">🏝️ Kygo Arhipelagul</a><a class="mode-link" href="pe-urme/" data-i="peUrme">🐩 Pe Urme 3D</a><a class="mode-link" href="urme-in-zapada/" data-i="snowTracks">🐾 Urme în zăpadă</a></nav>
@@ -183,14 +184,15 @@ const K3D=(()=>{
     small=window.innerWidth<=620;
     try{renderer=new THREE.WebGLRenderer({antialias:!small,powerPreference:'high-performance'})}catch(e){failed=true;return apply()}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,small?1.5:2));renderer.shadowMap.enabled=!small;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
-    el=renderer.domElement;el.className='view3d';el.setAttribute('aria-hidden','true');canvas.insertAdjacentElement('afterend',el);
+    if(window.Forge3D)Forge3D.enhance({THREE,renderer,mood:'day'});el=renderer.domElement;el.className='view3d';el.setAttribute('aria-hidden','true');canvas.insertAdjacentElement('afterend',el);
     scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe9ff,45,150);
     camera=new THREE.PerspectiveCamera(48,1.5,.1,300);
     hemi=new THREE.HemisphereLight(0xdff4ff,0x6a8a4a,.75);scene.add(hemi);
     sun=new THREE.DirectionalLight(0xfff1d8,1.05);sun.position.set(8,18,10);sun.castShadow=!small;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:60});sun.shadow.bias=-.0006;scene.add(sun);scene.add(sun.target);
     sky=new THREE.Mesh(new THREE.SphereGeometry(140,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,map:skyTex('classic',0)}));scene.add(sky);
     clouds=new THREE.Group();const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xffffff,emissiveIntensity:.25});const r=rng(5);
-    for(let i=0;i<14;i++){const g=new THREE.Group();for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.4+r()*1.4,14,10),cm);s.position.set(k*1.6-3,r()*.8,r()*1.2);g.add(s)}g.position.set(-40+i*12+r()*6,9+r()*7,-26-r()*22);g.scale.setScalar(.8+r()*.9);clouds.add(g)}scene.add(clouds);
+    const cGeo=window.Forge3D?[1,2,3].map(sd=>Forge3D.geo.cloud(THREE,{seed:sd,puffs:6})):null,cvm=cGeo?new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,emissive:0xffffff,emissiveIntensity:.22}):null;
+    for(let i=0;i<14;i++){const g=new THREE.Group();if(cGeo){const c=new THREE.Mesh(cGeo[i%3],cvm);c.scale.setScalar(2.1);g.add(c)}else for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.4+r()*1.4,14,10),cm);s.position.set(k*1.6-3,r()*.8,r()*1.2);g.add(s)}g.position.set(-40+i*12+r()*6,9+r()*7,-26-r()*22);g.scale.setScalar(.8+r()*.9);clouds.add(g)}scene.add(clouds);
     dog=makeSpriteDog();scene.add(dog);
     ready=true;R.mode=null;
     if('ResizeObserver' in window)new ResizeObserver(place).observe(canvas);window.addEventListener('resize',place);
@@ -239,7 +241,8 @@ const K3D=(()=>{
   function faceTex(kind){if(faceCache[kind])return faceCache[kind];return faceCache[kind]=tex(128,128,(x,w,h)=>{x.fillStyle='#fff8e6';x.beginPath();x.arc(64,64,62,0,7);x.fill();x.font='78px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(EMO[kind]||'⭐',64,70)})}
   function token(kind){const g=new THREE.Group();const coin=sh(new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.16,32),[M(RIM[kind]||0xffc94a,{metalness:.5,roughness:.35,emissive:RIM[kind]||0xffc94a,emissiveIntensity:.15}),M(0xffffff,{map:faceTex(kind),roughness:.5}),M(0xffffff,{map:faceTex(kind),roughness:.5})]));coin.rotation.x=Math.PI/2;g.add(coin);g.userData.spin=coin;return g}
   function relic(){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.OctahedronGeometry(.5,0),M(0x9ff3ff,{metalness:.3,roughness:.1,emissive:0x2fd6f5,emissiveIntensity:.6,flatShading:true}));m.scale.y=1.4;g.add(sh(m));g.userData.spin=m;return g}
-  function rock(c=0x8a8f98){return sh(new THREE.Mesh(new THREE.DodecahedronGeometry(.75,0),M(c,{flatShading:true,roughness:.9})))}
+  function rock(c=0x8a8f98){if(window.Forge3D){const k=new THREE.Color(c),geo=Forge3D.geo.rock(THREE,{seed:(rockN++%5)+1,dark:k.clone().multiplyScalar(.72),light:k.clone().lerp(new THREE.Color(0xffffff),.18)});geo.scale(.75,.75*1.15,.75);return sh(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9})))}return sh(new THREE.Mesh(new THREE.DodecahedronGeometry(.75,0),M(c,{flatShading:true,roughness:.9})))}
+  let rockN=0;
   function obstacle(type){
     const g=new THREE.Group();const r=rng(type.length*31+7);
     if(type==='rock'){const a=rock(saved.edition==='christmas'?0xe8f4ff:0x8a8f98);a.position.y=.55;a.scale.set(1,.85,1);g.add(a);const b=rock();b.scale.setScalar(.45);b.position.set(.55,.3,.3);g.add(b)}

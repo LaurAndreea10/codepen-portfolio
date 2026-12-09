@@ -546,6 +546,7 @@ kbd{font-family:var(--f-mono);font-size:.8rem;padding:2px 6px;border-radius:6px;
 </div>
 
 <script type="importmap">{"imports":{"three":"../assets/vendor/three/0.170.0/build/three.module.min.js"}}</script>
+<script src="../assets/forge3d/forge3d.js"></script>
 <script src="./expedition-core.js"></script>
 <script src="./trail-systems.js"></script>
 <script>
@@ -1442,6 +1443,7 @@ const R3=(()=>{
  const glc=$('#gl');let renderer;
  try{renderer=new T.WebGLRenderer({canvas:glc,antialias:true,powerPreference:'high-performance'});if(!renderer.getContext())throw 0}catch(e){return{ok:false}}
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ if(window.Forge3D)Forge3D.enhance({THREE:T,renderer,mood:'day',envIntensity:.3});
  const SC=1/PXM,V=(x,y)=>new T.Vector3(x*SC,-y*SC,0);
  const scene=new T.Scene();const cam=new T.PerspectiveCamera(36,1,.1,700);
  const hemi=new T.HemisphereLight(0xffffff,0x5a4a38,1.4);scene.add(hemi);
@@ -1462,7 +1464,7 @@ const R3=(()=>{
   tire:new T.TorusGeometry(.455,.085,8,30),rim:new T.TorusGeometry(.35,.022,6,28),hub:new T.CylinderGeometry(.075,.075,.24,12).rotateX(Math.PI/2),
   spoke:new T.BoxGeometry(.7,.014,.014),limb:new T.CylinderGeometry(1,1,1,10).rotateZ(Math.PI/2),box:new T.BoxGeometry(1,1,1),
   ball:new T.SphereGeometry(1,16,12),coin:new T.CylinderGeometry(.27,.27,.06,22).rotateX(Math.PI/2),
-  log:new T.CylinderGeometry(1,1,3.4,14).rotateX(Math.PI/2),stone:new T.DodecahedronGeometry(1,0),puddle:new T.SphereGeometry(1,12,6)};
+  log:new T.CylinderGeometry(1,1,3.4,14).rotateX(Math.PI/2),stone:window.Forge3D?Forge3D.geo.rock(T,{seed:3,detail:0,rough:.32,squash:.9}):new T.DodecahedronGeometry(1,0),puddle:new T.SphereGeometry(1,12,6)};
  const limb=(r,m,z)=>{const o=new T.Mesh(GEO.limb,m);o.scale.set(1,r,r);o.position.z=z||0;o.castShadow=true;return o};
  const bar=(t,d,m,z)=>{const o=new T.Mesh(GEO.box,m);o.scale.set(1,t,d);o.position.z=z||0;o.castShadow=true;return o};
  const link=(o,a,b)=>{o.position.x=(a.x+b.x)/2;o.position.y=(a.y+b.y)/2;o.rotation.z=Math.atan2(b.y-a.y,b.x-a.x);o.scale.x=Math.max(.001,Math.hypot(b.x-a.x,b.y-a.y))};
@@ -1526,8 +1528,10 @@ const R3=(()=>{
  const cyl=(rt,rb,h,s)=>new T.CylinderGeometry(rt,rb,h,s||8),cone=(r,h)=>new T.ConeGeometry(r,h,9),ico=r=>new T.IcosahedronGeometry(r,1);
  K.tree=[part(cyl(.16,.22,2.4),mat('#4b3621'),[0,1.2,0]),part(ico(1.25),mat('#2f6b35',{flatShading:true}),[0,3,0]),part(ico(.95),mat('#3d7d3f',{flatShading:true}),[.6,2.4,.3]),part(ico(.85),mat('#357a3a',{flatShading:true}),[-.6,2.5,-.2])];
  const pineP=(snow)=>{const p=[part(cyl(.12,.16,.9),mat('#4b3621'),[0,.45,0])];[[1.25,2.2,1.5],[1,1.9,2.6],[.7,1.5,3.5]].forEach(([r,h,y])=>{p.push(part(cone(r,h),mat(snow?'#2f5a4a':'#2a5a3a',{flatShading:true}),[0,y,0]));if(snow)p.push(part(cone(r*.55,h*.35),mat('#f4f8fc',{flatShading:true}),[0,y+h*.33,0]))});return p};
- K.pine=pineP(false);K.snowpine=pineP(true);
- K.boulder=[part(new T.DodecahedronGeometry(1,0),mat('#9a8d78',{flatShading:true}),[0,.45,0],[1.3,.85,1])];
+ // Forge3D: brazi și bolovani sculptați procedural (o geometrie unită = un draw call per instanță-grup)
+ const F3=window.Forge3D,vcMat=()=>mat('#ffffff',{flatShading:true,vertexColors:true});
+ K.pine=F3?[part(F3.geo.pine(T,{height:4.3,radius:1.3,seed:11}),vcMat(),[0,0,0])]:pineP(false);K.snowpine=F3?[part(F3.geo.pine(T,{height:4.3,radius:1.3,seed:17,snow:true,dark:'#244a3c',light:'#3d6b55'}),vcMat(),[0,0,0])]:pineP(true);
+ K.boulder=F3?[part(F3.geo.rock(T,{seed:5,dark:'#7d7262',light:'#b3a68f'}),vcMat(),[0,.42,0],[1.3,1.15,1])]:[part(new T.DodecahedronGeometry(1,0),mat('#9a8d78',{flatShading:true}),[0,.45,0],[1.3,.85,1])];
  K.reed=[part(cyl(.03,.03,1.7,5),mat('#6b7d3a'),[0,.85,0]),part(cyl(.03,.03,1.4,5),mat('#7a8b44'),[.2,.7,.1],null,[0,0,.15]),part(cyl(.03,.03,1.5,5),mat('#6b7d3a'),[-.18,.75,-.1],null,[0,0,-.12]),part(cyl(.07,.07,.4,6),mat('#5a3d22'),[0,1.7,0])];
  K.cactus=[part(cyl(.26,.3,2.6),mat('#3f7a46',{flatShading:true}),[0,1.3,0]),part(cyl(.16,.16,1),mat('#3f7a46',{flatShading:true}),[.55,1.7,0]),part(cyl(.16,.16,.5),mat('#3f7a46'),[.3,1.25,0],null,[0,0,Math.PI/2]),part(cyl(.15,.15,.8),mat('#3f7a46',{flatShading:true}),[-.5,1.3,0]),part(cyl(.15,.15,.4),mat('#3f7a46'),[-.3,.95,0],null,[0,0,Math.PI/2])];
  K.stand=[part(GEO.box,mat('#3b4562'),[0,1.6,0],[7,3.2,3.5]),part(GEO.box,mat('#55628a'),[0,3.3,-.6],[7,.3,2.3]),part(GEO.box,mat('#55628a'),[0,2.4,.3],[7,.3,1.6]),part(cyl(.09,.09,8),mat('#8f97ad'),[3.8,4,1]),part(GEO.box,glow('#fffbe0'),[3.8,8.1,1],[1.2,.4,.3])];
