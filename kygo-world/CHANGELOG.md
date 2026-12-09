@@ -1,5 +1,10 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-09 · Intro pe telefon
+
+- RO: Intro-ul apare imediat după o actualizare: memoria offline cere mereu pagina nouă de la server și se încarcă din nou versiunea nouă a intro-ului. Dacă telefonul blochează pornirea automată a videoului (de exemplu în modul Economisire baterie), apare un buton mare ▶ peste imagine. Testele automate nu mai văd intro-ul.
+- EN: The intro shows right after an update (the offline cache always revalidates the page and the intro script is versioned). If the phone blocks autoplay (e.g. Low Power Mode), a large ▶ button appears over the poster. Automated tests skip the intro.
+
 ## 2026-12-09 · Kygo animat în Blender
 
 - RO: Kygo: Pe Urme folosește Kygo 3D din Blender, cu blană creață în straturi și clipuri animate în Blender: aleargă (merge la viteză mică), adulmecă lângă o țintă și țopăie la victorie. Modelul vechi rămâne cu `?kygo=classic`. Cache-ul offline include clipurile.
