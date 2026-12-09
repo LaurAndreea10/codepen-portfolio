@@ -62,6 +62,7 @@ GAMES = [
     ("gimnaziu-space", "📐", "Gimnaziu Space", "Recapitulare pentru clasele V–VIII și Evaluarea Națională.", ["Formule", "Quiz", "RO/EN"], "#60a5fa", "rgba(96,165,250,.34)"),
     ("skydreams-portal", "☁️", "SkyDreams Portal", "Curse printre nori, Cloud Maze, Daily Maze și campionat.", ["Canvas", "RO/EN", "Fără cont"], "#93c5fd", "rgba(147,197,253,.32)"),
     ("growth-quest", "📈", "LaurAI Growth Quest", "Joc de agenție: CRM, campanii, calendar editorial și analiză.", ["CRM", "RO/EN", "Offline"], "#34d399", "rgba(52,211,153,.32)"),
+    ("snowfall", "❄️", "Snowfall · Cabana dintre fulgi", "Dezgheață geamul, aprinde focul, prinde fulgi și pornește artificiile.", ["CodePen Challenge", "Canvas", "RO/EN"], "#93c5fd", "rgba(147,197,253,.34)"),
 ]
 
 
