@@ -1,5 +1,11 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-09 · Kygo animat în Blender
+
+- RO: În modul 3D, Kygo nu mai e o imagine: e modelul 3D din Blender, cu clipuri animate în Blender. Merge în Grădină, aleargă în curse și în poveste, sare cu ghemuire și aterizare, iar după 6 s pe loc se așază. Căciulile de sezon, alunecarea și umbra merg ca înainte. Imaginea veche rămâne rezerva: fără Forge3D sau cu `?kygo=sprite` în adresă.
+- RO: Kygo: Pe Urme folosește același Kygo animat: aleargă (merge la viteză mică), adulmecă lângă o țintă și țopăie la victorie. Modelul vechi rămâne cu `?kygo=classic`. Cache-ul offline include clipurile.
+- EN: In 3D mode Kygo is now the Blender-made 3D model with Blender-animated clips: walks in the Garden, runs in races and story, jumps with a crouch and landing, and sits after 6 s standing still. Seasonal hats, sliding and the shadow work as before; the old sprite stays as the fallback (`?kygo=sprite`). Pe Urme uses the same animated Kygo: runs, sniffs near a target and hops on a win (`?kygo=classic` for the old model). The offline cache includes the clips.
+
 ## 2026-12-09 · Forge3D
 
 - RO: Stâncile sunt sculptate procedural, norii sunt 14 obiecte în loc de 70 (aceeași formă, mai puține draw call-uri). Mediu de lumină PBR, contur și rezoluție adaptivă și în Kygo: Pe Urme (lună, ceață). Modelul lui Kygo din aceste jocuri rămâne cel original. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-world/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.

@@ -1,5 +1,10 @@
 # Kygo: Arhipelagul — Version History
 
+## 2026-12-09 — v2.2.0 · animații din Blender
+
+- RO: Kygo aleargă și stă pe loc cu clipurile animate în Blender (galop, respirație, coada și urechile), în loc de animația scrisă în cod. Dacă fișierul cu clipuri nu se încarcă, rămâne animația veche. Cache-ul offline include clipurile.
+- EN: Kygo runs and idles with Blender-animated clips (gallop, breathing, tail and ears) instead of coded motion; the old animation stays as the fallback. The offline cache includes the clips.
+
 ## 2026-12-09 — v2.1.0 · Forge3D
 
 - RO: Kygo are un model nou: toy poodle roșu tuns teddy, cu blană creață din bucle sculptate, cap mare, urechi lungi, papion cu buline și ochi cu reflex. Culorile de blană și accesoriile din magazin funcționează ca înainte. Cutiile din toate jocurile au muchii rotunjite; lumină PBR, contur și rezoluție adaptivă. Același lucru în `index.pen.html`. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-arhipelagul/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.

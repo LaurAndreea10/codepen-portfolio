@@ -1,5 +1,11 @@
 # Changelog · Farul Epocilor
 
+## 1.2.0 — 2026-12-09 · Kygo animat
+
+- RO: `blender/build_kygo_anim.py`: schelet pe articulațiile lui Kygo, skinning rigid pe părți, 7 acțiuni (idle, walk, run, jump, sniff, sit, happy), export în `assets/forge3d/kygo-anim.json` pentru Forge3D 1.2 și în `assets/kygo-animat.glb` / `.blend`.
+- RO: `blender/render_kygo_film.py`: clipul „Kygo în toamnă” randat în Cycles (960×540, 24 fps, 10,5 s), cu pajiște, frunze, copaci și dovleci; pus în studiul de caz.
+- EN: A Blender rig and seven actions for Kygo, exported for Forge3D 1.2 and as a skinned GLB, plus "Kygo in autumn", a Cycles-rendered film shown in the case study.
+
 ## 1.1.0 — 2026-12-09 · Muzeul Epocilor
 
 - RO: Trei exponate noi construite în Blender cu `blender/build_museum.py`: Cabana din pădure (psx-horror-style, folk-horror-style), Ceainăria (cozy-wholesome-mood, stylized-style) și Neon 2084 (neon-retrofuturism, sci-fi-punk-worlds). Fiecare are LOD0/LOD1, AO copt, GLB și randare Cycles.

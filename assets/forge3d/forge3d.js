@@ -1,5 +1,5 @@
 /*!
- * Forge3D 1.1 — kit 3D comun pentru jocurile lui Laura Andreea
+ * Forge3D 1.2 — kit 3D comun pentru jocurile lui Laura Andreea
  * Principiile din pachetul „blender-skills” (modelare, lookdev, iluminare, optimizare,
  * stil unitar), adaptate pentru browser: totul e generat procedural în Three.js,
  * fără fișiere externe, fără backend. Merge cu Three r128 … r170.
@@ -292,7 +292,7 @@
       var EL = []; fluff(THREE, EL, sd * 0.04, -0.17, 0, 0.1, 0.2, 0.09, 26, 0.06, s + 10 + i, deep, 0.06);
       var em = new THREE.Mesh(merge(THREE, EL), furMat); em.castShadow = true; e.add(em); e.rotation.z = sd * 0.12; return e;
     });
-    head.userData = { ears: ears, eyes: eyes, forgeModel: 'kygo-head', fur: { head: headMesh, earL: ears[0].children[0], earR: ears[1].children[0] }, coats: [coat, deep, muzzle] };
+    head.userData = { ears: ears, eyes: eyes, tongue: tg, forgeModel: 'kygo-head', fur: { head: headMesh, earL: ears[0].children[0], earR: ears[1].children[0] }, coats: [coat, deep, muzzle] };
     if (!o._inBody) blenderize(THREE, head.userData.fur, head.userData.coats, o);
     return head;
   }
@@ -333,7 +333,7 @@
     var tail = new THREE.Group(); tail.position.set(0, 0.92, -0.46); b.add(tail);
     var TL = []; fluff(THREE, TL, 0, 0.1, -0.03, 0.05, 0.1, 0.05, 6, 0.05, s + 40, coat); fluff(THREE, TL, 0, 0.27, -0.07, 0.13, 0.13, 0.13, 24, 0.06, s + 41, coat);
     var tm = new THREE.Mesh(merge(THREE, TL), furMat); tm.castShadow = true; tail.add(tm);
-    g.userData = { b: b, head: head, legs: legs, tail: tail, ears: ears, eyes: eyes, forgeModel: 'kygo' };
+    g.userData = { b: b, head: head, legs: legs, tail: tail, ears: ears, eyes: eyes, tongue: head.userData.tongue, forgeModel: 'kygo' };
     var fur = head.userData.fur; fur.body = body; fur.tail = tm;
     legs.forEach(function (l, i) { fur['leg' + i] = l.children[0]; });
     blenderize(THREE, fur, [coat, deep, muzzle], o);
@@ -380,6 +380,102 @@
         mesh.userData.forgeSource = 'blender';
       });
     });
+  }
+
+
+  /* ---------- Kygo animat în Blender: schelet + clipuri ---------- */
+  // assets/forge3d/kygo-anim.json vine din farul-epocilor/blender/build_kygo_anim.py: 7 acțiuni Blender
+  // (idle, walk, run, jump, sniff, sit, happy) pe un schelet cu aceleași articulații ca grupurile
+  // modelului. Exportul le duce în rotații relative la repaus, deci merg pe orice model cu aceste grupuri.
+  //   var anim = Forge3D.animate(THREE, kygo);   // kygo = Forge3D.models.kygo(...)
+  //   anim.play('walk', { fade: 0.2, speed: 1 }); // în bucla jocului: anim.update(dt)
+  // Până se încarcă fișierul (sau dacă lipsește) anim.ready e false și jocul își păstrează animația din cod.
+  var animData = null;
+  function loadKygoAnim() {
+    if (animData) return animData;
+    animData = (typeof fetch === 'function' ? fetch(BASE + 'kygo-anim.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }) : Promise.reject(new Error('no fetch')))
+      .then(function (d) {
+        Object.keys(d.clips).forEach(function (n) {
+          var c = d.clips[n], q = {};
+          d.bones.forEach(function (b) { q[b] = b64(c.q[b], Int16Array); });
+          c.q = q; c.p = b64(c.p, Int16Array);
+        });
+        return d;
+      })
+      .catch(function () { return null; });
+    return animData;
+  }
+  function animate(THREE, model, o) {
+    o = o || {};
+    var u = model.userData || {}, ears = u.ears || [], legs = u.legs || [];
+    var map = o.map || { body: u.b, head: u.head, earL: ears[0], earR: ears[1], tail: u.tail, leg0: legs[0], leg1: legs[1], leg2: legs[2], leg3: legs[3] };
+    var rest = {}, restPos = map.body ? map.body.position.clone() : null;
+    Object.keys(map).forEach(function (k) { if (map[k]) rest[k] = map[k].quaternion.clone(); });
+    var qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3();
+    var api = { ready: false, data: null, clip: null, time: 0, speed: 1, done: false, prev: null, fade: 0, fadeT: 0, enabled: true };
+    var pending = o.clip || 'idle';
+    function sampleInto(c, t, b, q, p) {
+      var n = c.frames, f = t * api.data.fps, i0, i1, a;
+      if (c.loop) { f = ((f % n) + n) % n; i0 = Math.floor(f); i1 = (i0 + 1) % n; }
+      else { f = Math.min(Math.max(f, 0), n - 1); i0 = Math.floor(f); i1 = Math.min(i0 + 1, n - 1); }
+      a = f - i0;
+      var arr = c.q[b], s = 1 / 32767;
+      q.set(arr[i0 * 4] * s, arr[i0 * 4 + 1] * s, arr[i0 * 4 + 2] * s, arr[i0 * 4 + 3] * s);
+      qc.set(arr[i1 * 4] * s, arr[i1 * 4 + 1] * s, arr[i1 * 4 + 2] * s, arr[i1 * 4 + 3] * s);
+      q.slerp(qc, a).normalize();
+      if (p) {
+        var P = c.p, k = 1e-4;
+        p.set(P[i0 * 3] * k, P[i0 * 3 + 1] * k, P[i0 * 3 + 2] * k);
+        pc.set(P[i1 * 3] * k, P[i1 * 3 + 1] * k, P[i1 * 3 + 2] * k);
+        p.lerp(pc, a);
+      }
+    }
+    api.has = function (name) { return !!(api.data && api.data.clips[name]); };
+    api.play = function (name, opt) {
+      opt = opt || {};
+      if (opt.speed != null) api.speed = opt.speed;
+      if (!api.ready) { pending = name; return api; }
+      var c = api.data.clips[name]; if (!c) return api;
+      if (api.clip === c && !opt.restart && !(api.done && !c.loop)) return api;
+      var fade = opt.fade == null ? 0.2 : opt.fade;
+      if (api.clip && fade > 0) { api.prev = { clip: api.clip, time: api.time }; api.fade = fade; api.fadeT = 0; } else api.prev = null;
+      api.clip = c; api.name = name; api.time = 0; api.done = false;
+      return api;
+    };
+    api.update = function (dt) {
+      if (!api.ready || !api.clip || !api.enabled) return api;
+      dt = Math.min(dt || 0, 0.1) * api.speed;
+      var c = api.clip;
+      api.time += dt;
+      if (!c.loop && api.time >= c.duration) { api.time = c.duration; api.done = true; }
+      var w = 1;
+      if (api.prev) {
+        api.fadeT += dt; api.prev.time += dt;
+        w = Math.min(1, api.fadeT / api.fade); w = w * w * (3 - 2 * w);
+        if (w >= 1) api.prev = null;
+      }
+      for (var b in map) {
+        var obj = map[b]; if (!obj || !rest[b]) continue;
+        var isBody = b === 'body' && restPos;
+        sampleInto(c, api.time, b, qa, isBody ? pa : null);
+        if (api.prev) { sampleInto(api.prev.clip, api.prev.time, b, qb, isBody ? pb : null); qb.slerp(qa, w); qa.copy(qb); if (isBody) pa.lerp(pb, 1 - w); }
+        obj.quaternion.copy(qa).multiply(rest[b]);
+        if (isBody) obj.position.copy(restPos).add(pa);
+      }
+      return api;
+    };
+    api.reset = function () {
+      for (var b in map) if (map[b] && rest[b]) map[b].quaternion.copy(rest[b]);
+      if (restPos) map.body.position.copy(restPos);
+      return api;
+    };
+    api.whenReady = loadKygoAnim().then(function (d) {
+      if (!d || o.blender === false || !CONFIG.blenderKygo) return api;
+      api.data = d; api.ready = true; api.clips = Object.keys(d.clips);
+      api.play(pending, { fade: 0 }); api.update(0);
+      return api;
+    });
+    return api;
   }
 
   /* ---------- modele gata de pus în scenă ---------- */
@@ -641,7 +737,7 @@
   }
 
   root.Forge3D = {
-    version: '1.1.0', config: CONFIG, loadKygo: loadKygo,
+    version: '1.2.0', config: CONFIG, loadKygo: loadKygo, loadKygoAnim: loadKygoAnim, animate: animate,
     PALETTE: PALETTE, MOODS: MOODS,
     rng: rng, facet: facet, tint: tint, merge: merge, matrix: M4,
     geo: GEO, models: MODELS, scatter: scatter, lod: lod,

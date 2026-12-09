@@ -35,6 +35,12 @@ Același fișier `.glb`, aceeași cameră. Se schimbă doar felul în care e red
 
 Viewer-ul web: three.js r170 (WebGL2), câte un `EffectComposer` pentru fiecare epocă, un shader PS1 scris de mână (snapping de vertecși, texturi afine, Gouraud per vertex, dither Bayer pe 15 biți) și un pass final pentru split-screen, CRT și VHS.
 
+## Kygo animat
+
+`blender/build_kygo_anim.py` pune un schelet pe articulațiile lui Kygo din jocuri și animează 7 acțiuni: `idle`, `walk`, `run`, `jump`, `sniff`, `sit`, `happy`. Le exportă pentru [Forge3D 1.2](../assets/forge3d/README.md) (`Forge3D.animate`), care le redă în Kygo World, Pe Urme și Kygo: Arhipelagul. `blender/render_kygo_film.py` randează aceleași acțiuni în clipul „Kygo în toamnă”, din studiul de caz.
+
+![Kygo în toamnă](assets/kygo-film.gif)
+
 ## Fișiere
 ```
 farul-epocilor/
@@ -45,10 +51,12 @@ farul-epocilor/
 │  ├─ farul-epocilor.blend scena Blender
 │  ├─ render-cycles.webp/.jpg/.png
 │  ├─ stats.json, museum-stats.json   triunghiuri, raport LOD, timpi de build
-│  └─ kygo-blender.json    Kygo din Blender (copiat în assets/forge3d/)
+│  ├─ kygo-blender.json    Kygo din Blender (copiat în assets/forge3d/)
+│  ├─ kygo-animat.glb/.blend  Kygo cu schelet și cele 7 acțiuni
+│  └─ kygo-film.mp4/.webm/.gif, kygo-film-poster.jpg   clipul „Kygo în toamnă”
 ├─ case-study.html         studiul de caz
 ├─ CODEPEN.md              titlu, descriere și tag-uri pentru pen
-├─ blender/                build_diorama.py, build_museum.py, build_kygo.py
+├─ blender/                build_diorama.py, build_museum.py, build_kygo.py, build_kygo_anim.py, render_kygo_film.py
 └─ src/                    sursa paginii + make_pages.py
 ```
 
@@ -58,6 +66,8 @@ pip install bpy                          # Blender 5.x ca modul Python
 python3 blender/build_diorama.py         # farul: scena, bake, GLB, randare, stats (~20 s pe CPU)
 python3 blender/build_museum.py          # cabana, ceainăria, neon (~20 s fiecare)
 python3 blender/build_kygo.py            # Kygo pentru Forge3D -> assets/kygo-blender.json
+python3 blender/build_kygo_anim.py       # schelet + 7 clipuri -> assets/forge3d/kygo-anim.json, assets/kygo-animat.glb
+python3 blender/render_kygo_film.py      # clipul în Cycles -> /tmp/kygo-film-frames (~13 s/cadru pe 2 nuclee), apoi ffmpeg
 python3 src/make_pages.py                # index.html + index.pen.html
 ```
 
