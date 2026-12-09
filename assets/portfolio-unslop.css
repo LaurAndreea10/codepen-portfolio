@@ -35,22 +35,22 @@ body {
 
 /* Buttons: one control radius, flat accent, no glow, no lift */
 .btn:not(.hero-preview *),
-.mini-btn {
+.mini-btn:not(.hero-preview *) {
   border-radius: 10px;
   font-weight: 600;
   letter-spacing: 0;
   transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .1s var(--ease);
 }
 .btn-primary:not(.hero-preview *),
-.mini-btn.primary {
+.mini-btn:not(.hero-preview *).primary {
   background: var(--accent-ink);
   box-shadow: none;
   color: #fff;
 }
 .btn-primary:not(.hero-preview *):hover,
-.mini-btn.primary:hover { background: #1d4ed8; }
+.mini-btn:not(.hero-preview *).primary:hover { background: #1d4ed8; }
 .btn:not(.hero-preview *):hover,
-.mini-btn:hover,
+.mini-btn:not(.hero-preview *):hover,
 .project-card:hover,
 .cred-item:hover,
 .growth-suite-card:hover,
@@ -59,8 +59,8 @@ body {
 .collection-tab:hover,
 .now-tab:hover { transform: none; }
 .btn:not(.hero-preview *):active,
-.mini-btn:active { transform: scale(.98); }
-:is(.btn, .mini-btn, .collection-tab, .now-tab, .bento-link):focus-visible {
+.mini-btn:not(.hero-preview *):active { transform: scale(.98); }
+:is(.btn, .mini-btn, .collection-tab, .now-tab, .bento-link):not(.hero-preview *):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -74,7 +74,7 @@ body {
 .top-rank,
 .growth-suite-number,
 .bento-kicker,
-.tag,
+.tag:not(.hero-preview *),
 .project-proof strong,
 .scan-col-title,
 .now-history-label,
@@ -114,7 +114,7 @@ body {
 .ecosystem-hub-card a { font-weight: 600; }
 
 /* Hero headline: same words, fewer lines, 600 instead of bold */
-.hero h1 {
+.hero h1:not(.hero-preview *) {
   max-width: 17ch;
   font-size: clamp(2.2rem, 4.4vw, 4rem);
   font-weight: 600;
@@ -183,6 +183,25 @@ body {
   vertical-align: top;
 }
 .now-item-active .now-status { background: var(--amber, #f59e0b); }
+
+/* Preserve the original carousel palette and keep accessibility modes authoritative. */
+.hero-preview { --accent-2: #8b5cf6; }
+body.light .hero-preview { --accent-2: #7c3aed; }
+body.high-contrast .hero-preview { --accent-2: #b8a0ff; }
+body.high-contrast .btn-primary:not(.hero-preview *),
+body.high-contrast .mini-btn.primary:not(.hero-preview *) {
+  background: #000; color: #fff; border: 2px solid #fff;
+}
+body.high-contrast .btn-primary:not(.hero-preview *):hover,
+body.high-contrast .mini-btn.primary:not(.hero-preview *):hover {
+  background: #fff; color: #000;
+}
+body.high-contrast .now-status,
+body.high-contrast .bento-badge.is-live::before { border: 1px solid currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:not(.hero-preview *), .mini-btn:not(.hero-preview *) { transition: none; }
+  .btn:not(.hero-preview *):active, .mini-btn:not(.hero-preview *):active { transform: none; }
+}
 
 /* Accessibility pass (WCAG 2.1 AA, Dec 2026) */
 /* Work log: title on its own line, then text and links flowing inline.
