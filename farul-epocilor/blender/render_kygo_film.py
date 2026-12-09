@@ -160,7 +160,7 @@ skin = mat("MAT_Kygo_Skin", (0.55, 0.2, 0.05), 0.9)
 for n in kygo_fur.ZONES:
     if n in parts: parts[n].data.materials.clear(); parts[n].data.materials.append(skin)
 def _hp(x, y, z): return KA.B(KA.HEAD[0] + x * KA.HS, KA.HEAD[1] + y * KA.HS, KA.HEAD[2] + z * KA.HS)
-AVOID = [(_hp(-0.12, 0.07, 0.33), 0.11), (_hp(0.12, 0.07, 0.33), 0.11), (_hp(0, -0.07, 0.47), 0.1), (_hp(0, -0.2, 0.39), 0.09)]
+F = KA.FACE; AVOID = [(_hp(-F["eye"][0], F["eye"][1], F["eye"][2]), 0.14), (_hp(F["eye"][0], F["eye"][1], F["eye"][2]), 0.14), (_hp(*F["nose"]), 0.12), (_hp(*F["mouth"]), 0.14), (_hp(*F["tongue"]), 0.12)]
 kygo_fur.add_fur(parts, AVOID, quality=FUR_Q, tone=0.5)
 
 bark = mat("MAT_Bark", (0.12, 0.07, 0.04), 0.9)
@@ -207,9 +207,13 @@ for f in range(NFR + 1):
     KA.apply_pose(rig, rot, tr); KA.key_pose(rig, f)
     if f: x += speed_at(t) / FPS
     rig.location = (x, 0, hop_at(t)); rig.keyframe_insert("location", frame=f)
+    # la final se întoarce spre cameră (bucurie + șezut), ca în poză
+    turn = KA.smooth(0.0, 1.1, (t - 7.4) / 0.9)
+    rig.rotation_euler = (0, 0, math.pi / 2 - turn); rig.keyframe_insert("rotation_euler", frame=f)
     camx += ((x + 1.2) - camx) * (1 - math.exp(-2.2 / FPS))
-    cam.location = (camx + 2.7, -6.0, 1.35); cam.keyframe_insert("location", frame=f)
-    look = Vector((camx - 0.15, 0, 0.72))
+    zoom = KA.smooth(0.0, 1.0, (t - 8.6) / 1.6)  # final: apropiere pe fața lui Kygo
+    cam.location = (camx + 3.4 - 2.6 * zoom, -5.6 + 2.3 * zoom, 1.3 - 0.15 * zoom); cam.keyframe_insert("location", frame=f)
+    look = Vector((camx - 0.15 - 0.95 * zoom, 0, 0.72 + 0.28 * zoom))
     cam.rotation_euler = (look - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.keyframe_insert("rotation_euler", frame=f)
     focus.location = (x, 0, 0.7); focus.keyframe_insert("location", frame=f)
 

@@ -45,6 +45,9 @@ BODY_CENTER = (0, 0.7, -0.02)  # corpul se rotește în jurul centrului, nu al o
 PARENT = {"body": None, "head": "body", "earL": "head", "earR": "head", "tail": "body",
           "leg0": "body", "leg1": "body", "leg2": "body", "leg3": "body"}
 BONES = list(PARENT)
+# fața (spațiul local al capului, three, nescalat) — aceleași valori ca în Forge3D
+FACE = {"eye": (0.12, 0.055, 0.325), "nose": (0, -0.065, 0.445), "mouth": (0, -0.185, 0.385), "tongue": (0, -0.245, 0.415)}
+BOW = (0.76, 0.6)  # papionul (y, z în spațiul corpului), scos din blana de pe piept
 SHINE_DOTS = True  # randarea realistă le oprește: ochii lucioși reflectă lumina singuri
 COATS = ("#d8762e", "#b85e22", "#e48d4a")
 
@@ -216,19 +219,24 @@ def build_kygo(extras=True):
         nosem = mat_simple("MAT_Kygo_Nose", (0.01, 0.007, 0.006), 0.22)
         pink = mat_simple("MAT_Kygo_Tongue", (0.9, 0.22, 0.32), 0.3)
         shine = mat_simple("MAT_Kygo_Shine", (1, 1, 1), 0.1, emit=2.0)
-        cream = mat_simple("MAT_Kygo_Bow", (0.95, 0.91, 0.84), 0.6)
-        parts["nose"] = ball("SM_Kygo_Nose", head_pt(0, -0.07, 0.47), 0.055 * HS, (1.25, 0.9, 0.9), nosem, "head")
-        parts["tongue"] = ball("SM_Kygo_Tongue", head_pt(0, -0.2, 0.39), 0.05 * HS, (1, 1.3, 0.4), pink, "head")
-        for k, x in enumerate((-0.12, 0.12)):
-            parts[f"eye{k}"] = ball(f"SM_Kygo_Eye{k}", head_pt(x, 0.07, 0.33), 0.055 * HS, (1, 1, 1), dark, "head")
-            if SHINE_DOTS:
-                parts[f"shine{k}"] = ball(f"SM_Kygo_Shine{k}", head_pt(x + 0.018, 0.095, 0.382), 0.016 * HS, (1, 1, 1), shine, "head")
+        cream = polka_material()
+        mouth = mat_simple("MAT_Kygo_Mouth", (0.09, 0.015, 0.015), 0.4)
+        # v2, după poză: nas mare, gura deschisă cu limba scoasă, ochi mai mici și adânciți în blană
+        parts["nose"] = ball("SM_Kygo_Nose", head_pt(*FACE["nose"]), 0.06 * HS, (1.3, 0.95, 0.95), nosem, "head")
+        parts["mouth"] = ball("SM_Kygo_Mouth", head_pt(*FACE["mouth"]), 0.065 * HS, (1.5, 0.8, 0.55), mouth, "head")
+        parts["tongue"] = ball("SM_Kygo_Tongue", head_pt(*FACE["tongue"]), 0.055 * HS, (1, 1.3, 0.45), pink, "head")
+        parts["tongue"].rotation_euler = (0.5, 0, 0)
         for k, sd in enumerate((-1, 1)):
-            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.11, depth=0.2, location=B(sd * 0.1, 0.93, 0.5))
+            x = sd * FACE["eye"][0]
+            parts[f"eye{k}"] = ball(f"SM_Kygo_Eye{k}", head_pt(x, FACE["eye"][1], FACE["eye"][2]), 0.053 * HS, (1, 1, 1), dark, "head")
+            if SHINE_DOTS:
+                parts[f"shine{k}"] = ball(f"SM_Kygo_Shine{k}", head_pt(x + 0.015, FACE["eye"][1] + 0.02, FACE["eye"][2] + 0.045), 0.013 * HS, (1, 1, 1), shine, "head")
+        for k, sd in enumerate((-1, 1)):
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.13, depth=0.24, location=B(sd * 0.12, BOW[0], BOW[1]))
             o = bpy.context.active_object; o.name = f"SM_Kygo_Bow{k}"
-            o.rotation_euler = (math.radians(-90) + 0.35, sd * math.pi / 2, 0); o.scale = (1, 1, 0.45)
+            o.rotation_euler = (0.3, -sd * math.pi / 2, 0); o.scale = (1, 0.45, 1)  # vârful aripii spre nod
             o.data.materials.append(cream); o["bone"] = "body"; parts[f"bow{k}"] = o
-        parts["knot"] = ball("SM_Kygo_Knot", B(0, 0.93, 0.5), 0.045, (1, 0.7, 1), cream, "body")
+        parts["knot"] = ball("SM_Kygo_Knot", B(0, BOW[0], BOW[1] + 0.01), 0.052, (1, 0.7, 1), cream, "body")
     return parts
 
 def mat_simple(name, rgb, rough, emit=0.0):
@@ -237,6 +245,19 @@ def mat_simple(name, rgb, rough, emit=0.0):
     b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Roughness"].default_value = rough
     if emit:
         b.inputs["Emission Color"].default_value = (*rgb, 1); b.inputs["Emission Strength"].default_value = emit
+    return m
+
+def polka_material():
+    """Papion crem cu buline maro, ca în poza lui Kygo (Voronoi F1 pe coordonatele obiectului)."""
+    m = bpy.data.materials.new("MAT_Kygo_Bow"); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.55
+    tc = nt.nodes.new("ShaderNodeTexCoord"); vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 24
+    vo.inputs["Randomness"].default_value = 0.15
+    cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.interpolation = "CONSTANT"
+    cr.color_ramp.elements[0].color = (0.2, 0.08, 0.04, 1); cr.color_ramp.elements[1].position = 0.34
+    cr.color_ramp.elements[1].color = (0.93, 0.89, 0.82, 1)
+    nt.links.new(tc.outputs["Object"], vo.inputs["Vector"]); nt.links.new(vo.outputs["Distance"], cr.inputs["Fac"])
+    nt.links.new(cr.outputs["Color"], b.inputs["Base Color"])
     return m
 
 def fur_material():

@@ -54,6 +54,10 @@ anim.update(dt);                             // în bucla jocului
 - Exportul citește poza evaluată din Blender la fiecare cadru, deci o acțiune ajustată de mână în `kygo-animat.blend` ajunge în jocuri rulând din nou scriptul.
 - Același schelet și aceleași acțiuni sunt și în `farul-epocilor/assets/kygo-animat.glb`, pentru alte unelte.
 
+## Kygo v2, după poză (1.3)
+
+Modelul din Blender e refăcut după poza lui Kygo: cap mai mare și pufos, cu obraji, urechi lungi până sub bărbie, piept bogat, picioare groase și coada un pompon mare. Fața e nouă: ochi mai mici și adânciți în blană, nas mare, gura deschisă cu limba scoasă. Papionul e crem cu buline maro, sub bărbie. Pivoturile au rămas aceleași, deci animațiile și jocurile merg neschimbate.
+
 ## Blană în straturi (1.3)
 
 Din versiunea 1.3, Kygo din Blender are și blană în timp real, după principiul firelor de păr din clipul randat. Peste fiecare parte a blănii se adaugă 10 straturi (6 pe telefon), umflate pe normală. Fiecare strat păstrează doar buclele, iar buclele se subțiază spre vârf. Rădăcinile sunt mai închise și vârfurile mai deschise. Pe bot blana e mai scurtă, iar ochii și nasul rămân liberi.
@@ -61,6 +65,20 @@ Din versiunea 1.3, Kygo din Blender are și blană în timp real, după principi
 - Un singur draw call în plus pentru fiecare parte (9 în total); straturile nu aruncă umbre.
 - Dezactivare: `Forge3D.models.kygo(THREE, { fur: false })` sau, global, `Forge3D.config.shellFur = false`. Opțiuni: `furLayers`, `furLength`.
 - Se aplică doar modelului din Blender, deci și doar după ce se încarcă `kygo-blender.json`.
+
+## Intro: „Kygo în toamnă” (`kygo-intro.js`)
+
+Clipul randat în Blender rulează la începutul jocurilor cu Kygo (Kygo World, Pe Urme, Kygo: Arhipelagul):
+
+```html
+<script src="../assets/forge3d/kygo-intro.js" defer></script>
+```
+
+- Apare o dată pe sesiune, pentru fiecare joc. `?intro=1` îl arată mereu, `?intro=0` îl sare.
+- Fără sunet, cu „Sari peste” (Esc, Enter, Spațiu sau clic), și se închide singur la final. Pornește după ce jocul s-a încărcat.
+- E un `<dialog>` modal, deci stă deasupra dialogurilor jocului, iar focusul rămâne în intro cât rulează.
+- Cu `prefers-reduced-motion` nu pornește singur: arată afișul, cu „Vezi clipul” și „Continuă”.
+- Dacă videoul nu se încarcă, intro-ul dispare fără să încurce jocul.
 
 ## Unde e folosit
 

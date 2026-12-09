@@ -18,13 +18,13 @@ b = base.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_valu
 for n, o in parts.items():
     if not o.data.materials: o.data.materials.append(base)
 def hp(x, y, z): return KA.B(KA.HEAD[0] + x * KA.HS, KA.HEAD[1] + y * KA.HS, KA.HEAD[2] + z * KA.HS)
-avoid = [(hp(-0.12, 0.07, 0.33), 0.11), (hp(0.12, 0.07, 0.33), 0.11), (hp(0, -0.07, 0.47), 0.1), (hp(0, -0.2, 0.39), 0.09)]
+F = KA.FACE; avoid = [(hp(-F["eye"][0], F["eye"][1], F["eye"][2]), 0.14), (hp(F["eye"][0], F["eye"][1], F["eye"][2]), 0.14), (hp(*F["nose"]), 0.12), (hp(*F["mouth"]), 0.14), (hp(*F["tongue"]), 0.12)]
 kygo_fur.add_fur(parts, avoid, quality=q)
 sun = bpy.data.lights.new("Sun", "SUN"); sun.energy = 3.2; sun.color = (1, 0.88, 0.75); sun.angle = math.radians(6)
 so = bpy.data.objects.new("Sun", sun); sc.collection.objects.link(so); so.rotation_euler = (math.radians(55), 0, math.radians(-30))
 w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.95, 0.9, 0.85, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.8
 cd = bpy.data.cameras.new("C"); cd.lens = 70; cam = bpy.data.objects.new("C", cd); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = KA.B(1.6, 1.5, 3.6); cam.rotation_euler = (KA.B(0, 0.95, 0.15) - cam.location).to_track_quat("-Z", "Y").to_euler()
+cam.location = KA.B(0.9, 1.35, 3.9); cam.rotation_euler = (KA.B(0, 0.95, 0.15) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True
 sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get("KP_RES", "560")); sc.view_settings.view_transform = "AgX"
 sc.render.film_transparent = False; sc.render.filepath = out

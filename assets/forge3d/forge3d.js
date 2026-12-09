@@ -267,6 +267,20 @@
     }
   }
   // Capul lui Kygo, folosit și singur (icoane, premii, portrete).
+  var polkaTex = null;
+  function polkaTexture(THREE) {
+    if (polkaTex !== null) return polkaTex || null;
+    polkaTex = false;
+    try {
+      var c = root.document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d');
+      x.fillStyle = '#fbf6ee'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#5a3020';
+      for (var j = 0; j < 6; j++) for (var i = 0; i < 6; i++) { x.beginPath(); x.arc(i * 21.3 + (j % 2) * 10.6 + 5, j * 21.3 + 5, 4.2, 0, 6.2832); x.fill(); }
+      polkaTex = new THREE.CanvasTexture(c); polkaTex.wrapS = polkaTex.wrapT = THREE.RepeatWrapping; polkaTex.repeat.set(1.4, 1.4);
+    } catch (e) { polkaTex = false; }
+    return polkaTex || null;
+  }
+  // fața, v2 după poză (spațiul local al capului) — aceleași valori ca FACE din build_kygo_anim.py
+  var FACE = { eye: [0.12, 0.055, 0.325], nose: [0, -0.065, 0.445], mouth: [0, -0.185, 0.385], tongue: [0, -0.245, 0.415] };
   function poodleHead(THREE, o, furMat) {
     o = o || {};
     var coat = o.coat || '#d8762e', deep = o.dark || '#b85e22', muzzle = o.muzzle || '#e48d4a', s = o.seed || 42, L;
@@ -279,12 +293,15 @@
     fluff(THREE, L, 0, 0.26, -0.04, 0.22, 0.14, 0.2, 30, 0.075, s + 3, coat); // moț
     fluff(THREE, L, 0, -0.1, 0.27, 0.15, 0.12, 0.15, 24, 0.05, s + 4, muzzle, 0.04); // bot
     var headMesh = new THREE.Mesh(merge(THREE, L), furMat); headMesh.castShadow = true; head.add(headMesh);
-    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), dark); nose.scale.set(1.25, 0.9, 0.9); nose.position.set(0, -0.07, 0.47); head.add(nose);
-    var tg = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), tongue); tg.scale.set(1, 0.4, 1.3); tg.position.set(0, -0.2, 0.39); head.add(tg);
+    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), dark); nose.scale.set(1.3, 0.95, 0.95); nose.position.fromArray(FACE.nose); head.add(nose);
+    var mouthM = new THREE.MeshStandardMaterial({ color: 0x3a0c0c, roughness: 0.45 });
+    var mouth = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 8), mouthM); mouth.scale.set(1.5, 0.55, 0.8); mouth.position.fromArray(FACE.mouth); head.add(mouth);
+    var tg = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), tongue); tg.scale.set(1, 0.45, 1.3); tg.rotation.x = 0.5; tg.position.fromArray(FACE.tongue); head.add(tg);
     var eyes = [];
-    [-0.12, 0.12].forEach(function (x) {
-      var e = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), dark); e.position.set(x, 0.07, 0.33); head.add(e); eyes.push(e);
-      var h = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 5), shine); h.position.set(x + 0.018, 0.095, 0.382); head.add(h);
+    [-1, 1].forEach(function (sd) {
+      var x = sd * FACE.eye[0];
+      var e = new THREE.Mesh(new THREE.SphereGeometry(0.053, 14, 10), dark); e.position.set(x, FACE.eye[1], FACE.eye[2]); head.add(e); eyes.push(e);
+      var h = new THREE.Mesh(new THREE.SphereGeometry(0.013, 6, 5), shine); h.position.set(x + 0.015, FACE.eye[1] + 0.02, FACE.eye[2] + 0.045); head.add(h);
     });
     // urechi lungi, pufoase
     var ears = [-1, 1].map(function (sd, i) {
@@ -314,13 +331,13 @@
     var ears = head.userData.ears, eyes = head.userData.eyes;
     head.scale.setScalar(o.headScale || 1.14); // cap mare, de ursuleț — proporțiile lui Kygo
     if (o.bow !== false) { // papion alb cu buline maro, ca în modelul din Kygo World
-      var bowM = new THREE.MeshStandardMaterial({ color: o.bowColor || 0xfbf6ee, roughness: 0.6 }), dotM = new THREE.MeshStandardMaterial({ color: 0x5a3020, roughness: 0.6 });
-      var bow = new THREE.Group(); bow.position.set(0, 0.93, 0.5); bow.rotation.x = -0.35; b.add(bow);
+      // v2, după poza lui Kygo: sub bărbie, în fața blănii de pe piept, crem cu buline maro (textură desenată)
+      var bowM = new THREE.MeshStandardMaterial({ color: o.bowColor || 0xfbf6ee, roughness: 0.6, map: polkaTexture(THREE) });
+      var bow = new THREE.Group(); bow.position.set(0, 0.76, 0.6); bow.rotation.x = -0.3; b.add(bow);
       [-1, 1].forEach(function (sd) {
-        var w = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.2, 4), bowM); w.rotation.z = sd * Math.PI / 2; w.scale.set(1, 1, 0.45); w.position.x = sd * 0.1; bow.add(w);
-        var d = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), dotM); d.position.set(sd * 0.13, 0.02, 0.03); bow.add(d);
+        var w = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.24, 4), bowM); w.rotation.z = sd * Math.PI / 2; w.scale.set(1, 1, 0.45); w.position.x = sd * 0.12; bow.add(w);
       });
-      var kn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), bowM); kn.scale.set(1, 1, 0.7); bow.add(kn);
+      var kn = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), bowM); kn.scale.set(1, 1, 0.7); kn.position.z = 0.01; bow.add(kn);
     }
     // picioare cu pompon
     var legs = [[-0.19, 0.27], [0.19, 0.27], [-0.19, -0.27], [0.19, -0.27]].map(function (pz, i) {
@@ -410,7 +427,7 @@
     var I = new (n * L > 65535 ? Uint32Array : Uint16Array)(m * L);
     var P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, K = g.userData.kind;
     // lungimea pe vârf: bot scurt, fără blană peste ochi și nas (capul e în spațiul lui local, nescalat)
-    var len = new Float32Array(n), avoid = name === 'head' ? [[-0.12, 0.07, 0.33, 0.1], [0.12, 0.07, 0.33, 0.1], [0, -0.07, 0.47, 0.1], [0, -0.2, 0.39, 0.08]] : [];
+    var len = new Float32Array(n), avoid = name === 'head' ? [[-FACE.eye[0], FACE.eye[1], FACE.eye[2], 0.12], [FACE.eye[0], FACE.eye[1], FACE.eye[2], 0.12], FACE.nose.concat(0.11), FACE.mouth.concat(0.12), FACE.tongue.concat(0.1)] : [];
     for (var v = 0; v < n; v++) {
       var w = K && K[v] === 2 ? 0.4 : 1;
       for (var a = 0; a < avoid.length; a++) {
