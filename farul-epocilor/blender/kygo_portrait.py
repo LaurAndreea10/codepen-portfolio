@@ -26,6 +26,6 @@ w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; w.node_tree.node
 cd = bpy.data.cameras.new("C"); cd.lens = 70; cam = bpy.data.objects.new("C", cd); sc.collection.objects.link(cam); sc.camera = cam
 cam.location = KA.B(1.6, 1.5, 3.6); cam.rotation_euler = (KA.B(0, 0.95, 0.15) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True
-sc.render.resolution_x = sc.render.resolution_y = 560; sc.view_settings.view_transform = "AgX"
+sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get("KP_RES", "560")); sc.view_settings.view_transform = "AgX"
 sc.render.film_transparent = False; sc.render.filepath = out
 t = time.time(); bpy.ops.render.render(write_still=True); print("render", round(time.time() - t, 1), "s")
