@@ -107,13 +107,14 @@
       wheel.style.transform = `rotate(${this.rot}deg)`;
       const done = () => {
         const prize = this.prizes[idx];
+        const keep = hadFocus && (this.root.activeElement === go || document.activeElement === document.body);
         const lose = /încearcă|try again|nimic|nothing/i.test(prize);
-        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) { this.markUsed(); if (hadFocus) { out.tabIndex = -1; out.focus(); } } return; }
+        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) { this.markUsed(); if (keep) { out.tabIndex = -1; out.focus(); } } return; }
         const code = this.attr("code", "ROATA") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ"[v % 24]).join("");
         out.innerHTML = `${L.won}: <strong>${esc(prize)}</strong><br>${this.codeHTML(code)}`;
         this.bindCopy(); go.textContent = L.spin; go.disabled = this.hasAttribute("once");
         this.win(prize, code);
-        if (hadFocus) out.querySelector("[data-copy]")?.focus();
+        if (keep) out.querySelector("[data-copy]")?.focus();
       };
       setTimeout(done, reduced() ? 300 : 4300);
     }
