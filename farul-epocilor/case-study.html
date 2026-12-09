@@ -43,6 +43,7 @@ hr{border:0;border-top:1px solid var(--line);margin:48px 0}
 <tr><td>Vegetație</td><td>geometry-nodes, vegetation-artist</td><td>arbori de noduri GN_Scatter: puncte Poisson, instanțe, rotație și scară aleatoare</td></tr>
 <tr><td>Niveluri de detaliu</td><td>lod-pipeline</td><td>LOD0 pentru epocile HD, LOD1 la 12–31% pentru cele retro</td></tr>
 <tr><td>Umbre de contact</td><td>texture-workflow</td><td>ambient occlusion copt în Cycles direct în culorile vârfurilor</td></tr>
+<tr><td>Detaliu (v1.2)</td><td>hard-surface, environment-artist, texture-workflow</td><td>teșituri, iarbă și pietriș cu GN, texturi fără cusături cu hărți normale</td></tr>
 <tr><td>Livrare</td><td>export-pipeline, rendering</td><td>GLB Y-up cu ambele LOD-uri, plus o randare Cycles de referință</td></tr>
 </table></div>
 
@@ -52,12 +53,18 @@ hr{border:0;border-top:1px solid var(--line);margin:48px 0}
 <img src="assets/render-ceainaria.webp" alt="Ceainărie rotundă cu acoperiș cărămiziu, moară de vânt, iaz cu pod roșu, copaci și flori" width="1200" height="630" loading="lazy">
 <img src="assets/render-neon.webp" alt="Oraș noaptea cu turnuri cu benzi de neon, drumuri luminoase și o hologramă în centru" width="1200" height="630" loading="lazy">
 </div>
-<div class="tw"><table><tr><th>Exponat</th><th>LOD0</th><th>LOD1</th><th>.glb</th><th>Skill-uri de stil</th></tr><tr><td>Farul</td><td>22 162</td><td>4 298</td><td>1.44 MB</td><td>blender-director, procedural-modeling, geometry-nodes, lod-pipeline</td></tr><tr><td>Cabana din pădure</td><td>16 068</td><td>1 952</td><td>1.28 MB</td><td>psx-horror-style, folk-horror-style, lighting</td></tr><tr><td>Ceainăria</td><td>13 548</td><td>4 196</td><td>1.64 MB</td><td>cozy-wholesome-mood, stylized-style, vegetation-artist</td></tr><tr><td>Neon 2084</td><td>7 844</td><td>1 792</td><td>0.69 MB</td><td>neon-retrofuturism, sci-fi-punk-worlds, hard-surface</td></tr></table></div>
+<div class="tw"><table><tr><th>Exponat</th><th>LOD0</th><th>LOD1</th><th>.glb</th><th>Skill-uri de stil</th></tr><tr><td>Farul</td><td>69 442</td><td>4 298</td><td>1.81 MB</td><td>blender-director, procedural-modeling, geometry-nodes, lod-pipeline</td></tr><tr><td>Cabana din pădure</td><td>58 996</td><td>1 952</td><td>2.11 MB</td><td>psx-horror-style, folk-horror-style, lighting</td></tr><tr><td>Ceainăria</td><td>51 672</td><td>4 196</td><td>2.23 MB</td><td>cozy-wholesome-mood, stylized-style, vegetation-artist</td></tr><tr><td>Neon 2084</td><td>49 292</td><td>1 792</td><td>1.32 MB</td><td>neon-retrofuturism, sci-fi-punk-worlds, hard-surface</td></tr></table></div>
 
 <h2>Trei decizii în viewer</h2>
 <p><strong>1. Un pipeline de randare pentru fiecare epocă.</strong> Fiecare epocă are propriul EffectComposer, cu rezoluția ei internă (de la 224 de linii la nativ ×2), bloom, ton și o etapă de grading pentru culoare pe 15 biți, dithering sau fosfor verde. Pentru comparația cu separator randez două epoci în texturi separate și le compun într-un singur pas final, unde se adaugă și CRT sau VHS.</p>
 <p><strong>2. Un shader PS1 scris de mână.</strong> Vârfurile sunt rotunjite la grila de pixeli a ecranului, iar texturile se interpolează afin, fără corecție de perspectivă. Lumina se calculează pe vârf, ca la Gouraud, și e înmulțită cu AO-ul copt în Blender. Detaliile sunt în articol.</p>
 <p><strong>3. Un set de materiale pentru fiecare epocă, creat o singură dată.</strong> Schimbarea epocii înlocuiește doar materialele, iar setările care ar forța recompilarea shaderelor rămân fixe. Așa merge comparația a două epoci în fiecare cadru fără sacadări.</p>
+
+<h2>Versiunea 1.2: mai realist</h2>
+<p>„Retro” nu înseamnă un filtru peste o imagine modernă, iar „realist” nu înseamnă doar mai multe triunghiuri. Așa că am lucrat pe trei planuri.</p>
+<p><strong>Modelele.</strong> Un pas de detaliu comun tuturor exponatelor teșește muchiile clădirilor (cu normale ponderate, ca să prindă lumina), presară mii de smocuri de iarbă și pietriș cu Geometry Nodes și exclude cu raycast zonele acoperite de obiecte. Texturile se repetă fără cusături pentru că sunt generate direct în domeniul frecvenței.</p>
+<p><strong>Epocile.</strong> Epocile SD rulează în 4:3, cu benzi negre și CRT automat, cu câte o linie de baleiaj pe fiecare linie internă (240 la PS1). Fiecare epocă are cadrele pe secundă tipice: 15 pentru cipul 3D din cartuș, 30 pentru PS1, PS3 și PS4, 60 pentru PS2 și PS5. Vectorul lasă urme de fosfor, iar PS3 randează sub-HD, la 1152×640.</p>
+<p><strong>PS5.</strong> Cer fizic, lumină de mediu calculată din același cer, GTAO, umbre 4K și ceață atmosferică în modul Peisaj. Pe soclu, un tilt-shift imită fotografiile de machetă. Bloom-ul vine după tone mapping, altfel cerul fizic „înflorea” peste toată scena.</p>
 
 <h2>Kygo, modelat în Blender</h2>
 <p>Același pipeline a produs și un Kygo nou pentru jocuri: metaball pentru forme, bucle teddy sculptate pe normală, decimat la circa 10 800 de triunghiuri, AO copt. Blana e exportată pe părți, în aceleași pivoturi ca modelul procedural din <a href="../assets/forge3d/README.md">Forge3D</a>, așa că animațiile din <a href="../kygo-arhipelagul/">Kygo: Arhipelagul</a> merg neschimbate. Modelul vechi rămâne rezerva dacă fișierul nu se încarcă.</p>
@@ -90,6 +97,7 @@ hr{border:0;border-top:1px solid var(--line);margin:48px 0}
 <p><strong>Viewer.</strong> One EffectComposer per era (internal resolution, bloom, tone mapping, grading); a split comparison composites two eras in one final pass with optional CRT or VHS; a hand-written PS1 shader snaps vertices to the screen grid and interpolates textures affinely; per-era materials are created once so comparing two eras every frame causes no shader recompiles.</p>
 <p><strong>Kygo.</strong> The same pipeline made a new Kygo for the games, exported per part in Forge3D's pivots, with the procedural model as a fallback.</p>
 <p><strong>Animated Kygo.</strong> A rig on the same joints the games use and seven Blender actions (idle, walk, run, jump, sniff, sit, happy), exported as rest-relative rotations in a 28 KB file. Forge3D 1.2 plays them with crossfades in Kygo World, Pe Urme and Kygo: Arhipelagul, with the coded animation as a fallback. The film above is the same actions rendered in Cycles with real hair strands (curly particle hair, Principled Hair BSDF); in the games, 10 shell layers of curls (6 on phones) give the same idea in real time. Kygo World keeps its realistic sprite for now (<code>?kygo=3d</code> to try the 3D Kygo).</p>
+<p><strong>1.2.</strong> More detailed models (bevels, GN grass and pebbles, seamless textures with normal maps), more faithful eras (4:3, auto CRT, per-era frame rates, phosphor trails, sub-HD PS3), a photoreal PS5 (physical sky and sky IBL, GTAO, 4K shadows, tilt-shift, atmospheric fog) and a Landscape mode.</p>
 <p class="note">Tested in Chromium with software rendering at 1280 and 390 px. Real GPUs, physical phones, Safari and screen readers remain unverified.</p>
 <p>Made by Laura Andreea.</p>
 </div>

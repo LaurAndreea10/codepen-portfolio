@@ -18,7 +18,8 @@ Același fișier `.glb`, aceeași cameră. Se schimbă doar felul în care e red
 - Alegi epoca (tastele `1`–`7` sau banda de epoci); linkurile directe funcționează: `#vec`, `#flat`, `#ps1`, `#ps2`, `#ps3`, `#ps4`, `#ps5`
 - **Compari două epoci** cu un separator glisant (`S`), care merge și cu mouse-ul, și cu atingerea, și cu săgețile
 - Comuți zi/noapte (`N`): la noapte se aprind farul, ferestrele și fasciculul
-- Adaugi filtre de afișaj **CRT** (`C`) și **VHS** (`V`)
+- Comuți **Peisaj** (`P`): fără soclu, scena continuă până la orizont
+- CRT (`C`): automat pe epocile SD (4:3), mereu sau oprit; VHS (`V`)
 - Faci o captură PNG a vederii curente
 - RO/EN, navigare completă din tastatură, `prefers-reduced-motion`, temă light/dark, layout pentru mobil
 
@@ -57,7 +58,8 @@ farul-epocilor/
 │  └─ kygo-portret.jpg     portret Cycles cu blană din fire de păr
 ├─ case-study.html         studiul de caz
 ├─ CODEPEN.md              titlu, descriere și tag-uri pentru pen
-├─ blender/                build_diorama.py, build_museum.py, build_kygo.py, build_kygo_anim.py, kygo_fur.py, kygo_portrait.py, render_kygo_film.py
+├─ blender/                build_diorama.py, build_museum.py, build_kygo.py, detail_pass.py, make_textures.py,
+│                          build_kygo_anim.py, kygo_fur.py, kygo_portrait.py, render_kygo_film.py
 └─ src/                    sursa paginii + make_pages.py
 ```
 
@@ -70,6 +72,8 @@ python3 blender/build_kygo.py            # Kygo pentru Forge3D -> assets/kygo-bl
 python3 blender/build_kygo_anim.py       # schelet + 7 clipuri -> assets/forge3d/kygo-anim.json, assets/kygo-animat.glb
 python3 blender/render_kygo_film.py      # clipul în Cycles, cu blană -> /tmp/kygo-film-frames-fur (~25 s/cadru pe 2 nuclee), apoi ffmpeg
 python3 blender/kygo_portrait.py assets/kygo-portret.png 1   # portret cu blană
+python3 blender/make_textures.py         # texturi fără cusături -> assets/tex/
+sh src/optimize_glb.sh                   # cuantizare GLB (gltfpack)
 python3 src/make_pages.py                # index.html + index.pen.html
 ```
 

@@ -9,6 +9,11 @@
 - RO: Clip video randat în Cycles, „Kygo în toamnă” (10,5 s), cu fire de păr adevărate (particule hair cu bucle, Principled Hair BSDF), în [studiul de caz Farul Epocilor](farul-epocilor/case-study.html); scheletul și acțiunile sunt și în `farul-epocilor/assets/kygo-animat.glb`.
 - EN: Kygo gets a Blender rig and seven Blender-animated clips (idle, walk, run, jump, sniff, sit, happy). Forge3D 1.2 plays them with `Forge3D.animate()`, with crossfades and the coded animation as a fallback. Forge3D 1.3 remakes Kygo after his photo (big fluffy head, long ears, open smiling mouth, polka-dot bow) and adds real-time shell fur; the film now plays as a skippable intro at the start of the Kygo games. Pe Urme uses the furry animated 3D Kygo (`?kygo=classic` for the old model), Kygo: Arhipelagul uses the run and idle clips, and Kygo World keeps its realistic sprite (`?kygo=3d` to try the 3D Kygo). A 10.5 s Cycles film with real hair strands, "Kygo in autumn", is in the Era Lighthouse case study.
 
+## 2026-12-09 — Farul Epocilor v1.2.0 · Mai realist
+
+- RO: [Farul Epocilor](farul-epocilor/) mai realist: modele cu teșituri, iarbă și pietriș din Geometry Nodes și texturi fără cusături cu hărți normale; epoci mai fidele (4:3 cu CRT automat, cadrele pe secundă ale fiecărei console, fosfor cu persistență, PS3 sub-HD); PS5 fotorealist (cer fizic, lumină de mediu din cer, GTAO, umbre 4K, tilt-shift, ceață atmosferică); mod Peisaj fără soclu. GLB-uri cuantizate, 1,4–2,3 MB.
+- EN: [Era Lighthouse](farul-epocilor/) made more realistic: detailed models and seamless textures, more faithful eras, a photoreal PS5 and a Landscape mode; quantised GLBs.
+
 ## 2026-12-09 — Farul Epocilor v1.1.0 · Muzeul Epocilor, Kygo din Blender, studiu de caz
 
 - RO: [Farul Epocilor](farul-epocilor/) devine muzeu: trei exponate noi construite în Blender (Cabana din pădure, Ceainăria, Neon 2084), selector și galerie, linkuri directe pe exponat și epocă. [Studiu de caz](farul-epocilor/case-study.html) și [articol în Insights](insights/blender-din-cod-sapte-epoci.html).
