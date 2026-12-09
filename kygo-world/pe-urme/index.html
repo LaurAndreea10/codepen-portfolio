@@ -322,6 +322,7 @@ body:not(.light):not(.hc) .regions li,body:not(.light):not(.hc) .dict li{border-
 
 <script src="../../assets/vendor/three/three-r128.min.js"></script>
 <script src="../../assets/forge3d/forge3d.js"></script>
+<script src="../../assets/forge3d/kygo-intro.js" defer></script>
 <script>
 (() => {
 'use strict';
@@ -705,7 +706,7 @@ function initThree(){
     buildTasks(G, reg);
     G.visible = false; scene.add(G);
   });
-  R.dog = makeDog(); scene.add(R.dog);
+  R.dog = (window.Forge3D && Forge3D.animate && !/[?&]kygo=classic/.test(location.search)) ? makeForgeDog() : makeDog(); scene.add(R.dog);
   { const n = 46, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     R.trail = new THREE.Points(g, new THREE.PointsMaterial({ map:R.dot, color:trailColor(), size:.6, transparent:true, opacity:.95, depthWrite:false, blending:THREE.AdditiveBlending }));
     R.trailN = n; scene.add(R.trail); }
@@ -949,6 +950,16 @@ function buildTasks(G, reg){
   });
 }
 /* Kygo — teddy-cut red toy poodle, like the Kygo World logo */
+/* Kygo din Blender + clipurile animate în Blender (Forge3D 1.2). Modelul vechi rămâne rezerva (?kygo=classic). */
+function makeForgeDog(){
+  const g = new THREE.Group(), k = Forge3D.models.kygo(THREE, { coat:'#b5521a', dark:'#8c3c10', muzzle:'#c76426' });
+  k.scale.setScalar(1.25); k.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.add(k);
+  const u = k.userData;
+  R.legs = u.legs; R.tail = u.tail; R.ears = u.ears; R.dogHead = u.head; R.tongue = u.tongue || { scale:{} };
+  R.anim = Forge3D.animate(THREE, k);
+  const l = new THREE.PointLight(0xffd9b0, .55, 6, 2); l.position.set(0, 3, 1); g.add(l);
+  return g;
+}
 function makeDog(){
   const g = new THREE.Group();
   const r = rng(42);
@@ -1124,12 +1135,18 @@ function update(dt){
   }
   if (!glOK) return;
   R.dog.position.set(dog.x, 0, dog.z); R.dog.rotation.y = dog.rot;
+  if (R.anim && R.anim.ready){
+    const near = nearestTarget();
+    R.anim.play(state === 'win' ? 'happy' : dog.moving ? (S.speed < .8 ? 'walk' : 'run') : (near && near.d < 6 ? 'sniff' : 'idle'), { speed: dog.moving ? S.speed : 1 });
+    R.anim.update(S.reducedMotion ? 0 : dt);
+  } else {
   const walk = dog.moving ? Math.sin(time * 14 * S.speed) : 0;
   R.legs.forEach((l, i) => { l.rotation.x = walk * .55 * (i === 0 || i === 3 ? 1 : -1); });
   R.tail.rotation.z = Math.sin(time * (dog.moving ? 16 : 8)) * .4;
   R.dogHead.rotation.x = dog.moving ? Math.sin(time * 14) * .05 : Math.sin(time * 1.5) * .05 - .05;
   R.dogHead.rotation.z = dog.moving ? 0 : Math.sin(time * .8) * .06;
   R.ears.forEach((e, i) => { e.rotation.z = dog.moving ? Math.sin(time * 14 + i) * .16 : Math.sin(time * 1.2 + i) * .04; });
+  }
   R.tongue.scale.z = 1.3 + Math.sin(time * 9) * .15;
   const cameraMode=window.KygoUniverse?.prefs.camera||'follow';const cx=dog.x+(cameraMode==='side'?10:0),cz=dog.z+(cameraMode==='overview'?18:cameraMode==='close'?9:12.5),cy=cameraMode==='overview'?19:cameraMode==='close'?7.5:10.5;
   if (S.reducedMotion) camera.position.set(cx, cy, cz);

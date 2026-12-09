@@ -1,5 +1,5 @@
 /*!
- * Forge3D 1.1 — kit 3D comun pentru jocurile lui Laura Andreea
+ * Forge3D 1.3 — kit 3D comun pentru jocurile lui Laura Andreea
  * Principiile din pachetul „blender-skills” (modelare, lookdev, iluminare, optimizare,
  * stil unitar), adaptate pentru browser: totul e generat procedural în Three.js,
  * fără fișiere externe, fără backend. Merge cu Three r128 … r170.
@@ -19,7 +19,7 @@
     try { var cs = document.currentScript && document.currentScript.src; if (cs) return cs.replace(/[^\/]*$/, ''); } catch (e) {}
     return 'https://laurandreea10.github.io/codepen-portfolio/assets/forge3d/';
   })();
-  var CONFIG = { blenderKygo: true };
+  var CONFIG = { blenderKygo: true, shellFur: true };
 
   /* ------------------------------------------------------------------ *
    * Stil unitar: aceeași paletă și același limbaj de lumină în toate jocurile
@@ -267,6 +267,20 @@
     }
   }
   // Capul lui Kygo, folosit și singur (icoane, premii, portrete).
+  var polkaTex = null;
+  function polkaTexture(THREE) {
+    if (polkaTex !== null) return polkaTex || null;
+    polkaTex = false;
+    try {
+      var c = root.document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d');
+      x.fillStyle = '#fbf6ee'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#5a3020';
+      for (var j = 0; j < 6; j++) for (var i = 0; i < 6; i++) { x.beginPath(); x.arc(i * 21.3 + (j % 2) * 10.6 + 5, j * 21.3 + 5, 4.2, 0, 6.2832); x.fill(); }
+      polkaTex = new THREE.CanvasTexture(c); polkaTex.wrapS = polkaTex.wrapT = THREE.RepeatWrapping; polkaTex.repeat.set(1.4, 1.4);
+    } catch (e) { polkaTex = false; }
+    return polkaTex || null;
+  }
+  // fața, v2 după poză (spațiul local al capului) — aceleași valori ca FACE din build_kygo_anim.py
+  var FACE = { eye: [0.12, 0.055, 0.325], nose: [0, -0.065, 0.445], mouth: [0, -0.185, 0.385], tongue: [0, -0.245, 0.415] };
   function poodleHead(THREE, o, furMat) {
     o = o || {};
     var coat = o.coat || '#d8762e', deep = o.dark || '#b85e22', muzzle = o.muzzle || '#e48d4a', s = o.seed || 42, L;
@@ -279,12 +293,15 @@
     fluff(THREE, L, 0, 0.26, -0.04, 0.22, 0.14, 0.2, 30, 0.075, s + 3, coat); // moț
     fluff(THREE, L, 0, -0.1, 0.27, 0.15, 0.12, 0.15, 24, 0.05, s + 4, muzzle, 0.04); // bot
     var headMesh = new THREE.Mesh(merge(THREE, L), furMat); headMesh.castShadow = true; head.add(headMesh);
-    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), dark); nose.scale.set(1.25, 0.9, 0.9); nose.position.set(0, -0.07, 0.47); head.add(nose);
-    var tg = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), tongue); tg.scale.set(1, 0.4, 1.3); tg.position.set(0, -0.2, 0.39); head.add(tg);
+    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), dark); nose.scale.set(1.3, 0.95, 0.95); nose.position.fromArray(FACE.nose); head.add(nose);
+    var mouthM = new THREE.MeshStandardMaterial({ color: 0x3a0c0c, roughness: 0.45 });
+    var mouth = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 8), mouthM); mouth.scale.set(1.5, 0.55, 0.8); mouth.position.fromArray(FACE.mouth); head.add(mouth);
+    var tg = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), tongue); tg.scale.set(1, 0.45, 1.3); tg.rotation.x = 0.5; tg.position.fromArray(FACE.tongue); head.add(tg);
     var eyes = [];
-    [-0.12, 0.12].forEach(function (x) {
-      var e = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), dark); e.position.set(x, 0.07, 0.33); head.add(e); eyes.push(e);
-      var h = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 5), shine); h.position.set(x + 0.018, 0.095, 0.382); head.add(h);
+    [-1, 1].forEach(function (sd) {
+      var x = sd * FACE.eye[0];
+      var e = new THREE.Mesh(new THREE.SphereGeometry(0.053, 14, 10), dark); e.position.set(x, FACE.eye[1], FACE.eye[2]); head.add(e); eyes.push(e);
+      var h = new THREE.Mesh(new THREE.SphereGeometry(0.013, 6, 5), shine); h.position.set(x + 0.015, FACE.eye[1] + 0.02, FACE.eye[2] + 0.045); head.add(h);
     });
     // urechi lungi, pufoase
     var ears = [-1, 1].map(function (sd, i) {
@@ -292,7 +309,7 @@
       var EL = []; fluff(THREE, EL, sd * 0.04, -0.17, 0, 0.1, 0.2, 0.09, 26, 0.06, s + 10 + i, deep, 0.06);
       var em = new THREE.Mesh(merge(THREE, EL), furMat); em.castShadow = true; e.add(em); e.rotation.z = sd * 0.12; return e;
     });
-    head.userData = { ears: ears, eyes: eyes, forgeModel: 'kygo-head', fur: { head: headMesh, earL: ears[0].children[0], earR: ears[1].children[0] }, coats: [coat, deep, muzzle] };
+    head.userData = { ears: ears, eyes: eyes, tongue: tg, forgeModel: 'kygo-head', fur: { head: headMesh, earL: ears[0].children[0], earR: ears[1].children[0] }, coats: [coat, deep, muzzle] };
     if (!o._inBody) blenderize(THREE, head.userData.fur, head.userData.coats, o);
     return head;
   }
@@ -314,13 +331,13 @@
     var ears = head.userData.ears, eyes = head.userData.eyes;
     head.scale.setScalar(o.headScale || 1.14); // cap mare, de ursuleț — proporțiile lui Kygo
     if (o.bow !== false) { // papion alb cu buline maro, ca în modelul din Kygo World
-      var bowM = new THREE.MeshStandardMaterial({ color: o.bowColor || 0xfbf6ee, roughness: 0.6 }), dotM = new THREE.MeshStandardMaterial({ color: 0x5a3020, roughness: 0.6 });
-      var bow = new THREE.Group(); bow.position.set(0, 0.93, 0.5); bow.rotation.x = -0.35; b.add(bow);
+      // v2, după poza lui Kygo: sub bărbie, în fața blănii de pe piept, crem cu buline maro (textură desenată)
+      var bowM = new THREE.MeshStandardMaterial({ color: o.bowColor || 0xfbf6ee, roughness: 0.6, map: polkaTexture(THREE) });
+      var bow = new THREE.Group(); bow.position.set(0, 0.76, 0.6); bow.rotation.x = -0.3; b.add(bow);
       [-1, 1].forEach(function (sd) {
-        var w = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.2, 4), bowM); w.rotation.z = sd * Math.PI / 2; w.scale.set(1, 1, 0.45); w.position.x = sd * 0.1; bow.add(w);
-        var d = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), dotM); d.position.set(sd * 0.13, 0.02, 0.03); bow.add(d);
+        var w = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.24, 4), bowM); w.rotation.z = sd * Math.PI / 2; w.scale.set(1, 1, 0.45); w.position.x = sd * 0.12; bow.add(w);
       });
-      var kn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), bowM); kn.scale.set(1, 1, 0.7); bow.add(kn);
+      var kn = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), bowM); kn.scale.set(1, 1, 0.7); kn.position.z = 0.01; bow.add(kn);
     }
     // picioare cu pompon
     var legs = [[-0.19, 0.27], [0.19, 0.27], [-0.19, -0.27], [0.19, -0.27]].map(function (pz, i) {
@@ -333,7 +350,7 @@
     var tail = new THREE.Group(); tail.position.set(0, 0.92, -0.46); b.add(tail);
     var TL = []; fluff(THREE, TL, 0, 0.1, -0.03, 0.05, 0.1, 0.05, 6, 0.05, s + 40, coat); fluff(THREE, TL, 0, 0.27, -0.07, 0.13, 0.13, 0.13, 24, 0.06, s + 41, coat);
     var tm = new THREE.Mesh(merge(THREE, TL), furMat); tm.castShadow = true; tail.add(tm);
-    g.userData = { b: b, head: head, legs: legs, tail: tail, ears: ears, eyes: eyes, forgeModel: 'kygo' };
+    g.userData = { b: b, head: head, legs: legs, tail: tail, ears: ears, eyes: eyes, tongue: head.userData.tongue, forgeModel: 'kygo' };
     var fur = head.userData.fur; fur.body = body; fur.tail = tm;
     legs.forEach(function (l, i) { fur['leg' + i] = l.children[0]; });
     blenderize(THREE, fur, [coat, deep, muzzle], o);
@@ -366,7 +383,73 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+    g.userData.kind = k;
     return g;
+  }
+
+  /* ---------- Blană în straturi (shell fur) pentru Kygo din Blender ---------- */
+  // Același principiu ca firele de păr din clipul randat, dar în timp real: 6–10 copii ale blănii,
+  // umflate pe normală; fiecare strat păstrează doar bucle (celule Worley) care se subțiază spre vârf.
+  // Rădăcinile sunt mai închise, vârfurile mai deschise, ca la blana creață de toy poodle.
+  // Dezactivare: { fur: false } sau Forge3D.config.shellFur = false.
+  var FUR_LEN = { body: 0.05, head: 0.045, earL: 0.055, earR: 0.055, tail: 0.05 };
+  function furLayers(o) {
+    if (o && o.furLayers) return o.furLayers;
+    var coarse = false; try { coarse = root.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    return coarse ? 6 : 10;
+  }
+  function shellMaterial(THREE, len) {
+    var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uFurLen = { value: len };
+      sh.vertexShader = 'attribute float aShell;\nattribute float aLen;\nuniform float uFurLen;\nvarying float vShell;\nvarying vec3 vRoot;\n' +
+        sh.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n vShell = aShell; vRoot = position * 24.0;\n' +
+          ' transformed += normalize(objectNormal) * uFurLen * aShell * aLen; transformed.y -= uFurLen * 0.35 * aShell * aShell * aLen; if (aLen < 0.02) vShell = 2.0;');
+      sh.fragmentShader = 'varying float vShell;\nvarying vec3 vRoot;\n' +
+        'vec3 fHash(vec3 p){ p = vec3(dot(p,vec3(127.1,311.7,74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453); }\n' +
+        'vec2 fCell(vec3 p){ vec3 i = floor(p), f = fract(p); float d = 8.0, id = 0.0;\n' +
+        ' for (int z=-1; z<=1; z++) for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++){ vec3 g = vec3(float(x),float(y),float(z)); vec3 h = fHash(i+g); vec3 r = g + h - f; float q = dot(r,r); if (q < d){ d = q; id = h.x; } }\n' +
+        ' return vec2(sqrt(d), id); }\n' +
+        sh.fragmentShader.replace('#include <color_fragment>',
+          '#include <color_fragment>\n' +
+          ' vec2 cc = fCell(vRoot); vec2 c2 = fCell(vRoot * 2.7 + 7.0);\n' +
+          ' float tuft = mix(cc.x, c2.x, 0.35);\n' +
+          ' if (tuft > 0.78 * (1.0 - vShell * 0.92)) discard;\n' +
+          ' diffuseColor.rgb *= mix(0.62, 1.06, vShell) * (0.94 + 0.12 * cc.y);');
+    };
+    return m;
+  }
+  function addShells(THREE, mesh, name, o) {
+    if (mesh.userData.furShells) { mesh.remove(mesh.userData.furShells); mesh.userData.furShells.geometry.dispose(); }
+    var g = mesh.geometry, L = furLayers(o), n = g.attributes.position.count, idx = g.index.array, m = idx.length;
+    var pos = new Float32Array(n * 3 * L), nor = new Float32Array(n * 3 * L), col = new Float32Array(n * 3 * L), sh = new Float32Array(n * L);
+    var I = new (n * L > 65535 ? Uint32Array : Uint16Array)(m * L);
+    var P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, K = g.userData.kind;
+    // lungimea pe vârf: bot scurt, fără blană peste ochi și nas (capul e în spațiul lui local, nescalat)
+    var len = new Float32Array(n), avoid = name === 'head' ? [[-FACE.eye[0], FACE.eye[1], FACE.eye[2], 0.12], [FACE.eye[0], FACE.eye[1], FACE.eye[2], 0.12], FACE.nose.concat(0.11), FACE.mouth.concat(0.12), FACE.tongue.concat(0.1)] : [];
+    for (var v = 0; v < n; v++) {
+      var w = K && K[v] === 2 ? 0.4 : 1;
+      for (var a = 0; a < avoid.length; a++) {
+        var A = avoid[a], dx = P[v * 3] - A[0], dy = P[v * 3 + 1] - A[1], dz = P[v * 3 + 2] - A[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) / A[3];
+        if (d < 1.6) w = Math.min(w, Math.max(0, (d - 0.9) / 0.7));
+      }
+      len[v] = w;
+    }
+    var ln = new Float32Array(n * L);
+    for (var l = 0; l < L; l++) {
+      pos.set(P, l * n * 3); nor.set(N, l * n * 3); col.set(C, l * n * 3);
+      for (var i = 0; i < n; i++) sh[l * n + i] = (l + 1) / L;
+      ln.set(len, l * n);
+      for (var k = 0; k < m; k++) I[l * m + k] = idx[k] + l * n;
+    }
+    var sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    sg.setAttribute('color', new THREE.BufferAttribute(col, 3)); sg.setAttribute('aShell', new THREE.BufferAttribute(sh, 1)); sg.setAttribute('aLen', new THREE.BufferAttribute(ln, 1));
+    sg.setIndex(new THREE.BufferAttribute(I, 1)); sg.boundingSphere = g.boundingSphere.clone(); sg.boundingSphere.radius += 0.08;
+    var shells = new THREE.Mesh(sg, shellMaterial(THREE, (FUR_LEN[name] || 0.035) * (o.furLength || 1)));
+    shells.castShadow = false; shells.receiveShadow = true; shells.userData.forgeFur = true;
+    mesh.add(shells); mesh.userData.furShells = shells;
   }
   function blenderize(THREE, fur, coats, o) {
     if ((o && o.blender === false) || !CONFIG.blenderKygo) return;
@@ -378,8 +461,105 @@
         if (!mesh || !mesh.isMesh || !part) return;
         var old = mesh.geometry; mesh.geometry = blenderGeo(THREE, part, cols); old.dispose();
         mesh.userData.forgeSource = 'blender';
+        if (o && o.fur !== false && CONFIG.shellFur) addShells(THREE, mesh, name, o);
       });
     });
+  }
+
+
+  /* ---------- Kygo animat în Blender: schelet + clipuri ---------- */
+  // assets/forge3d/kygo-anim.json vine din farul-epocilor/blender/build_kygo_anim.py: 7 acțiuni Blender
+  // (idle, walk, run, jump, sniff, sit, happy) pe un schelet cu aceleași articulații ca grupurile
+  // modelului. Exportul le duce în rotații relative la repaus, deci merg pe orice model cu aceste grupuri.
+  //   var anim = Forge3D.animate(THREE, kygo);   // kygo = Forge3D.models.kygo(...)
+  //   anim.play('walk', { fade: 0.2, speed: 1 }); // în bucla jocului: anim.update(dt)
+  // Până se încarcă fișierul (sau dacă lipsește) anim.ready e false și jocul își păstrează animația din cod.
+  var animData = null;
+  function loadKygoAnim() {
+    if (animData) return animData;
+    animData = (typeof fetch === 'function' ? fetch(BASE + 'kygo-anim.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }) : Promise.reject(new Error('no fetch')))
+      .then(function (d) {
+        Object.keys(d.clips).forEach(function (n) {
+          var c = d.clips[n], q = {};
+          d.bones.forEach(function (b) { q[b] = b64(c.q[b], Int16Array); });
+          c.q = q; c.p = b64(c.p, Int16Array);
+        });
+        return d;
+      })
+      .catch(function () { return null; });
+    return animData;
+  }
+  function animate(THREE, model, o) {
+    o = o || {};
+    var u = model.userData || {}, ears = u.ears || [], legs = u.legs || [];
+    var map = o.map || { body: u.b, head: u.head, earL: ears[0], earR: ears[1], tail: u.tail, leg0: legs[0], leg1: legs[1], leg2: legs[2], leg3: legs[3] };
+    var rest = {}, restPos = map.body ? map.body.position.clone() : null;
+    Object.keys(map).forEach(function (k) { if (map[k]) rest[k] = map[k].quaternion.clone(); });
+    var qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3();
+    var api = { ready: false, data: null, clip: null, time: 0, speed: 1, done: false, prev: null, fade: 0, fadeT: 0, enabled: true };
+    var pending = o.clip || 'idle';
+    function sampleInto(c, t, b, q, p) {
+      var n = c.frames, f = t * api.data.fps, i0, i1, a;
+      if (c.loop) { f = ((f % n) + n) % n; i0 = Math.floor(f); i1 = (i0 + 1) % n; }
+      else { f = Math.min(Math.max(f, 0), n - 1); i0 = Math.floor(f); i1 = Math.min(i0 + 1, n - 1); }
+      a = f - i0;
+      var arr = c.q[b], s = 1 / 32767;
+      q.set(arr[i0 * 4] * s, arr[i0 * 4 + 1] * s, arr[i0 * 4 + 2] * s, arr[i0 * 4 + 3] * s);
+      qc.set(arr[i1 * 4] * s, arr[i1 * 4 + 1] * s, arr[i1 * 4 + 2] * s, arr[i1 * 4 + 3] * s);
+      q.slerp(qc, a).normalize();
+      if (p) {
+        var P = c.p, k = 1e-4;
+        p.set(P[i0 * 3] * k, P[i0 * 3 + 1] * k, P[i0 * 3 + 2] * k);
+        pc.set(P[i1 * 3] * k, P[i1 * 3 + 1] * k, P[i1 * 3 + 2] * k);
+        p.lerp(pc, a);
+      }
+    }
+    api.has = function (name) { return !!(api.data && api.data.clips[name]); };
+    api.play = function (name, opt) {
+      opt = opt || {};
+      if (opt.speed != null) api.speed = opt.speed;
+      if (!api.ready) { pending = name; return api; }
+      var c = api.data.clips[name]; if (!c) return api;
+      if (api.clip === c && !opt.restart && !(api.done && !c.loop)) return api;
+      var fade = opt.fade == null ? 0.2 : opt.fade;
+      if (api.clip && fade > 0) { api.prev = { clip: api.clip, time: api.time }; api.fade = fade; api.fadeT = 0; } else api.prev = null;
+      api.clip = c; api.name = name; api.time = 0; api.done = false;
+      return api;
+    };
+    api.update = function (dt) {
+      if (!api.ready || !api.clip || !api.enabled) return api;
+      dt = Math.min(dt || 0, 0.1) * api.speed;
+      var c = api.clip;
+      api.time += dt;
+      if (!c.loop && api.time >= c.duration) { api.time = c.duration; api.done = true; }
+      var w = 1;
+      if (api.prev) {
+        api.fadeT += dt; api.prev.time += dt;
+        w = Math.min(1, api.fadeT / api.fade); w = w * w * (3 - 2 * w);
+        if (w >= 1) api.prev = null;
+      }
+      for (var b in map) {
+        var obj = map[b]; if (!obj || !rest[b]) continue;
+        var isBody = b === 'body' && restPos;
+        sampleInto(c, api.time, b, qa, isBody ? pa : null);
+        if (api.prev) { sampleInto(api.prev.clip, api.prev.time, b, qb, isBody ? pb : null); qb.slerp(qa, w); qa.copy(qb); if (isBody) pa.lerp(pb, 1 - w); }
+        obj.quaternion.copy(qa).multiply(rest[b]);
+        if (isBody) obj.position.copy(restPos).add(pa);
+      }
+      return api;
+    };
+    api.reset = function () {
+      for (var b in map) if (map[b] && rest[b]) map[b].quaternion.copy(rest[b]);
+      if (restPos) map.body.position.copy(restPos);
+      return api;
+    };
+    api.whenReady = loadKygoAnim().then(function (d) {
+      if (!d || o.blender === false || !CONFIG.blenderKygo) return api;
+      api.data = d; api.ready = true; api.clips = Object.keys(d.clips);
+      api.play(pending, { fade: 0 }); api.update(0);
+      return api;
+    });
+    return api;
   }
 
   /* ---------- modele gata de pus în scenă ---------- */
@@ -641,7 +821,7 @@
   }
 
   root.Forge3D = {
-    version: '1.1.0', config: CONFIG, loadKygo: loadKygo,
+    version: '1.3.0', config: CONFIG, loadKygo: loadKygo, loadKygoAnim: loadKygoAnim, animate: animate,
     PALETTE: PALETTE, MOODS: MOODS,
     rng: rng, facet: facet, tint: tint, merge: merge, matrix: M4,
     geo: GEO, models: MODELS, scatter: scatter, lod: lod,

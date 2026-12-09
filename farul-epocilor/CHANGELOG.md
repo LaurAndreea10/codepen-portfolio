@@ -1,5 +1,13 @@
 # Changelog · Farul Epocilor
 
+## 1.3.0 — 2026-12-09 · Kygo animat
+
+- RO: `blender/build_kygo_anim.py`: schelet pe articulațiile lui Kygo, skinning rigid pe părți, 7 acțiuni (idle, walk, run, jump, sniff, sit, happy), export în `assets/forge3d/kygo-anim.json` pentru Forge3D 1.2 și în `assets/kygo-animat.glb` / `.blend`.
+- RO: Kygo v2 după poză în `build_kygo.py` și `build_kygo_anim.py`: cap mai mare cu obraji, urechi lungi, piept bogat, picioare groase, coadă pompon; ochi adânciți, nas mare, gura deschisă cu limba scoasă, papion crem cu buline (Voronoi). În clip, Kygo se întoarce spre cameră la final, iar camera se apropie de fața lui; clipul e și intro-ul jocurilor cu Kygo.
+- RO: `blender/kygo_fur.py`: blană realistă cu fire de păr (particule hair, copii cu bucle „curl”, aglomerare, Principled Hair BSDF caisă-roșcat), mai scurtă pe bot și fără fire peste ochi și nas. `blender/kygo_portrait.py`: portret de test.
+- RO: `blender/render_kygo_film.py`: clipul „Kygo în toamnă” randat în Cycles (960×540, 24 fps, 10,5 s), cu blana din `kygo_fur.py`, pajiște, frunze, copaci și dovleci; pus în studiul de caz. Culoarea caldă a părului cere 6 reflexii de lumină prin păr (cu 1, blana iese maro-cenușie).
+- EN: A Blender rig and seven actions for Kygo, exported for Forge3D 1.2 and as a skinned GLB, plus "Kygo in autumn", a Cycles-rendered film shown in the case study.
+
 ## 1.2.0 — 2026-12-09 · Mai realist
 
 - RO: Modele mai detaliate (`blender/detail_pass.py`): muchii teșite cu normale ponderate pe clădiri și vehicule, smocuri de iarbă și pietriș cu Geometry Nodes, teren mai fin, molizi pe etaje zimțate. LOD0: 49–69 mii de triunghiuri pe exponat.

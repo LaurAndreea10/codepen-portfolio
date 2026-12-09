@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 — Kygo animat în Blender, cu blană realistă · Forge3D 1.3
+
+- RO: Kygo are schelet și 7 clipuri animate în Blender (repaus, mers, alergare, săritură, adulmecat, șezut, bucurie), din `farul-epocilor/blender/build_kygo_anim.py`. Forge3D 1.2 le redă în jocuri cu `Forge3D.animate()`, cu tranziții line și animația din cod ca rezervă (`assets/forge3d/kygo-anim.json`, 28 KB).
+- RO: Forge3D 1.3: Kygo refăcut după poză (cap mare și pufos, urechi lungi, gura deschisă cu limba scoasă, papion crem cu buline) și blană în straturi în timp real (10 straturi de bucle, 6 pe telefon; botul mai scurt, ochii liberi).
+- RO: Intro la începutul jocurilor cu Kygo: clipul „Kygo în toamnă” (`assets/forge3d/kygo-intro.js`), o dată pe sesiune, fără sunet, cu „Sari peste”; cu `prefers-reduced-motion` doar afișul și un buton.
+- RO: [Pe Urme](kygo-world/pe-urme/) folosește Kygo 3D din Blender, cu blană și animat: aleargă, adulmecă lângă urmă și țopăie la victorie (modelul vechi: `?kygo=classic`). [Kygo: Arhipelagul](kygo-arhipelagul/) folosește clipurile de alergare și repaus. În [Kygo World](kygo-world/) rămâne imaginea realistă; Kygo 3D animat se poate încerca cu `?kygo=3d`.
+- RO: Clip video randat în Cycles, „Kygo în toamnă” (10,5 s), cu fire de păr adevărate (particule hair cu bucle, Principled Hair BSDF), în [studiul de caz Farul Epocilor](farul-epocilor/case-study.html); scheletul și acțiunile sunt și în `farul-epocilor/assets/kygo-animat.glb`.
+- EN: Kygo gets a Blender rig and seven Blender-animated clips (idle, walk, run, jump, sniff, sit, happy). Forge3D 1.2 plays them with `Forge3D.animate()`, with crossfades and the coded animation as a fallback. Forge3D 1.3 remakes Kygo after his photo (big fluffy head, long ears, open smiling mouth, polka-dot bow) and adds real-time shell fur; the film now plays as a skippable intro at the start of the Kygo games. Pe Urme uses the furry animated 3D Kygo (`?kygo=classic` for the old model), Kygo: Arhipelagul uses the run and idle clips, and Kygo World keeps its realistic sprite (`?kygo=3d` to try the 3D Kygo). A 10.5 s Cycles film with real hair strands, "Kygo in autumn", is in the Era Lighthouse case study.
+
 ## 2026-12-09 — Farul Epocilor v1.2.0 · Mai realist
 
 - RO: [Farul Epocilor](farul-epocilor/) mai realist: modele cu teșituri, iarbă și pietriș din Geometry Nodes și texturi fără cusături cu hărți normale; epoci mai fidele (4:3 cu CRT automat, cadrele pe secundă ale fiecărei console, fosfor cu persistență, PS3 sub-HD); PS5 fotorealist (cer fizic, lumină de mediu din cer, GTAO, umbre 4K, tilt-shift, ceață atmosferică); mod Peisaj fără soclu. GLB-uri cuantizate, 1,4–2,3 MB.

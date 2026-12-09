@@ -1,5 +1,12 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-09 · Kygo animat în Blender
+
+- RO: Kygo: Pe Urme folosește Kygo 3D din Blender, cu blană creață în straturi și clipuri animate în Blender: aleargă (merge la viteză mică), adulmecă lângă o țintă și țopăie la victorie. Modelul vechi rămâne cu `?kygo=classic`. Cache-ul offline include clipurile.
+- RO: La începutul jocului (Kygo World și Pe Urme) rulează intro-ul „Kygo în toamnă”, clipul randat în Blender: o dată pe sesiune, fără sunet, cu „Sari peste”. Kygo 3D e refăcut după poză: cap mare și pufos, urechi lungi, gura deschisă cu limba scoasă, papion crem cu buline.
+- RO: În Kygo World rămâne imaginea realistă a lui Kygo. Kygo 3D animat, cu blană, se poate încerca în modul 3D cu `?kygo=3d`: merge, aleargă, sare și se așază după 6 s pe loc.
+- EN: The "Kygo in autumn" Blender clip now plays as a skippable, silent intro at the start (once per session); the 3D Kygo is remade after his photo. Pe Urme uses the Blender-made 3D Kygo with curly shell fur and Blender-animated clips: runs, sniffs near a target and hops on a win (`?kygo=classic` for the old model). Kygo World keeps its realistic sprite; the animated, furry 3D Kygo can be tried in 3D mode with `?kygo=3d`.
+
 ## 2026-12-09 · Salon 3: analiză și îmbunătățiri / Salon 3: review and improvements
 - RO: după o analiză de accesibilitate, de folosire pe telefon și de echilibru, salonul are scenă verticală pe telefon (ținte cu ~50% mai mari), ținte de minimum ~24 px, lupă care găsește căpușa fără atingere exactă, reacții ale lui Kygo, indiciu vizual după 6 secunde, patru teme de murdărie și stele care țin mai mult cont de greșeli.
 - EN: portrait phone stage, larger touch targets, hover magnifier, Kygo reactions, idle hint, dirt themes and rebalanced stars.
