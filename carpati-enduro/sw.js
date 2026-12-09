@@ -1,8 +1,8 @@
 /* Cache only this game's assets; never delete another portfolio app's caches. */
-const PREFIX='carpati-enduro-',CACHE=PREFIX+'v2.1.1';
+const PREFIX='carpati-enduro-',CACHE=PREFIX+'v2.1.2';
 // Three.js is self-hosted in the shared assets/vendor/ folder, outside this game's scope.
 const VENDOR=new URL('../assets/vendor/',self.registration.scope).pathname;
-const CORE=['./','./index.html','./expedition-core.js','./trail-systems.js','./case-study.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','../assets/vendor/three/0.170.0/build/three.module.min.js'];
+const CORE=['./','./index.html','./expedition-core.js','./trail-systems.js','./case-study.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','../assets/vendor/three/0.170.0/build/three.module.min.js','../assets/forge3d/forge3d.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE))));
 // Waiting workers activate only when the user leaves the old page or explicitly updates.
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='ACTIVATE_UPDATE')self.skipWaiting()});
