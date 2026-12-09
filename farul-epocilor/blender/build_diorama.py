@@ -14,6 +14,9 @@ Convenții de nume: references/naming-conventions.md (SM_, MAT_, COL_, GN_, PIV_
 """
 import bpy, bmesh, math, json, os, random, time
 from mathutils import Vector, Matrix, noise
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from detail_pass import detail_pass
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 os.makedirs(OUT, exist_ok=True)
@@ -155,7 +158,7 @@ def box_uv(o, scale=0.6):
 
 # ---------------------------------------------------------------- builders
 def build_terrain(coll, lod, parent):
-    rings, seg = (34, 120) if lod == 0 else (9, 30)
+    rings, seg = (52, 180) if lod == 0 else (9, 30)
     bm = bmesh.new()
     center = bm.verts.new((0, 0, height(0, 0)))
     grid = []
@@ -427,9 +430,24 @@ def build_pine_variants(lod):
     for vi, (hgt, tiers, m2) in enumerate(((1.0, 3, M["pine"]), (0.8, 2, M["pine2"]))):
         bm = bmesh.new()
         cone(bm, 0.05, 0.04, 0.25, 6 if lod == 0 else 4, -0.1, mat_index=0)
-        for t in range(tiers):
-            r = 0.36 - t * 0.09
-            cone(bm, r, 0.0 if t == tiers - 1 else r * 0.25, hgt * 0.5, seg, 0.12 + t * hgt * 0.27, mat_index=1)
+        if lod == 0:  # vegetation-artist: etaje de ramuri cu margine zimțată și ușor lăsată, ca la molid
+            tiers0 = tiers + 3
+            rr = random.Random(vi * 7 + 3)
+            for t in range(tiers0):
+                f = t / (tiers0 - 1)
+                r = 0.42 * (1 - f) + 0.07
+                z0 = 0.05 + f * hgt * 0.95
+                res = cone(bm, r, 0.0 if t == tiers0 - 1 else r * 0.18, hgt * 0.34, 18, z0, mat_index=1, caps=True)
+                ring = sorted([v for v in res["verts"] if abs(v.co.z - z0) < 1e-4], key=lambda v: math.atan2(v.co.y, v.co.x))
+                for k, v in enumerate(ring):
+                    if math.hypot(v.co.x, v.co.y) < 1e-4: continue
+                    sc = (0.62 if k % 2 else 1.0) * rr.uniform(0.9, 1.1)
+                    v.co.x *= sc; v.co.y *= sc
+                    v.co.z -= (0.05 if k % 2 == 0 else 0.0) * (1 - f)
+        else:
+            for t in range(tiers):
+                r = 0.36 - t * 0.09
+                cone(bm, r, 0.0 if t == tiers - 1 else r * 0.25, hgt * 0.5, seg, 0.12 + t * hgt * 0.27, mat_index=1)
         o = new_obj(f"SM_Veg_Pine_{chr(65 + vi)}_LOD{lod}", bm, coll, [M["bark"], m2])
         out.append(o)
     # scoatem colecția din view layer pt. bake (rămâne referită de GN)
@@ -528,6 +546,8 @@ for lod in (0, 1):
     build_kygo(coll, lod, root)
     build_clouds(coll, lod, root)
     build_forest(coll, lod, root, pines)
+    if lod == 0:
+        detail_pass(coll, root, bpy.data.objects["SM_Env_Island_LOD0"], tufts=["#7aa84f", "#5f8f3f", "#a9a35f"], pebble="#b8b0a0", seed=21)
 
 # ---------------------------------------------------------------- realize modifiers (pre-bake)
 dg = bpy.context.evaluated_depsgraph_get()

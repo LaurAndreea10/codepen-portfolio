@@ -14,6 +14,8 @@ Convenții: SM_, MAT_, COL_, GN_, PIV_ (PIV_SpinX/Y = se rotește în web, PIV_L
 """
 import bpy, bmesh, math, json, os, random, sys, time
 from mathutils import Vector, Matrix, noise
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from detail_pass import detail_pass
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets")
@@ -101,7 +103,7 @@ def plinth_and_ground(coll, root, lod, ground_mats, height_fn, R=5.6, sea=None):
     b.cone(R + 0.15, R + 0.05, 0.95, seg, (0, 0, -1.0), M("Wood_Plinth", "#3b2618", 0.5))
     b.cone(R + 0.22, R + 0.22, 0.08, seg, (0, 0, -0.16), M("Brass_Rim", "#c9a14a", 0.3, 1.0), caps=False)
     b.obj(f"SM_Env_Plinth_LOD{lod}", coll, root, smooth=(lod == 0))
-    rings, sg = (26, 96) if lod == 0 else (7, 24)
+    rings, sg = (46, 168) if lod == 0 else (7, 24)
     b = Builder(); bm = b.bm
     c = bm.verts.new((0, 0, height_fn(0, 0)))
     grid = []
@@ -427,11 +429,11 @@ def neon(lod, coll, root):
 
 EXHIBITS = {
     "cabana": {"fn": cabana, "skills": ["psx-horror-style", "horror-style", "folk-horror-style", "lighting", "vegetation-artist", "geometry-nodes"],
-               "cam": ((12.5, -12.0, 7.4), 1.0), "sun": (1.2, (0.75, 0.82, 1.0)), "world": ((0.08, 0.1, 0.14, 1), 0.6)},
+               "cam": ((12.5, -12.0, 7.4), 1.0), "tufts": ["#4a5a33", "#5c6b3a", "#6b6440"], "pebble": "#6a645a", "sun": (1.2, (0.75, 0.82, 1.0)), "world": ((0.08, 0.1, 0.14, 1), 0.6)},
     "ceainaria": {"fn": ceainaria, "skills": ["cozy-wholesome-mood", "stylized-style", "vegetation-artist", "prop-artist", "geometry-nodes"],
-                  "cam": ((12.5, -12.0, 8.0), 1.0), "sun": (3.4, (1.0, 0.9, 0.75)), "world": ((0.6, 0.72, 0.85, 1), 0.9)},
+                  "cam": ((12.5, -12.0, 8.0), 1.0), "tufts": ["#7fb552", "#94c463", "#6aa046"], "pebble": "#cdb98f", "sun": (3.4, (1.0, 0.9, 0.75)), "world": ((0.6, 0.72, 0.85, 1), 0.9)},
     "neon": {"fn": neon, "skills": ["neon-retrofuturism", "sci-fi-punk-worlds", "hard-surface", "lighting"],
-             "cam": ((12.5, -12.0, 8.6), 1.5), "sun": (0.4, (0.6, 0.6, 1.0)), "world": ((0.03, 0.02, 0.07, 1), 0.5)},
+             "cam": ((12.5, -12.0, 8.6), 1.5), "pebble": "#3a3b45", "sun": (0.4, (0.6, 0.6, 1.0)), "world": ((0.03, 0.02, 0.07, 1), 0.5)},
 }
 
 def build(name):
@@ -444,6 +446,9 @@ def build(name):
         coll = bpy.data.collections.new(f"COL_{name}_LOD{lod}"); scene.collection.children.link(coll)
         root = bpy.data.objects.new(f"LOD{lod}", None); coll.objects.link(root)
         ex["fn"](lod, coll, root)
+        if lod == 0:
+            ground = next(o for o in coll.objects if o.name.startswith("SM_Env_Ground"))
+            detail_pass(coll, root, ground, tufts=ex.get("tufts"), pebble=ex.get("pebble"), seed=len(name))
     dg = bpy.context.evaluated_depsgraph_get()
     for o in list(scene.objects):
         if o.type == "MESH" and o.modifiers:

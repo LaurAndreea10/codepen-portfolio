@@ -1,5 +1,15 @@
 # Changelog · Farul Epocilor
 
+## 1.2.0 — 2026-12-09 · Mai realist
+
+- RO: Modele mai detaliate (`blender/detail_pass.py`): muchii teșite cu normale ponderate pe clădiri și vehicule, smocuri de iarbă și pietriș cu Geometry Nodes, teren mai fin, molizi pe etaje zimțate. LOD0: 49–69 mii de triunghiuri pe exponat.
+- RO: Texturi realiste fără cusături (`blender/make_textures.py`): iarbă, piatră, nisip, pământ, lemn, scoarță, țiglă, tencuială, asfalt, dale și metal, fiecare cu hartă normală; 64 px pentru PS1, 128 px pentru PS2, 512 px pentru PS3–PS5.
+- RO: Epoci mai fidele: 4:3 cu benzi negre pentru epocile SD, CRT automat pe ele cu o linie de baleiaj pe fiecare linie internă, cadre pe secundă tipice (15/30/60), fosfor cu persistență la vector, PS3 sub-HD (1152×640).
+- RO: PS5 fotorealist: cer fizic și lumină de mediu din cer, GTAO, umbre 4K, tilt-shift ca la fotografiile de machetă, ceață atmosferică; PS4 primește cer și AO în ecran.
+- RO: Mod Peisaj (tasta P): fără soclu, scena continuă până la orizont (ocean cu insule, pădure, dealuri sau oraș).
+- RO: GLB-uri cuantizate cu gltfpack (`src/optimize_glb.sh`), 1,4–2,3 MB.
+- EN: More detailed models, seamless textures with normal maps, more faithful eras (4:3, auto CRT, per-era frame rates, phosphor persistence, sub-HD PS3), a photoreal PS5 (physical sky, sky IBL, GTAO, 4K shadows, tilt-shift, atmospheric fog), a Landscape mode and quantised GLBs.
+
 ## 1.1.0 — 2026-12-09 · Muzeul Epocilor
 
 - RO: Trei exponate noi construite în Blender cu `blender/build_museum.py`: Cabana din pădure (psx-horror-style, folk-horror-style), Ceainăria (cozy-wholesome-mood, stylized-style) și Neon 2084 (neon-retrofuturism, sci-fi-punk-worlds). Fiecare are LOD0/LOD1, AO copt, GLB și randare Cycles.
