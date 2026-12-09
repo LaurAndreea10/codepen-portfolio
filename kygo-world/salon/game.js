@@ -16,12 +16,13 @@
     { id: 'ear', icon: '👂', steps: ['otoscope', 'diagnose', 'earclean', 'drops'], options: ['splinter', 'fever', 'wax'], answer: 2, listen: 'heart' },
     { id: 'teeth', icon: '🦷', steps: ['mouth', 'diagnose', 'toothbrush'], options: ['tartar', 'hungry', 'cold'], answer: 0, listen: 'heart' },
     { id: 'tick', icon: '🌲', steps: ['thermo', 'magnifier', 'diagnose', 'tickRemove'], options: ['splinter', 'tick', 'tartar'], answer: 1, temp: 38.7, listen: 'heart' },
-    { id: 'tummy', icon: '🍲', steps: ['thermo', 'stetho', 'diagnose', 'food'], options: ['fever', 'tartar', 'upset'], answer: 2, temp: 38.9, listen: 'belly' }
+    { id: 'tummy', icon: '🍲', steps: ['thermo', 'stetho', 'diagnose', 'food'], options: ['fever', 'tartar', 'upset'], answer: 2, temp: 38.9, listen: 'belly' },
+    { id: 'snowpaw', icon: '❄️', steps: ['paws', 'diagnose', 'warm', 'pawclean', 'balm'], options: ['splinter', 'ice', 'tired'], answer: 1, listen: 'heart', season: 'winter' }
   ];
   const FOODS = ['chocolate', 'bland', 'grapes', 'pizza'];
   const GOOD_FOOD = 'bland';
   /* Pașii care sperie un cățel cer ca Kygo să fie liniștit. */
-  const CALM_NEEDED = { thermo: 50, splinter: 50, drops: 50, tickRemove: 55, vaccine: 70 };
+  const CALM_NEEDED = { warm: 30, thermo: 50, splinter: 50, drops: 50, tickRemove: 55, vaccine: 70 };
   const PAWS = 4;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -65,12 +66,28 @@
   /* Aplică o unealtă pe celulele dintr-un cerc; fn întoarce true dacă celula s-a schimbat. */
   function applyTool(cells, x, y, r, fn) { let n = 0; const r2 = r * r; for (const c of cells) { const dx = c.x - x, dy = c.y - y; if (dx * dx + dy * dy <= r2 && fn(c)) n++; } return n; }
 
+  /* Provocarea zilei: aceeași zi în București → același Kygo murdar pentru toată lumea. */
+  function day(d = new Date()) { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+  function daySeed(date) { let n = 2166136261; for (const c of 'kygo-salon:' + date) n = Math.imul(n ^ c.charCodeAt(0), 16777619); return n >>> 0; }
+  const DATE = /^\d{4}-\d{2}-\d{2}$/;
+  function recordDaily(s, date, stars, time, assisted) {
+    if (!DATE.test(date) || !integer(stars, 3) || stars < 1) throw Error('Invalid daily result');
+    const old = s.daily && s.daily.date === date ? s.daily : null, first = !old;
+    const better = first || stars > old.stars || (stars === old.stars && time < old.time) || (old.assisted && !assisted && stars >= old.stars);
+    if (better) s.daily = { date, stars, time: Math.round(clamp(time, 0, 864e5)), assisted: !!assisted };
+    if (first) s.dailyDays = Math.min(100000, (s.dailyDays || 0) + 1);
+    s.sessions++;
+    return { first, better, unlocked: refreshStyles(s) };
+  }
+
   function fresh() { return { version: VERSION, groom: {}, vet: {}, styles: ['bow'], style: 'bow', sessions: 0, prefs: { lang: 'ro', theme: 'dark', contrast: false, motion: false, sound: true, assisted: false, size: 100 } }; }
   function validateSave(x) {
     if (!plain(x) || x.version !== VERSION) throw Error('Invalid salon save');
     if (!plain(x.groom) || !Object.entries(x.groom).every(([k, v]) => Object.hasOwn(DIFFS, k) && plain(v) && integer(v.stars, 3) && v.stars >= 1 && integer(v.time, 864e5) && typeof v.assisted === 'boolean')) throw Error('Invalid grooming record');
     if (!plain(x.vet) || !Object.entries(x.vet).every(([k, v]) => !!caseById(k) && plain(v) && integer(v.stars, 3) && v.stars >= 1 && integer(v.mistakes, 1000) && typeof v.assisted === 'boolean')) throw Error('Invalid clinic record');
     if (!Array.isArray(x.styles) || x.styles.length > STYLES.length || !x.styles.every(s => STYLES.includes(s)) || !STYLES.includes(x.style) || !integer(x.sessions)) throw Error('Invalid wardrobe');
+    if (x.daily !== undefined && (!plain(x.daily) || !DATE.test(x.daily.date) || !integer(x.daily.stars, 3) || x.daily.stars < 1 || !integer(x.daily.time, 864e5) || typeof x.daily.assisted !== 'boolean')) throw Error('Invalid daily record');
+    if (x.dailyDays !== undefined && !integer(x.dailyDays, 100000)) throw Error('Invalid daily count');
     const p = x.prefs;
     if (!plain(p) || !['ro', 'en'].includes(p.lang) || !['dark', 'light'].includes(p.theme) || !['contrast', 'motion', 'sound', 'assisted'].every(k => typeof p[k] === 'boolean') || ![100, 120, 140, 160].includes(p.size)) throw Error('Invalid salon settings');
     return JSON.parse(JSON.stringify(x));
@@ -80,10 +97,10 @@
 
   /* Stilurile se deblochează: bandana după o sesiune de grooming, floarea după 3 cazuri, coroana după toate cazurile. */
   function unlocks(s) {
-    const cases = Object.keys(s.vet).length, out = ['bow'];
-    if (Object.keys(s.groom).length >= 1) out.push('bandana');
+    const cases = Object.keys(s.vet).length, groomed = Object.keys(s.groom).length >= 1 || !!s.daily, out = ['bow'];
+    if (groomed) out.push('bandana');
     if (cases >= 3) out.push('flower');
-    if (cases >= CASES.length && Object.keys(s.groom).length >= 1) out.push('crown');
+    if (cases >= CASES.length && groomed) out.push('crown');
     return out;
   }
   function refreshStyles(s) { const before = s.styles.length; s.styles = STYLES.filter(k => unlocks(s).includes(k) || s.styles.includes(k)); return s.styles.filter((k, i) => i >= before); }
@@ -105,6 +122,6 @@
   }
   function nextCase(s) { return (CASES.find(c => !s.vet[c.id]) || CASES[0]).id; }
 
-  const api = { KEY, VERSION, GROOM_STEPS, DIFFS, STYLES, CASES, FOODS, GOOD_FOOD, CALM_NEEDED, PAWS, clamp, rng, pick, caseById, tempOk, marker, nailZones, nailResult, beatOffset, beatHit, groomStars, vetStars, coverage, applyTool, fresh, validateSave, load, save, unlocks, refreshStyles, recordGroom, recordVet, nextCase };
+  const api = { KEY, VERSION, GROOM_STEPS, DIFFS, STYLES, CASES, FOODS, GOOD_FOOD, CALM_NEEDED, PAWS, clamp, rng, pick, caseById, tempOk, marker, nailZones, nailResult, beatOffset, beatHit, groomStars, vetStars, coverage, applyTool, fresh, validateSave, load, save, unlocks, refreshStyles, recordGroom, recordVet, nextCase, day, daySeed, recordDaily };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KygoSalon = api;
 })(typeof window !== 'undefined' ? window : globalThis);

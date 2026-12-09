@@ -5,18 +5,21 @@
   const $ = id => document.getElementById(id);
   const canvas = $('stage'), ctx = canvas.getContext('2d'), W = 960, H = 600;
   const sprite = new Image();
+  const SPRITE_URL = window.KYGO_SALON_SPRITE || '../kygo-sprite.webp';
+  if (window.KYGO_SALON_SPRITE) sprite.crossOrigin = 'anonymous';
   const S = 1.12, OX = 480 - 150 * S, OY = 86;
   const toC = (sx, sy) => [OX + sx * S, OY + sy * S];
   const PAW_POS = [[42, 318], [92, 356], [178, 292], [258, 324]].map(p => toC(p[0], p[1]));
   const EAR = toC(96, 138), MOUTH = toC(192, 170), HEART = toC(150, 236), BELLY = toC(176, 282), FACE = toC(185, 120);
   const INSET = { x: 805, y: 205, r: 118 };
+  const PADS = [[0, 34, 34], [-50, -18, 17], [-18, -46, 17], [18, -46, 17], [50, -18, 17]];
   let storage = null; try { storage = window.localStorage; storage.getItem('x'); } catch { storage = null; }
   let save = storage ? G.load(storage) : G.fresh();
   let prefs = save.prefs;
   const params = new URL(location.href).searchParams;
   if (['ro', 'en'].includes(params.get('lang'))) prefs.lang = params.get('lang');
   let mode = params.get('mode') === 'vet' ? 'vet' : 'groom';
-  let diff = 'normal', caseId = params.get('case') && G.caseById(params.get('case')) ? params.get('case') : G.nextCase(save);
+  let diff = params.get('daily') === '1' ? 'daily' : 'normal', caseId = params.get('case') && G.caseById(params.get('case')) ? params.get('case') : G.nextCase(save);
   let cells = [], edgeCells = [], spriteReady = false, spriteOk = false, run = null, paused = false, last = performance.now(), msgUntil = 0;
   const cursor = { x: 480, y: 300 }, pointer = { down: false, x: 0, y: 0, t: 0, id: null };
   let holdKey = false;
@@ -24,6 +27,7 @@
   const T = {
     ro: {
       skip: 'Sari la joc', universe: 'Universul Kygo', language: 'Limbă', theme: '☀ Temă', eyebrow: 'KYGO WORLD · ÎNGRIJIRE', title: 'Salonul și clinica lui Kygo', lede: 'Periuță, spumă și un stetoscop: ai grijă de Kygo de la blăniță până la lăbuțe.',
+      daily: '📅 Provocarea zilei', dailyHelp: 'Provocarea zilei: același Kygo murdar pentru toată lumea azi, la dificultate Normal. Joacă de câte ori vrei; se păstrează cel mai bun rezultat al zilei.', dailyToday: 'Provocarea de azi', dailyDays: 'zile jucate: {n}', coverDaily: 'Provocarea zilei · {d}',
       groomTab: '✂️ Salon de grooming', vetTab: '🩺 Clinica veterinară', groomTitle: 'Salon de grooming', vetTitle: 'Clinica veterinară',
       setup: 'PREGĂTIRE', diffLabel: 'Dificultate', easy: 'Ușor', normal: 'Normal', expert: 'Expert', caseLabel: 'Pacient',
       groomHelp: 'Opt etape: perie, apă, șampon, clătire, uscare, tuns, unghii și accesoriu. Fii blând: buna dispoziție a lui Kygo dă stelele.',
@@ -42,7 +46,7 @@
       mood: 'Bună dispoziție', calm: 'Liniște', time: 'Timp', treats: 'Recompense', mistakes: 'Greșeli', step: 'Pas', progress: 'Progresul pasului',
       coverGroom: 'Kygo vine la salon', coverGroomText: 'Blănița lui e plină de noroi de la joacă. Fă-l din nou pufos și fericit!',
       coverVet: 'Pacient nou', loading: 'Se încarcă Kygo…', pausedTitle: 'Pauză', pausedText: 'Kygo te așteaptă. Continuă când ești gata.',
-      steps: { brush: 'Perie', water: 'Apă', shampoo: 'Șampon', rinse: 'Clătire', dry: 'Uscare', trim: 'Tuns', nails: 'Unghii', style: 'Accesoriu', thermo: 'Temperatură', stetho: 'Stetoscop', diagnose: 'Diagnostic', vaccine: 'Vaccin', paws: 'Lăbuțe', splinter: 'Spin', bandage: 'Bandaj', otoscope: 'Ureche', earclean: 'Curățare', drops: 'Picături', mouth: 'Gură', toothbrush: 'Periaj', magnifier: 'Lupă', tickRemove: 'Căpușă', food: 'Dietă' },
+      steps: { brush: 'Perie', water: 'Apă', shampoo: 'Șampon', rinse: 'Clătire', dry: 'Uscare', trim: 'Tuns', nails: 'Unghii', style: 'Accesoriu', thermo: 'Temperatură', stetho: 'Stetoscop', diagnose: 'Diagnostic', vaccine: 'Vaccin', paws: 'Lăbuțe', splinter: 'Spin', bandage: 'Bandaj', otoscope: 'Ureche', earclean: 'Curățare', drops: 'Picături', mouth: 'Gură', toothbrush: 'Periaj', magnifier: 'Lupă', tickRemove: 'Căpușă', food: 'Dietă', warm: 'Încălzire', pawclean: 'Curățare lăbuță', balm: 'Balsam' },
       inst: {
         brush: 'Desface nodurile din blăniță: freacă ușor, încet, peste fiecare nod închis la culoare.',
         water: 'Potrivește apa: Kygo iubește apa călduță, între 37 și 39 °C. Apoi pornește dușul.',
@@ -67,7 +71,10 @@
         toothbrush: 'Periază petele galbene de pe dinți.',
         magnifier: 'Caută cu lupa prin blăniță: ceva mic s-a agățat după plimbarea prin pădure.',
         tickRemove: 'Scoate căpușa cu scoțătorul: ține apăsat ca să o rotești ușor și să o tragi.',
-        food: 'Ce mâncare îi dai lui Kygo azi?'
+        food: 'Ce mâncare îi dai lui Kygo azi?',
+        warm: 'Încălzește lăbuța cu prosopul călduț: ține apăsat.',
+        pawclean: 'Curăță gheața și sarea dintre pernuțe, cu blândețe.',
+        balm: 'Întinde balsamul protector pe toate pernuțele.'
       },
       msg: {
         gentle: 'Ușor, cu blândețe! Prea repede îl trage de blăniță.', knot: 'Un nod desfăcut!', tooHot: 'Prea cald într-un singur loc! Mișcă uscătorul.',
@@ -78,10 +85,10 @@
         wrongOrder: 'Ordinea e 1, 2, 3. Încearcă din nou.', treatGiven: 'Ham! Kygo e mai fericit.', noTreats: 'Nu mai sunt recompense.', petted: 'Kygo dă din coadă.',
         stepDone: 'Gata: {s}!', wrongDx: 'Nu chiar. {h}', wrongFood: 'Nu! {h}', nothing: 'Nimic aici. Caută în altă parte.', tickFound: 'Ai găsit o căpușă!',
         drop: 'Picătura {n} din 3.', vaccinated: 'Gata, vaccinul e făcut! Primește un plasture cu lăbuțe.', temp: 'Temperatură: {t} °C.', earOpen: 'Se vede ceară în ureche.', mouthOpen: 'Se vede tartru galben pe dinți.',
-        listenHeart: 'Inima bate regulat.', listenBelly: 'Burtica gâlgâie de zor.', styleLocked: 'Se deblochează: {r}', autoOn: 'Te ajut eu cu pasul acesta.'
+        listenHeart: 'Inima bate regulat.', listenBelly: 'Burtica gâlgâie de zor.', styleLocked: 'Se deblochează: {r}', autoOn: 'Te ajut eu cu pasul acesta.', pawOpen: 'Între pernuțe s-au strâns gheață și sare.', warmed: 'Lăbuța e caldă din nou.', worldBadge: 'Insignă nouă în albumul din Kygo World: {b}'
       },
       temp: 'Temperatura apei', cooler: '− Mai rece', warmer: '+ Mai cald', startWater: '🚿 Pornește apa',
-      dx: { healthy: 'Sănătos — doar controlul de rutină', fever: 'Febră', wax: 'Ureche cu prea multă ceară', fracture: 'Lăbuță ruptă', splinter: 'Un spin în pernuța lăbuței', tired: 'E doar obosit', tartar: 'Tartru pe dinți', hungry: 'Îi e foame', cold: 'E răcit', tick: 'O căpușă', upset: 'Burtică deranjată de ceva nepotrivit' },
+      dx: { healthy: 'Sănătos — doar controlul de rutină', fever: 'Febră', wax: 'Ureche cu prea multă ceară', fracture: 'Lăbuță ruptă', splinter: 'Un spin în pernuța lăbuței', tired: 'E doar obosit', tartar: 'Tartru pe dinți', hungry: 'Îi e foame', cold: 'E răcit', tick: 'O căpușă', upset: 'Burtică deranjată de ceva nepotrivit', ice: 'Gheață și sare între pernuțe' },
       foods: { chocolate: '🍫 Ciocolată', bland: '🍚 Orez cu pui fiert, fără condimente', grapes: '🍇 Struguri', pizza: '🍕 Pizza' },
       foodWhy: { chocolate: 'Ciocolata e toxică pentru câini.', grapes: 'Strugurii și stafidele sunt periculoși pentru câini.', pizza: 'Mâncarea grasă și condimentată îi face mai rău burticii.' },
       styles: { bow: '🎀 Papion cu buline', bandana: '🧣 Bandană', flower: '🌸 Floare', crown: '👑 Coroană' },
@@ -92,7 +99,8 @@
         ear: ['Se scarpină la ureche', 'Kygo își scutură capul și se scarpină la urechea stângă.', 'Urechile pudelilor au mult păr și strâng ceară. Curățarea blândă, cum îți arată medicul, le ține sănătoase.', 'Uită-te la ce ai văzut în ureche.'],
         teeth: ['Respirație urâtă', 'Kygo are respirația urât mirositoare când îți dă pupici.', 'Tartrul se formează când dinții nu sunt periați. Periajul regulat cu pastă pentru câini ajută.', 'Petele galbene de pe dinți au un nume.'],
         tick: ['După plimbarea prin pădure', 'Kygo a alergat prin tufișuri și acum se tot linge pe o parte.', 'Căpușele se scot cu un instrument special, rotit ușor, nu smulse. Verifică blănița după plimbări prin pădure.', 'Ce ai găsit cu lupa?'],
-        tummy: ['Burtică sensibilă', 'Kygo a găsit ceva de mâncare pe jos și acum nu prea are poftă.', 'Câteva zile de mâncare blândă și apă proaspătă ajută burtica. Dacă nu-și revine repede, mergi la medicul veterinar.', 'Temperatura e normală, iar burtica gâlgâie.']
+        tummy: ['Burtică sensibilă', 'Kygo a găsit ceva de mâncare pe jos și acum nu prea are poftă.', 'Câteva zile de mâncare blândă și apă proaspătă ajută burtica. Dacă nu-și revine repede, mergi la medicul veterinar.', 'Temperatura e normală, iar burtica gâlgâie.'],
+        snowpaw: ['Lăbuțe înghețate', 'După joaca prin zăpadă și pe trotuarele cu sare, Kygo își linge lăbuțele și ridică una.', 'După plimbările de iarnă, șterge lăbuțele cu un prosop umed și călduț: gheața și sarea dintre pernuțe ustură. Balsamul pentru lăbuțe sau botoșeii le protejează.', 'Uită-te ce s-a strâns între pernuțe după zăpadă.']
       },
       finishGroom: 'Kygo strălucește!', finishGroomText: 'Bună dispoziție: {m}%. Timp: {t}.', finishVet: 'Caz rezolvat: {c}', finishVetText: 'Greșeli: {m}. {tip}', newStyle: 'Accesoriu nou deblocat: {s}!', allCases: 'Ai rezolvat toate cazurile clinicii!',
       starsLabel: '{n} din 3 stele', best: 'cel mai bun: {s}★ · {t}', assistedTag: 'asistat', locked: '🔒',
@@ -100,6 +108,7 @@
     },
     en: {
       skip: 'Skip to game', universe: 'Kygo Universe', language: 'Language', theme: '☀ Theme', eyebrow: 'KYGO WORLD · CARE', title: 'Kygo’s Salon & Vet Clinic', lede: 'A brush, bubbles and a stethoscope: look after Kygo from fluffy coat to tiny paws.',
+      daily: '📅 Daily challenge', dailyHelp: 'Daily challenge: the same muddy Kygo for everyone today, on Normal. Play as often as you like; your best result of the day is kept.', dailyToday: 'Today’s challenge', dailyDays: 'days played: {n}', coverDaily: 'Daily challenge · {d}',
       groomTab: '✂️ Grooming salon', vetTab: '🩺 Vet clinic', groomTitle: 'Grooming salon', vetTitle: 'Vet clinic',
       setup: 'GET READY', diffLabel: 'Difficulty', easy: 'Easy', normal: 'Normal', expert: 'Expert', caseLabel: 'Patient',
       groomHelp: 'Eight stages: brush, water, shampoo, rinse, dry, trim, nails and accessory. Be gentle: Kygo’s mood earns the stars.',
@@ -118,7 +127,7 @@
       mood: 'Mood', calm: 'Calm', time: 'Time', treats: 'Treats', mistakes: 'Mistakes', step: 'Step', progress: 'Step progress',
       coverGroom: 'Kygo visits the salon', coverGroomText: 'His coat is muddy after playtime. Make him fluffy and happy again!',
       coverVet: 'New patient', loading: 'Loading Kygo…', pausedTitle: 'Paused', pausedText: 'Kygo is waiting. Resume when you are ready.',
-      steps: { brush: 'Brush', water: 'Water', shampoo: 'Shampoo', rinse: 'Rinse', dry: 'Dry', trim: 'Trim', nails: 'Nails', style: 'Accessory', thermo: 'Temperature', stetho: 'Stethoscope', diagnose: 'Diagnosis', vaccine: 'Vaccine', paws: 'Paws', splinter: 'Splinter', bandage: 'Bandage', otoscope: 'Ear', earclean: 'Cleaning', drops: 'Drops', mouth: 'Mouth', toothbrush: 'Brushing', magnifier: 'Magnifier', tickRemove: 'Tick', food: 'Diet' },
+      steps: { brush: 'Brush', water: 'Water', shampoo: 'Shampoo', rinse: 'Rinse', dry: 'Dry', trim: 'Trim', nails: 'Nails', style: 'Accessory', thermo: 'Temperature', stetho: 'Stethoscope', diagnose: 'Diagnosis', vaccine: 'Vaccine', paws: 'Paws', splinter: 'Splinter', bandage: 'Bandage', otoscope: 'Ear', earclean: 'Cleaning', drops: 'Drops', mouth: 'Mouth', toothbrush: 'Brushing', magnifier: 'Magnifier', tickRemove: 'Tick', food: 'Diet', warm: 'Warming', pawclean: 'Paw cleaning', balm: 'Paw balm' },
       inst: {
         brush: 'Untangle the coat: rub gently and slowly over each dark knot.',
         water: 'Set the water: Kygo loves it lukewarm, between 37 and 39 °C. Then turn on the shower.',
@@ -143,7 +152,10 @@
         toothbrush: 'Brush the yellow spots off his teeth.',
         magnifier: 'Search the coat with the magnifier: something tiny hitched a ride on the forest walk.',
         tickRemove: 'Remove the tick with the tick tool: hold to twist it gently and lift it out.',
-        food: 'What should Kygo eat today?'
+        food: 'What should Kygo eat today?',
+        warm: 'Warm the paw with the cosy towel: hold.',
+        pawclean: 'Gently clean the ice and salt from between the pads.',
+        balm: 'Spread protective balm on every pad.'
       },
       msg: {
         gentle: 'Gently! Too fast pulls his coat.', knot: 'A knot is out!', tooHot: 'Too hot on one spot! Move the dryer.',
@@ -154,10 +166,10 @@
         wrongOrder: 'The order is 1, 2, 3. Try again.', treatGiven: 'Woof! Kygo is happier.', noTreats: 'No treats left.', petted: 'Kygo wags his tail.',
         stepDone: 'Done: {s}!', wrongDx: 'Not quite. {h}', wrongFood: 'No! {h}', nothing: 'Nothing here. Search elsewhere.', tickFound: 'You found a tick!',
         drop: 'Drop {n} of 3.', vaccinated: 'Done, vaccine given! Here is a paw-print plaster.', temp: 'Temperature: {t} °C.', earOpen: 'There is wax in the ear.', mouthOpen: 'There is yellow tartar on the teeth.',
-        listenHeart: 'The heart beats steadily.', listenBelly: 'His tummy is gurgling away.', styleLocked: 'Unlocks with: {r}', autoOn: 'I’ll help you with this step.'
+        listenHeart: 'The heart beats steadily.', listenBelly: 'His tummy is gurgling away.', styleLocked: 'Unlocks with: {r}', autoOn: 'I’ll help you with this step.', pawOpen: 'Ice and salt have packed between the pads.', warmed: 'The paw is warm again.', worldBadge: 'New badge in your Kygo World album: {b}'
       },
       temp: 'Water temperature', cooler: '− Cooler', warmer: '+ Warmer', startWater: '🚿 Turn on the water',
-      dx: { healthy: 'Healthy — just a routine check', fever: 'Fever', wax: 'Too much ear wax', fracture: 'Broken paw', splinter: 'A splinter in the paw pad', tired: 'He is just tired', tartar: 'Tartar on the teeth', hungry: 'He is hungry', cold: 'He has a cold', tick: 'A tick', upset: 'An upset tummy from something he shouldn’t eat' },
+      dx: { healthy: 'Healthy — just a routine check', fever: 'Fever', wax: 'Too much ear wax', fracture: 'Broken paw', splinter: 'A splinter in the paw pad', tired: 'He is just tired', tartar: 'Tartar on the teeth', hungry: 'He is hungry', cold: 'He has a cold', tick: 'A tick', upset: 'An upset tummy from something he shouldn’t eat', ice: 'Ice and salt between the pads' },
       foods: { chocolate: '🍫 Chocolate', bland: '🍚 Plain boiled chicken and rice', grapes: '🍇 Grapes', pizza: '🍕 Pizza' },
       foodWhy: { chocolate: 'Chocolate is toxic to dogs.', grapes: 'Grapes and raisins are dangerous for dogs.', pizza: 'Fatty, spicy food makes a tummy worse.' },
       styles: { bow: '🎀 Polka-dot bow tie', bandana: '🧣 Bandana', flower: '🌸 Flower', crown: '👑 Crown' },
@@ -168,7 +180,8 @@
         ear: ['Scratching his ear', 'Kygo keeps shaking his head and scratching his left ear.', 'Poodle ears are hairy and collect wax. Gentle cleaning, as your vet shows you, keeps them healthy.', 'Think about what you saw inside the ear.'],
         teeth: ['Bad breath', 'Kygo’s breath smells bad when he gives kisses.', 'Tartar builds up when teeth aren’t brushed. Regular brushing with dog toothpaste helps.', 'Those yellow spots on the teeth have a name.'],
         tick: ['After the forest walk', 'Kygo ran through the bushes and keeps licking one side.', 'Ticks are removed with a special tool, twisted gently, never yanked. Check the coat after forest walks.', 'What did the magnifier find?'],
-        tummy: ['Sensitive tummy', 'Kygo found some food on the ground and now isn’t hungry.', 'A few days of bland food and fresh water help the tummy. If he doesn’t get better quickly, see the vet.', 'Normal temperature, and a gurgling tummy.']
+        tummy: ['Sensitive tummy', 'Kygo found some food on the ground and now isn’t hungry.', 'A few days of bland food and fresh water help the tummy. If he doesn’t get better quickly, see the vet.', 'Normal temperature, and a gurgling tummy.'],
+        snowpaw: ['Frozen paws', 'After playing in the snow and on salted pavements, Kygo keeps licking his paws and lifts one.', 'After winter walks, wipe the paws with a warm damp towel: ice and salt between the pads sting. Paw balm or booties protect them.', 'Look at what packed between the pads after the snow.']
       },
       finishGroom: 'Kygo is sparkling!', finishGroomText: 'Mood: {m}%. Time: {t}.', finishVet: 'Case solved: {c}', finishVetText: 'Mistakes: {m}. {tip}', newStyle: 'New accessory unlocked: {s}!', allCases: 'You solved every clinic case!',
       starsLabel: '{n} of 3 stars', best: 'best: {s}★ · {t}', assistedTag: 'assisted', locked: '🔒',
@@ -228,16 +241,17 @@
   /* ---------- Sesiune ---------- */
   const assisted = () => !!prefs.assisted;
   const stepName = () => run ? run.steps[run.i] : null;
-  const KIND = { brush: 'rub', shampoo: 'rub', rinse: 'rub', dry: 'rub', earclean: 'rub', toothbrush: 'rub', trim: 'tap', paws: 'tap', magnifier: 'tap', bandage: 'tap', otoscope: 'tap', mouth: 'tap', stetho: 'tap', nails: 'timing', thermo: 'hold', splinter: 'hold', tickRemove: 'hold', drops: 'press', vaccine: 'press', water: 'choice', diagnose: 'choice', food: 'choice', style: 'choice' };
-  const TOOL = { brush: '🪮', shampoo: '🧴', rinse: '🚿', dry: '💨', earclean: '☁️', toothbrush: '🪥', trim: '✂️', paws: '👆', magnifier: '🔍', bandage: '🩹', otoscope: '🔦', mouth: '👆', stetho: '🩺', thermo: '🌡️', splinter: '🪡', tickRemove: '🪝', drops: '💧', vaccine: '💉' };
+  const KIND = { brush: 'rub', shampoo: 'rub', rinse: 'rub', dry: 'rub', earclean: 'rub', toothbrush: 'rub', trim: 'tap', paws: 'tap', magnifier: 'tap', bandage: 'tap', otoscope: 'tap', mouth: 'tap', stetho: 'tap', nails: 'timing', thermo: 'hold', splinter: 'hold', tickRemove: 'hold', drops: 'press', vaccine: 'press', water: 'choice', diagnose: 'choice', food: 'choice', style: 'choice', warm: 'hold', pawclean: 'rub', balm: 'rub' };
+  const TOOL = { brush: '🪮', shampoo: '🧴', rinse: '🚿', dry: '💨', earclean: '☁️', toothbrush: '🪥', trim: '✂️', paws: '👆', magnifier: '🔍', bandage: '🩹', otoscope: '🔦', mouth: '👆', stetho: '🩺', thermo: '🌡️', splinter: '🪡', tickRemove: '🪝', drops: '💧', vaccine: '💉', warm: '🧣', pawclean: '🧽', balm: '🧴' };
 
   function newRun() {
-    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, r = G.rng(seed);
+    const today = G.day(), isDaily = mode === 'groom' && diff === 'daily';
+    const seed = isDaily ? G.daySeed(today) : (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, r = G.rng(seed);
     if (mode === 'groom') {
-      const d = G.DIFFS[diff];
+      const d = G.DIFFS[isDaily ? 'normal' : diff];
       for (const c of cells) { c.dirt = r() < 0.38 ? 1 : 0; c.foam = 0; c.rinsed = 0; c.wet = 0; c.dry = 0; }
       const body = cells.filter(c => !c.edge);
-      run = { mode, diff, steps: G.GROOM_STEPS.slice(), i: 0, mood: 80, treats: d.treats, t0: performance.now(), elapsed: 0, seed, data: {},
+      run = { mode, diff: isDaily ? 'normal' : diff, daily: isDaily ? today : null, steps: G.GROOM_STEPS.slice(), i: 0, mood: 80, treats: d.treats, t0: performance.now(), elapsed: 0, seed, data: {},
         knots: G.pick(body, d.knots, seed).map(c => ({ x: c.x + (r() - .5) * 8, y: c.y + (r() - .5) * 8, hp: 1 })),
         tufts: G.pick(edgeCells, d.tufts, seed + 7).map(c => { const [cx, cy] = toC(160, 220); return { x: c.x, y: c.y, ang: Math.atan2(c.y - cy, c.x - cx), cut: false, fall: 0 }; }),
         nails: [false, false, false, false], style: save.style, sparkles: [] };
@@ -247,13 +261,14 @@
       const tickCell = G.pick(cells.filter(c => c.sy > 180 && !c.edge), 1, seed)[0] || cells[0] || { x: 480, y: 330 };
       run = { mode, caseId, steps: k.steps.slice(), i: 0, calm: assisted() ? 70 : 40, treats: 3, mistakes: 0, t0: performance.now(), elapsed: 0, seed, data: {},
         sore: [2, 3][Math.floor(r() * 2)], tick: { x: tickCell.x, y: tickCell.y, found: false, out: false }, splinterOut: false, bandaged: false, waxOpen: false, teethOpen: false, plaster: false, flinched: {}, sparkles: [] };
-      run.wax = insetSpots(seed + 3, 'ear'); run.tartar = insetSpots(seed + 5, 'teeth');
+      run.wax = insetSpots(seed + 3, 'ear'); run.tartar = insetSpots(seed + 5, 'teeth'); run.ice = insetSpots(seed + 9, 'paw'); run.balm = insetSpots(seed + 11, 'pads'); run.pawOpen = false;
     }
     paused = false; enterStep(); hideCover(); renderAll(); canvas.focus({ preventScroll: true });
   }
   function insetSpots(seed, kind) {
     const r = G.rng(seed), out = [];
     if (kind === 'ear') { for (let a = 0; a < 26; a++) { const ang = r() * Math.PI * 2, d = Math.sqrt(r()) * 70; out.push({ x: INSET.x + Math.cos(ang) * d * 0.8, y: INSET.y + Math.sin(ang) * d, dirty: 1, s: 6 + r() * 6 }); } }
+    else if (kind === 'paw' || kind === 'pads') { for (const [px, py, pr] of PADS) { const n = kind === 'paw' ? 5 : 4; for (let k = 0; k < n; k++) { const a = r() * Math.PI * 2, d = (kind === 'paw' ? pr + 6 : pr * 0.55) * Math.sqrt(r()); out.push({ x: INSET.x + px + Math.cos(a) * d, y: INSET.y + py + Math.sin(a) * d, dirty: 1, s: kind === 'paw' ? 4 + r() * 5 : 9 + r() * 4 }); } } }
     else { for (let i = 0; i < 8; i++) for (const row of [-1, 1]) { const x = INSET.x - 84 + i * 24, y = INSET.y + row * 26; if (r() < 0.7) out.push({ x: x + (r() - .5) * 6, y: y + row * (4 + r() * 6), dirty: 1, s: 7 + r() * 4 }); } }
     return out;
   }
@@ -263,6 +278,7 @@
     if (s === 'nails') run.data.nail = run.nails.findIndex(n => !n);
     if (s === 'earclean' || s === 'drops') run.waxOpen = true;
     if (s === 'toothbrush') run.teethOpen = true;
+    if (s === 'pawclean' || s === 'balm') run.pawOpen = true;
     const tgt = nextTarget(); if (tgt) { cursor.x = tgt.x; cursor.y = tgt.y; } else { cursor.x = 480; cursor.y = 300; }
     let text = L().inst[s];
     if (s === 'stetho') text = L().inst.stetho;
@@ -271,6 +287,7 @@
   }
   function completeStep(extra) {
     const s = stepName(); sfx.good(); vibrate(25);
+    if (s === 'balm') run.balmed = true;
     burst(cursor.x, cursor.y);
     if (run.mode === 'groom') run.mood = G.clamp(run.mood + 3, 0, 100);
     say((extra ? extra + ' ' : '') + fill(L().msg.stepDone, { s: L().steps[s] }));
@@ -297,6 +314,8 @@
     if (s === 'trim') return run.tufts.filter(t => !t.cut).map(t => ({ x: t.x + Math.cos(t.ang) * 14, y: t.y + Math.sin(t.ang) * 14, ref: t }));
     if (s === 'earclean') return run.wax.filter(w => w.dirty > 0);
     if (s === 'toothbrush') return run.tartar.filter(w => w.dirty > 0);
+    if (s === 'pawclean') return run.ice.filter(w => w.dirty > 0);
+    if (s === 'balm') return run.balm.filter(w => w.dirty > 0);
     if (s === 'paws') return PAW_POS.map((p, i) => ({ x: p[0], y: p[1], i }));
     if (s === 'otoscope') return [{ x: EAR[0], y: EAR[1] }];
     if (s === 'mouth') return [{ x: MOUTH[0], y: MOUTH[1] }];
@@ -328,8 +347,8 @@
     if (s === 'shampoo') { if (G.applyTool(cells, x, y, 46 * big, c => !c.foam && (c.foam = 1, true))) tone(500 + Math.random() * 200, .03, 'sine', .015); return checkCover('foam'); }
     if (s === 'rinse') { G.applyTool(cells, x, y, 50 * big, c => { if (c.rinsed) return false; c.foam = 0; c.dirt = 0; c.rinsed = 1; c.wet = 1; return true; }); drops(x, y); return checkCover('rinsed'); }
     if (s === 'dry') { G.applyTool(cells, x, y, 48 * big, c => { if (c.dry) return false; c.wet = Math.max(0, (c.wet || 1) - Math.min(dist + 4, 30) / 90); if (c.wet <= 0) { c.dry = 1; return true; } return false; }); return checkCover('dry'); }
-    if (s === 'earclean' || s === 'toothbrush') {
-      const list = s === 'earclean' ? run.wax : run.tartar;
+    if (['earclean', 'toothbrush', 'pawclean', 'balm'].includes(s)) {
+      const list = { earclean: run.wax, toothbrush: run.tartar, pawclean: run.ice, balm: run.balm }[s];
       for (const w of list) if (w.dirty > 0 && Math.hypot(w.x - x, w.y - y) < 30 * big) w.dirty = Math.max(0, w.dirty - Math.min(dist + 4, 30) / 60);
       const left = list.filter(w => w.dirty > 0).length; run.data.progress = 1 - left / list.length; if (!left) completeStep();
     }
@@ -350,7 +369,7 @@
     }
     if (s === 'paws') {
       let i = PAW_POS.findIndex(p => near({ x: p[0], y: p[1] }, 44)); if (i < 0) return;
-      if (i === run.sore) { sfx.woof(); run.data.found = true; completeStep(L().msg.foundAny); }
+      if (i === run.sore) { sfx.woof(); run.data.found = true; if (run.caseId === 'snowpaw') { run.pawOpen = true; completeStep(L().msg.foundAny + ' ' + L().msg.pawOpen); } else completeStep(L().msg.foundAny); }
       else { tone(500, .08); say(L().msg.notThis); }
       return;
     }
@@ -455,24 +474,37 @@
   function finish() {
     run.over = true; run.data = { waiting: true };
     const time = Math.round(run.elapsed * 1000);
-    let title, text, stars, unlocked = [];
+    let title, text, stars, unlocked = [], badges = [];
     if (run.mode === 'groom') {
       stars = G.groomStars(run.mood);
-      const res = G.recordGroom(save, run.diff, stars, time, assisted()); unlocked = res.unlocked;
-      dispatch('salon:groom:' + run.diff, Math.round(run.mood), time);
-      title = L().finishGroom; text = fill(L().finishGroomText, { m: Math.round(run.mood), t: fmtTime(time) });
+      const res = run.daily ? G.recordDaily(save, run.daily, stars, time, assisted()) : G.recordGroom(save, run.diff, stars, time, assisted()); unlocked = res.unlocked;
+      dispatch(run.daily ? 'salon:daily:' + run.daily : 'salon:groom:' + run.diff, Math.round(run.mood), time);
+      title = run.daily ? fill(L().coverDaily, { d: run.daily }) + ' · ' + L().finishGroom : L().finishGroom; text = fill(L().finishGroomText, { m: Math.round(run.mood), t: fmtTime(time) });
+      badges.push('✂️'); if (stars === 3) badges.push('🛁'); if (run.daily) badges.push('📅');
     } else {
       const res = G.recordVet(save, run.caseId, run.mistakes, assisted()); stars = res.stars; unlocked = res.unlocked;
       dispatch('salon:vet:' + run.caseId, Math.max(0, 100 - run.mistakes * 20), time);
       const c = L().cases[run.caseId];
       title = fill(L().finishVet, { c: c[0] }); text = fill(L().finishVetText, { m: run.mistakes, tip: c[2] });
       if (Object.keys(save.vet).length === G.CASES.length && res.first) text += ' ' + L().allCases;
+      badges.push('🩺'); if (run.caseId === 'snowpaw') badges.push('❄️'); if (Object.keys(save.vet).length === G.CASES.length) badges.push('🏥');
       caseId = G.nextCase(save);
     }
     if (unlocked.length) text += ' ' + fill(L().newStyle, { s: unlocked.map(k => L().styles[k]).join(', ') });
+    const added = worldBadges(badges); if (added.length) text += ' ' + fill(L().msg.worldBadge, { b: added.join(' ') });
     persist(); sfx.win(); for (let i = 0; i < 24; i++) setTimeout(() => burst(300 + Math.random() * 360, 120 + Math.random() * 300, ['#ffd36e', '#ff9fc4', '#9fe3ff'][i % 3]), i * 40);
     showCover('★'.repeat(stars) + '☆'.repeat(3 - stars), title, text, run.mode === 'groom' ? L().again : L().nextCase, true, fill(L().starsLabel, { n: stars }));
     renderRecords(); renderSetup(); renderChoices(); renderControls();
+  }
+  /* Insigne în albumul din Kygo World (aceeași salvare kygo-world-v2; se scriu doar dacă jocul a fost deschis măcar o dată). */
+  function worldBadges(list) {
+    if (!storage || !list.length) return [];
+    try {
+      const raw = storage.getItem('kygo-world-v2'); if (!raw) return [];
+      const w = JSON.parse(raw); if (!w || typeof w !== 'object' || Array.isArray(w) || !Array.isArray(w.album)) return [];
+      const added = list.filter(b => !w.album.includes(b)); if (!added.length) return [];
+      w.album.push(...added); storage.setItem('kygo-world-v2', JSON.stringify(w)); return added;
+    } catch { return []; }
   }
   function dispatch(id, score, time) { try { window.dispatchEvent(new CustomEvent('kygo:result', { detail: { id, score: Math.max(0, Math.round(score)), time: Math.max(0, time), assisted: assisted() } })); } catch {} }
   function persist() { save.prefs = prefs; if (storage) try { G.save(storage, save); } catch {} }
@@ -489,7 +521,7 @@
     if (s === 'stetho' && d.place && !d.waiting) { const p = assisted() ? 1.2 : 0.85, before = d.beatT % p; d.beatT += dt; if (d.beatT % p < before) sfx.beat(); }
     const pressing = pointer.down || holdKey || d.auto;
     if (KIND[s] === 'hold' && !d.waiting) {
-      if (pressing && calmOkSilent(s)) { d.hold += dt / (s === 'thermo' ? 2 : s === 'tickRemove' ? 2 : 1.6); if (d.hold >= 1) holdDone(s); }
+      if (pressing && calmOkSilent(s)) { d.hold += dt / (HOLD_TIME[s] || 1.6); if (d.hold >= 1) holdDone(s); }
       else if (pressing && !calmOkSilent(s)) { calmOk(s); pointer.down = false; holdKey = false; d.auto = false; }
       else if (d.hold > 0) { if (s === 'thermo') { if (d.hold > 0.05) say(L().msg.holdLonger); d.hold = 0; } else d.hold = Math.max(0, d.hold - dt * 0.4); }
       d.progress = d.hold; updateProgress();
@@ -501,12 +533,14 @@
     for (const p of run.sparkles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; }
     if (Math.floor(run.elapsed * 4) !== Math.floor((run.elapsed - dt) * 4)) updateHud();
   }
+  const HOLD_TIME = { thermo: 2, tickRemove: 2, splinter: 1.6, warm: 1.8 };
   const calmOkSilent = s => run.mode !== 'vet' || !G.CALM_NEEDED[s] || run.calm >= G.CALM_NEEDED[s];
   function holdDone(s) {
     pointer.down = false; holdKey = false;
     if (s === 'thermo') { sfx.beep(); return completeStep(fill(L().msg.temp, { t: G.caseById(run.caseId).temp.toFixed(1).replace('.', prefs.lang === 'ro' ? ',' : '.') })); }
     if (s === 'splinter') { run.splinterOut = true; sfx.woof(); return completeStep(); }
     if (s === 'tickRemove') { run.tick.out = true; return completeStep(); }
+    if (s === 'warm') { run.warmed = true; sfx.good(); return completeStep(L().msg.warmed); }
   }
   function autoStep(dt) {
     const s = stepName(), d = run.data, kind = KIND[s];
@@ -617,7 +651,8 @@
     const s = stepName(), d = run.data;
     if (run.steps.includes('paws')) {
       const [x, y] = PAW_POS[run.sore];
-      if (!run.splinterOut && (d.found || run.steps.indexOf(s) > run.steps.indexOf('paws'))) { ctx.strokeStyle = '#ff5a5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 28 + (reduced() ? 0 : Math.sin(time * 6) * 3), 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(x + 8 - (d.hold || 0) * 14, y - 10 - (d.hold || 0) * 20); ctx.stroke(); }
+      if (run.caseId === 'snowpaw' && !run.balmed) { ctx.fillStyle = '#e8f6ffcc'; for (let k = 0; k < 6; k++) { const a = k * 1.05 + (reduced() ? 0 : time); ctx.beginPath(); ctx.arc(x + Math.cos(a) * 20, y + Math.sin(a) * 14, 3, 0, Math.PI * 2); ctx.fill(); } if (run.warmed) { ctx.strokeStyle = '#ffb36b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.stroke(); } }
+      if (run.steps.includes('splinter') && !run.splinterOut && (d.found || run.steps.indexOf(s) > run.steps.indexOf('paws'))) { ctx.strokeStyle = '#ff5a5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 28 + (reduced() ? 0 : Math.sin(time * 6) * 3), 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(x + 8 - (d.hold || 0) * 14, y - 10 - (d.hold || 0) * 20); ctx.stroke(); }
       if (s === 'paws') PAW_POS.forEach(p => { ctx.strokeStyle = '#ffffffaa'; ctx.setLineDash([5, 5]); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 32, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); });
       if (s === 'bandage') bandagePoints().forEach((p, i) => { ctx.fillStyle = i < d.seq ? '#38c172' : '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#17332d'; ctx.font = '700 16px system-ui'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), p.x, p.y + 6); });
       if (run.bandaged || (s === 'bandage' && d.seq)) { ctx.fillStyle = '#fbfbf5'; ctx.strokeStyle = '#cfcfc0'; ctx.lineWidth = 2; const n = run.bandaged ? 3 : d.seq; for (let k = 0; k < n; k++) { roundRect(x - 26, y - 22 + k * 12, 52, 12, 6); ctx.fill(); ctx.stroke(); } }
@@ -628,6 +663,7 @@
     if (s === 'stetho' && d.place) { const p = G.caseById(run.caseId).listen === 'belly' ? BELLY : HEART, per = assisted() ? 1.2 : 0.85, ph = (d.beatT % per) / per; ctx.strokeStyle = `rgba(255,80,110,${1 - ph})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(p[0], p[1], 20 + ph * 60, 0, Math.PI * 2); ctx.stroke(); ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.fillText('❤️', p[0], p[1] + 12); }
     if (run.waxOpen && ['earclean', 'drops', 'diagnose'].includes(s) && run.steps.includes('earclean')) drawInset('ear');
     if (run.teethOpen && ['toothbrush', 'diagnose'].includes(s) && run.steps.includes('toothbrush')) drawInset('teeth');
+    if (run.pawOpen && ['diagnose', 'warm', 'pawclean', 'balm'].includes(s) && run.caseId === 'snowpaw') drawInset('paw');
     if (s === 'magnifier' || (run.tick.found && !run.tick.out)) {
       const show = s !== 'magnifier' || Math.hypot(run.tick.x - cursor.x, run.tick.y - cursor.y) < 62 || assisted();
       if (show) { ctx.globalAlpha = s === 'magnifier' && assisted() && Math.hypot(run.tick.x - cursor.x, run.tick.y - cursor.y) >= 62 ? 0.35 : 1; ctx.fillStyle = '#3a2416'; ctx.beginPath(); ctx.ellipse(run.tick.x, run.tick.y - (s === 'tickRemove' ? (d.hold || 0) * 18 : 0), 7, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#3a2416'; ctx.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(run.tick.x - 6, run.tick.y + k * 3); ctx.lineTo(run.tick.x - 11, run.tick.y + k * 5); ctx.moveTo(run.tick.x + 6, run.tick.y + k * 3); ctx.lineTo(run.tick.x + 11, run.tick.y + k * 5); ctx.stroke(); } ctx.globalAlpha = 1; }
@@ -646,6 +682,14 @@
       ctx.fillStyle = '#b8574f'; ctx.beginPath(); ctx.ellipse(x + 6, y + 10, 22, 30, 0, 0, Math.PI * 2); ctx.fill();
       for (const w of run.wax) if (w.dirty > 0) { ctx.fillStyle = `rgba(150,105,40,${0.35 + w.dirty * 0.6})`; ctx.beginPath(); ctx.arc(w.x, w.y, w.s, 0, Math.PI * 2); ctx.fill(); }
       if (d.dropAnim) { ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.fillText('💧', x, y - 60 + (1 - d.dropAnim) * 60); }
+    } else if (kind === 'paw') {
+      ctx.fillStyle = '#b8642f'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.fillStyle = '#d98a4f'; for (let k = 0; k < 40; k++) { const a = k * 2.4, d = 30 + (k * 37 % 80); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 9, 0, Math.PI * 2); ctx.fill(); }
+      const warm = run.warmed || (stepName() === 'warm' && d.hold > 0);
+      for (const [px, py, pr] of PADS) { ctx.fillStyle = warm ? '#4a2c2a' : '#3b3340'; ctx.beginPath(); ctx.ellipse(x + px, y + py, pr, pr * 0.85, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff22'; ctx.beginPath(); ctx.ellipse(x + px - pr * .3, y + py - pr * .3, pr * .35, pr * .25, 0, 0, Math.PI * 2); ctx.fill(); }
+      for (const w of run.ice) if (w.dirty > 0) { ctx.fillStyle = `rgba(225,242,255,${0.35 + w.dirty * 0.6})`; ctx.beginPath(); ctx.moveTo(w.x, w.y - w.s); ctx.lineTo(w.x + w.s * .8, w.y); ctx.lineTo(w.x, w.y + w.s); ctx.lineTo(w.x - w.s * .8, w.y); ctx.closePath(); ctx.fill(); }
+      for (const w of run.balm) if (w.dirty <= 0) { ctx.fillStyle = 'rgba(255,236,190,.55)'; ctx.beginPath(); ctx.arc(w.x, w.y, w.s, 0, Math.PI * 2); ctx.fill(); }
+      if (stepName() === 'balm') for (const w of run.balm) if (w.dirty > 0) { ctx.strokeStyle = 'rgba(255,236,190,.7)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w.x, w.y, w.s, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
     } else {
       ctx.fillStyle = '#7a2e3b'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.fillStyle = '#e88b9c'; ctx.fillRect(x - r, y - 70, r * 2, 26); ctx.fillRect(x - r, y + 44, r * 2, 26);
@@ -653,7 +697,7 @@
       for (const w of run.tartar) if (w.dirty > 0) { ctx.fillStyle = `rgba(214,170,40,${0.3 + w.dirty * 0.65})`; ctx.beginPath(); ctx.arc(w.x, w.y, w.s, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.restore(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-    const src = kind === 'ear' ? EAR : MOUTH; ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(src[0], src[1]); ctx.lineTo(x - r * 0.9, y); ctx.stroke(); ctx.setLineDash([]);
+    const src = kind === 'ear' ? EAR : kind === 'paw' ? PAW_POS[run.sore] : MOUTH; ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(src[0], src[1]); ctx.lineTo(x - r * 0.9, y); ctx.stroke(); ctx.setLineDash([]);
   }
   function drawAccessory() {
     const st = run?.mode === 'groom' ? run.style : save.style;
@@ -664,7 +708,7 @@
   function drawCursor() {
     if (!run || run.over || paused) return; const s = stepName(), kind = KIND[s];
     if (!['rub', 'tap'].includes(kind) || s === 'magnifier' || (s === 'stetho' && run.data.place)) return;
-    const big = assisted() ? 1.4 : 1, r = { brush: 42, shampoo: 46, rinse: 50, dry: 48, earclean: 30, toothbrush: 30 }[s];
+    const big = assisted() ? 1.4 : 1, r = { brush: 42, shampoo: 46, rinse: 50, dry: 48, earclean: 30, toothbrush: 30, pawclean: 30, balm: 30 }[s];
     if (r) { ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, r * big, 0, Math.PI * 2); ctx.stroke(); }
     ctx.font = '40px serif'; ctx.textAlign = 'center'; ctx.fillText(TOOL[s] || '👆', cursor.x + 18, cursor.y + 4);
   }
@@ -672,7 +716,7 @@
     if (!run || run.over) return; const s = stepName(); if (KIND[s] !== 'hold' && s !== 'vaccine' && s !== 'drops') return;
     let x = 480, y = 300;
     if (s === 'thermo') [x, y] = toC(40, 210);
-    if (s === 'splinter') [x, y] = PAW_POS[run.sore];
+    if (s === 'splinter' || s === 'warm') [x, y] = PAW_POS[run.sore];
     if (s === 'tickRemove') ({ x, y } = run.tick);
     if (s === 'vaccine') [x, y] = toC(118, 228);
     if (s === 'drops') { x = INSET.x; y = INSET.y - 90; }
@@ -704,7 +748,8 @@
   }
   function hideCover() { $('cover').hidden = true; }
   function introCover() {
-    if (mode === 'groom') showCover(L().groomTitle.toUpperCase(), L().coverGroom, L().coverGroomText + ' ' + L().groomHelp, spriteReady ? L().start : L().loading);
+    if (mode === 'groom' && diff === 'daily') { const d = G.day(), r = save.daily && save.daily.date === d ? save.daily : null; showCover(fill(L().coverDaily, { d }).toUpperCase(), L().coverGroom, L().dailyHelp + (r ? ' ' + fill(L().best, { s: r.stars, t: fmtTime(r.time) }) : ''), spriteReady ? L().start : L().loading); }
+    else if (mode === 'groom') showCover(L().groomTitle.toUpperCase(), L().coverGroom, L().coverGroomText + ' ' + L().groomHelp, spriteReady ? L().start : L().loading);
     else { const c = L().cases[caseId]; showCover(L().coverVet.toUpperCase() + ' · ' + G.caseById(caseId).icon, c[0], c[1] + ' ' + L().vetHelp, spriteReady ? L().start : L().loading); }
     $('start').disabled = !spriteReady;
   }
@@ -717,7 +762,7 @@
     const meter = $('meter'), v = run ? Math.round(run.mode === 'groom' ? run.mood : run.calm) : (mode === 'groom' ? 80 : 40);
     $('meter-label').textContent = mode === 'groom' ? L().mood : L().calm; meter.value = v; meter.textContent = v + '%'; $('meter-value').textContent = v + '%';
     $('hud-time').textContent = L().time + ' ' + fmtTime(run ? run.elapsed * 1000 : 0);
-    $('hud-treats').textContent = '🍪 ' + (run ? run.treats : mode === 'groom' ? G.DIFFS[diff].treats : 3);
+    $('hud-treats').textContent = '🍪 ' + (run ? run.treats : mode === 'groom' ? (G.DIFFS[diff] || G.DIFFS.normal).treats : 3);
     $('hud-mistakes').textContent = mode === 'vet' ? L().mistakes + ' ' + (run ? run.mistakes : 0) : '';
     $('hud-mistakes').hidden = mode !== 'vet';
     updateProgress();
@@ -754,6 +799,7 @@
   function renderRecords() {
     const g = $('groom-records'); g.innerHTML = '';
     for (const k of Object.keys(G.DIFFS)) { const r = save.groom[k], li = document.createElement('li'); li.textContent = L()[k] + ': ' + (r ? fill(L().best, { s: r.stars, t: fmtTime(r.time) }) + (r.assisted ? ' (' + L().assistedTag + ')' : '') : L().none); g.append(li); }
+    { const d = G.day(), r = save.daily && save.daily.date === d ? save.daily : null, li = document.createElement('li'); li.textContent = L().dailyToday + ': ' + (r ? fill(L().best, { s: r.stars, t: fmtTime(r.time) }) + (r.assisted ? ' (' + L().assistedTag + ')' : '') : L().none) + (save.dailyDays ? ' · ' + fill(L().dailyDays, { n: save.dailyDays }) : ''); g.append(li); }
     const v = $('vet-records'); v.innerHTML = '';
     for (const c of G.CASES) { const r = save.vet[c.id], li = document.createElement('li'); li.textContent = c.icon + ' ' + L().cases[c.id][0] + ': ' + (r ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + (r.assisted ? ' (' + L().assistedTag + ')' : '') : L().none); v.append(li); }
     $('styles-list').textContent = save.styles.map(s => L().styles[s]).join(' · ');
@@ -860,8 +906,8 @@
 
   sprite.onload = () => { spriteReady = true; spriteOk = true; buildCells(); introCover(); };
   sprite.onerror = () => { spriteReady = true; buildCells(); introCover(); };
-  sprite.src = '../kygo-sprite.webp';
+  sprite.src = SPRITE_URL;
   renderAll(); introCover();
   requestAnimationFrame(frame);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.KYGO_SALON_SPRITE) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

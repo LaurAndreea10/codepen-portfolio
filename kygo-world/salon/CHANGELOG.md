@@ -1,5 +1,19 @@
 # Salonul și clinica lui Kygo / Kygo’s Salon & Vet Clinic
 
+## 2026.12.09.2 — Iarnă, provocarea zilei și legături / Winter, daily challenge and links
+
+- **❄️ Caz nou: Lăbuțe înghețate.** Găsești lăbuța care îl doare, alegi diagnosticul (gheață și sare între pernuțe), o încălzești cu prosopul, cureți cristalele în imaginea mărită a pernuțelor și întinzi balsamul. Sfatul de final: șters cu prosop călduț după plimbări de iarnă, balsam sau botoșei. Clinica are acum 7 cazuri; coroana deja câștigată rămâne.
+- **📅 Provocarea zilei** în salon (din lista Dificultate sau cu `?daily=1`): același Kygo murdar pentru toată lumea în ziua respectivă (ora României), la nivel Normal. Se păstrează cel mai bun rezultat al zilei și numărul de zile jucate; în pașaport intră `salon:daily:<data>`.
+- **Album Kygo World:** sesiunile adaugă insigne în albumul din Kygo World — ✂️ grooming, 🛁 grooming de 3 stele, 📅 provocarea zilei, 🩺 primul caz, ❄️ cazul de iarnă, 🏥 toate cazurile. Se scriu doar dacă Kygo World a fost deschis măcar o dată.
+- **Legătură din Poveste:** la finalul fiecărui capitol (nivelurile 4, 8, 12…) ecranul de rezultat propune salonul, iar după un nivel pierdut propune clinica.
+- **CodePen:** `index.pen.html` într-un singur fișier, generat cu `node kygo-world/salon/build-pen.mjs`; CI verifică să fie la zi.
+- **Telefon:** [TESTARE-TELEFON.md](TESTARE-TELEFON.md) — lista de verificat pe un telefon real (gesturi, ținut apăsat, cititor de ecran, sunet, progres).
+- EN: new “Frozen paws” winter case, a daily salon challenge seeded by the Bucharest date, Kygo World album badges, salon/clinic links on Story result screens, a generated single-file CodePen version and a real-phone checklist.
+
+### Verificare / Validation
+- 52/52 teste Node (3 noi: provocarea zilei, compatibilitatea salvărilor vechi, fișierul CodePen la zi).
+- Chromium: cazul de iarnă jucat cap-coadă, provocarea zilei rejucată cu același traseu, insignele apar în albumul din World, linkul de salon apare după nivelul 4 din Poveste, iar versiunea CodePen pornește. Fără erori JS. Telefonul fizic rămâne de verificat cu lista de mai sus.
+
 ## 2026.12.09.1 — Prima versiune / First release
 
 ### ✂️ Salon de grooming / Grooming salon
