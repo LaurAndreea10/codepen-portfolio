@@ -1,15 +1,17 @@
-name: Kygo Park rules and backups
+name: Kygo Park, Salon rules and backups
 on:
   push:
     branches: [main]
     paths:
       - 'kygo-world/joaca/**'
+      - 'kygo-world/salon/**'
       - 'kygo-universe/core.js'
       - 'kygo-universe/tests/**'
       - '.github/workflows/kygo-park.yml'
   pull_request:
     paths:
       - 'kygo-world/joaca/**'
+      - 'kygo-world/salon/**'
       - 'kygo-universe/core.js'
       - 'kygo-universe/tests/**'
       - '.github/workflows/kygo-park.yml'
@@ -27,11 +29,13 @@ jobs:
         with:
           node-version: 22
       - name: Validate game rules and shared backup compatibility
-        run: node --test kygo-world/joaca/tests/*.test.cjs kygo-universe/tests/core.test.cjs
+        run: node --test kygo-world/joaca/tests/*.test.cjs kygo-world/salon/tests/*.test.cjs kygo-universe/tests/core.test.cjs
       - name: Check browser script syntax
         run: |
           node --check kygo-world/joaca/app.js
           node --check kygo-world/joaca/game.js
+          node --check kygo-world/salon/app.js
+          node --check kygo-world/salon/game.js
           node --check kygo-universe/core.js
           node --check kygo-universe/universe.js
           node --check kygo-universe/portfolio-park.js
