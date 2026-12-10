@@ -80,12 +80,19 @@
     function onFocus(e) { if (!done && !box.contains(e.target)) setTimeout(function () { var b = btns.querySelector('button'); if (!done && b) try { b.focus({ preventScroll: true }); } catch (x) {} }, 0); }
     document.addEventListener('keydown', onKey, true);
     document.addEventListener('focusin', onFocus, true);
-    v.addEventListener('ended', close);
-    v.addEventListener('error', close, true);
+    // „ended” vine și după ce telefonul a stat blocat (jocul se încarcă greu): dacă n-ai văzut tot, reiau de unde ai rămas
+    v.addEventListener('ended', function () {
+      // play() pe un clip terminat îl ia de la 0, deci întâi pornesc, apoi sar la ce s-a văzut
+      if (v.duration && v.duration - seen > 0.6) { var at = seen; v.play().then(function () { try { v.currentTime = at; } catch (e) {} }).catch(close); return; }
+      close();
+    });
+    // închid doar dacă nicio sursă nu merge (pe iPhone, WebM poate da eroare, iar MP4 pornește după)
+    v.addEventListener('error', close);
+    var srcs = v.querySelectorAll('source'); if (srcs.length) srcs[srcs.length - 1].addEventListener('error', function () { setTimeout(function () { if (!v.currentSrc || v.networkState === 3) close(); }, 50); });
     v.addEventListener('timeupdate', function () { if (v.duration) prog.style.width = (100 * v.currentTime / v.duration) + '%'; });
     var first;
     if (reduce) {
-      first = button(T.play, false, function () { this.remove(); v.play().catch(close); });
+      first = button(T.play, false, function () { this.remove(); started = true; if (!t0) { t0 = performance.now(); requestAnimationFrame(tick); } v.play().catch(close); });
       button(T.go, true, close);
     } else {
       first = button(T.skip, true, close);
@@ -116,15 +123,29 @@
     function blocked() {
       if (done || box.querySelector('.kygo-intro__play')) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'kygo-intro__play'; b.setAttribute('aria-label', T.play); b.textContent = '▶';
-      b.addEventListener('click', function () { b.remove(); v.play().catch(close); });
+      b.addEventListener('click', function () { b.remove(); started = true; v.play().catch(close); });
       box.appendChild(b); try { b.focus({ preventScroll: true }); } catch (e) {}
     }
-    function go() {
+    // Timpul cât clipul chiar s-a văzut: crește doar când ecranul se desenează fluent (cadre la sub 100 ms).
+    // Dacă jocul blochează telefonul în timp ce videoul merge, dau videoul înapoi la ce s-a văzut.
+    var seen = 0, last = 0, calm = 0, started = false, t0 = 0;
+    function tick(now) {
       if (done) return;
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        if (done) return; var p = v.play(); if (p && p.catch) p.catch(blocked);
-      }); });
+      var dt = last ? now - last : 16; last = now;
+      if (!started) {
+        calm = dt < 70 ? calm + 1 : 0;
+        // pornesc după ~0,5 s de cadre fluente sau, oricum, după 9 s de la încărcare
+        if (calm >= 30 || now - t0 > 9000) { started = true; var p = v.play(); if (p && p.catch) p.catch(blocked); }
+      } else if (!v.paused && !v.ended && !v.seeking) {
+        if (dt < 100) seen += dt / 1000;
+        if (v.currentTime - seen > 0.6) { try { v.currentTime = seen; } catch (e) {} }
+        else if (seen - v.currentTime > 0.6) { try { v.currentTime = seen; } catch (e) {} } // a sărit înapoi singur: revin
+        else if (seen > v.currentTime) seen = v.currentTime;
+      }
+      requestAnimationFrame(tick);
     }
+    function go() { if (done || t0) return; t0 = performance.now(); requestAnimationFrame(tick); }
+    document.addEventListener('visibilitychange', function () { if (done || !started) return; if (document.hidden) v.pause(); else v.play().catch(function () {}); });
     if (!reduce) { if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 150); }); }
     function grab() { if (!done && !box.contains(document.activeElement)) { var b = btns.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} } }
     // autofocus-ul jocului se aplică după încărcare, uneori fără eveniment focusin: reiau focusul de câteva ori

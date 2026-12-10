@@ -1,5 +1,10 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-10 · Intro complet pe telefon
+
+- RO: Intro-ul nu mai apare doar 3 secunde pe telefon. Pornește abia după ce jocul s-a încărcat și ecranul se mișcă fluent. Dacă telefonul se blochează în timpul clipului, acesta reia de unde a rămas, ca să se vadă tot. Pe iPhone, o eroare la WebM nu mai închide intro-ul, ci trece la MP4. Clipul se oprește cât tab-ul e ascuns.
+- EN: The intro no longer flashes for 3 seconds on phones: it starts once the game has loaded and frames are smooth, resumes where it left off after a freeze, falls back from WebM to MP4 instead of closing, and pauses while the tab is hidden.
+
 ## 2026-12-09 · Intro pe telefon
 
 - RO: Intro-ul apare imediat după o actualizare: memoria offline cere mereu pagina nouă de la server și se încarcă din nou versiunea nouă a intro-ului. Dacă telefonul blochează pornirea automată a videoului (de exemplu în modul Economisire baterie), apare un buton mare ▶ peste imagine. Testele automate nu mai văd intro-ul.
