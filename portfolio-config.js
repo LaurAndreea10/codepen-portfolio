@@ -1,17 +1,17 @@
 (() => {
   "use strict";
   const config = Object.freeze({
-    projectCount: 101,
+    projectCount: 102,
     repositoryCount: "20+",
     accessibilityScore: 100,
-    updated: "2026-12-09"
+    updated: "2026-12-10"
   });
   window.PORTFOLIO_CONFIG = config;
 
   // Only rewrites stale project counts ("85 proiecte", "86 live projects"), never other numbers.
-  const COUNT_RE = /\b(?:84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99)(?=\s+(?:de\s+)?(?:proiecte|projects|live|public))/gi;
+  const COUNT_RE = /\b(?:84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101)(?=\s+(?:de\s+)?(?:proiecte|projects|live|public))/gi;
   // Any listed count that differs from the canonical one is stale (88 was missing here before; 91–95 added when the count reached 96; 96 added at 97; 97–98 added at 99; 99 added at 100).
-  const HAS_COUNT = new RegExp(String.raw`\b(?!${config.projectCount}\b)(?:84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99)(?=\s+(?:de\s+)?(?:proiecte|projects|live|public))`, "i");
+  const HAS_COUNT = new RegExp(String.raw`\b(?!${config.projectCount}\b)(?:84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101)(?=\s+(?:de\s+)?(?:proiecte|projects|live|public))`, "i");
   function replaceCount(value) {
     return value.replace(COUNT_RE, String(config.projectCount));
   }
