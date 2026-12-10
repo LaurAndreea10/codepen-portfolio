@@ -34,7 +34,8 @@
     let paused = false;
 
     function readItems() {
-      const source = document.querySelectorAll('#now-panel-active .now-item');
+      // Finished items (✅ .now-item-done) belong in "Finalizat recent", not in the band or its count.
+      const source = document.querySelectorAll('#now-panel-active .now-item:not(.now-item-done)');
       return [...source].map(li => {
         const strong = li.querySelector('strong');
         const body = li.querySelector('span:last-child') || li;
