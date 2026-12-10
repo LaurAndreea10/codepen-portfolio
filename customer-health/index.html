@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Health Dashboard</title>
+<meta name="description" content="Dashboard de customer health RO/EN: scor de sănătate din utilizare, tendință, adopție, suport, NPS, relație și facturare, cu ponderi reglabile, MRR la risc, reînnoiri apropiate, explicația fiecărui scor, acțiuni recomandate și verificare pe reînnoirile trecute.">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/customer-health/">
+<meta name="application-version" content="1.0.0">
+<meta name="author" content="Laura Andreea">
+<meta name="theme-color" content="#0f4c4a">
+<meta property="og:title" content="Customer Health Dashboard">
+<meta property="og:description" content="Ce clienți sunt în pericol înainte de reînnoire și ce faci pentru fiecare.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c4a'/%3E%3Cpath d='M8 34h12l5-12 8 24 6-16 4 4h13' fill='none' stroke='%237ff0d0' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f2f6f5;--paper:#fff;--ink:#132a28;--muted:#52666a;--line:#d5e2df;--soft:#e6f1ee;--brand:#0f4c4a;--brand-ink:#fff;--accent:#b8541b;--ok:#13795b;--ok-bg:#dcf3ea;--warn:#946200;--warn-bg:#fff1cf;--bad:#b3261e;--bad-bg:#fde3e0;--bar:#1f7f78;--shadow:0 10px 26px #132a280d}
+[data-theme=dark]{color-scheme:dark;--bg:#0c1615;--paper:#13211f;--ink:#e6f2ef;--muted:#9fb5b1;--line:#27403c;--soft:#1a2e2b;--brand:#7fe0cc;--brand-ink:#0c1615;--accent:#f0a160;--ok:#5fd6a0;--ok-bg:#12362a;--warn:#f2c661;--warn-bg:#3a2f12;--bad:#ff8a80;--bad-bg:#3d1714;--bar:#6fd3c6;--shadow:0 10px 26px #0006}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--brand)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--paper);padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:1320px;margin:auto;padding-inline:clamp(14px,3.5vw,40px)}
+nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:32px;height:32px}
+.navr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 11px;min-height:40px;cursor:pointer;max-width:100%}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--brand)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=search]{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 9px;min-height:40px}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.intro{padding:clamp(22px,4vw,44px) 0 18px}
+.intro h1{margin:0;font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.03em;line-height:1.05}
+.intro p{max-width:800px;color:var(--muted);margin:.6rem 0 0}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:1.6rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.86rem}
+.kpi.alert b{color:var(--bad)}
+.grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
+.grid>*{min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);box-shadow:var(--shadow);min-width:0}
+.panel+.panel{margin-top:18px}
+.panel h2{margin:0 0 4px;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.note{font-size:.85rem;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-weight:600;font-size:.9rem;display:flex;justify-content:space-between;gap:8px}
+.field output{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:400}
+.band{font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.band.ok{background:var(--ok-bg);color:var(--ok)}.band.warn{background:var(--warn-bg);color:var(--warn)}.band.bad{background:var(--bad-bg);color:var(--bad)}
+.matrix svg{width:100%;height:auto;display:block}
+.matrix text{fill:var(--muted);font-size:11px}
+.matrix .dot{cursor:pointer}
+.matrix .dot:focus{outline:none}
+.matrix .dot:focus circle,.matrix .dot:hover circle{stroke:var(--ink);stroke-width:2.5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tablebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tablebar input[type=search]{flex:1 1 180px}
+.tscroll{overflow:auto;max-height:600px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+th button{border:0;background:none;padding:0;min-height:0;font-weight:700}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-within,tbody tr:focus{background:var(--soft)}
+.who{font-weight:600}.co{color:var(--muted);font-size:.82rem}
+.hs{display:flex;align-items:center;gap:8px;min-width:120px}
+.hs .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.hs .bar i{display:block;height:100%}
+.hs b{font-variant-numeric:tabular-nums;width:2.4ch;text-align:right}
+.spark{width:84px;height:24px;display:block}
+.up{color:var(--ok)}.down{color:var(--bad)}.flat{color:var(--muted)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.renew-soon{color:var(--accent);font-weight:700}
+.hist{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+.hist svg{width:100%;height:auto}
+.hist text{fill:var(--muted);font-size:11px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.metric b{font-size:1.3rem;display:block;font-variant-numeric:tabular-nums}
+.metric span{font-size:.82rem;color:var(--muted)}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;gap:10px;justify-content:space-between;align-items:center;background:var(--bg)}
+.plan li.done span{text-decoration:line-through;color:var(--muted)}
+.plan button{min-height:32px;padding:3px 9px;font-size:.85rem}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;max-width:min(660px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 30px 70px #0005}
+dialog::backdrop{background:#06100fbb}
+.dhead{display:flex;justify-content:space-between;gap:10px;align-items:start;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:1.25rem}
+.dbody{padding:16px 20px 20px;max-height:72vh;overflow:auto}
+.comps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.comps li{display:grid;grid-template-columns:150px 1fr 3.5ch 5.5ch;gap:10px;align-items:center;font-size:.9rem}
+.comps .bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.comps .bar i{display:block;height:100%}
+.comps .v{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.comps .w{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;font-size:.82rem}
+.acts{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.acts li{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.acts li b{display:block}
+.acts label{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 16px;margin:0 0 14px;font-size:.9rem}
+.facts dt{color:var(--muted)}.facts dd{margin:0 0 4px;font-weight:600}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none!important}
+@media (max-width:1080px){.grid{grid-template-columns:1fr}.grid>aside{order:2}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child{grid-column:1/-1}.hist{grid-template-columns:1fr}.hide-sm{display:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.comps li{grid-template-columns:110px 1fr 3.5ch}.comps .w{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Sari la conținut</a>
+<header><div class="wrap"><nav aria-label="Principal">
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f4c4a"/><path d="M8 34h12l5-12 8 24 6-16 4 4h13" fill="none" stroke="#7ff0d0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Customer Health</a>
+  <div class="navr">
+    <a href="../portfolio.html" data-t="back" style="margin-right:6px">← Portofoliu</a>
+    <button id="langBtn" type="button">EN</button>
+    <button id="themeBtn" type="button" aria-pressed="false">Întunecat</button>
+  </div>
+</nav></div></header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1 data-t="h1">Pe cine pierdem la reînnoire?</h1>
+    <p data-t="lede">Un scor de sănătate pentru fiecare client, din utilizare, tendință, adopție, suport, NPS, relație și facturare. Vezi cât din venitul lunar e la risc, ce clienți se reînnoiesc curând și ce faci concret pentru fiecare. Datele sunt demonstrative și rămân în browser.</p>
+  </section>
+
+  <section class="kpis" aria-label="Indicatori" aria-live="polite">
+    <div class="kpi"><b id="kMrr">0</b><span data-t="kMrr">venit lunar recurent (MRR)</span></div>
+    <div class="kpi alert"><b id="kRisk">0</b><span><span data-t="kRisk">MRR la risc</span> · <span id="kRiskPct">0%</span></span></div>
+    <div class="kpi"><b id="kAvg">0</b><span data-t="kAvg">sănătate medie</span></div>
+    <div class="kpi alert"><b id="kRenew">0</b><span data-t="kRenew">reînnoiri în 90 de zile, la risc</span></div>
+    <div class="kpi"><b id="kNps">0</b><span data-t="kNps">NPS</span></div>
+  </section>
+
+  <div class="grid">
+    <aside>
+      <section class="panel" aria-labelledby="wTitle">
+        <h2 id="wTitle" data-t="weights">Cum se calculează scorul</h2>
+        <p class="sub" data-t="weightsSub">Fiecare componentă are o notă de la 0 la 100. Ponderile spun cât contează.</p>
+        <div class="field"><label for="preset" data-t="preset">Profil</label><select id="preset"></select></div>
+        <div id="weights"></div>
+        <p class="note" id="wSum"></p>
+      </section>
+      <section class="panel" aria-labelledby="bTitle">
+        <h2 id="bTitle" data-t="bands">Praguri</h2>
+        <div class="field"><label for="tOk"><span data-t="tOk">Sănătos de la</span><output id="tOkOut" for="tOk"></output></label><input id="tOk" type="range" min="40" max="90" step="1"></div>
+        <div class="field"><label for="tBad"><span data-t="tBad">Critic sub</span><output id="tBadOut" for="tBad"></output></label><input id="tBad" type="range" min="10" max="70" step="1"></div>
+      </section>
+      <section class="panel" aria-labelledby="pTitle">
+        <div class="row" style="justify-content:space-between"><h2 id="pTitle" data-t="plan">Acțiuni planificate</h2><span class="note" id="planCount"></span></div>
+        <p class="sub" data-t="planSub">Le adaugi din fișa fiecărui client.</p>
+        <ul class="plan" id="plan"></ul>
+        <div class="row" style="margin-top:10px">
+          <button type="button" id="expCsv" data-t="expCsv">Exportă CSV</button>
+          <button type="button" id="resetBtn" data-t="reset">Repornește demo</button>
+        </div>
+      </section>
+    </aside>
+
+    <div>
+      <section class="panel matrix" aria-labelledby="mTitle">
+        <h2 id="mTitle" data-t="matrix">Harta clienților</h2>
+        <p class="sub" data-t="matrixSub">Sus-stânga = mult venit, sănătate slabă: acolo începi. Cercul cu contur = reînnoire în 90 de zile.</p>
+        <div id="matrix"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="aTitle">
+        <h2 id="aTitle" data-t="accounts">Clienți</h2>
+        <p class="sub" data-t="accountsSub">Apasă pe un rând pentru explicație și acțiuni.</p>
+        <div class="tablebar">
+          <label class="sr" for="q" data-t="search">Caută</label>
+          <input id="q" type="search" data-tp="searchPh" placeholder="Caută client sau responsabil…">
+          <div class="row" role="group" id="bandFilter" data-ta="filterBand" aria-label="Filtru">
+            <button type="button" data-band="all" aria-pressed="true" data-t="all">Toți</button>
+            <button type="button" data-band="bad" aria-pressed="false" data-t="bad">Critic</button>
+            <button type="button" data-band="warn" aria-pressed="false" data-t="warn">La risc</button>
+            <button type="button" data-band="ok" aria-pressed="false" data-t="ok">Sănătos</button>
+          </div>
+          <label class="row" style="gap:6px"><input type="checkbox" id="soon"> <span data-t="soon">Doar reînnoiri ≤ 90 zile</span></label>
+          <label class="sr" for="owner" data-t="owner">Responsabil</label>
+          <select id="owner"></select>
+        </div>
+        <div class="tscroll">
+          <table>
+            <caption class="sr" data-t="caption">Clienți cu scor de sănătate</caption>
+            <thead><tr>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="name" data-t="cName">Client</button></th>
+              <th scope="col" aria-sort="ascending"><button type="button" data-sort="health" data-t="cHealth">Sănătate</button></th>
+              <th scope="col" class="hide-sm" aria-sort="none"><button type="button" data-sort="trend" data-t="cTrend">Utilizare 8 săpt.</button></th>
+              <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="mrr">MRR</button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="renewal" data-t="cRenew">Reînnoire</button></th>
+              <th scope="col" class="hide-sm" aria-sort="none"><button type="button" data-sort="owner" data-t="cOwner">Responsabil</button></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="note" id="tableNote" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="hTitle">
+        <h2 id="hTitle" data-t="history">Scorul ar fi prezis reînnoirile trecute?</h2>
+        <p class="sub" data-t="historySub">120 de reînnoiri din ultimul an, cu scorul calculat cu ponderile tale la 90 de zile înainte. Clienții critici ar trebui să fi plecat mai des.</p>
+        <div class="hist">
+          <div><div id="histChart"></div><p class="note" data-t="histCap">Rata de plecare (churn) pe categorie de sănătate.</p></div>
+          <div><div class="metrics" id="metrics"></div><p class="note" id="verdict" style="margin-top:10px"></p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="dhead"><div><h2 id="dTitle"></h2><div id="dSub" class="note"></div></div><button type="button" id="dClose" data-t="close">Închide</button></div>
+  <div class="dbody" id="dBody"></div>
+</dialog>
+
+<footer class="wrap"><p><span data-t="foot">Customer Health Dashboard v1.0.0 · de Laura Andreea · date fictive, fără server, totul rămâne în browser.</span> <a href="CHANGELOG.md" data-t="changelog">Istoric versiuni</a> · <a href="../lead-scoring-studio/" data-t="sibling">Lead Scoring Studio</a></p></footer>
+
+<script>
+(() => {
+'use strict';
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+const KEY = 'customer-health-v1';
+
+const T = {
+ ro:{skip:'Sari la conținut',back:'← Portofoliu',dark:'Întunecat',light:'Luminos',
+  h1:'Pe cine pierdem la reînnoire?',
+  lede:'Un scor de sănătate pentru fiecare client, din utilizare, tendință, adopție, suport, NPS, relație și facturare. Vezi cât din venitul lunar e la risc, ce clienți se reînnoiesc curând și ce faci concret pentru fiecare. Datele sunt demonstrative și rămân în browser.',
+  kMrr:'venit lunar recurent (MRR)',kRisk:'MRR la risc',kAvg:'sănătate medie',kRenew:'reînnoiri în 90 de zile, la risc',kNps:'NPS',
+  weights:'Cum se calculează scorul',weightsSub:'Fiecare componentă are o notă de la 0 la 100. Ponderile spun cât contează.',preset:'Profil',
+  wSum:n=>`Ponderile se normalizează automat (suma acum: ${n}).`,
+  bands:'Praguri',tOk:'Sănătos de la',tBad:'Critic sub',
+  plan:'Acțiuni planificate',planSub:'Le adaugi din fișa fiecărui client.',planEmpty:'Nicio acțiune încă. Deschide un client critic și alege ce faci.',planCount:(d,n)=>`${d} din ${n} făcute`,
+  done:'Făcut',undo:'Redeschide',remove:'Scoate',expCsv:'Exportă CSV',reset:'Repornește demo',resetAsk:'Revii la datele și ponderile demonstrative? Acțiunile planificate se pierd.',
+  matrix:'Harta clienților',matrixSub:'Sus-stânga = mult venit, sănătate slabă: acolo începi. Cercul cu contur = reînnoire în 90 de zile.',
+  axisX:'Sănătate →',axisY:'MRR (scară log)',
+  accounts:'Clienți',accountsSub:'Apasă pe un rând pentru explicație și acțiuni.',search:'Caută',searchPh:'Caută client sau responsabil…',filterBand:'Filtru după sănătate',
+  all:'Toți',bad:'Critic',warn:'La risc',ok:'Sănătos',soon:'Doar reînnoiri ≤ 90 zile',owner:'Responsabil',allOwners:'Toți responsabilii',
+  caption:'Clienți cu scor de sănătate',cName:'Client',cHealth:'Sănătate',cTrend:'Utilizare 8 săpt.',cRenew:'Reînnoire',cOwner:'Responsabil',
+  inDays:n=> n<0?`depășită cu ${-n} zile`:n===0?'azi':`în ${n} zile`,shown:(a,b)=>`${a} din ${b} clienți afișați.`,
+  history:'Scorul ar fi prezis reînnoirile trecute?',historySub:'120 de reînnoiri din ultimul an, cu scorul calculat cu ponderile tale la 90 de zile înainte. Clienții critici ar trebui să fi plecat mai des.',
+  histCap:'Rata de plecare (churn) pe categorie de sănătate.',
+  mAuc:'AUC',mAucS:'0,5 = la întâmplare · 1 = perfect',mCaught:'Plecări prinse',mCaughtS:'erau „la risc” sau „critic”',mFalse:'Alarme false',mFalseS:'din cei marcați au rămas',mLost:'MRR pierdut',mLostS:'în cele 120 de reînnoiri',
+  vGreat:'Scorul ar fi semnalat din timp aproape toate plecările.',vGood:'Scor util: clienții cu scor mic chiar au plecat mai des.',vWeak:'Separare slabă. Crește ponderea utilizării, a tendinței sau a suportului.',vBad:'Scorul aproape nu separă plecările de reînnoiri. Verifică ponderile.',
+  close:'Închide',comps:'De unde vine scorul',weightCol:'pondere',drivers:'Ce trage scorul în jos',noDrivers:'Nicio componentă sub 50. Menține ritmul obișnuit.',
+  actions:'Ce faci',addPlan:'Adaugă în plan',inPlan:'În plan',facts:'Date despre cont',
+  foot:'Customer Health Dashboard v1.0.0 · de Laura Andreea · date fictive, fără server, totul rămâne în browser.',changelog:'Istoric versiuni',sibling:'Lead Scoring Studio',
+  c:{usage:'Utilizare',trend:'Tendință',adoption:'Adopție',support:'Suport',sentiment:'NPS',relationship:'Relație',billing:'Facturare'},
+  f:{plan:'Plan',seats:'Licențe',active:'Utilizatori activi',features:'Funcții folosite',tickets:'Tichete deschise',escalated:'Escalate',nps:'Ultima notă NPS',contact:'Ultimul contact',payment:'Plată'},
+  paid:'la zi',late:'întârziată',none:'fără răspuns',daysAgo:n=>`acum ${n} zile`,
+  why:{usage:p=>`Doar ${p}% din licențe sunt folosite.`,trend:p=>`Utilizarea a scăzut cu ${p}% în ultimele 4 săptămâni.`,adoption:n=>`Folosește doar ${n} din 6 funcții cheie.`,support:(o,e)=>`${o} tichete deschise, ${e} escalate.`,sentiment:n=>`Ultima notă NPS: ${n}/10.`,relationship:n=>`Niciun contact de ${n} zile.`,billing:()=>'Plata e întârziată.'},
+  play:{usage:['Sesiune de instruire pentru echipa clientului','Află cine nu folosește licențele și de ce.'],trend:['Apel de verificare în această săptămână','Întreabă ce s-a schimbat: echipă nouă, buget, alt instrument.'],adoption:['Ghid pentru funcțiile nefolosite','Arată 1–2 funcții care rezolvă o problemă pe care o au deja.'],support:['Escaladează la șeful echipei de suport','Un singur responsabil pentru toate tichetele deschise.'],sentiment:['Apel de la managerul de cont','Ascultă motivul notei înainte de orice ofertă.'],relationship:['Programează o întâlnire de bilanț (QBR)','Rezultate, obiective pe trimestrul următor, cine decide.'],billing:['Verifică facturarea cu financiarul clientului','Card expirat, proces de aprobare sau semn de plecare?']}
+ },
+ en:{skip:'Skip to content',back:'← Portfolio',dark:'Dark',light:'Light',
+  h1:'Who are we about to lose at renewal?',
+  lede:'A health score for every customer, from usage, trend, adoption, support, NPS, relationship and billing. See how much monthly revenue is at risk, which customers renew soon and what to do about each one. The data is demo data and stays in your browser.',
+  kMrr:'monthly recurring revenue (MRR)',kRisk:'MRR at risk',kAvg:'average health',kRenew:'renewals in 90 days, at risk',kNps:'NPS',
+  weights:'How the score is built',weightsSub:'Each component scores 0 to 100. The weights say how much it counts.',preset:'Profile',
+  wSum:n=>`Weights are normalised automatically (sum now: ${n}).`,
+  bands:'Thresholds',tOk:'Healthy from',tBad:'Critical below',
+  plan:'Planned actions',planSub:'Add them from each customer’s card.',planEmpty:'No actions yet. Open a critical customer and choose what to do.',planCount:(d,n)=>`${d} of ${n} done`,
+  done:'Done',undo:'Reopen',remove:'Remove',expCsv:'Export CSV',reset:'Reset demo',resetAsk:'Go back to the demo data and weights? Planned actions will be lost.',
+  matrix:'Customer map',matrixSub:'Top left = high revenue, poor health: start there. Outlined circle = renews within 90 days.',
+  axisX:'Health →',axisY:'MRR (log scale)',
+  accounts:'Customers',accountsSub:'Click a row for the explanation and actions.',search:'Search',searchPh:'Search customer or owner…',filterBand:'Filter by health',
+  all:'All',bad:'Critical',warn:'At risk',ok:'Healthy',soon:'Only renewals ≤ 90 days',owner:'Owner',allOwners:'All owners',
+  caption:'Customers with health score',cName:'Customer',cHealth:'Health',cTrend:'Usage 8 wks',cRenew:'Renewal',cOwner:'Owner',
+  inDays:n=> n<0?`${-n} days overdue`:n===0?'today':`in ${n} days`,shown:(a,b)=>`Showing ${a} of ${b} customers.`,
+  history:'Would the score have predicted past renewals?',historySub:'120 renewals from the past year, scored with your weights 90 days before. Critical customers should have left more often.',
+  histCap:'Churn rate per health band.',
+  mAuc:'AUC',mAucS:'0.5 = random · 1 = perfect',mCaught:'Churn caught',mCaughtS:'were “at risk” or “critical”',mFalse:'False alarms',mFalseS:'of those flagged stayed',mLost:'MRR lost',mLostS:'across the 120 renewals',
+  vGreat:'The score would have flagged almost every churn in time.',vGood:'A useful score: low-scoring customers really did leave more often.',vWeak:'Weak separation. Give usage, trend or support more weight.',vBad:'The score barely separates churn from renewals. Check the weights.',
+  close:'Close',comps:'Where the score comes from',weightCol:'weight',drivers:'What pulls the score down',noDrivers:'No component below 50. Keep the usual rhythm.',
+  actions:'What to do',addPlan:'Add to plan',inPlan:'In plan',facts:'Account details',
+  foot:'Customer Health Dashboard v1.0.0 · by Laura Andreea · fictional data, no server, everything stays in the browser.',changelog:'Version history',sibling:'Lead Scoring Studio',
+  c:{usage:'Usage',trend:'Trend',adoption:'Adoption',support:'Support',sentiment:'NPS',relationship:'Relationship',billing:'Billing'},
+  f:{plan:'Plan',seats:'Seats',active:'Active users',features:'Features used',tickets:'Open tickets',escalated:'Escalated',nps:'Last NPS rating',contact:'Last contact',payment:'Payment'},
+  paid:'up to date',late:'overdue',none:'no answer',daysAgo:n=>`${n} days ago`,
+  why:{usage:p=>`Only ${p}% of seats are in use.`,trend:p=>`Usage fell ${p}% in the last 4 weeks.`,adoption:n=>`Uses only ${n} of 6 key features.`,support:(o,e)=>`${o} open tickets, ${e} escalated.`,sentiment:n=>`Last NPS rating: ${n}/10.`,relationship:n=>`No contact for ${n} days.`,billing:()=>'Payment is overdue.'},
+  play:{usage:['Training session for the customer’s team','Find out who isn’t using their seats and why.'],trend:['Check-in call this week','Ask what changed: new team, budget, another tool.'],adoption:['Guide to unused features','Show 1–2 features that solve a problem they already have.'],support:['Escalate to the support lead','One owner for all open tickets.'],sentiment:['Call from the account manager','Hear the reason for the rating before any offer.'],relationship:['Book a business review (QBR)','Results, next-quarter goals, who decides.'],billing:['Check billing with the customer’s finance team','Expired card, approval process or a sign of leaving?']}
+ }
+};
+let lang = 'ro';
+const t = k => T[lang][k];
+const COMPS = ['usage','trend','adoption','support','sentiment','relationship','billing'];
+const PRESETS = {
+  balanced:{ro:'Echilibrat',en:'Balanced',w:{usage:25,trend:15,adoption:15,support:15,sentiment:15,relationship:10,billing:5}},
+  plg:{ro:'Produs pe bază de utilizare',en:'Product-led (usage first)',w:{usage:35,trend:25,adoption:20,support:10,sentiment:5,relationship:0,billing:5}},
+  enterprise:{ro:'Enterprise (relație)',en:'Enterprise (relationship)',w:{usage:15,trend:10,adoption:10,support:20,sentiment:20,relationship:20,billing:5}},
+  naive:{ro:'Doar NPS (contraexemplu)',en:'NPS only (counter-example)',w:{usage:0,trend:0,adoption:0,support:0,sentiment:100,relationship:0,billing:0}}
+};
+
+/* ---------- data ---------- */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const OWNERS = ['Ana M.','Radu P.','Elena S.','Matei D.'];
+function makeAccount(r, i){
+  const pick = a => a[Math.floor(r()*a.length)];
+  const pre = ['Nord','Sol','Vertex','Lumen','Cobalt','Atlas','Brava','Orion','Delta','Kite','Quarry','Aurum','Tessel','Pine','Helix','Mosaic','Fjord','Riva','Zenit','Ardea'];
+  const suf = ['Labs','Logistic','Retail','Analytics','Works','Studio','Systems','Foods','Finance','Learning','Cloud','Media','Health','Mobility'];
+  const plan = pick(['Starter','Starter','Pro','Pro','Pro','Enterprise']);
+  const seats = plan === 'Starter' ? 5 + Math.floor(r()*15) : plan === 'Pro' ? 20 + Math.floor(r()*60) : 80 + Math.floor(r()*320);
+  const mrr = Math.round(seats * (plan === 'Starter' ? 19 : plan === 'Pro' ? 32 : 45) * (.85 + r()*.3));
+  const vitality = r();                    // hidden "how well it is really going"
+  const ratio = Math.min(1, Math.max(.05, vitality*.9 + r()*.25 - .05));
+  const base = Math.max(1, Math.round(seats*ratio));
+  const drift = (vitality - .45) * .5 + (r()-.5)*.35; // weekly change trend
+  const usage = []; let u = base * (1 - drift*.6);
+  for (let w = 0; w < 8; w++){ u = Math.max(0, u * (1 + drift/6 + (r()-.5)*.08)); usage.push(Math.round(u)); }
+  usage[7] = Math.max(usage[7], 0);
+  const features = Math.max(1, Math.min(6, Math.round(1 + vitality*4.5 + (r()-.5)*2)));
+  const tickets = Math.max(0, Math.round((1-vitality)*6*r()));
+  const escalated = Math.min(tickets, r() < (1-vitality)*.5 ? 1 + Math.floor(r()*2) : 0);
+  const npsRating = r() < .2 ? null : Math.max(0, Math.min(10, Math.round(vitality*5 + 3 + (r()-.5)*6)));
+  const contact = Math.round(Math.pow(r(),1.4) * 110);
+  const late = r() < (1-vitality)*.22;
+  return {id:i+1, name:`${pick(pre)} ${pick(suf)}`, plan, seats, mrr, usage, features, tickets, escalated, npsRating, contact, late,
+    renewal: Math.round(-10 + r()*340), owner: pick(OWNERS), vitality};
+}
+function demoAccounts(){ const r = rng(20261211); return Array.from({length:48}, (_, i) => makeAccount(r, i)); }
+function history(){
+  const r = rng(77001);
+  return Array.from({length:120}, (_, i) => {
+    const a = makeAccount(r, i);
+    const comps = components(a);
+    const logit = 2.7 - 3.2*comps.usage/100 - 2.4*comps.trend/100 - 1.2*comps.adoption/100 - 1.4*comps.support/100 - .5*comps.sentiment/100 - .4*comps.relationship/100 + (a.late ? 1.3 : 0) + (r()-.5)*1.2;
+    return {...a, churned: r() < 1/(1+Math.exp(-logit))};
+  });
+}
+
+/* ---------- scoring ---------- */
+const clamp = (x, a=0, b=100) => Math.max(a, Math.min(b, x));
+function components(a){
+  const last4 = a.usage.slice(4).reduce((s,x)=>s+x,0), prev4 = a.usage.slice(0,4).reduce((s,x)=>s+x,0);
+  const change = prev4 ? (last4 - prev4) / prev4 : 0;
+  const ratio = a.usage[7] / a.seats;
+  return {
+    usage: clamp(Math.round(ratio * 125)),
+    trend: clamp(Math.round(55 + change * 150)),
+    adoption: Math.round(a.features / 6 * 100),
+    support: clamp(100 - a.tickets*10 - a.escalated*25),
+    sentiment: a.npsRating === null ? 50 : a.npsRating * 10,
+    relationship: clamp(Math.round(a.contact <= 14 ? 100 : 100 - (a.contact - 14) * 1.35)),
+    billing: a.late ? 15 : 100,
+    _change: change, _ratio: ratio
+  };
+}
+function health(a, w){
+  const c = components(a);
+  const sum = COMPS.reduce((s,k)=>s+w[k],0) || 1;
+  const score = Math.round(COMPS.reduce((s,k)=>s + c[k]*w[k],0) / sum);
+  return {score, c, sum};
+}
+const bandOf = s => s >= state.tOk ? 'ok' : s < state.tBad ? 'bad' : 'warn';
+
+/* ---------- state ---------- */
+const saved = store.get(KEY);
+let state = saved && saved.w ? saved : {preset:'balanced', w:{...PRESETS.balanced.w}, tOk:65, tBad:40, plan:[]};
+const accounts = demoAccounts();
+const past = history();
+let sortKey = 'health', sortDir = 1, bandFilter = 'all', query = '', onlySoon = false, owner = 'all';
+const save = () => store.set(KEY, state);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loc = () => lang === 'ro' ? 'ro-RO' : 'en-GB';
+const money = n => new Intl.NumberFormat(loc(), {style:'currency', currency:'EUR', maximumFractionDigits:0}).format(n);
+const fmt = (n, d=2) => n === null ? '—' : n.toLocaleString(loc(), {minimumFractionDigits:d, maximumFractionDigits:d});
+const colorOf = b => b === 'ok' ? 'var(--ok)' : b === 'warn' ? 'var(--warn)' : 'var(--bad)';
+function spark(u){
+  const max = Math.max(...u, 1), pts = u.map((v,i) => `${(i/7*80+2).toFixed(1)},${(22 - v/max*20).toFixed(1)}`).join(' ');
+  const down = u[7] < u[3];
+  return `<svg class="spark" viewBox="0 0 84 24" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${down?'var(--bad)':'var(--bar)'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function rows(){ return accounts.map(a => { const h = health(a, state.w); return {a, ...h, band: bandOf(h.score)}; }); }
+
+/* ---------- render ---------- */
+function renderWeights(){
+  $('#preset').innerHTML = Object.entries(PRESETS).map(([k,p]) => `<option value="${k}">${esc(p[lang])}</option>`).join('') + (state.preset === 'custom' ? `<option value="custom">${lang==='ro'?'Personalizat':'Custom'}</option>` : '');
+  $('#preset').value = state.preset;
+  $('#weights').innerHTML = COMPS.map(k => `<div class="field"><label for="w-${k}"><span>${esc(t('c')[k])}</span><output id="wo-${k}" for="w-${k}">${state.w[k]}</output></label><input id="w-${k}" data-w="${k}" type="range" min="0" max="50" step="5" value="${Math.min(50,state.w[k])}"></div>`).join('');
+  $('#wSum').textContent = t('wSum')(COMPS.reduce((s,k)=>s+state.w[k],0));
+  $('#tOk').value = state.tOk; $('#tOkOut').textContent = state.tOk;
+  $('#tBad').value = state.tBad; $('#tBadOut').textContent = state.tBad;
+}
+let current = [];
+function renderAll(){
+  current = rows();
+  const mrr = current.reduce((s,r)=>s+r.a.mrr,0);
+  const risk = current.filter(r => r.band !== 'ok').reduce((s,r)=>s+r.a.mrr,0);
+  const avg = Math.round(current.reduce((s,r)=>s+r.score,0) / current.length);
+  const renew = current.filter(r => r.a.renewal <= 90 && r.band !== 'ok').length;
+  const rated = accounts.filter(a => a.npsRating !== null);
+  const nps = Math.round((rated.filter(a => a.npsRating >= 9).length - rated.filter(a => a.npsRating <= 6).length) / rated.length * 100);
+  $('#kMrr').textContent = money(mrr);
+  $('#kRisk').textContent = money(risk); $('#kRiskPct').textContent = Math.round(risk/mrr*100) + '%';
+  $('#kAvg').textContent = avg;
+  $('#kRenew').textContent = renew;
+  $('#kNps').textContent = (nps > 0 ? '+' : '') + nps;
+  renderMatrix(); renderTable(); renderHistory(); renderPlan();
+}
+function renderMatrix(){
+  const narrow = ($('#matrix').clientWidth || 760) < 560;
+  const W = narrow ? 420 : 760, H = narrow ? 300 : 330, L = 50, B = 34, Tp = 12, R = 12;
+  const mrrs = current.map(r => r.a.mrr), lo = Math.log(Math.min(...mrrs)*.8), hi = Math.log(Math.max(...mrrs)*1.15);
+  const x = s => L + s/100 * (W - L - R), y = m => Tp + (1 - (Math.log(m) - lo)/(hi - lo)) * (H - Tp - B);
+  const grid = [0,25,50,75,100].map(v => `<line x1="${x(v)}" x2="${x(v)}" y1="${Tp}" y2="${H-B}" stroke="var(--line)"/><text x="${x(v)}" y="${H-B+16}" text-anchor="middle">${v}</text>`).join('');
+  const ticks = [250,500,1000,2500,5000,10000,20000].filter(m => Math.log(m) > lo && Math.log(m) < hi)
+    .map(m => `<line x1="${L}" x2="${W-R}" y1="${y(m)}" y2="${y(m)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-6}" y="${y(m)+4}" text-anchor="end">${m >= 1000 ? (m/1000)+'k' : m}</text>`).join('');
+  const zone = `<rect x="${x(0)}" y="${Tp}" width="${x(state.tBad)-x(0)}" height="${H-Tp-B}" fill="var(--bad-bg)" opacity=".55"/><rect x="${x(state.tBad)}" y="${Tp}" width="${x(state.tOk)-x(state.tBad)}" height="${H-Tp-B}" fill="var(--warn-bg)" opacity=".45"/>`;
+  const dots = current.slice().sort((a,b) => b.a.mrr - a.a.mrr).map(r => {
+    const rad = (narrow ? 3.5 : 5) + Math.sqrt(r.a.seats) * (narrow ? .45 : .7), soon = r.a.renewal <= 90;
+    return `<g class="dot" tabindex="0" role="button" data-id="${r.a.id}" aria-label="${esc(r.a.name)}: ${r.score}, ${esc(t(r.band))}, MRR ${esc(money(r.a.mrr))}, ${esc(t('cRenew'))} ${esc(t('inDays')(r.a.renewal))}">
+      <circle cx="${x(r.score).toFixed(1)}" cy="${y(r.a.mrr).toFixed(1)}" r="${rad.toFixed(1)}" fill="${colorOf(r.band)}" fill-opacity=".72" stroke="${soon ? 'var(--ink)' : 'var(--paper)'}" stroke-width="${soon ? 2 : 1}"/></g>`;
+  }).join('');
+  $('#matrix').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(t('matrix'))}">${zone}${grid}${ticks}
+    <text x="${(W+L)/2}" y="${H-2}" text-anchor="middle">${esc(t('axisX'))}</text>
+    <text transform="translate(12 ${(H-B)/2}) rotate(-90)" text-anchor="middle">${esc(t('axisY'))}</text>${dots}</svg>`;
+  $('#legend').innerHTML = ['ok','warn','bad'].map(b => `<span><i style="background:${colorOf(b)}"></i>${esc(t(b))} · ${current.filter(r=>r.band===b).length}</span>`).join('') + `<span><i style="background:transparent;border:2px solid var(--ink)"></i>${esc(t('soon').replace(/^Doar |^Only /,''))}</span>`;
+}
+function renderTable(){
+  const q = query.trim().toLowerCase();
+  let list = current.filter(r => (bandFilter === 'all' || r.band === bandFilter) && (!onlySoon || r.a.renewal <= 90) && (owner === 'all' || r.a.owner === owner)
+    && (!q || `${r.a.name} ${r.a.owner} ${r.a.plan}`.toLowerCase().includes(q)));
+  const key = r => sortKey === 'health' ? r.score : sortKey === 'trend' ? r.c._change : sortKey === 'mrr' ? r.a.mrr : sortKey === 'renewal' ? r.a.renewal : r.a[sortKey];
+  list.sort((p, n) => { const a = key(p), b = key(n); return (typeof a === 'string' ? a.localeCompare(b, lang) : a - b) * sortDir || p.score - n.score; });
+  $('#tbody').innerHTML = list.map(r => {
+    const ch = Math.round(r.c._change*100), cls = ch > 3 ? 'up' : ch < -3 ? 'down' : 'flat';
+    return `<tr tabindex="0" data-id="${r.a.id}" aria-label="${esc(r.a.name)}, ${r.score}, ${esc(t(r.band))}">
+      <td><div class="who">${esc(r.a.name)}</div><div class="co">${esc(r.a.plan)} · ${r.a.seats} ${lang==='ro'?'licențe':'seats'}</div></td>
+      <td><div class="hs"><span class="bar" aria-hidden="true"><i style="width:${r.score}%;background:${colorOf(r.band)}"></i></span><b>${r.score}</b><span class="band ${r.band}">${esc(t(r.band))}</span></div></td>
+      <td class="hide-sm"><div class="row" style="gap:6px">${spark(r.a.usage)}<span class="${cls}">${ch>0?'+':''}${ch}%</span></div></td>
+      <td class="num">${esc(money(r.a.mrr))}</td>
+      <td class="${r.a.renewal <= 90 ? 'renew-soon' : ''}">${esc(t('inDays')(r.a.renewal))}</td>
+      <td class="hide-sm">${esc(r.a.owner)}</td></tr>`;
+  }).join('');
+  $('#tableNote').textContent = t('shown')(list.length, current.length);
+  document.querySelectorAll('th[aria-sort]').forEach(th => {
+    const b = th.querySelector('button'), k = b.dataset.sort;
+    th.setAttribute('aria-sort', k === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
+    b.textContent = (b.dataset.t ? t(b.dataset.t) : 'MRR') + (k === sortKey ? (sortDir > 0 ? ' ↑' : ' ↓') : '');
+  });
+}
+function renderHistory(){
+  const scored = past.map(a => ({a, s: health(a, state.w).score}));
+  const pos = scored.filter(x => x.a.churned), neg = scored.filter(x => !x.a.churned);
+  let auc = null;
+  if (pos.length && neg.length){ let s = 0; for (const p of pos) for (const n of neg) s += p.s < n.s ? 1 : p.s === n.s ? .5 : 0; auc = s / (pos.length*neg.length); }
+  const flagged = scored.filter(x => bandOf(x.s) !== 'ok');
+  const caught = pos.length ? flagged.filter(x => x.a.churned).length / pos.length : null;
+  const falseA = flagged.length ? flagged.filter(x => !x.a.churned).length / flagged.length : null;
+  const lost = pos.reduce((s,x)=>s+x.a.mrr,0);
+  const bands = ['bad','warn','ok'].map(b => { const inB = scored.filter(x => bandOf(x.s) === b); return {b, n:inB.length, rate: inB.length ? inB.filter(x => x.a.churned).length / inB.length : null}; });
+  const W = 360, H = 200, bw = 90;
+  $('#histChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('histCap'))} ${bands.map(x => `${t(x.b)}: ${x.rate===null?'—':Math.round(x.rate*100)+'%'} (n=${x.n})`).join('; ')}">
+    <line x1="10" x2="${W-10}" y1="${H-36}" y2="${H-36}" stroke="var(--line)"/>
+    ${bands.map((x,i) => { const h = (x.rate||0) * (H-70), X = 30 + i*(bw+25), Y = H-36-h;
+      return `<rect x="${X}" y="${Y}" width="${bw}" height="${Math.max(h,1)}" rx="7" fill="${colorOf(x.b)}" opacity="${x.n?1:.25}"/>
+      <text x="${X+bw/2}" y="${Y-6}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${x.rate===null?'—':Math.round(x.rate*100)+'%'}</text>
+      <text x="${X+bw/2}" y="${H-20}" text-anchor="middle">${esc(t(x.b))}</text><text x="${X+bw/2}" y="${H-6}" text-anchor="middle">n=${x.n}</text>`; }).join('')}</svg>`;
+  $('#metrics').innerHTML = [[t('mAuc'), auc===null?'—':fmt(auc), t('mAucS')], [t('mCaught'), caught===null?'—':Math.round(caught*100)+'%', t('mCaughtS')],
+    [t('mFalse'), falseA===null?'—':Math.round(falseA*100)+'%', t('mFalseS')], [t('mLost'), money(lost), t('mLostS')]]
+    .map(([a,b,c]) => `<div class="metric"><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
+  $('#verdict').textContent = auc === null ? '' : auc >= .82 ? t('vGreat') : auc >= .7 ? t('vGood') : auc >= .6 ? t('vWeak') : t('vBad');
+}
+function renderPlan(){
+  const ul = $('#plan');
+  if (!state.plan.length){ ul.innerHTML = `<li><span class="note">${esc(t('planEmpty'))}</span></li>`; $('#planCount').textContent = ''; return; }
+  ul.innerHTML = state.plan.map((p, i) => { const a = accounts.find(x => x.id === p.id);
+    return `<li class="${p.done?'done':''}"><span><b>${esc(a ? a.name : '?')}</b> · ${esc(t('play')[p.comp][0])}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" data-i="${i}" data-act="toggle">${esc(p.done ? t('undo') : t('done'))}</button><button type="button" data-i="${i}" data-act="remove" aria-label="${esc(t('remove'))}: ${esc(a ? a.name : '')}">×</button></span></li>`; }).join('');
+  $('#planCount').textContent = t('planCount')(state.plan.filter(p => p.done).length, state.plan.length);
+}
+
+/* ---------- detail ---------- */
+let lastFocus = null, openId = null;
+function openDetail(id){
+  const r = current.find(x => x.a.id === id); if (!r) return;
+  openId = id; lastFocus = document.activeElement;
+  const a = r.a, c = r.c;
+  $('#dTitle').textContent = `${a.name} · ${r.score}`;
+  $('#dSub').innerHTML = `<span class="band ${r.band}">${esc(t(r.band))}</span> · ${esc(a.plan)} · ${esc(money(a.mrr))} · ${esc(t('cRenew'))} ${esc(t('inDays')(a.renewal))} · ${esc(a.owner)}`;
+  const comps = COMPS.map(k => { const b = c[k] >= 70 ? 'ok' : c[k] >= 45 ? 'warn' : 'bad';
+    return `<li><span>${esc(t('c')[k])}</span><span class="bar" aria-hidden="true"><i style="width:${c[k]}%;background:${colorOf(b)}"></i></span><span class="v">${c[k]}</span><span class="w">${Math.round(state.w[k]/r.sum*100)}%</span></li>`; }).join('');
+  const weak = COMPS.filter(k => c[k] < 50 && state.w[k] > 0).sort((p,n) => (c[p]-50)*state.w[p] - (c[n]-50)*state.w[n]);
+  const why = k => k === 'usage' ? t('why').usage(Math.round(c._ratio*100)) : k === 'trend' ? t('why').trend(Math.abs(Math.round(c._change*100)))
+    : k === 'adoption' ? t('why').adoption(a.features) : k === 'support' ? t('why').support(a.tickets, a.escalated)
+    : k === 'sentiment' ? t('why').sentiment(a.npsRating ?? '—') : k === 'relationship' ? t('why').relationship(a.contact) : t('why').billing();
+  const acts = weak.map(k => { const inPlan = state.plan.some(p => p.id === a.id && p.comp === k);
+    return `<li><b>${esc(t('play')[k][0])}</b><span class="note">${esc(why(k))} ${esc(t('play')[k][1])}</span>
+      <label><input type="checkbox" data-plan="${k}"${inPlan?' checked':''}> ${esc(inPlan ? t('inPlan') : t('addPlan'))}</label></li>`; }).join('');
+  const f = t('f');
+  const facts = [[f.plan,a.plan],[f.seats,a.seats],[f.active,a.usage[7]],[f.features,`${a.features}/6`],[f.tickets,a.tickets],[f.escalated,a.escalated],
+    [f.nps,a.npsRating ?? t('none')],[f.contact,t('daysAgo')(a.contact)],[f.payment,a.late ? t('late') : t('paid')]]
+    .map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('#dBody').innerHTML = `<h3 style="font-size:1rem;margin:0 0 8px">${esc(t('comps'))} <span class="note">(${esc(t('weightCol'))})</span></h3><ul class="comps">${comps}</ul>
+    <h3 style="font-size:1rem;margin:14px 0 8px">${esc(weak.length ? t('actions') : t('drivers'))}</h3>${weak.length ? `<ul class="acts">${acts}</ul>` : `<p class="note">${esc(t('noDrivers'))}</p>`}
+    <h3 style="font-size:1rem;margin:16px 0 8px">${esc(t('facts'))}</h3><dl class="facts">${facts}</dl>`;
+  const d = $('#detail'); if (!d.open){ if (d.showModal) d.showModal(); else d.setAttribute('open',''); }
+  $('#dClose').focus();
+}
+$('#dBody').addEventListener('change', e => {
+  const k = e.target.dataset.plan; if (!k) return;
+  const i = state.plan.findIndex(p => p.id === openId && p.comp === k);
+  if (e.target.checked && i < 0) state.plan.push({id:openId, comp:k, done:false});
+  if (!e.target.checked && i >= 0) state.plan.splice(i, 1);
+  e.target.nextSibling.textContent = ' ' + (e.target.checked ? t('inPlan') : t('addPlan'));
+  save(); renderPlan();
+});
+const closeDetail = () => { const d = $('#detail'); if (d.open) d.close ? d.close() : d.removeAttribute('open'); };
+$('#detail').addEventListener('close', () => { openId = null; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); });
+$('#dClose').addEventListener('click', closeDetail);
+$('#detail').addEventListener('click', e => { if (e.target === e.currentTarget) closeDetail(); });
+
+/* ---------- events ---------- */
+$('#preset').addEventListener('change', e => { const p = PRESETS[e.target.value]; if (!p) return; state.preset = e.target.value; state.w = {...p.w}; save(); renderWeights(); renderAll(); });
+$('#weights').addEventListener('input', e => {
+  const k = e.target.dataset.w; if (!k) return;
+  state.w[k] = +e.target.value; $('#wo-' + k).textContent = state.w[k];
+  $('#wSum').textContent = t('wSum')(COMPS.reduce((s,x)=>s+state.w[x],0));
+  if (state.preset !== 'custom'){ state.preset = 'custom'; const sel = $('#preset'); sel.insertAdjacentHTML('beforeend', `<option value="custom">${lang==='ro'?'Personalizat':'Custom'}</option>`); sel.value = 'custom'; }
+  save(); renderAll();
+});
+$('#tOk').addEventListener('input', e => { state.tOk = +e.target.value; if (state.tBad >= state.tOk) state.tBad = state.tOk - 1; renderWeights(); save(); renderAll(); });
+$('#tBad').addEventListener('input', e => { state.tBad = +e.target.value; if (state.tOk <= state.tBad) state.tOk = state.tBad + 1; renderWeights(); save(); renderAll(); });
+$('#q').addEventListener('input', e => { query = e.target.value; renderTable(); });
+$('#soon').addEventListener('change', e => { onlySoon = e.target.checked; renderTable(); });
+$('#owner').addEventListener('change', e => { owner = e.target.value; renderTable(); });
+$('#bandFilter').addEventListener('click', e => { const b = e.target.closest('[data-band]'); if (!b) return; bandFilter = b.dataset.band;
+  document.querySelectorAll('#bandFilter [data-band]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTable(); });
+document.querySelector('thead').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; const k = b.dataset.sort;
+  if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = (k === 'name' || k === 'owner' || k === 'health' || k === 'renewal' || k === 'trend') ? 1 : -1; } renderTable(); });
+$('#tbody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) openDetail(+tr.dataset.id); });
+$('#tbody').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr')){ e.preventDefault(); openDetail(+e.target.dataset.id); } });
+$('#matrix').addEventListener('click', e => { const g = e.target.closest('.dot'); if (g) openDetail(+g.dataset.id); });
+$('#matrix').addEventListener('keydown', e => { const g = e.target.closest('.dot'); if (g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openDetail(+g.dataset.id); } });
+$('#plan').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.dataset.i;
+  if (b.dataset.act === 'toggle') state.plan[i].done = !state.plan[i].done; else state.plan.splice(i, 1); save(); renderPlan(); });
+$('#expCsv').addEventListener('click', () => {
+  const head = ['name','plan','seats','mrr','health','band',...COMPS,'renewal_days','owner','planned_actions'];
+  const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+  const lines = [head.join(',')].concat(current.map(r => [r.a.name, r.a.plan, r.a.seats, r.a.mrr, r.score, r.band, ...COMPS.map(k => r.c[k]), r.a.renewal, r.a.owner,
+    state.plan.filter(p => p.id === r.a.id).map(p => t('play')[p.comp][0] + (p.done ? ' ✓' : '')).join(' | ')].map(cell).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type:'text/csv;charset=utf-8'}));
+  a.download = 'customer-health.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+});
+$('#resetBtn').addEventListener('click', () => { if (!confirm(t('resetAsk'))) return; store.del(KEY);
+  state = {preset:'balanced', w:{...PRESETS.balanced.w}, tOk:65, tBad:40, plan:[]}; save(); renderWeights(); renderAll(); });
+
+/* ---------- language & theme ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  document.querySelectorAll('[data-ta]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.ta)); });
+  const lb = $('#langBtn'); lb.textContent = lang === 'ro' ? 'EN' : 'RO'; lb.setAttribute('lang', lang === 'ro' ? 'en' : 'ro');
+  lb.setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
+  $('#owner').innerHTML = `<option value="all">${esc(t('allOwners'))}</option>` + OWNERS.map(o => `<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
+  themeLabel();
+}
+function themeLabel(){ const dark = document.documentElement.dataset.theme === 'dark'; $('#themeBtn').textContent = dark ? t('light') : t('dark'); $('#themeBtn').setAttribute('aria-pressed', String(dark)); }
+$('#langBtn').addEventListener('click', () => { lang = lang === 'ro' ? 'en' : 'ro'; store.set(KEY + '-lang', lang); applyLang(); renderWeights(); renderAll(); if (openId) openDetail(openId); });
+$('#themeBtn').addEventListener('click', () => { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; store.set(KEY + '-theme', dark ? 'dark' : 'light'); themeLabel(); });
+
+const params = new URLSearchParams(location.search);
+lang = ['ro','en'].includes(params.get('lang')) ? params.get('lang') : (store.get(KEY + '-lang') || ((navigator.language || 'ro').toLowerCase().startsWith('en') ? 'en' : 'ro'));
+document.documentElement.dataset.theme = store.get(KEY + '-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyLang(); renderWeights(); renderAll();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderMatrix, 150); });
+})();
+</script>
+</body>
+</html>
