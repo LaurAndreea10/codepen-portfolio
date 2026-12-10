@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-10 — Juggle Arena 3D v5.0.0 · ediție privată
+
+- RO: Ediție privată cu 18 moduri, inclusiv penalty cu portar mobil, antrenament cu jonglerii, șut la țintă și mers liber. Runda pornește după configurarea RO/EN, cu joystick de 64 px, sunet și gol validat când mingea trece complet linia porții. Verificări în toate cele 18 moduri, 23 de simulări și verificare a comenzilor la 390 px. [Acces privat](https://juggle-arena-3d.plugaru-laura10.chatgpt.site/).
+- EN: Private edition with 18 modes, including penalties against a moving goalkeeper, juggling practice, target shooting and free walk. Rounds start after RO/EN setup, with a 64 px joystick, sound and goal detection when the entire ball crosses the line. Checked all 18 modes, ran 23 simulations, and tested controls at 390 px. [Private access](https://juggle-arena-3d.plugaru-laura10.chatgpt.site/).
+
 ## 2026-12-09 — Kygo animat în Blender, cu blană realistă · Forge3D 1.3
 
 - RO: Kygo are schelet și 7 clipuri animate în Blender (repaus, mers, alergare, săritură, adulmecat, șezut, bucurie), din `farul-epocilor/blender/build_kygo_anim.py`. Forge3D 1.2 le redă în jocuri cu `Forge3D.animate()`, cu tranziții line și animația din cod ca rezervă (`assets/forge3d/kygo-anim.json`, 28 KB).
