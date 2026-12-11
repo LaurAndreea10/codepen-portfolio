@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kygo: Pe Urme — Lumea lui Kygo 3D</title>
-<meta name="description" content="Kygo: Pe Urme — joc 3D accesibil RO/EN din Kygo World: Kygo, toy poodle roșcat, prinde fantome, decorează dovleci, dă goluri și mănâncă recompense în Conacul bântuit și în Arena sporturilor.">
+<meta name="description" content="Kygo: Pe Urme — joc 3D accesibil RO/EN din Kygo World: Kygo, toy poodle roșcat, prinde fantome, decorează dovleci, dă goluri, dezgroapă cadouri, îmbracă oameni de zăpadă și mănâncă recompense în Conacul bântuit, Arena sporturilor și Pădurea înzăpezită.">
 <meta property="og:title" content="Kygo: Pe Urme — Kygo World 3D">
 <meta property="og:description" content="Joc 3D accesibil: fantome de găsit, dovleci de decorat, goluri și recompense; urmă de miros, lătrat-sonar, RO/EN, un singur buton.">
 <meta name="theme-color" content="#070d1c">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Laura Andreea">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Kygo: Pe Urme","alternateName":"Kygo: On the Trail","description":"Joc 3D accesibil din Kygo World: Kygo, toy poodle roșcat, urmează mirosul și latră ca sonar: prinde fantome și decorează dovleci în Conacul bântuit, găsește mingi și dă goluri în Arena sporturilor și mănâncă recompense.","genre":["Adventure","Puzzle","Sports"],"gamePlatform":["Web browser","Mobile","Desktop"],"inLanguage":["ro","en"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"accessibilityFeature":["audioDescription","captions","highContrastDisplay","reducedMotion","largePrint"],"accessibilityControl":["fullKeyboardControl","fullTouchControl","fullSwitchControl"],"url":"https://laurandreea10.github.io/codepen-portfolio/kygo-world/pe-urme/","image":"https://laurandreea10.github.io/codepen-portfolio/assets/og/kygo-pe-urme.jpg","author":{"@type":"Person","name":"Laura Andreea"},"isPartOf":{"@type":"VideoGame","name":"Kygo World","url":"https://laurandreea10.github.io/codepen-portfolio/kygo-world/"},"softwareVersion":"1.2.0"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Kygo: Pe Urme","alternateName":"Kygo: On the Trail","description":"Joc 3D accesibil din Kygo World: Kygo, toy poodle roșcat, urmează mirosul și latră ca sonar: prinde fantome și decorează dovleci în Conacul bântuit, găsește mingi și dă goluri în Arena sporturilor, dezgroapă cadouri și îmbracă oameni de zăpadă în Pădurea înzăpezită și mănâncă recompense.","genre":["Adventure","Puzzle","Sports"],"gamePlatform":["Web browser","Mobile","Desktop"],"inLanguage":["ro","en"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"accessibilityFeature":["audioDescription","captions","highContrastDisplay","reducedMotion","largePrint"],"accessibilityControl":["fullKeyboardControl","fullTouchControl","fullSwitchControl"],"url":"https://laurandreea10.github.io/codepen-portfolio/kygo-world/pe-urme/","image":"https://laurandreea10.github.io/codepen-portfolio/assets/og/kygo-pe-urme.jpg","author":{"@type":"Person","name":"Laura Andreea"},"isPartOf":{"@type":"VideoGame","name":"Kygo World","url":"https://laurandreea10.github.io/codepen-portfolio/kygo-world/"},"softwareVersion":"1.3.0"}</script>
 <link href="../../assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
@@ -332,14 +332,15 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 /* ================= i18n ================= */
 const I18N = {
 ro:{
   worldName:'Lumea lui Kygo', titleA:'Kygo:', titleB:'Pe Urme', backKW:'← Înapoi în Kygo World',
-  reg_manor:'Conacul bântuit', reg_arena:'Arena sporturilor', reg_coast:'Coasta', reg_garden:'Grădina și Livada', reg_kitchen:'Bucătăria', reg_more:'Încă 5 regiuni',
-  kick_manor:'Regiunea 1 · Halloween', kick_arena:'Regiunea 2 · Olimpiada lui Kygo',
+  reg_manor:'Conacul bântuit', reg_arena:'Arena sporturilor', reg_coast:'Coasta', reg_garden:'Grădina și Livada', reg_kitchen:'Bucătăria', reg_more:'Încă 5 regiuni', reg_winter:'Pădurea înzăpezită',
+  kick_manor:'Regiunea 1 · Halloween', kick_arena:'Regiunea 2 · Olimpiada lui Kygo', kick_winter:'Regiunea 3 · Iarna lui Kygo',
+  tag_winter:'Glitch-ul a îngropat cadourile în zăpadă și a stins luminile cabanei. Dezgroapă cadourile pe urma mirosului, îmbracă oamenii de zăpadă și ronțăie turtele dulci ca să aprinzi bradul.',
   tag_manor:'Glitch-ul a ascuns fantomele prin curtea conacului și a stins dovlecii. Găsește fantomele pe urma mirosului, decorează dovlecii și mănâncă toate recompensele ca să readuci lumina.',
   tag_arena:'Glitch-ul a stins reflectoarele și a ascuns mingile. Găsește-le, dă goluri împingând mingea cu botul și ronțăie recompensele ca să aprinzi Arena.',
   chooseMode:'Alege cum vrei să joci', mode_adventure:'Aventură', mode_adventure_d:'Fantomele fug puțin, iar timpul îți aduce stele.',
@@ -351,13 +352,18 @@ ro:{
   kickerSet:'Joacă așa cum ți se potrivește',
   bark:'Latră', follow:'Urmează mirosul', following:'Urmez mirosul…', spaceKey:'Spațiu', pause:'Pauză', resume:'Continuă',
   restart:'Ia-o de la capăt', close:'Închide', paused:'Joc în pauză',
-  keysHint:'Săgeți/WASD: mergi · B: latră · E: decorează · Spațiu: urmează mirosul · T: stare · H: ajutor',
+  keysHint:'Săgeți/WASD: mergi · B: latră · E: decorează sau îmbracă · Spațiu: urmează mirosul · T: stare · H: ajutor',
   event_hw:'🎃 Eveniment Halloween activ', event_night:'🌙 Plimbare de noapte', event_games:'🏅 Olimpiada lui Kygo',
   event_d_hw:'Termină Conacul până pe 3 noiembrie și primești insigna Halloween 2026.',
   event_d_night:'Conacul te așteaptă oricând. Evenimentul Halloween revine în octombrie.',
   event_d_games:'Nimeni nu pierde: găsești, joci și ronțăi până se aprind toate reflectoarele.',
+  event_winter:'❄️ Iarna lui Kygo', event_d_winter:'Termină Pădurea înzăpezită până pe 7 ianuarie și primești insigna Iarna 2026.',
+  event_snow:'❄️ Plimbare prin zăpadă', event_d_snow:'Pădurea te așteaptă oricând. Evenimentul de iarnă revine în decembrie.',
   task_ghosts:'Fantome găsite', task_pumpkins:'Dovleci decorați', task_treats:'Recompense mâncate', task_balls:'Mingi găsite', task_goals:'Goluri', task_biscuits:'Biscuiți mâncați',
   one_ghosts:'o fantomă', one_pumpkins:'un dovleac nedecorat', one_treats:'o recompensă', one_balls:'o minge ascunsă', one_goals:'mingea de fotbal', one_biscuits:'un biscuite',
+  task_gifts:'Cadouri dezgropate', task_snowmen:'Oameni de zăpadă îmbrăcați', task_gingers:'Turte dulci mâncate',
+  one_gifts:'un cadou îngropat', one_snowmen:'un om de zăpadă neîmbrăcat', one_gingers:'o turtă dulce',
+  lm_cabin:'cabana dintre fulgi', lm_tree:'bradul mare', lm_lake:'lacul înghețat', lm_hill:'dealul cu sania',
   lm_door:'ușa conacului', lm_well:'fântâna', lm_patch:'grădina cu dovleci', lm_graves:'cimitirul vechi',
   lm_hoop:'coșul de baschet', lm_goal:'poarta de fotbal', lm_table:'masa de air hockey', lm_slide:'toboganul', lm_stands:'tribuna',
   dirs:['sus','sus-dreapta','dreapta','jos-dreapta','jos','jos-stânga','stânga','sus-stânga'],
@@ -365,9 +371,14 @@ ro:{
   bark_prefix:'Ham! ', bark_none:'Nimic altceva aproape.', nearest:'Cel mai puternic miros: {what}, {dist}, {dir}.', revealed:'Am descoperit {n}!',
   follow_on:'Kygo urmează mirosul.', follow_off:'Te-ai oprit.', all_found:'Totul e gata în regiunea asta.',
   intro_manor:'Ești Kygo, în curtea conacului bântuit. Șase fantome se ascund, cinci dovleci așteaptă decorați și recompensele sunt peste tot. Bipurile te ghidează: mai rapide înseamnă mai aproape. B latră și scoate fantomele din ascunzătoare, E decorează un dovleac, Spațiu merge singur pe urmă.',
+  intro_winter:'Ești Kygo, în Pădurea înzăpezită, lângă cabana dintre fulgi. Șase cadouri sunt îngropate în zăpadă, cinci oameni de zăpadă așteaptă să fie îmbrăcați și turtele dulci sunt peste tot. B latră și scoate cadourile din nămeți, E îmbracă un om de zăpadă, Spațiu merge singur pe urmă.',
   intro_arena:'Ești Kygo, în Arena sporturilor. Cinci mingi sunt ascunse, mingea de fotbal așteaptă trei goluri, iar biscuiții sunt împrăștiați pe teren. Latră cu B ca să descoperi mingile, împinge mingea în poartă mergând în ea și apasă Spațiu ca să urmezi mirosul.',
   status:'{reg}: {list}.', status_item:'{label} {d} din {n}',
   prompt_decorate:'Dovleac! Apasă E sau butonul Decorează.', act_decorate:'🎃 Decorează', redecorate:'Alt model!',
+  prompt_dress:'Om de zăpadă! Apasă E sau butonul Îmbracă.', act_dress:'⛄ Îmbracă', redress:'Altă ținută:',
+  dressed:'Om de zăpadă îmbrăcat {style}! {d} din {n}.', found_gift:'Cadou dezgropat! {d} din {n}.',
+  wstyle_0:'cu fular și nas de morcov', wstyle_1:'cu căciulă cu moț', wstyle_2:'cu joben și mătură', wstyle_3:'cu papion cu buline, ca Kygo',
+  cap_bells:'[Clopoței de sanie]', cap_wind:'[Vânt de iarnă]', cap_dig:'[Kygo sapă în zăpadă]', cap_dress:'[Omul de zăpadă zâmbește]',
   caught_ghost:'Te-am prins, fantomă! {d} din {n}.', decorated:'Dovleac decorat: {style}! {d} din {n}.', eaten:'Nam! {d} din {n}.',
   found_ball:'Minge găsită! {d} din {n}.', goal:'GOOOL! {d} din {n}.', task_done:'Gata: {label}!',
   style_0:'zâmbăreț', style_1:'fioros', style_2:'pisicuță', style_3:'steluțe',
@@ -375,11 +386,12 @@ ro:{
   cap_carve:'[Dovleacul se aprinde]', cap_win:'[Muzică de sărbătoare]', cap_strong:'[Miros foarte puternic]',
   cap_crowd:'[Mulțimea murmură]', cap_whistle:'[Fluier în depărtare]', cap_boing:'[Minge care sare]', cap_cheer:'[Publicul aplaudă]', cap_kick:'[Bum! Mingea pleacă]',
   win_title_manor:'Conacul strălucește din nou!', win_text_manor:'Toate fantomele sunt prinse, dovlecii luminează curtea, iar Kygo e sătul și fericit.',
+  win_title_winter:'Bradul s-a aprins!', win_text_winter:'Cadourile sunt dezgropate, oamenii de zăpadă sunt îmbrăcați, ferestrele cabanei luminează, iar Kygo a mâncat toate turtele dulci.',
   win_title_arena:'Reflectoarele s-au aprins!', win_text_arena:'Mingi găsite, goluri marcate, burtica plină: Arena luminează ca într-o seară de finală.',
   win_info:'Stele: {s} din 3 · Timp: {t}', win_info_walk:'Timp: {t} · Plimbare fără grabă',
-  win_next_manor:'Următoarea regiune: Arena sporturilor.', win_next_arena:'Urmează: Coasta, Grădina și Livada, Bucătăria… în curând.',
+  win_next_manor:'Următoarea regiune: Arena sporturilor.', win_next_arena:'Următoarea regiune: Pădurea înzăpezită.', win_next_winter:'Urmează: Coasta, Grădina și Livada, Bucătăria… în curând.',
   next_go:'Mergi în {reg} →', next_map:'🗺 Harta lumii',
-  badge_nose:'🏅 Nasul de Aur', badge_hw:'🎃 Halloween 2026', badge_calm:'🌿 Plimbare liniștită', badge_fast:'⚡ Labe rapide', badge_champ:'🏆 Campionul Arenei', badge_full:'🍪 Burtica plină',
+  badge_nose:'🏅 Nasul de Aur', badge_hw:'🎃 Halloween 2026', badge_calm:'🌿 Plimbare liniștită', badge_fast:'⚡ Labe rapide', badge_champ:'🏆 Campionul Arenei', badge_full:'🍪 Burtica plină', badge_snow:'⛄ Prietenul oamenilor de zăpadă', badge_winter:'❄️ Iarna 2026',
   explore:'Explorează liber', replay:'Joacă din nou',
   nogl:'Grafica 3D nu poate porni pe acest dispozitiv, dar jocul funcționează complet cu sunet, narațiune și tastatură.',
   g_see:'Vedere', g_hear:'Auz', g_motor:'Control și mișcare', g_game:'Joc',
@@ -407,6 +419,7 @@ ro:{
     'Atinge o fantomă descoperită ca s-o prinzi. Mergi peste recompense ca să le mănânci.',
     '<kbd>E</kbd> / <kbd>Enter</kbd> lângă un dovleac: îl decorezi. Apasă din nou pentru alt model.',
     'În Arenă, mergi în mingea de fotbal ca s-o împingi spre poartă.',
+    'În Pădurea înzăpezită, lătratul scoate cadourile din nămeți, iar <kbd>E</kbd> lângă un om de zăpadă îl îmbracă (apasă din nou pentru altă ținută).',
     '<kbd>Spațiu</kbd> sau Urmează mirosul: Kygo merge singur spre cea mai apropiată țintă și face singur treaba.',
     'Urma de miros: dâra colorată, bipurile stereo (mai rapide = mai aproape) și vibrațiile spun același lucru.',
     '<kbd>G</kbd> sau 🗺: harta lumii · <kbd>T</kbd>: stare · <kbd>M</kbd>: sunet · <kbd>L</kbd>: limba · <kbd>Esc</kbd>: pauză · <kbd>H</kbd>: ajutor.'
@@ -415,8 +428,9 @@ ro:{
 },
 en:{
   worldName:"Kygo's World", titleA:'Kygo:', titleB:'On the Trail', backKW:'← Back to Kygo World',
-  reg_manor:'The Haunted Manor', reg_arena:'The Sports Arena', reg_coast:'The Coast', reg_garden:'Garden & Orchard', reg_kitchen:'The Kitchen', reg_more:'5 more regions',
-  kick_manor:'Region 1 · Halloween', kick_arena:"Region 2 · Kygo's Games",
+  reg_manor:'The Haunted Manor', reg_arena:'The Sports Arena', reg_coast:'The Coast', reg_garden:'Garden & Orchard', reg_kitchen:'The Kitchen', reg_more:'5 more regions', reg_winter:'The Snowy Forest',
+  kick_manor:'Region 1 · Halloween', kick_arena:"Region 2 · Kygo's Games", kick_winter:"Region 3 · Kygo's Winter",
+  tag_winter:'The Glitch buried the presents in the snow and switched off the cabin lights. Dig up the presents by scent, dress the snowmen and munch the gingerbread to light up the tree.',
   tag_manor:"The Glitch hid ghosts around the manor yard and blew out the pumpkins. Find the ghosts by scent, decorate the pumpkins and eat every treat to bring the light back.",
   tag_arena:'The Glitch switched off the floodlights and hid the balls. Find them, score goals by nudging the ball with your nose and munch the treats to light up the Arena.',
   chooseMode:'Choose how you want to play', mode_adventure:'Adventure', mode_adventure_d:'Ghosts scurry a little and your time earns stars.',
@@ -428,13 +442,18 @@ en:{
   kickerSet:'Play the way that suits you',
   bark:'Bark', follow:'Follow scent', following:'Following…', spaceKey:'Space', pause:'Pause', resume:'Resume',
   restart:'Start over', close:'Close', paused:'Game paused',
-  keysHint:'Arrows/WASD: walk · B: bark · E: decorate · Space: follow scent · T: status · H: help',
+  keysHint:'Arrows/WASD: walk · B: bark · E: decorate or dress · Space: follow scent · T: status · H: help',
   event_hw:'🎃 Halloween event live', event_night:'🌙 Night stroll', event_games:"🏅 Kygo's Games",
   event_d_hw:'Finish the Manor by November 3 to earn the Halloween 2026 badge.',
   event_d_night:'The manor is always open. The Halloween event returns in October.',
   event_d_games:'Nobody loses: find, play and munch until every floodlight is on.',
+  event_winter:"❄️ Kygo's Winter", event_d_winter:'Finish the Snowy Forest by January 7 to earn the Winter 2026 badge.',
+  event_snow:'❄️ Snowy stroll', event_d_snow:'The forest is always open. The winter event returns in December.',
   task_ghosts:'Ghosts found', task_pumpkins:'Pumpkins decorated', task_treats:'Treats eaten', task_balls:'Balls found', task_goals:'Goals', task_biscuits:'Biscuits eaten',
   one_ghosts:'a ghost', one_pumpkins:'a plain pumpkin', one_treats:'a treat', one_balls:'a hidden ball', one_goals:'the football', one_biscuits:'a biscuit',
+  task_gifts:'Presents dug up', task_snowmen:'Snowmen dressed', task_gingers:'Gingerbread eaten',
+  one_gifts:'a buried present', one_snowmen:'an undressed snowman', one_gingers:'a gingerbread biscuit',
+  lm_cabin:'the snowbound cabin', lm_tree:'the big tree', lm_lake:'the frozen lake', lm_hill:'the sledging hill',
   lm_door:'the manor door', lm_well:'the well', lm_patch:'the pumpkin patch', lm_graves:'the old graveyard',
   lm_hoop:'the basketball hoop', lm_goal:'the football goal', lm_table:'the air hockey table', lm_slide:'the water slide', lm_stands:'the stands',
   dirs:['up','up-right','right','down-right','down','down-left','left','up-left'],
@@ -442,9 +461,14 @@ en:{
   bark_prefix:'Woof! ', bark_none:'Nothing else nearby.', nearest:'Strongest scent: {what}, {dist}, {dir}.', revealed:'I uncovered {n}!',
   follow_on:'Kygo is following the scent.', follow_off:'Stopped.', all_found:'Everything is done in this region.',
   intro_manor:'You are Kygo, in the haunted manor yard. Six ghosts are hiding, five pumpkins are waiting to be decorated and treats are everywhere. The beeps guide you: faster means closer. B barks and flushes out ghosts, E decorates a pumpkin, Space follows the trail by itself.',
+  intro_winter:'You are Kygo, in the Snowy Forest next to the snowbound cabin. Six presents are buried in the snow, five snowmen are waiting to be dressed and gingerbread is everywhere. B barks and flushes the presents out of the drifts, E dresses a snowman, Space follows the trail by itself.',
   intro_arena:'You are Kygo, in the Sports Arena. Five balls are hidden, the football is waiting for three goals and biscuits are scattered on the pitch. Bark with B to uncover the balls, walk into the football to push it into the goal and press Space to follow the scent.',
   status:'{reg}: {list}.', status_item:'{label} {d} of {n}',
   prompt_decorate:'A pumpkin! Press E or the Decorate button.', act_decorate:'🎃 Decorate', redecorate:'New design!',
+  prompt_dress:'A snowman! Press E or the Dress button.', act_dress:'⛄ Dress', redress:'New outfit:',
+  dressed:'Snowman dressed {style}! {d} of {n}.', found_gift:'Present dug up! {d} of {n}.',
+  wstyle_0:'with a scarf and carrot nose', wstyle_1:'with a bobble hat', wstyle_2:'with a top hat and broom', wstyle_3:'with a polka-dot bow tie, like Kygo',
+  cap_bells:'[Sleigh bells]', cap_wind:'[Winter wind]', cap_dig:'[Kygo digs in the snow]', cap_dress:'[The snowman smiles]',
   caught_ghost:'Gotcha, ghost! {d} of {n}.', decorated:'Pumpkin decorated: {style}! {d} of {n}.', eaten:'Yum! {d} of {n}.',
   found_ball:'Ball found! {d} of {n}.', goal:'GOOOAL! {d} of {n}.', task_done:'Done: {label}!',
   style_0:'smiley', style_1:'spooky', style_2:'kitty', style_3:'starry',
@@ -452,11 +476,12 @@ en:{
   cap_carve:'[The pumpkin lights up]', cap_win:'[Celebration music]', cap_strong:'[Very strong scent]',
   cap_crowd:'[Crowd murmurs]', cap_whistle:'[Whistle in the distance]', cap_boing:'[Ball bouncing]', cap_cheer:'[Crowd cheers]', cap_kick:'[Thud! The ball rolls]',
   win_title_manor:'The manor shines again!', win_text_manor:'Every ghost is caught, the pumpkins light up the yard and Kygo is full and happy.',
+  win_title_winter:'The tree is lit!', win_text_winter:'The presents are dug up, the snowmen are dressed, the cabin windows glow and Kygo has eaten all the gingerbread.',
   win_title_arena:'The floodlights are on!', win_text_arena:'Balls found, goals scored, tummy full: the Arena glows like a cup-final night.',
   win_info:'Stars: {s} of 3 · Time: {t}', win_info_walk:'Time: {t} · Unhurried stroll',
-  win_next_manor:'Next region: the Sports Arena.', win_next_arena:'Coming next: the Coast, Garden & Orchard, the Kitchen…',
+  win_next_manor:'Next region: the Sports Arena.', win_next_arena:'Next region: the Snowy Forest.', win_next_winter:'Coming next: the Coast, Garden & Orchard, the Kitchen…',
   next_go:'Go to {reg} →', next_map:'🗺 World map',
-  badge_nose:'🏅 The Golden Nose', badge_hw:'🎃 Halloween 2026', badge_calm:'🌿 Calm stroll', badge_fast:'⚡ Quick paws', badge_champ:'🏆 Arena Champion', badge_full:'🍪 Full tummy',
+  badge_nose:'🏅 The Golden Nose', badge_hw:'🎃 Halloween 2026', badge_calm:'🌿 Calm stroll', badge_fast:'⚡ Quick paws', badge_champ:'🏆 Arena Champion', badge_full:'🍪 Full tummy', badge_snow:'⛄ Snowman pal', badge_winter:'❄️ Winter 2026',
   explore:'Explore freely', replay:'Play again',
   nogl:"3D graphics can't start on this device, but the game is fully playable with sound, narration and keyboard.",
   g_see:'Vision', g_hear:'Hearing', g_motor:'Control & motor', g_game:'Game',
@@ -484,6 +509,7 @@ en:{
     'Touch an uncovered ghost to catch it. Walk over treats to eat them.',
     '<kbd>E</kbd> / <kbd>Enter</kbd> next to a pumpkin: decorate it. Press again for another design.',
     'In the Arena, walk into the football to push it towards the goal.',
+    'In the Snowy Forest, barking flushes presents out of the drifts and <kbd>E</kbd> next to a snowman dresses it (press again for another outfit).',
     '<kbd>Space</kbd> or Follow scent: Kygo walks to the nearest target and does the job by himself.',
     'The scent trail: the coloured trail, the stereo beeps (faster = closer) and the vibration all say the same thing.',
     '<kbd>G</kbd> or 🗺: world map · <kbd>T</kbd>: status · <kbd>M</kbd>: sound · <kbd>L</kbd>: language · <kbd>Esc</kbd>: pause · <kbd>H</kbd>: help.'
@@ -497,13 +523,14 @@ const DEFAULTS = { lang:'ro', mode:'adventure', narration:true, captions:true, h
   colorblind:'none', oneSwitch:false, speed:1, music:.5, sfx:.8, region:'manor' };
 const S = Object.assign({}, DEFAULTS, store.get('kygo-pe-urme-settings', {}));
 if (!store.get('kygo-pe-urme-settings', null)){ const nl = (navigator.language || 'ro').toLowerCase(); S.lang = nl.startsWith('ro') ? 'ro' : 'en'; }
-try { const q = new URLSearchParams(location.search); if (q.get('lang') === 'en' || q.get('lang') === 'ro') S.lang = q.get('lang'); if (q.get('region') === 'arena' || q.get('region') === 'manor') S.region = q.get('region'); } catch(e){}
+try { const q = new URLSearchParams(location.search); if (q.get('lang') === 'en' || q.get('lang') === 'ro') S.lang = q.get('lang'); if (['arena', 'manor', 'winter'].includes(q.get('region'))) S.region = q.get('region'); } catch(e){}
 const saveSettings = () => store.set('kygo-pe-urme-settings', S);
 const t = (k, vars) => { let s = (I18N[S.lang][k] ?? I18N.ro[k] ?? k); if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; };
 const TRAIL_COLORS = { none:0x4fe3ff, protan:0x3d8bff, deutan:0x3d8bff, tritan:0xff4fa3, hc:0xffff00 };
 const trailColor = () => S.highContrast ? TRAIL_COLORS.hc : (TRAIL_COLORS[S.colorblind] ?? TRAIL_COLORS.none);
 const now = new Date();
 const HALLOWEEN = (now.getMonth() === 9 && now.getDate() >= 20) || (now.getMonth() === 10 && now.getDate() <= 3);
+const WINTER = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 7);
 
 /* ================= a11y helpers ================= */
 function announce(text){ const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = text; }, 40); }
@@ -578,6 +605,8 @@ const SFX = {
   cheer(){ noise({ dur:1.6, vol:.18, freq:1200, q:.5, f2:900 }); noise({ dur:1.2, vol:.1, freq:2400, q:.8, delay:.15 }); },
   crowd(){ noise({ dur:2.5, vol:.06, freq:500, q:.4, dest:A.music, pan:(Math.random() - .5) }); },
   boing(pan=0){ tone({ f:180, f2:520, dur:.22, vol:.12, pan }); },
+  bells(pan=0, dest){ [0, .07, .14, .21, .32, .39].forEach((d, i) => tone({ f:[1568, 1760, 2093][i % 3], dur:.16, vol:.05, delay:d, pan, dest })); },
+  dig(pan=0){ [0, .12, .24].forEach(d => noise({ dur:.09, vol:.2, freq:600 + Math.random() * 300, q:1.2, delay:d, pan })); },
   kick(pan=0){ noise({ dur:.08, vol:.35, freq:250, q:1, pan }); tone({ f:120, f2:60, dur:.12, vol:.25, pan }); }
 };
 function startAmbience(){
@@ -590,14 +619,15 @@ function startAmbience(){
   [55, 82.4].forEach(f => { const o = c.createOscillator(); o.frequency.value = f; o.connect(A.drone); o.start(); });
   const scaleM = [262, 311, 349, 392, 466, 523, 622], scaleA = [262, 294, 330, 392, 440, 523, 587];
   const step = () => {
-    const p = progress(); const sc = REG.id === 'arena' ? scaleA : scaleM;
-    for (let i = 0; i < 1 + Math.round(p * 3); i++) tone({ f:sc[Math.floor(Math.random() * sc.length)] * (p > .99 ? 1.5 : 1), dur:1.4, vol:.05, delay:i * .45, dest:A.music, pan:(Math.random() - .5) * .8, type: REG.id === 'arena' ? 'triangle' : 'sine' });
+    const p = progress(); const sc = REG.id === 'arena' ? scaleA : REG.id === 'winter' ? [523, 587, 659, 784, 880, 1047] : scaleM;
+    for (let i = 0; i < 1 + Math.round(p * 3); i++) tone({ f:sc[Math.floor(Math.random() * sc.length)] * (p > .99 ? 1.5 : 1), dur:1.4, vol:.05, delay:i * .45, dest:A.music, pan:(Math.random() - .5) * .8, type: REG.id === 'arena' ? 'triangle' : 'sine' }); if (REG.id === 'winter' && Math.random() < .35) tone({ f:2093, dur:.9, vol:.025, delay:.2, dest:A.music });
     setTimeout(step, 3600 + Math.random() * 2400);
   };
   step();
   const amb = () => {
     if (state === 'play'){
       if (REG.id === 'manor'){ SFX.owl(); caption(t('cap_owl')); }
+      else if (REG.id === 'winter'){ if (Math.random() < .5){ SFX.bells(Math.random() - .5, A.music); caption(t('cap_bells')); } else caption(t('cap_wind')); }
       else if (Math.random() < .5){ SFX.crowd(); caption(t('cap_crowd')); } else { SFX.whistle(.7, A.music); caption(t('cap_whistle')); }
     }
     setTimeout(amb, 14000 + Math.random() * 14000);
@@ -605,7 +635,7 @@ function startAmbience(){
   setTimeout(amb, 9000);
   regionAudio();
 }
-function regionAudio(){ if (!A.ctx) return; const arena = REG.id === 'arena'; A.wind.gain.value = arena ? .06 : .14; A.drone.gain.value = arena ? .015 : .035; }
+function regionAudio(){ if (!A.ctx) return; const arena = REG.id === 'arena', winter = REG.id === 'winter'; A.wind.gain.value = arena ? .06 : winter ? .2 : .14; A.drone.gain.value = arena ? .015 : winter ? .02 : .035; }
 
 /* ================= regions & tasks ================= */
 // seeded random so treat layouts are the same for everyone
@@ -634,6 +664,18 @@ const REGIONS = {
       { id:'biscuits', kind:'eat', icon:'🍪', count:18, seed:11 }
     ]
   }
+};
+REGIONS.winter = {
+  id:'winter', emoji:'❄️', start:{ x:0, z:16 }, fog:0x1c2a44, bg:0x0c1526, density:.022, par:260,
+  landmarks:[ { id:'cabin', x:0, z:-13 }, { id:'tree', x:-12, z:-3 }, { id:'lake', x:13, z:4 }, { id:'hill', x:-17, z:15 } ],
+  trees:[[-25,-6],[-23,-17],[-15,-24],[24,-9],[22,-20],[13,-25],[26,13],[-26,4],[-8,26],[9,26],[-21,23],[21,22],[17,-12],[-6,-21],[6,-23]],
+  circles:[ { x:-12, z:-3, r:2.2 }, { x:-17, z:15, r:3.2 } ],
+  boxes:[ { x0:-6.6, x1:6.6, z0:-18.6, z1:-8.8 } ],
+  tasks:[
+    { id:'gifts', kind:'find', icon:'🎁', items:[[-21,-11],[-2,-23],[20,-16],[19,16],[-24,10],[6,21]] },
+    { id:'snowmen', kind:'decorate', icon:'⛄', items:[[-7,4],[-2,7],[4,7],[9,4],[1,1.5]] },
+    { id:'gingers', kind:'eat', icon:'🍪', count:18, seed:23 }
+  ]
 };
 const FUTURE = ['coast', 'garden', 'kitchen', 'more'];
 function blocked(reg, x, z){
@@ -702,7 +744,7 @@ function initThree(){
   R.faces = [0, 1, 2, 3].map(drawFace);
   Object.values(REGIONS).forEach(reg => {
     const G = new THREE.Group(); reg.group = G; reg.restore = []; BUILD = reg;
-    (reg.id === 'manor' ? buildManor : buildArena)(G, reg);
+    (reg.id === 'manor' ? buildManor : reg.id === 'winter' ? buildWinter : buildArena)(G, reg);
     buildTasks(G, reg);
     G.visible = false; scene.add(G);
   });
@@ -869,6 +911,135 @@ function buildArena(G, reg){
     drawScoreboard(reg);
   };
 }
+function buildWinter(G, reg){
+  const snowTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#f4f8fd'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++){ const v = 228 + Math.floor(Math.random() * 27); x.fillStyle = `rgba(${v},${v + 2},255,.5)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+  snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping; snowTex.repeat.set(10, 10);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), colMat('#8c949f', '#ffffff', { map:snowTex, roughness:.95 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; G.add(ground);
+  const snow = colMat('#a9b1bc', '#f7fbff', { roughness:.9 }), wood = colMat('#3a3430', '#6b4125'), roofM = colMat('#3c3a3f', '#7a2a24'), stoneM = colMat('#55575d', '#8d8f96');
+  // snowdrifts
+  for (let i = 0; i < 26; i++){ const a = i / 26 * Math.PI * 2, r = 29 + (i % 3); const d = sh(new THREE.Mesh(new THREE.SphereGeometry(2.6 + (i % 4) * .5, 14, 10), snow)); d.scale.y = .35; d.position.set(Math.cos(a) * r, .2, Math.sin(a) * r); G.add(d); }
+  // cabin
+  const cab = new THREE.Group(); cab.position.set(0, 0, -13.7); G.add(cab);
+  const walls = sh(new THREE.Mesh(new THREE.BoxGeometry(12, 5, 8.6), wood)); walls.position.y = 2.5; cab.add(walls);
+  for (let y = .35; y < 5; y += .55){ const log = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, 12.3, 8), wood); log.rotation.z = Math.PI / 2; log.position.set(0, y, 4.33); cab.add(log); }
+  const roofL = sh(new THREE.Mesh(new THREE.BoxGeometry(13.4, .4, 6.4), roofM)); roofL.position.set(0, 6.4, -2.2); roofL.rotation.x = .62; cab.add(roofL);
+  const roofR = roofL.clone(); roofR.position.z = 2.2; roofR.rotation.x = -.62; cab.add(roofR);
+  const capL = sh(new THREE.Mesh(new THREE.BoxGeometry(13.6, .35, 6.5), snow)); capL.position.set(0, 6.72, -2.15); capL.rotation.x = .62; cab.add(capL);
+  const capR = capL.clone(); capR.position.z = 2.15; capR.rotation.x = -.62; cab.add(capR);
+  const gable = new THREE.Shape(); gable.moveTo(-6, 0); gable.lineTo(6, 0); gable.lineTo(0, 3.6); gable.lineTo(-6, 0);
+  [-4.31, 4.31].forEach(z => { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gable), wood); gm.position.set(0, 5, z); if (z < 0) gm.rotation.y = Math.PI; cab.add(gm); });
+  const chim = sh(new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.4, 1.1), stoneM)); chim.position.set(3.6, 7.4, -1.4); cab.add(chim);
+  reg.windows = [];
+  [[-3.6, 2.6], [3.6, 2.6]].forEach(([x, y]) => {
+    const m = new THREE.MeshStandardMaterial({ color:0x1a2030, emissive:new THREE.Color(0xffb85a), emissiveIntensity:0, roughness:.3 });
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.6), m); w.position.set(x, y, 4.52); cab.add(w); reg.windows.push(m);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(2.3, .16, .2), snow); fr.position.set(x, y - .9, 4.55); cab.add(fr);
+  });
+  const door = sh(new THREE.Mesh(new THREE.BoxGeometry(1.8, 3, .2), colMat('#2d2a28', '#4a2a17'))); door.position.set(0, 1.5, 4.5); cab.add(door);
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(.42, .14, 8, 20), colMat('#2b3a30', '#1f6b3a')); wreath.position.set(0, 2.4, 4.65); cab.add(wreath);
+  const bow = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), new THREE.MeshStandardMaterial({ color:0xd8262c })); bow.position.set(0, 1.98, 4.74); cab.add(bow);
+  reg.cabinLight = new THREE.PointLight(0xffb060, 0, 16, 2); reg.cabinLight.position.set(0, 2.6, -7.8); G.add(reg.cabinLight);
+  // big christmas tree with lights
+  const tree = new THREE.Group(); tree.position.set(-12, 0, -3); G.add(tree);
+  const needles = colMat('#2c3330', '#1d5a34'), trunk = sh(new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, 1.6, 8), wood)); trunk.position.y = .8; tree.add(trunk);
+  [[3, 3.2, 1.8], [2.4, 2.8, 3.6], [1.8, 2.4, 5.2], [1.1, 2, 6.6]].forEach(([r, h, y]) => { const c = sh(new THREE.Mesh(new THREE.ConeGeometry(r, h, 12), needles)); c.position.y = y; tree.add(c);
+    const sc = new THREE.Mesh(new THREE.ConeGeometry(r * .92, h * .28, 12), snow); sc.position.y = y + h * .38; tree.add(sc); });
+  reg.bulbs = [];
+  const bulbCols = [0xff4f4f, 0xffd23f, 0x4fc3ff, 0x6dff8a, 0xff7ad9];
+  for (let i = 0; i < 40; i++){ const y = 1.2 + i / 40 * 6, r = 3 * (1 - (y - 1) / 7.2) + .15, a = i * 2.4;
+    const m = new THREE.MeshStandardMaterial({ color:0x333333, emissive:new THREE.Color(bulbCols[i % 5]), emissiveIntensity:0 });
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), m); b.position.set(Math.cos(a) * r, y, Math.sin(a) * r); tree.add(b); reg.bulbs.push(m); }
+  const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++){ const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? .22 : .55; const px = Math.cos(a) * rr, py = Math.sin(a) * rr; i ? starShape.lineTo(px, py) : starShape.moveTo(px, py); }
+  reg.starM = new THREE.MeshStandardMaterial({ color:0x6b5a20, emissive:new THREE.Color(0xffd23f), emissiveIntensity:0, side:THREE.DoubleSide });
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, { depth:.12, bevelEnabled:false }), reg.starM); star.position.set(0, 8.1, 0); tree.add(star); reg.star = star;
+  reg.treeLight = new THREE.PointLight(0xffe2a0, 0, 14, 2); reg.treeLight.position.set(0, 4, 2.5); tree.add(reg.treeLight);
+  // frozen lake
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(4.6, 48), colMat('#59636e', '#a9dcf5', { roughness:.06, metalness:.25, transparent:true, opacity:.92 })); ice.rotation.x = -Math.PI / 2; ice.position.set(13, .05, 4); ice.receiveShadow = true; G.add(ice);
+  const rim = sh(new THREE.Mesh(new THREE.TorusGeometry(4.7, .35, 8, 48), snow)); rim.rotation.x = Math.PI / 2; rim.position.set(13, .1, 4); G.add(rim);
+  // sledging hill with a sled
+  const hill = sh(new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 16), snow)); hill.scale.y = .45; hill.position.set(-17, 0, 15); G.add(hill);
+  const sled = new THREE.Group(); sled.position.set(-13.6, .3, 13.4); sled.rotation.y = .7; G.add(sled);
+  const sledM = colMat('#4a3a30', '#b5332a'); const seat = sh(new THREE.Mesh(new THREE.BoxGeometry(1.8, .12, .8), sledM)); seat.position.y = .3; sled.add(seat);
+  [-.35, .35].forEach(z => { const run = new THREE.Mesh(new THREE.TorusGeometry(.9, .05, 6, 20, Math.PI * .6), colMat('#555', '#c9ced8', { metalness:.6 })); run.position.set(0, .1, z); run.rotation.z = Math.PI * .2; sled.add(run); });
+  // lamp posts along the path
+  reg.lamps = [];
+  [[-3, 11], [3, 11], [-3, 2], [3, 2]].forEach(([x, z]) => {
+    const p = sh(new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, 3.2, 8), colMat('#333', '#2a2a2a'))); p.position.set(x, 1.6, z); G.add(p);
+    const lm = new THREE.MeshStandardMaterial({ color:0x222222, emissive:new THREE.Color(0xffd9a0), emissiveIntensity:0 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.25, 12, 8), lm); head.position.set(x, 3.3, z); G.add(head); reg.lamps.push(lm);
+  });
+  // gift hiding spots: snow mounds
+  reg.tasks[0].items.forEach(([x, z]) => { const mnd = sh(new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 10), snow)); mnd.scale.y = .5; mnd.position.set(x, .1, z - .9); G.add(mnd); });
+  // pine trees with snow caps
+  const pine = colMat('#2a302e', '#1f4a33');
+  reg.trees.forEach(([x, z], i) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = i;
+    const tr = sh(new THREE.Mesh(new THREE.CylinderGeometry(.2, .3, 1.4, 6), wood)); tr.position.y = .7; g.add(tr);
+    [0, 1, 2].forEach(k => { const c = sh(new THREE.Mesh(new THREE.ConeGeometry(1.9 - k * .45, 2.4, 9), pine)); c.position.y = 2 + k * 1.3; g.add(c);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry((1.9 - k * .45) * .8, .7, 9), snow); cap.position.y = 2.75 + k * 1.3; g.add(cap); });
+    G.add(g); });
+  // falling snow
+  { const n = 900, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++){ p[i*3] = (Math.random() - .5) * 70; p[i*3+1] = Math.random() * 22; p[i*3+2] = (Math.random() - .5) * 70; }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    reg.snowfall = new THREE.Points(g, new THREE.PointsMaterial({ map:R.dot, color:0xffffff, size:.32, transparent:true, opacity:.9, depthWrite:false }));
+    G.add(reg.snowfall); }
+  reg.tick = (dt, time) => {
+    if (!reg.snowfall) return;
+    reg.snowfall.visible = !S.reducedMotion;
+    if (S.reducedMotion) return;
+    const a = reg.snowfall.geometry.attributes.position, p = a.array;
+    for (let i = 0; i < p.length; i += 3){ p[i+1] -= dt * (1.1 + (i % 7) * .12); p[i] += Math.sin(time * .7 + i) * dt * .25; if (p[i+1] < 0){ p[i+1] = 22; } }
+    a.needsUpdate = true;
+    if (reg.star && reg.starM.emissiveIntensity > 0) reg.star.rotation.y = time * .6;
+  };
+  reg.apply = p => {
+    reg.windows.forEach(m => { m.emissiveIntensity = p * 1.8; });
+    reg.cabinLight.intensity = p * 1.6;
+    const lit = Math.round(p * reg.bulbs.length);
+    reg.bulbs.forEach((m, i) => { m.emissiveIntensity = i < lit ? 1.6 : 0; });
+    reg.lamps.forEach((m, i) => { m.emissiveIntensity = p >= (i + 1) / (reg.lamps.length + 1) ? 2 : 0; });
+    reg.starM.emissiveIntensity = p >= .999 ? 2.4 : 0; reg.treeLight.intensity = p * 1.4;
+  };
+}
+function makeGift(i){
+  const cols = [[0xd8262c, 0xffd23f], [0x1f7a4a, 0xffffff], [0x2f6fd0, 0xffd23f], [0x8a3fd0, 0xffffff], [0xffb547, 0xd8262c], [0xffffff, 0xd8262c]][i % 6];
+  const g = new THREE.Group();
+  const box = sh(new THREE.Mesh(new THREE.BoxGeometry(.8, .7, .8), new THREE.MeshStandardMaterial({ color:cols[0], roughness:.5 }))); g.add(box);
+  const rib = new THREE.MeshStandardMaterial({ color:cols[1], roughness:.4 });
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(.84, .72, .16), rib); g.add(r1); const r2 = new THREE.Mesh(new THREE.BoxGeometry(.16, .72, .84), rib); g.add(r2);
+  [-1, 1].forEach(sx => { const loop = new THREE.Mesh(new THREE.TorusGeometry(.16, .05, 6, 14), rib); loop.position.set(sx * .14, .42, 0); loop.rotation.y = Math.PI / 2; loop.rotation.x = sx * .5; g.add(loop); });
+  return g;
+}
+function makeSnowman(st){
+  const g = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color:0xf7fbff, roughness:.85 }), coal = new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:.6 });
+  [[0, .75, .8], [0, 1.95, .58], [0, 2.9, .42]].forEach(([x, y, r]) => { const b = sh(new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), white)); b.position.set(x, y, 0); g.add(b); });
+  [[-.14, 3, .37], [.14, 3, .37]].forEach(p => { const e = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), coal); e.position.set(...p); g.add(e); });
+  [1.75, 2.0, 2.25].forEach(y => { const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), coal); b.position.set(0, y, .56); g.add(b); });
+  const M = c => new THREE.MeshStandardMaterial({ color:c, roughness:.6 });
+  const acc = [0, 1, 2, 3].map(() => { const a = new THREE.Group(); a.visible = false; g.add(a); return a; });
+  { const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .45, 8), M(0xff7a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.88, .6); acc[0].add(nose);
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(.46, .1, 8, 24), M(0xd8262c)); scarf.rotation.x = Math.PI / 2; scarf.position.y = 2.5; acc[0].add(scarf);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(.18, .6, .06), M(0xd8262c)); tail.position.set(.28, 2.2, .42); tail.rotation.z = -.3; acc[0].add(tail); }
+  { const hat = new THREE.Mesh(new THREE.SphereGeometry(.44, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0x2f6fd0)); hat.position.y = 3.05; acc[1].add(hat);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 8, 20), M(0xffffff)); band.rotation.x = Math.PI / 2; band.position.y = 3.07; acc[1].add(band);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(.14, 10, 8), M(0xffffff)); pom.position.y = 3.55; acc[1].add(pom);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .4, 8), M(0xff7a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.88, .58); acc[1].add(nose); }
+  { const brim = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .05, 20), M(0x151515)); brim.position.y = 3.25; acc[2].add(brim);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .55, 20), M(0x151515)); top.position.y = 3.52; acc[2].add(top);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .1, 20), M(0xd8262c)); band.position.y = 3.33; acc[2].add(band);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2.2, 6), M(0x6b4125)); stick.position.set(.75, 1.7, .1); stick.rotation.z = -.35; acc[2].add(stick);
+    const brush = new THREE.Mesh(new THREE.ConeGeometry(.25, .6, 10), M(0xc9a55a)); brush.position.set(1.08, .65, .1); brush.rotation.z = -.35 + Math.PI; acc[2].add(brush);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.07, .4, 8), M(0xff7a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.88, .58); acc[2].add(nose); }
+  { const dot = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#d8262c'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ x.beginPath(); x.arc(8 + i * 16, 8 + j * 16, 4, 0, Math.PI * 2); x.fill(); } });
+    const bm = new THREE.MeshStandardMaterial({ map:dot, roughness:.5 });
+    [-1, 1].forEach(sx => { const wing = new THREE.Mesh(new THREE.ConeGeometry(.17, .34, 4), bm); wing.rotation.z = sx * Math.PI / 2; wing.position.set(sx * .17, 2.48, .45); acc[3].add(wing); });
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), bm); knot.position.set(0, 2.48, .5); acc[3].add(knot);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), M(0x1a1a1a)); nose.position.set(0, 2.88, .43); acc[3].add(nose);
+    const tongue = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), M(0xff6f91)); tongue.scale.set(1, .5, .6); tongue.position.set(0, 2.72, .4); acc[3].add(tongue);
+    [-1, 1].forEach(sx => { const ear = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), M(0xb5521a)); ear.scale.set(.7, 1.3, .7); ear.position.set(sx * .4, 2.85, 0); acc[3].add(ear); }); }
+  st.acc = acc; return g;
+}
 function drawScoreboard(reg){
   const goals = reg.tasks[1].done, x = reg.boardCanvas.getContext('2d'), w = 512, h = 160;
   x.fillStyle = '#05070c'; x.fillRect(0, 0, w, h);
@@ -899,7 +1070,12 @@ function makeBeacon(color, h = 9, r = .55){
 }
 function makeTreat(kind){
   const g = new THREE.Group();
-  if (kind === 'treats'){ const m = new THREE.MeshStandardMaterial({ color:0xf1dfb8, roughness:.6, emissive:0x3a2a10, emissiveIntensity:.4 });
+  if (kind === 'gingers'){ const m = new THREE.MeshStandardMaterial({ color:0xa8622a, roughness:.7, emissive:0x3a1a00, emissiveIntensity:.35 }), icing = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.4 });
+    const body = sh(new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .08, 14), m)); body.rotation.x = Math.PI / 2; body.scale.set(1, 1, 1.3); g.add(body);
+    const head = sh(new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .08, 14), m)); head.rotation.x = Math.PI / 2; head.position.y = .3; g.add(head);
+    [[-.24, .08, .9], [.24, .08, -.9], [-.11, -.28, .25], [.11, -.28, -.25]].forEach(([x, y, r]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(.12, .24, .08), m); l.position.set(x, y, 0); l.rotation.z = r; g.add(l); });
+    [[-.05, .33], [.05, .33], [0, .05], [0, -.07]].forEach(([x, y]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.025, 6, 4), icing); d.position.set(x, y, .05); g.add(d); }); }
+  else if (kind === 'treats'){ const m = new THREE.MeshStandardMaterial({ color:0xf1dfb8, roughness:.6, emissive:0x3a2a10, emissiveIntensity:.4 });
     const shaft = sh(new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .5, 8), m)); shaft.rotation.z = Math.PI / 2; g.add(shaft);
     [[-.28, .07], [-.28, -.07], [.28, .07], [.28, -.07]].forEach(([x, y]) => { const k = sh(new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), m)); k.position.set(x, y, 0); g.add(k); }); }
   else { const m = new THREE.MeshStandardMaterial({ color:0xc8843f, roughness:.75, emissive:0x3a1a00, emissiveIntensity:.35 });
@@ -921,10 +1097,15 @@ function buildTasks(G, reg){
     tk.state.forEach(st => {
       const g = new THREE.Group(); g.position.set(st.x, 0, st.z); G.add(g); st.g = g;
       if (tk.kind === 'find'){
-        st.obj = reg.id === 'manor' ? makeGhost(.85, .1) : makeBall(st.i); st.obj.position.y = reg.id === 'manor' ? .3 : .4;
-        if (reg.id === 'arena') st.obj.visible = false;
+        st.obj = reg.id === 'manor' ? makeGhost(.85, .1) : reg.id === 'winter' ? makeGift(st.i) : makeBall(st.i); st.obj.position.y = reg.id === 'manor' ? .3 : .4;
+        if (reg.id !== 'manor') st.obj.visible = false;
         g.add(st.obj);
         st.beacon = makeBeacon(trailColor(), 7, .7); st.beacon.visible = false; g.add(st.beacon);
+      } else if (tk.kind === 'decorate' && reg.id === 'winter'){
+        st.snow = true; g.add(makeSnowman(st)); g.rotation.y = Math.atan2(reg.start.x - st.x, reg.start.z - st.z);
+        st.light = new THREE.PointLight(0xffe2b0, 0, 5, 2); st.light.position.set(0, 2.4, 1.2); g.add(st.light);
+        st.beacon = makeBeacon(trailColor(), 5, .9); g.add(st.beacon);
+        reg.obst.push({ x:st.x, z:st.z, r:.85 });
       } else if (tk.kind === 'decorate'){
         const pm = new THREE.MeshStandardMaterial({ color:0xb9661f, roughness:.55, emissive:new THREE.Color(0xff7a00), emissiveIntensity:0 });
         const sc = .85 + (st.i % 3) * .12;
@@ -1026,7 +1207,7 @@ function applyRestore(p){
   REG.restore.forEach(r => r.m.color.copy(r.from).lerp(r.to, p));
   REG.apply(p);
   R.hemi.intensity = .45 + p * .15;
-  scene.fog.color.setHex(REG.fog).lerp(new THREE.Color(REG.id === 'arena' ? 0x111d38 : 0x141c38), p);
+  scene.fog.color.setHex(REG.fog).lerp(new THREE.Color(REG.id === 'arena' ? 0x111d38 : REG.id === 'winter' ? 0x2c3f63 : 0x141c38), p);
 }
 function refreshColors(){
   if (!glOK) return; const c = trailColor();
@@ -1037,7 +1218,7 @@ function refreshColors(){
 function syncTaskVisuals(reg){
   if (!glOK) return;
   reg.tasks.forEach(tk => tk.state.forEach(st => {
-    if (tk.kind === 'find'){ st.g.visible = !st.done; st.g.scale.set(1, 1, 1); st.beacon.visible = st.revealed && !st.done; if (reg.id === 'arena') st.obj.visible = st.revealed; setGhostOpacity(st, st.revealed ? .7 : .1); }
+    if (tk.kind === 'find'){ st.g.visible = !st.done; st.g.scale.set(1, 1, 1); st.beacon.visible = st.revealed && !st.done; if (reg.id !== 'manor') st.obj.visible = st.revealed; setGhostOpacity(st, st.revealed ? .7 : .1); }
     else if (tk.kind === 'eat'){ st.g.visible = !st.done; st.g.scale.set(1, 1, 1); }
     else if (tk.kind === 'decorate'){ decorateVisual(st); }
   }));
@@ -1045,6 +1226,7 @@ function syncTaskVisuals(reg){
 }
 function setGhostOpacity(st, o){ if (st.obj.userData.mats) st.obj.userData.mats.forEach(m => { m.opacity = o; }); }
 function decorateVisual(st){
+  if (st.snow){ st.acc.forEach((a, i) => { a.visible = i === st.style; }); st.light.intensity = st.style >= 0 ? 1.1 : 0; st.beacon.visible = st.style < 0; return; }
   const on = st.style >= 0;
   st.face.visible = on; if (on){ st.face.material.map = R.faces[st.style]; st.face.material.needsUpdate = true; }
   st.pm.color.setHex(on ? 0xd0600f : 0xb9661f); st.pm.emissiveIntensity = on ? .1 : 0; st.light.intensity = on ? 1.4 : 0;
@@ -1179,6 +1361,7 @@ function update(dt){
   }
 }
 function animateTasks(dt, time){
+  if (REG.tick) REG.tick(dt, time);
   REG.tasks.forEach(tk => {
     if (tk.kind === 'dribble'){
       tk.mesh.position.set(tk.ball.x, .45, tk.ball.z);
@@ -1197,7 +1380,7 @@ function animateTasks(dt, time){
         st.obj.rotation.y = time * 2 + st.i; st.obj.position.y = .55 + (S.reducedMotion ? 0 : Math.sin(time * 3 + st.i) * .1);
       } else if (tk.kind === 'decorate'){
         if (st.style < 0) pulseBeacon(st.beacon, time);
-        else st.light.intensity = 1.2 + (S.reducedMotion ? 0 : Math.sin(time * 9 + st.i * 3) * .25 + Math.sin(time * 23 + st.i) * .1);
+        else if (!st.snow) st.light.intensity = 1.2 + (S.reducedMotion ? 0 : Math.sin(time * 9 + st.i * 3) * .25 + Math.sin(time * 23 + st.i) * .1);
       }
     });
   });
@@ -1234,9 +1417,9 @@ function interactions(dt, time){
 }
 function reveal(tk, st){
   st.revealed = true;
-  if (glOK){ st.beacon.visible = true; if (REG.id === 'arena') st.obj.visible = true; else setGhostOpacity(st, .7); burst(st.g.position.x, 1.2, st.g.position.z, 0xbfd4ff, 24); }
+  if (glOK){ st.beacon.visible = true; if (REG.id !== 'manor') st.obj.visible = true; else setGhostOpacity(st, .7); burst(st.g.position.x, 1.2, st.g.position.z, 0xbfd4ff, 24); }
   const x = st.g ? st.g.position.x : st.x;
-  if (REG.id === 'manor'){ SFX.giggle(panTo(x)); caption(t('cap_ghost')); } else { SFX.boing(panTo(x)); caption(t('cap_boing')); }
+  if (REG.id === 'manor'){ SFX.giggle(panTo(x)); caption(t('cap_ghost')); } else if (REG.id === 'winter'){ SFX.dig(panTo(x)); caption(t('cap_dig')); } else { SFX.boing(panTo(x)); caption(t('cap_boing')); }
   buzz(25);
 }
 function complete(tk, st){
@@ -1244,6 +1427,7 @@ function complete(tk, st){
   const d = doneCount(tk), n = tk.n, x = st.g ? st.g.position.x : st.x, z = st.g ? st.g.position.z : st.z;
   if (tk.kind === 'find'){
     if (REG.id === 'manor'){ SFX.poof(panTo(x)); caption(t('cap_poof')); speak(t('caught_ghost', { d, n })); burst(x, 1.4, z, 0xdfe8ff, 50); }
+    else if (REG.id === 'winter'){ SFX.bells(panTo(x)); SFX.chime(); caption(t('cap_bells')); speak(t('found_gift', { d, n })); burst(x, 1, z, 0xffffff, 50); }
     else { SFX.chime(); caption(t('cap_boing')); speak(t('found_ball', { d, n })); burst(x, 1, z, 0xffd23f, 40); }
     buzz([40, 30, 60]);
   } else if (tk.kind === 'eat'){
@@ -1257,10 +1441,11 @@ function decorate(tk, st){
   const first = st.style < 0;
   st.style = (st.style + 1) % 4;
   if (glOK) decorateVisual(st);
-  SFX.carve(panTo(st.x)); caption(t('cap_carve')); buzz([30, 20, 30]);
-  if (glOK) burst(st.x, 1.4, st.z, 0xffa53a, 30);
-  if (first){ st.done = true; speak(t('decorated', { style:t('style_' + st.style), d:doneCount(tk), n:tk.n })); afterProgress(tk); }
-  else speak(`${t('redecorate')} ${t('style_' + st.style)}.`);
+  const w = !!st.snow, sk = (w ? 'wstyle_' : 'style_') + st.style;
+  if (w){ SFX.bells(panTo(st.x)); caption(t('cap_dress')); } else { SFX.carve(panTo(st.x)); caption(t('cap_carve')); } buzz([30, 20, 30]);
+  if (glOK) burst(st.x, w ? 2.4 : 1.4, st.z, w ? 0xdff3ff : 0xffa53a, 30);
+  if (first){ st.done = true; speak(t(w ? 'dressed' : 'decorated', { style:t(sk), d:doneCount(tk), n:tk.n })); afterProgress(tk); }
+  else speak(`${t(w ? 'redress' : 'redecorate')} ${t(sk)}.`);
 }
 function dribble(tk, dt){
   const b = tk.ball; b.cool -= dt;
@@ -1340,7 +1525,7 @@ function setFollow(on, silent){
   $('#followLbl').textContent = on ? t('following') : t('follow');
   if (!silent) speak(on ? t('follow_on') : t('follow_off'));
 }
-function showPrompt(){ $('#promptTxt').textContent = t('prompt_decorate'); $('#prompt').classList.add('show'); if (promptFor && promptFor.style < 0) announce(t('prompt_decorate')); }
+function showPrompt(){ $('#promptTxt').textContent = t(REG.id === 'winter' ? 'prompt_dress' : 'prompt_decorate'); $('#prompt').classList.add('show'); if (promptFor && promptFor.style < 0) announce(t(REG.id === 'winter' ? 'prompt_dress' : 'prompt_decorate')); }
 function hidePrompt(){ $('#prompt').classList.remove('show'); }
 function tryInteract(){
   if (promptFor){ const tk = REG.tasks.find(k => k.state && k.state.includes(promptFor)); if (tk) return decorate(tk, promptFor); }
@@ -1366,7 +1551,7 @@ function loadRun(reg){
   });
   return saved ? saved.elapsed || 0 : 0;
 }
-function nextRegionId(){ return REG.id === 'manor' ? 'arena' : null; }
+function nextRegionId(){ return REG.id === 'manor' ? 'arena' : REG.id === 'arena' ? 'winter' : null; }
 function win(){
   if (state === 'win') return;
   state = 'win'; setFollow(false, true); hidePrompt();
@@ -1378,7 +1563,8 @@ function win(){
   const info = S.mode === 'walk' ? t('win_info_walk', { t:fmtTime(el) }) : t('win_info', { s:stars, t:fmtTime(el) });
   $('#wInfo').textContent = info;
   $('#wNext').textContent = t('win_next_' + REG.id);
-  const badges = [REG.id === 'manor' ? t('badge_nose') : t('badge_champ'), t('badge_full')];
+  const badges = [REG.id === 'manor' ? t('badge_nose') : REG.id === 'winter' ? t('badge_snow') : t('badge_champ'), t('badge_full')];
+  if (REG.id === 'winter' && WINTER) badges.push(t('badge_winter'));
   if (REG.id === 'manor' && HALLOWEEN) badges.push(t('badge_hw')); if (S.mode === 'walk') badges.push(t('badge_calm')); if (stars === 3) badges.push(t('badge_fast'));
   $('#wBadges').innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join('');
   const nx = nextRegionId(); $('#bNextRegion').textContent = nx ? t('next_go', { reg:regName(nx) }) : t('next_map');
@@ -1407,7 +1593,7 @@ function travel(id, announceIt = true){
 function renderMap(){
   const done = doneMap();
   const list = $('#regionList'); list.innerHTML = '';
-  ['manor', 'arena'].forEach(id => {
+  ['manor', 'arena', 'winter'].forEach(id => {
     const reg = REGIONS[id];
     if (id !== REG.id) loadRun(reg);
     const pc = Math.round(progress(reg) * 100);
@@ -1430,10 +1616,11 @@ function renderTasks(){
   ul.innerHTML = REG.tasks.map(tk => { const d = doneCount(tk), full = d >= tk.n;
     return `<li class="task ${full ? 'found' : ''}" aria-label="${t('task_' + tk.id)}: ${d} / ${tk.n}"><span aria-hidden="true">${tk.icon}</span><b aria-hidden="true">${d}/${tk.n}</b></li>`; }).join('');
 }
-function eventInfo(){ return REG.id === 'arena' ? ['event_games', 'event_d_games'] : HALLOWEEN ? ['event_hw', 'event_d_hw'] : ['event_night', 'event_d_night']; }
+function eventInfo(){ return REG.id === 'arena' ? ['event_games', 'event_d_games'] : REG.id === 'winter' ? (WINTER ? ['event_winter', 'event_d_winter'] : ['event_snow', 'event_d_snow']) : HALLOWEEN ? ['event_hw', 'event_d_hw'] : ['event_night', 'event_d_night']; }
 function applyI18n(){
   document.documentElement.lang = S.lang;
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  { const ab = $('#bAction [data-i18n]'); if (ab) ab.textContent = t(REG.id === 'winter' ? 'act_dress' : 'act_decorate'); }
   $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   $('#regionName').textContent = regName(REG.id);
   $('#stKicker').textContent = `${t('worldName')} · ${t('kick_' + REG.id)}`; $('#stTagline').textContent = t('tag_' + REG.id);

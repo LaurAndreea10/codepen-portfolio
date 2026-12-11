@@ -1,5 +1,15 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-11 · Kygo: Pe Urme v1.3.0 · Regiunea 3: Pădurea înzăpezită / Region 3: the Snowy Forest
+- RO: regiune nouă de iarnă în [`pe-urme/`](pe-urme/?region=winter), lângă cabana dintre fulgi, tot doar joacă, fără întrebări:
+  - **6 cadouri îngropate** în nămeți: lătratul (B) le scoate la suprafață, le iei atingându-le.
+  - **5 oameni de zăpadă** de îmbrăcat cu E: fular și nas de morcov, căciulă cu moț, joben și mătură, sau papion cu buline ca al lui Kygo (apeși din nou pentru altă ținută).
+  - **18 turte dulci** de ronțăit.
+- Pădurea pornește gri și se luminează pe măsură ce progresezi: ferestrele cabanei, felinarele de pe alee și beculețele bradului mare se aprind pe rând, iar steaua din vârf se aprinde la final. Ninge continuu (oprit în Mișcare redusă), lacul e înghețat, iar pe deal stă o sanie.
+- Sunete și subtitrări de iarnă: clopoței de sanie, vânt, săpat în zăpadă; melodie pe gamă de clopoței. Evenimentul „❄️ Iarna lui Kygo” (decembrie – 7 ianuarie) dă insigna Iarna 2026; insignă nouă „⛄ Prietenul oamenilor de zăpadă”. Arena trimite acum mai departe spre Pădurea înzăpezită, iar harta lumii are trei regiuni.
+- EN: new winter region in `pe-urme/` next to the snowbound cabin, pure play: dig up 6 presents (barking flushes them out), dress 5 snowmen with E (scarf and carrot, bobble hat, top hat and broom, or Kygo’s polka-dot bow tie) and munch 18 gingerbread biscuits. The forest lights up as you go (cabin windows, path lamps, tree lights, then the star). Continuous snowfall (off with reduced motion), winter sounds and captions, a December–7 January event badge and a new Snowman pal badge. The world map now has three regions.
+- Verificat automat în Chromium (WebGL software): regiunea jucată doar cu mersul automat (toate cadourile și oamenii de zăpadă, apoi finalul pornind dintr-o salvare aproape completă), ecranul de final în RO și EN, harta cu progresul, fără erori JS. Telefonul fizic, vocile și cititorul de ecran rămân neconfirmate. / Automated Chromium checks with auto-follow; real devices remain unverified.
+
 ## 2026-12-10 · Intro complet pe telefon
 
 - RO: Intro-ul nu mai apare doar 3 secunde pe telefon. Pornește abia după ce jocul s-a încărcat și ecranul se mișcă fluent. Dacă telefonul se blochează în timpul clipului, acesta reia de unde a rămas, ca să se vadă tot. Pe iPhone, o eroare la WebM nu mai închide intro-ul, ci trece la MP4. Clipul se oprește cât tab-ul e ascuns.
