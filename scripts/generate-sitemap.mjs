@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from "node:fs";
 
 const origin = "https://laurandreea10.github.io/codepen-portfolio";
 const pages = [
+  ["wrapped-2026/", "monthly", "0.8", "2026-12-11"],
   ["email-deliverability/", "monthly", "0.8", "2026-12-11"],
   ["customer-health/", "monthly", "0.8", "2026-12-10"],
   ["lead-scoring-studio/", "monthly", "0.8", "2026-12-10"],

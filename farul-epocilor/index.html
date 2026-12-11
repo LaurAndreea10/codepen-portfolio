@@ -128,9 +128,11 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bot
     <button class="pill" id="tVHS" type="button" aria-pressed="false">VHS</button>
     <span class="sep"></span>
     <button class="pill" id="tRotate" type="button" aria-pressed="true" data-ro="Rotire automată" data-en="Auto-rotate">Rotire automată</button>
+    <button class="pill" id="tKygo" type="button" aria-pressed="false" data-ro="🐩 Kygo" data-en="🐩 Kygo">🐩 Kygo</button>
+    <button class="pill" id="tTour" type="button" aria-pressed="false" data-ro="Turul lui Kygo prin epoci" data-en="Kygo’s tour of the eras">Turul lui Kygo prin epoci</button>
     <button class="pill" id="tShot" type="button" data-ro="Captură" data-en="Snapshot">Captură</button>
   </div>
-  <p class="keys" data-ro="Scurtături: <kbd>1</kbd>–<kbd>7</kbd> epoci · <kbd>S</kbd> compară · <kbd>N</kbd> noapte · <kbd>P</kbd> peisaj · <kbd>C</kbd> CRT (auto/mereu/oprit) · <kbd>V</kbd> VHS · trage pentru a roti, rotița pentru zoom." data-en="Shortcuts: <kbd>1</kbd>–<kbd>7</kbd> eras · <kbd>S</kbd> compare · <kbd>N</kbd> night · <kbd>P</kbd> landscape · <kbd>C</kbd> CRT (auto/always/off) · <kbd>V</kbd> VHS · drag to orbit, wheel to zoom." data-html>Scurtături: <kbd>1</kbd>–<kbd>7</kbd> epoci · <kbd>S</kbd> compară · <kbd>N</kbd> noapte · <kbd>P</kbd> peisaj · <kbd>C</kbd> CRT (auto/mereu/oprit) · <kbd>V</kbd> VHS · trage pentru a roti, rotița pentru zoom.</p>
+  <p class="keys" data-ro="Scurtături: <kbd>1</kbd>–<kbd>7</kbd> epoci · <kbd>S</kbd> compară · <kbd>N</kbd> noapte · <kbd>P</kbd> peisaj · <kbd>C</kbd> CRT (auto/mereu/oprit) · <kbd>V</kbd> VHS · <kbd>K</kbd> Kygo · <kbd>T</kbd> turul lui Kygo · <kbd>B</kbd> sau atingere pe Kygo: sare · trage pentru a roti, rotița pentru zoom." data-en="Shortcuts: <kbd>1</kbd>–<kbd>7</kbd> eras · <kbd>S</kbd> compare · <kbd>N</kbd> night · <kbd>P</kbd> landscape · <kbd>C</kbd> CRT (auto/always/off) · <kbd>V</kbd> VHS · <kbd>K</kbd> Kygo · <kbd>T</kbd> Kygo’s tour · <kbd>B</kbd> or tap Kygo: he jumps · drag to orbit, wheel to zoom." data-html>Scurtături: <kbd>1</kbd>–<kbd>7</kbd> epoci · <kbd>S</kbd> compară · <kbd>N</kbd> noapte · <kbd>P</kbd> peisaj · <kbd>C</kbd> CRT (auto/mereu/oprit) · <kbd>V</kbd> VHS · <kbd>K</kbd> Kygo · <kbd>T</kbd> turul lui Kygo · <kbd>B</kbd> sau atingere pe Kygo: sare · trage pentru a roti, rotița pentru zoom.</p>
 </div></section>
 
 <style>
@@ -585,7 +587,7 @@ function prepare(id, g) {
     if ((o.name.startsWith('PIV_Light') || o.name.startsWith('PIV_Lamp')) && !X.light) X.light = o;
     if (!o.isMesh) return;
     const lod = lodOf(o), src = o.material, beam = src.name === 'MAT_FX_Beam', cloud = src.name === 'MAT_Cloud';
-    const rec = {mesh: o, lod, src, beam, cloud, ao: !!o.geometry.attributes.color && !/Pond|Sea|Water/.test(src.name), plinth: (topNode(o, 'SM_Env_Plinth') || topNode(o, 'SM_Env_Sea')) && id !== 'farul' ? true : !!topNode(o, 'SM_Env_Plinth')};
+    const rec = {mesh: o, lod, src, beam, cloud, kygoStatic: !!topNode(o, 'SM_Char_Kygo'), ao: !!o.geometry.attributes.color && !/Pond|Sea|Water/.test(src.name), plinth: (topNode(o, 'SM_Env_Plinth') || topNode(o, 'SM_Env_Sea')) && id !== 'farul' ? true : !!topNode(o, 'SM_Env_Plinth')};
     if (beam) o.material = beamMat;
     if (cloud) cloudNodes.add(topNode(o, 'SM_FX_Cloud'));
     if (lod === 1 && !beam) { rec.lines = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), lineMat); rec.lines.visible = false; o.add(rec.lines); }
@@ -599,7 +601,7 @@ function show(X) {
   dirtyAll();
   if (cur) { scene.remove(cur.root); scene.remove(cur.clouds); }
   cur = X; scene.add(X.root); scene.add(X.clouds);
-  recs = X.recs; pivots = X.pivots; spinX = X.spinX; spinY = X.spinY; lightNode = X.light; anims = X.anims; clouds = X.clouds;
+  recs = X.recs; pivots = X.pivots; if (KY.root) kygoPlan(X); spinX = X.spinX; spinY = X.spinY; lightNode = X.light; anims = X.anims; clouds = X.clouds;
   const E = EXH.find(e => e.id === X.id);
   controls.target.set(0, E.ty || 1.1, 0);
   state.ready = true;
@@ -668,6 +670,158 @@ function loadExhibit(id) {
   loader.load((window.MUZEU_BASE || 'assets/') + E.file + '.glb', done, onProg, onErr);
 }
 
+/* ---------- Kygo prin epoci: Kygo animat din Blender se plimbă prin exponat și trece prin toate epocile ---------- */
+const KYGO_H = .62;            // înălțimea lui Kygo în unitățile dioramei (ca Kygo static de pe insula farului)
+const KY = {root: null, mixer: null, act: {}, cur: null, recs: [], on: false, loading: false, failed: false, plan: null, s: 0, dir: 1, pause: 0, next: 6, busy: 0, tour: null};
+const kyMats = new Map();
+function kygoMat(id, r) {
+  const key = id + '|' + r.src.uuid;
+  let m = kyMats.get(key);
+  if (m) return m;
+  const c = r.src.color ? r.src.color.clone() : C(0xb5521a), vc = !!r.src.vertexColors, rough = r.src.roughness ?? .8;  // blana e în culorile vertecșilor
+  switch (id) {
+    case 'vec': m = new THREE.MeshBasicMaterial({color: 0xffffff, wireframe: true}); break;
+    case 'flat': m = new THREE.MeshLambertMaterial({color: c, vertexColors: vc, flatShading: true}); break;
+    case 'ps1': m = new THREE.MeshLambertMaterial({color: c, vertexColors: vc, flatShading: true}); break;
+    case 'ps2': m = new THREE.MeshLambertMaterial({color: c, vertexColors: vc}); break;
+    case 'ps3': m = new THREE.MeshPhongMaterial({color: c, vertexColors: vc, shininess: (1 - rough) * 60 + 8, specular: C(0x2a2a2a)}); break;
+    case 'ps4': m = new THREE.MeshStandardMaterial({color: c, vertexColors: vc, roughness: rough, metalness: 0}); break;
+    default: m = new THREE.MeshPhysicalMaterial({color: c, vertexColors: vc, roughness: Math.max(.45, rough), metalness: 0, sheen: vc ? 1 : 0, sheenRoughness: .55, sheenColor: C(0xffd2ac), envMap: envTex, envMapIntensity: .8});
+  }
+  m.userData.ei0 = 0; m.userData.era = id;
+  if (m.isMeshPhysicalMaterial) applyTime(m);
+  kyMats.set(key, m);
+  return m;
+}
+function loadGLB(file, done, fail) {
+  const B = window.MUZEU_B64 || {};
+  if (B[file]) return parseB64(B[file], done);
+  if (window.MUZEU_MODE === 'artifact') { fail(); return; }
+  loader.load((window.MUZEU_BASE || 'assets/') + file + '.glb', done, undefined, fail);
+}
+function kygoLoad(then) {
+  if (KY.root) return then && then();
+  if (KY.loading || KY.failed) return;
+  KY.loading = true;
+  loadGLB('kygo-animat', g => {
+    KY.loading = false;
+    const root = g.scene, box = new THREE.Box3().setFromObject(root), h = Math.max(.001, box.max.y - box.min.y);
+    const holder = new THREE.Group(), inner = new THREE.Group();
+    inner.add(root); inner.scale.setScalar(KYGO_H / h); inner.position.y = -box.min.y * KYGO_H / h;
+    holder.add(inner); holder.name = 'KYGO_Companion';
+    root.traverse(o => { if (o.isMesh) { o.frustumCulled = false; KY.recs.push({mesh: o, src: o.material}); } });
+    KY.root = holder; KY.mixer = new THREE.AnimationMixer(root);
+    for (const clip of g.animations) KY.act[clip.name.replace(/^Kygo_/, '')] = KY.mixer.clipAction(clip);
+    for (const n of ['jump', 'happy']) if (KY.act[n]) { KY.act[n].setLoop(THREE.LoopOnce, 1); KY.act[n].clampWhenFinished = true; }
+    KY.mixer.addEventListener('finished', () => { if (KY.busy > 0) KY.busy = .01; });
+    holder.visible = KY.on; scene.add(holder);
+    if (cur) kygoPlan(cur);
+    kygoPlay('walk'); dirtyAll();
+    then && then();
+  }, () => { KY.loading = false; KY.failed = true; KY.on = false; $('#tKygo').hidden = true; $('#tTour').hidden = true; syncUI(); });
+}
+function kygoPlay(name, fade = .25) {
+  const a = KY.act[name] || KY.act.idle; if (!a || KY.cur === a) return;
+  a.reset().setEffectiveWeight(1).fadeIn(fade).play();
+  if (KY.cur) KY.cur.fadeOut(fade);
+  KY.cur = a;
+}
+/* cel mai liber cerc din jurul centrului: fără clădiri, fără apă, fără pante bruște */
+function kygoPlan(X) {
+  if (!X || !KY.root) return;
+  if (X.kyPlan) { KY.plan = X.kyPlan; KY.s = 0; KY.dir = 1; return; }
+  X.root.updateMatrixWorld(true);
+  const solid = X.recs.filter(r => r.lod === 0 && !r.beam && !r.cloud && !r.vista && !r.kygoStatic && !/Sea|Water|Pond|Tuft|Leaf|Petal|Holo|Beam|Glass|Cloud|Smoke|Fog/.test(r.src.name)).map(r => r.mesh);
+  const box = new THREE.Box3(); for (const m of solid) box.expandByObject(m);
+  const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2, R = Math.min(box.max.x - box.min.x, box.max.z - box.min.z) / 2;
+  const ray = new THREE.Raycaster(), N = 96, down = new THREE.Vector3(0, -1, 0);
+  let best = null;
+  for (let k = .22; k <= .78; k += .04) {
+    const rr = R * k, ys = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2;
+      ray.set(new THREE.Vector3(cx + Math.cos(a) * rr, box.max.y + 2, cz + Math.sin(a) * rr), down);
+      const hit = ray.intersectObjects(solid, false)[0];
+      ys.push(hit ? hit.point.y : null);
+    }
+    const ok = ys.filter(y => y !== null).sort((p, q) => p - q), med = ok.length ? ok[ok.length >> 1] : 0;
+    const bad = ys.map((y, i) => y === null || Math.abs(y - med) > .5 || (ys[(i + 1) % N] !== null && Math.abs(ys[(i + 1) % N] - y) > .18));
+    let run = 0, longest = 0, start = 0, bestStart = 0;
+    for (let i = 0; i < N * 2; i++) { if (!bad[i % N]) { if (!run) start = i; run++; if (run > longest) { longest = Math.min(run, N); bestStart = start; } } else run = 0; }
+    const score = longest - k * 6;
+    if (!best || score > best.score) best = {score, rr, ys, bad, cx, cz, start: bestStart % N, len: longest, N};
+  }
+  X.kyPlan = best; KY.plan = best; KY.s = best ? best.start + Math.min(4, best.len / 2) : 0; KY.dir = 1;
+}
+function kygoAt(s) {
+  const P = KY.plan, N = P.N, i = Math.floor(s), f = s - i, a = (i % N + N) % N, b = (a + 1) % N;
+  const ya = P.ys[a] ?? P.ys[b] ?? 0, yb = P.ys[b] ?? ya, ang = s / N * Math.PI * 2;
+  return {x: P.cx + Math.cos(ang) * P.rr, z: P.cz + Math.sin(ang) * P.rr, y: ya + (yb - ya) * f};
+}
+function kygoTick(dt) {
+  if (!KY.root) return;
+  KY.root.visible = KY.on;
+  if (!KY.on || !KY.plan) return;
+  KY.mixer.update(dt);
+  const P = KY.plan, full = P.len >= P.N;
+  if (KY.busy > 0) { KY.busy -= dt; if (KY.busy <= 0) kygoPlay('walk'); }
+  else if (KY.pause > 0) { KY.pause -= dt; if (KY.pause <= 0) kygoPlay('walk'); }
+  else {
+    KY.next -= dt;
+    if (KY.next <= 0) { KY.next = 7 + Math.random() * 6; const pick = ['sniff', 'sit', 'happy', 'sniff'][Math.floor(Math.random() * 4)]; KY.pause = pick === 'sit' ? 3.2 : 2.2; kygoPlay(pick); }
+    else {
+      const step = (reduce ? .45 : .7) / (P.rr * Math.PI * 2 / P.N) * dt * KY.dir, nx = KY.s + step;
+      const ahead = ((Math.round(nx + KY.dir) % P.N) + P.N) % P.N;
+      if (!full && P.bad[ahead]) { KY.dir *= -1; KY.pause = 1.6; kygoPlay('sniff'); }
+      else KY.s = nx;
+    }
+  }
+  const p = kygoAt(KY.s), q = kygoAt(KY.s + KY.dir * .6);
+  KY.root.position.set(p.x, p.y, p.z);
+  KY.root.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);
+  if (KY.tour) {  // în tur, camera îl urmărește pe Kygo de aproape
+    const k = 1 - Math.exp(-dt * 2.2), tgt = new THREE.Vector3(p.x, p.y + KYGO_H * .55, p.z);
+    controls.target.lerp(tgt, k);
+    const off = camera.position.clone().sub(controls.target), want = 5.2;
+    off.setLength(off.length() + (want - off.length()) * k); camera.position.copy(controls.target).add(off);
+  }
+}
+function kygoSet(on, quiet) {
+  KY.on = on && !KY.failed;
+  if (KY.on) kygoLoad();
+  if (KY.root) KY.root.visible = KY.on;
+  dirtyAll(); syncUI();
+  if (!quiet) live.textContent = lang() === 'ro' ? (KY.on ? 'Kygo se plimbă prin exponat.' : 'Kygo s-a dus la culcare.') : (KY.on ? 'Kygo is walking around the exhibit.' : 'Kygo went to sleep.');
+}
+function kygoPet() {
+  if (!KY.on || !KY.root) return;
+  KY.pause = 0; KY.busy = 1.6; kygoPlay(KY.act.jump ? 'jump' : 'happy', .12);
+  setTimeout(() => { if (KY.busy > 0 && KY.act.happy) { KY.busy = 1.4; kygoPlay('happy', .15); } }, 700);
+  live.textContent = lang() === 'ro' ? 'Ham! Kygo sare de bucurie.' : 'Woof! Kygo jumps for joy.';
+}
+/* Turul lui Kygo: o trecere prin toate cele 7 epoci, de la vector la PS5 */
+function tourStop(msg) {
+  if (!KY.tour) return;
+  clearInterval(KY.tour); KY.tour = null; syncUI();
+  controls.minDistance = 9; const E0 = EXH.find(e => e.id === state.ex); controls.target.set(0, (E0 && E0.ty) || 1.1, 0);
+  const off = camera.position.clone().sub(controls.target); if (off.length() < 12) { off.setLength(16); camera.position.copy(controls.target).add(off); }
+  if (msg) live.textContent = msg;
+}
+function tourStart() {
+  kygoSet(true, true);
+  controls.minDistance = 3;
+  if (state.split) { state.split = false; dirtyAll(); }
+  let i = 0; setEra(0, true);
+  const say = () => live.textContent = (lang() === 'ro' ? 'Kygo în epoca ' : 'Kygo in the ') + eraLabel(ERAS[state.a]) + (lang() === 'ro' ? '' : ' era') + '. ' + ERAS[state.a][lang()][1];
+  say();
+  KY.tour = setInterval(() => {
+    i++;
+    if (i >= ERAS.length) { tourStop(lang() === 'ro' ? 'Turul s-a terminat: Kygo a trecut prin toate cele 7 epoci.' : 'Tour finished: Kygo has been through all 7 eras.'); return; }
+    setEra(i, true); say();
+  }, reduce ? 6500 : 5000);
+  syncUI();
+}
+
 /* ---------- compositoare pe epocă ---------- */
 class GTAOClean extends GTAOPass {  // fasciculul farului e transparent: nu intră în ocluzie
   overrideVisibility() { super.overrideVisibility(); this.scene.traverse(o => { if (o.isMesh && o.material === beamMat) o.visible = false; }); }
@@ -707,12 +861,13 @@ function ensure(E) {
 function applyEra(E) {
   const n = state.night;
   for (const r of recs) {
-    r.mesh.visible = (r.lod === E.lod || r.lod === -2) && !(r.plinth && state.vista) && !(r.vista && !state.vista);
+    r.mesh.visible = (r.lod === E.lod || r.lod === -2) && !(r.plinth && state.vista) && !(r.vista && !state.vista) && !(r.kygoStatic && KY.on && KY.root);
     if (r.beam) continue;
     r.mesh.material = getMat(E.id, r);
     r.mesh.receiveShadow = E.shadows; r.mesh.castShadow = E.shadows && !r.cloud;
     if (r.lines) r.lines.visible = E.id === 'vec';
   }
+  for (const r of KY.recs) { r.mesh.material = kygoMat(E.id, r); r.mesh.castShadow = E.shadows; r.mesh.receiveShadow = E.shadows && E.id !== 'vec'; }
   const pbr = E.lod === 0 && E.id !== 'ps3';
   sun.color.set(n ? 0x8fb0ff : 0xfff1dc);
   sun.intensity = n ? (pbr ? .9 : .35) : (pbr ? 3.2 : 2.3);
@@ -794,6 +949,7 @@ function animate(dt) {
   if (lightNode) { lightNode.getWorldPosition(lamp.position); PS1U.uLampPos.value.copy(lamp.position); }
   waterN.offset.set(t * .012, t * .007);
   clouds.rotation.y = t * .015;
+  kygoTick(dt);
   for (const a of anims) a.n.position.y = a.kind === 'SM_Vehicle_Boat' ? a.y + Math.sin(t * 1.4) * .025 : a.y + Math.pow(Math.max(0, Math.sin(t * 2.2)), 12) * .09;
 }
 function renderEra(E) {
@@ -879,7 +1035,7 @@ function syncUI() {
   if (exh.children.length) [...exh.children].forEach(b => { const on = b.dataset.ex === state.ex; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
   $('#plateB').hidden = !state.split; $('#plateB small').textContent = B.year; $('#plateB strong').textContent = B[lang()][0];
   selB.hidden = !state.split; $('#divider').style.display = state.split ? 'block' : 'none';
-  for (const [id, v] of [['tCompare', state.split], ['tNight', state.night], ['tCRT', state.crtMode !== 'off'], ['tVHS', state.vhs], ['tRotate', state.rotate], ['tVista', state.vista]]) $('#' + id).setAttribute('aria-pressed', v);
+  for (const [id, v] of [['tCompare', state.split], ['tNight', state.night], ['tCRT', state.crtMode !== 'off'], ['tVHS', state.vhs], ['tRotate', state.rotate], ['tVista', state.vista], ['tKygo', KY.on], ['tTour', !!KY.tour]]) $('#' + id).setAttribute('aria-pressed', v);
   $('#tCRT').textContent = 'CRT: ' + ({ro: {auto: 'auto', on: 'mereu', off: 'oprit'}, en: {auto: 'auto', on: 'always', off: 'off'}}[lang()][state.crtMode]);
   for (const tr of document.querySelectorAll('#eraTable tbody tr')) tr.classList.toggle('on', tr.dataset.era === A.id || (state.split && tr.dataset.era === B.id));
   canvas.setAttribute('aria-label', (lang() === 'ro' ? 'Diorama 3D „' + exName() + '”, redată în stilul: ' : '3D diorama “' + exName() + '” rendered in the style of: ') + eraLabel(A) + ' — ' + A[lang()][1] + (state.split ? ' | ' + eraLabel(B) : ''));
@@ -899,16 +1055,18 @@ function setEra(i, quiet) {
   try { history.replaceState(null, '', hashFor()); } catch (e) {}
   if (!quiet) live.textContent = (lang() === 'ro' ? 'Epoca: ' : 'Era: ') + eraLabel(ERAS[state.a]);
 }
-rail.addEventListener('click', e => { const b = e.target.closest('.era'); if (b) { setEra(+b.dataset.i); b.focus(); } });
+rail.addEventListener('click', e => { const b = e.target.closest('.era'); if (b) { tourStop(); setEra(+b.dataset.i); b.focus(); } });
 rail.addEventListener('keydown', e => {
   const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
   if (!d) return;
-  e.preventDefault(); setEra(state.a + d); const b = rail.children[state.a]; b.focus(); b.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  e.preventDefault(); tourStop(); setEra(state.a + d); const b = rail.children[state.a]; b.focus(); b.scrollIntoView({block: 'nearest', inline: 'nearest'});
 });
 selB.addEventListener('change', () => { state.b = +selB.value; if (state.b === state.a) setEra(state.a + 1, true); syncUI(); live.textContent = (lang() === 'ro' ? 'Dreapta: ' : 'Right: ') + eraLabel(ERAS[state.b]); });
 const toggles = {
   tCompare: () => { state.split = !state.split; if (state.b === state.a) state.b = (state.a + 3) % ERAS.length; selB.value = state.b; },
-  tNight: () => { state.night = !state.night; for (const m of matCache.values()) if (m !== black) applyTime(m); },
+  tNight: () => { state.night = !state.night; for (const m of matCache.values()) if (m !== black) applyTime(m); for (const m of kyMats.values()) if (m.isMeshPhysicalMaterial) applyTime(m); },
+  tKygo: () => { if (KY.tour) tourStop(); kygoSet(!KY.on); },
+  tTour: () => { if (KY.tour) tourStop(lang() === 'ro' ? 'Tur oprit.' : 'Tour stopped.'); else tourStart(); },
   tCRT: () => { state.crtMode = {auto: 'on', on: 'off', off: 'auto'}[state.crtMode]; }, tVHS: () => { state.vhs = !state.vhs; },
   tVista: () => { state.vista = !state.vista; if (state.vista && cur) ensureVista(cur); },
   tRotate: () => { state.rotate = !state.rotate; controls.autoRotate = state.rotate; },
@@ -920,9 +1078,18 @@ $('#shotClose').addEventListener('click', () => dlg.close());
 addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea,dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k >= '1' && k <= String(ERAS.length)) setEra(+k - 1);
+  if (k >= '1' && k <= String(ERAS.length)) { tourStop(); setEra(+k - 1); }
+  else if (k === 'k') $('#tKygo').click(); else if (k === 't') $('#tTour').click(); else if (k === 'b' && KY.on) kygoPet();
   else if ({s: 'tCompare', n: 'tNight', c: 'tCRT', v: 'tVHS', r: 'tRotate', p: 'tVista'}[k]) $('#' + {s: 'tCompare', n: 'tNight', c: 'tCRT', v: 'tVHS', r: 'tRotate', p: 'tVista'}[k]).click();
 });
+{ let down = null; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, t: performance.now()}; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || !KY.on || !KY.root || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 400) return;
+    const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera); const box = new THREE.Box3().setFromObject(KY.root).expandByScalar(.25);
+    if (ray.ray.intersectsBox(box)) kygoPet();
+  }); }
 /* separator glisant */
 const div = $('#divider');
 function placeDivider() { div.style.left = (state.pos * 100) + '%'; div.setAttribute('aria-valuenow', Math.round(state.pos * 100)); }
@@ -941,6 +1108,7 @@ function fromHash() {
 addEventListener('hashchange', () => { const ex = fromHash(); if (ex && ex !== state.ex) selectExhibit(ex, true); });
 addEventListener('farul-lang', () => { buildRail(); });
 buildRail(); const ex0 = fromHash() || 'farul'; placeDivider(); selectExhibit(ex0, true);
+{ const q = new URLSearchParams(location.search); if (q.get('tur') === '1') tourStart(); else if (q.get('kygo') === '1') kygoSet(true, true); }
 
 function fallback() {
   const l = document.getElementById('loading');

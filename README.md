@@ -279,9 +279,9 @@ An accessible cosmic PWA with nine game modes, progressive difficulty, switch sc
 
 [RO](https://laurandreea10.github.io/codepen-portfolio/canva-collection.html) · [EN](https://laurandreea10.github.io/codepen-portfolio/en/canva-collection.html)
 
-14 materiale de design pentru educație, CRM și marketing, inclusiv șase drafturi asistate de AI. Pagini de colecție separate RO și EN; contribuțiile manuale personale rămân de documentat. Colecția este separată de contorizarea aplicațiilor live.
+18 materiale de design pentru educație, CRM și marketing, inclusiv zece drafturi asistate de AI (printre ele kitul de iarnă 2026). Pagini de colecție separate RO și EN; contribuțiile manuale personale rămân de documentat. Colecția este separată de contorizarea aplicațiilor live.
 
-14 design materials for education, CRM and marketing, including six AI-assisted drafts. Separate RO and EN collection pages; personal manual contributions remain to be documented. This collection is separate from the live-app count.
+18 design materials for education, CRM and marketing, including ten AI-assisted drafts (among them the 2026 winter kit). Separate RO and EN collection pages; personal manual contributions remain to be documented. This collection is separate from the live-app count.
 
 - Carusel Excel Quest / Excel Quest carousel: https://canva.link/0gwodnr0lqil4xp
 - Story Excel Quest / Excel Quest story: https://canva.link/3cj0bie3oa1wcmq
