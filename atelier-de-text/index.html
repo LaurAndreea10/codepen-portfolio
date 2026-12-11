@@ -6,6 +6,13 @@
 <title>Atelier de Text</title>
 <meta name="description" content="Editor RO/EN cu completări în timp ce scrii, corectare, rescriere și traducere. Include șabloane pentru e-mailuri, postări și suport clienți, comparație și ciorne locale.">
 <link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/atelier-de-text/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atelier de Text">
+<meta property="og:description" content="Editor RO/EN cu sugestii, corectare, rescriere și traducere, direct în browser.">
+<meta property="og:url" content="https://laurandreea10.github.io/codepen-portfolio/atelier-de-text/">
+<meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/atelier-de-text.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Atelier de Text — editor RO/EN gratuit de Laura Andreea">
+<meta name="twitter:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/atelier-de-text.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="application-version" content="2.0.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#204d3b">
@@ -82,7 +89,7 @@ body.focus-mode .workspace{grid-template-columns:1fr}body.focus-mode #draft{min-
 <textarea id="draft" placeholder="Începe să scrii aici…" aria-describedby="hint" spellcheck="true" lang="ro"></textarea>
 <p id="hint" class="small">Selectează o sugestie. Din editor poți folosi și Ctrl + săgeată dreapta.</p>
 <div id="suggestions" class="suggestions" role="group" aria-label="Sugestii de cuvinte"></div>
-<div class="actions"><output id="count" for="draft">0 cuvinte</output></div>
+<div class="actions"><output id="count" for="draft">Text gol</output></div>
 </section>
 <section class="panel" aria-labelledby="tools-title">
 <div class="head"><h2 id="tools-title">Prelucrează textul</h2></div>
@@ -109,8 +116,8 @@ body.focus-mode .workspace{grid-template-columns:1fr}body.focus-mode #draft{min-
 <label data-label="Tone">Ton <select id="tone"><option value="neutral" data-en="Neutral">Neutru</option><option value="formal">Formal</option><option value="warm" data-en="Warm">Cald</option><option value="friendly" data-en="Friendly">Prietenos</option><option value="firm" data-en="Firm">Ferm</option><option value="diplomatic" data-en="Diplomatic">Diplomatic</option><option value="empathetic" data-en="Empathetic">Empatic</option></select></label>
 <label data-label="Operation">Operație <select id="operation">
 <option value="rewrite" data-en="Rewrite">Reformulează</option><option value="variants" data-en="Three tones">Trei tonuri</option><option value="shorten" data-en="Shorten">Scurtează</option><option value="expand" data-en="Outline">Structurează</option><option value="simplify" data-en="Simplify">Simplifică</option><option value="summary" data-en="Summarize">Rezumă</option><option value="tasks" data-en="Extract actions">Extrage acțiuni</option><option value="checks" data-en="Review">Verifică textul</option><option value="reply" data-en="Draft reply">Schițează un răspuns</option><option value="chain" data-en="Edit → rewrite → translate">Corectează → adaptează → tradu</option></select></label>
-<label data-label="Word limit">Limită cuvinte <input id="limit" type="number" min="1" max="500" value="60"></label>
-<label data-label="Vocabulary">Vocabular <select id="level"><option>A2</option><option selected>B1</option><option>B2</option></select></label>
+<label data-label="Shortened length">Lungime după scurtare <select id="limit"><option value="30" data-en="Very short">Foarte scurt</option><option value="60" selected data-en="Short">Scurt</option><option value="150" data-en="Medium">Mediu</option><option value="300" data-en="Long">Lung</option></select></label>
+<label data-label="Vocabulary">Vocabular <select id="level"><option value="A2" data-en="Very simple">Foarte simplu</option><option value="B1" selected data-en="Simple">Simplu</option><option value="B2" data-en="Rich">Bogat</option></select></label>
 <label data-label="Engine">Motor <select id="engine"><option value="local" data-en="Local rules">Reguli locale</option><option value="browser" data-en="Browser AI">AI în browser</option><option value="server" data-en="Server AI">AI prin server</option></select></label>
 <div class="actions"><button id="advanced" class="primary" data-en="Process text">Prelucrează textul</button><button id="compare" data-en="Compare">Compară</button><button id="applyEdits" disabled data-en="Apply selected edits">Aplică modificările bifate</button></div>
 <div id="review"></div>
@@ -153,7 +160,7 @@ body.focus-mode .workspace{grid-template-columns:1fr}body.focus-mode #draft{min-
 <label><input id="reduced" type="checkbox"> <span data-en="Reduced motion">Mișcare redusă</span></label>
 <label><input id="privateMode" type="checkbox"> <span data-en="Private mode">Mod privat</span></label>
 <label><input id="mask" type="checkbox" checked> <span data-en="Mask emails, phone numbers and order IDs before sending online">Maschează e-mailuri, telefoane și numere de comandă la trimiterea online</span></label>
-<label data-label="Backend URL (optional)">Adresă server (opțional) <input id="backend" type="url" placeholder="http://localhost:8787"></label>
+<label data-label="Backend URL (optional)">Adresă server (opțional) <input id="backend" type="url" placeholder="https://…"></label>
 <div class="actions"><button id="focusMode" aria-pressed="false" data-en="Focus mode">Mod concentrare</button><button id="dictate" data-en="Dictate">Dictează</button><button id="speakDraft" data-en="Read draft aloud">Citește textul</button><button id="wipe" data-en="Clear saved data">Șterge datele salvate</button><button id="install" hidden data-en="Install app">Instalează aplicația</button></div>
 </details>
 <details><summary data-en="Sharing and collaboration">Partajare și colaborare</summary>
@@ -264,7 +271,7 @@ function updateDraft() {
   revision++;
   draft.lang = source.value;
   const count = draft.value.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
-  byId('count').value = count + (count === 1 ? ' cuvânt' : ' cuvinte');
+  byId('count').value = count === 0 ? 'Text gol' : count <= 40 ? 'Text scurt' : count <= 200 ? 'Text mediu' : 'Text lung';
   renderSuggestions();
 }
 draft.addEventListener('input', updateDraft);
@@ -670,7 +677,7 @@ updateDraft();
       ghost.style.left=Math.max(2,Math.min(x,draft.clientWidth-ghost.offsetWidth-4))+'px';
     }
     const count=wordList(draft.value).length;
-    byId('count').value=count+t(' cuvinte · ',' words · ')+draft.value.length+t(' caractere · ',' characters · ')+Math.ceil(count/200)+' min';
+    byId('count').value=count===0?t('Text gol','Empty text'):count<=40?t('Text scurt · citire rapidă','Short text · quick read'):count<=200?t('Text mediu · citire de câteva minute','Medium text · a few minutes to read'):t('Text lung · citire mai lungă','Long text · longer read');
   }
   let suggestionsDismissed=false;
   for (const event of ['input','click','focus','scroll']) draft.addEventListener(event,()=>{suggestionsDismissed=false;refreshSuggestions();});
@@ -1077,7 +1084,7 @@ updateDraft();
     if(!file)return;
     if(draft.value.trim()&&!confirm(t('Înlocuiești ciorna cu fișierul importat?','Replace the draft with the imported file?')))return;
     if(/\.(txt|md)$/i.test(file.name)){put(await file.text());return;}
-    if(file.size>5*1024*1024){say('Limita pentru acest import este 5 MB.','This import has a 5 MB limit.');return;}
+    if(file.size>5*1024*1024){say('Fișierul este prea mare pentru import.','This file is too large to import.');return;}
     if(!allowOnline(t('serverul configurat pentru extragerea textului','the configured text extraction server')))return;
     const {text}=await service('/api/extract',{name:file.name,data:await encodedFile(file),lang:source.value});
     if(text?.trim())put(text);else say('Fișierul nu conține text extras. Încearcă o imagine pentru OCR.','No text was extracted. Try an image for OCR.');
