@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Scoring Studio</title>
+<meta name="description" content="Studio de lead scoring RO/EN: reguli vizuale de fit și implicare, scăderea scorului în timp, praguri MQL/SQL, explicația fiecărui scor, calitatea modelului (AUC, precizie, recall) și comparație între două modele.">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/lead-scoring-studio/">
+<meta name="application-version" content="1.0.0">
+<meta name="author" content="Laura Andreea">
+<meta name="theme-color" content="#1f3b5c">
+<meta property="og:title" content="Lead Scoring Studio">
+<meta property="og:description" content="Reguli vizuale, scor explicat, praguri MQL/SQL și calitatea modelului, direct în browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3b5c'/%3E%3Cpath d='M14 46h8V30h-8zm14 0h8V20h-8zm14 0h8V12h-8z' fill='%23ffd27a'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--paper:#fff;--ink:#17263a;--muted:#55657a;--line:#d9e0e9;--soft:#eaf0f7;--brand:#1f3b5c;--brand-ink:#fff;--accent:#c2611f;--lead:#7a8699;--mql:#9a6a00;--mql-bg:#fff3d6;--sql:#11734b;--sql-bg:#dcf4e8;--neg:#b3261e;--bar:#2f6fb0;--shadow:0 10px 26px #17263a0d}
+[data-theme=dark]{color-scheme:dark;--bg:#0f1622;--paper:#162131;--ink:#e8eef6;--muted:#a4b2c4;--line:#2a3a50;--soft:#1d2b40;--brand:#8fb8e8;--brand-ink:#0f1622;--accent:#f0a160;--lead:#9aa6b8;--mql:#f2c661;--mql-bg:#3a2f12;--sql:#5fd6a0;--sql-bg:#123527;--neg:#ff8a80;--bar:#7fb2ea;--shadow:0 10px 26px #0006}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--brand)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--paper);padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:1320px;margin:auto;padding-inline:clamp(14px,3.5vw,40px)}
+nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:32px;height:32px}
+.navr{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 11px;min-height:40px;cursor:pointer}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--brand)}
+.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.primary:hover{background:var(--brand);filter:brightness(1.1)}
+.ghost{background:transparent}
+.danger{color:var(--neg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=number],input[type=text],input[type=search]{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 9px;min-height:40px;width:100%}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.intro{padding:clamp(22px,4vw,44px) 0 18px}
+.intro h1{margin:0;font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.03em;line-height:1.05}
+.intro p{max-width:780px;color:var(--muted);margin:.6rem 0 0}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.86rem}
+.grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px;align-items:start}
+.grid>*{min-width:0}
+select{max-width:100%}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);box-shadow:var(--shadow);min-width:0}
+.panel+.panel{margin-top:18px}
+.panel h2{margin:0 0 4px;font-size:1.2rem}
+.panel .sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label,.lbl{font-weight:600;font-size:.9rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:400}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;background:var(--bg)}
+.rule.off{opacity:.55}
+.rule .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-radius:999px;padding:2px 8px;align-self:start}
+.grp.fit{background:var(--soft);color:var(--brand)}
+.grp.engagement{background:var(--mql-bg);color:var(--mql)}
+.rule .cfg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rule .cfg select,.rule .cfg input{min-height:36px;padding:5px 7px;font-size:.88rem;width:100%;min-width:0}
+.rule .cfg label{min-width:0}
+.rule .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:.85rem}
+.rule .acts button{min-height:32px;padding:3px 9px;font-size:.85rem}
+.pts{width:86px!important}
+.tablebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tablebar input[type=search]{flex:1 1 200px;width:auto}
+.tscroll{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+th button{border:0;background:none;padding:0;min-height:0;font-weight:700;display:inline-flex;gap:4px;align-items:center}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-within{background:var(--soft)}
+td .who{font-weight:600}
+td .co{color:var(--muted);font-size:.82rem}
+.score{display:flex;align-items:center;gap:8px;min-width:130px}
+.score .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.score .bar i{display:block;height:100%;background:var(--bar)}
+.score b{font-variant-numeric:tabular-nums;width:2.4ch;text-align:right}
+.stage{font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.03em}
+.stage.Lead{background:var(--soft);color:var(--lead)}
+.stage.MQL{background:var(--mql-bg);color:var(--mql)}
+.stage.SQL{background:var(--sql-bg);color:var(--sql)}
+.yes{color:var(--sql);font-weight:700}.no{color:var(--muted)}
+.quality{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.metric b{font-size:1.35rem;display:block;font-variant-numeric:tabular-nums}
+.metric span{font-size:.82rem;color:var(--muted)}
+.compare table td,.compare table th{white-space:normal}
+.delta.up{color:var(--sql)}.delta.down{color:var(--neg)}
+.note{font-size:.85rem;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 30px 70px #0005}
+dialog::backdrop{background:#0b1220aa}
+.dhead{display:flex;justify-content:space-between;gap:10px;align-items:start;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:1.25rem}
+.dbody{padding:16px 20px 20px;max-height:70vh;overflow:auto}
+.expl{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.expl li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.expl .p{font-variant-numeric:tabular-nums;font-weight:700}
+.expl .p.neg{color:var(--neg)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin:0 0 14px;font-size:.9rem}
+.facts dt{color:var(--muted)}.facts dd{margin:0 0 4px;font-weight:600}
+.callout{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.92rem}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none!important}
+@media (max-width:1080px){.grid{grid-template-columns:1fr}.grid>aside{order:2}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child{grid-column:1/-1}.quality{grid-template-columns:1fr}.hide-sm{display:none}.facts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Sari la conținut</a>
+<header><div class="wrap"><nav aria-label="Principal">
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1f3b5c"/><path d="M14 46h8V30h-8zm14 0h8V20h-8zm14 0h8V12h-8z" fill="#ffd27a"/></svg>Lead Scoring Studio</a>
+  <div class="navr">
+    <a class="ghost" href="../portfolio.html" style="align-self:center;margin-right:6px" data-t="back">← Portofoliu</a>
+    <button id="langBtn" type="button" aria-label="Switch to English">EN</button>
+    <button id="themeBtn" type="button" aria-pressed="false" data-t="dark">Întunecat</button>
+  </div>
+</nav></div></header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1 data-t="h1">Cine merită sunat azi?</h1>
+    <p data-t="lede">Construiești regulile de scoring, vezi imediat scorul fiecărui lead și de ce l-a primit, apoi verifici pe istoricul de conversii dacă modelul chiar separă lead-urile bune de restul. Datele sunt demonstrative și rămân în browserul tău.</p>
+  </section>
+
+  <section class="kpis" aria-label="Indicatori" aria-live="polite">
+    <div class="kpi"><b id="kLeads">0</b><span data-t="kLeads">lead-uri</span></div>
+    <div class="kpi"><b id="kMql">0</b><span data-t="kMql">MQL</span></div>
+    <div class="kpi"><b id="kSql">0</b><span data-t="kSql">SQL, gata de vânzări</span></div>
+    <div class="kpi"><b id="kPrec">0%</b><span data-t="kPrec">din SQL au convertit</span></div>
+    <div class="kpi"><b id="kAuc">0</b><span data-t="kAuc">AUC, calitatea modelului</span></div>
+  </section>
+
+  <div class="grid">
+    <aside>
+      <section class="panel" aria-labelledby="mTitle">
+        <h2 id="mTitle" data-t="model">Model</h2>
+        <p class="sub" data-t="modelSub">Pornește de la un șablon, apoi ajustează.</p>
+        <div class="field">
+          <label for="preset" data-t="preset">Șablon</label>
+          <select id="preset" style="width:100%"></select>
+        </div>
+        <div class="field">
+          <label for="halfLife"><span data-t="decay">Scăderea implicării în timp</span> · <output id="halfLifeOut" for="halfLife"></output></label>
+          <input id="halfLife" type="range" min="0" max="90" step="5" aria-describedby="decayHelp">
+          <span id="decayHelp" class="note" data-t="decayHelp">Punctele de implicare se înjumătățesc după atâtea zile fără activitate. 0 = fără scădere.</span>
+        </div>
+        <div class="field">
+          <label for="mqlT"><span data-t="mqlT">Prag MQL</span> · <output id="mqlOut" for="mqlT"></output></label>
+          <input id="mqlT" type="range" min="5" max="95" step="1">
+        </div>
+        <div class="field">
+          <label for="sqlT"><span data-t="sqlT">Prag SQL</span> · <output id="sqlOut" for="sqlT"></output></label>
+          <input id="sqlT" type="range" min="10" max="100" step="1">
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="rTitle">
+        <div class="row" style="justify-content:space-between"><h2 id="rTitle" data-t="rules">Reguli</h2><span class="note" id="ruleCount"></span></div>
+        <p class="sub" data-t="rulesSub">Fit = cine e lead-ul. Implicare = ce a făcut. Punctele negative scad scorul.</p>
+        <ul class="rules" id="rules"></ul>
+        <div class="row" style="margin-top:10px">
+          <button type="button" id="addFit" data-t="addFit">+ Regulă de fit</button>
+          <button type="button" id="addEng" data-t="addEng">+ Regulă de implicare</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="ioTitle">
+        <h2 id="ioTitle" data-t="io">Import și export</h2>
+        <p class="sub" data-t="ioSub">Lead-urile tale în CSV (aceleași coloane ca exportul) sau regulile ca JSON.</p>
+        <div class="row">
+          <button type="button" id="expCsv" data-t="expCsv">Exportă lead-uri CSV</button>
+          <button type="button" id="expJson" data-t="expJson">Exportă reguli JSON</button>
+          <label class="sr" for="impFile" data-t="impLabel">Importă fișier</label>
+          <input type="file" id="impFile" accept=".csv,.json,text/csv,application/json" class="hidden">
+          <button type="button" id="impBtn" data-t="imp">Importă CSV sau JSON</button>
+          <button type="button" id="resetBtn" class="danger" data-t="reset">Repornește demo</button>
+        </div>
+        <p class="note" id="ioMsg" role="status"></p>
+      </section>
+    </aside>
+
+    <div>
+      <section class="panel" aria-labelledby="lTitle">
+        <h2 id="lTitle" data-t="leads">Lead-uri</h2>
+        <p class="sub" data-t="leadsSub">Apasă pe un rând ca să vezi explicația scorului.</p>
+        <div class="tablebar">
+          <label class="sr" for="q" data-t="search">Caută</label>
+          <input id="q" type="search" data-tp="searchPh" placeholder="Caută nume, companie, industrie…">
+          <div class="row" role="group" aria-label="Etapă" id="stageFilter">
+            <button type="button" data-stage="all" aria-pressed="true" data-t="all">Toate</button>
+            <button type="button" data-stage="SQL" aria-pressed="false">SQL</button>
+            <button type="button" data-stage="MQL" aria-pressed="false">MQL</button>
+            <button type="button" data-stage="Lead" aria-pressed="false">Lead</button>
+          </div>
+        </div>
+        <div class="tscroll">
+          <table>
+            <caption class="sr" data-t="caption">Lead-uri cu scor și etapă</caption>
+            <thead><tr>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="name" data-t="cName">Lead</button></th>
+              <th scope="col" aria-sort="descending"><button type="button" data-sort="score" data-t="cScore">Scor</button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="stage" data-t="cStage">Etapă</button></th>
+              <th scope="col" class="hide-sm" aria-sort="none"><button type="button" data-sort="industry" data-t="cInd">Industrie</button></th>
+              <th scope="col" class="hide-sm" aria-sort="none"><button type="button" data-sort="lastActive" data-t="cLast">Ultima activitate</button></th>
+              <th scope="col" class="hide-sm" aria-sort="none"><button type="button" data-sort="converted" data-t="cConv">A convertit</button></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="note" id="tableNote" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="qTitle">
+        <h2 id="qTitle" data-t="quality">Funcționează modelul?</h2>
+        <p class="sub" data-t="qualitySub">Verificare pe istoric: lead-urile cu scor mare ar trebui să fi convertit mai des.</p>
+        <div class="quality">
+          <figure class="chart" style="margin:0">
+            <div id="chart"></div>
+            <figcaption class="note" data-t="chartCap">Rata de conversie pe intervale de scor. Barele ar trebui să crească spre dreapta.</figcaption>
+          </figure>
+          <div>
+            <div class="metrics" id="metrics"></div>
+            <p class="note" id="verdict" style="margin-top:10px"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel compare" aria-labelledby="cTitle">
+        <div class="row" style="justify-content:space-between"><h2 id="cTitle" data-t="compare">Compară două modele</h2>
+          <div class="row"><button type="button" id="saveA" class="primary" data-t="saveA">Salvează modelul curent ca A</button><button type="button" id="restoreA" data-t="restoreA" disabled>Revino la A</button></div></div>
+        <p class="sub" data-t="compareSub">Salvează o versiune, schimbă regulile și vezi dacă versiunea nouă e mai bună.</p>
+        <div id="compareOut"><p class="note" data-t="compareEmpty">Încă nu ai salvat un model A.</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="dhead"><div><h2 id="dTitle"></h2><div id="dSub" class="note"></div></div><button type="button" id="dClose" data-t="close">Închide</button></div>
+  <div class="dbody" id="dBody"></div>
+</dialog>
+
+<footer class="wrap">
+  <p><span data-t="foot">Lead Scoring Studio v1.0.0 · de Laura Andreea · date demonstrative, fără server, totul rămâne în browser.</span> <a href="CHANGELOG.md" data-t="history">Istoric versiuni</a></p>
+</footer>
+
+<script>
+(() => {
+'use strict';
+/* ---------- storage (may be unavailable) ---------- */
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+const KEY = 'lead-scoring-studio-v1';
+
+/* ---------- i18n ---------- */
+const T = {
+  ro: {
+    skip:'Sari la conținut', back:'← Portofoliu', dark:'Întunecat', light:'Luminos',
+    h1:'Cine merită sunat azi?',
+    lede:'Construiești regulile de scoring, vezi imediat scorul fiecărui lead și de ce l-a primit, apoi verifici pe istoricul de conversii dacă modelul chiar separă lead-urile bune de restul. Datele sunt demonstrative și rămân în browserul tău.',
+    kLeads:'lead-uri', kMql:'MQL', kSql:'SQL, gata de vânzări', kPrec:'din SQL au convertit', kAuc:'AUC, calitatea modelului',
+    model:'Model', modelSub:'Pornește de la un șablon, apoi ajustează.', preset:'Șablon',
+    decay:'Scăderea implicării în timp', decayHelp:'Punctele de implicare se înjumătățesc după atâtea zile fără activitate. 0 = fără scădere.',
+    days:n=> n===0?'oprită':`${n} zile`, mqlT:'Prag MQL', sqlT:'Prag SQL',
+    rules:'Reguli', rulesSub:'Fit = cine e lead-ul. Implicare = ce a făcut. Punctele negative scad scorul.',
+    addFit:'+ Regulă de fit', addEng:'+ Regulă de implicare', ruleCount:(a,n)=>`${a} active din ${n}`,
+    fit:'Fit', engagement:'Implicare', on:'Activă', del:'Șterge', points:'Puncte', ruleOf:'Regula',
+    io:'Import și export', ioSub:'Lead-urile tale în CSV (aceleași coloane ca exportul) sau regulile ca JSON.',
+    expCsv:'Exportă lead-uri CSV', expJson:'Exportă reguli JSON', imp:'Importă CSV sau JSON', impLabel:'Importă fișier', reset:'Repornește demo',
+    resetAsk:'Revii la lead-urile și modelul demonstrativ? Regulile tale se pierd.',
+    impOkCsv:n=>`Am importat ${n} lead-uri.`, impOkJson:'Am importat regulile.', impErr:'Fișierul nu are formatul așteptat.',
+    leads:'Lead-uri', leadsSub:'Apasă pe un rând ca să vezi explicația scorului.', search:'Caută', searchPh:'Caută nume, companie, industrie…', all:'Toate',
+    caption:'Lead-uri cu scor și etapă', cName:'Lead', cScore:'Scor', cStage:'Etapă', cInd:'Industrie', cLast:'Ultima activitate', cConv:'A convertit',
+    ago:n=> n===0?'azi':n===1?'ieri':`acum ${n} zile`, yes:'Da', no:'Nu', unknown:'—',
+    shown:(a,b)=>`${a} din ${b} lead-uri afișate.`,
+    quality:'Funcționează modelul?', qualitySub:'Verificare pe istoric: lead-urile cu scor mare ar trebui să fi convertit mai des.',
+    chartCap:'Rata de conversie pe intervale de scor. Barele ar trebui să crească spre dreapta.',
+    mPrec:'Precizie SQL', mPrecS:'din SQL au convertit', mRec:'Recall SQL', mRecS:'din conversii erau SQL', mLift:'Lift SQL', mLiftS:'față de media generală', mAuc:'AUC', mAucS:'0,5 = la întâmplare · 1 = perfect',
+    vGreat:'Modelul separă foarte bine lead-urile care convertesc.', vGood:'Model util: scorurile mari chiar convertesc mai des.', vWeak:'Separare slabă. Încearcă reguli de implicare mai puternice sau scăderea în timp.', vBad:'Modelul e aproape la întâmplare sau inversat. Verifică punctele negative.',
+    vNone:'Nu sunt destule date istorice (trebuie lead-uri convertite și neconvertite).',
+    compare:'Compară două modele', compareSub:'Salvează o versiune, schimbă regulile și vezi dacă versiunea nouă e mai bună.',
+    saveA:'Salvează modelul curent ca A', restoreA:'Revino la A', compareEmpty:'Încă nu ai salvat un model A.',
+    cmpMetric:'Indicator', cmpA:'Model A', cmpB:'Modelul curent', cmpDiff:'Diferență', savedA:'Model A salvat. Acum schimbă regulile.',
+    close:'Închide', expl:'De unde vine scorul', base:'Total', decayed:(f)=>`după scădere ×${f}`,
+    noMatch:'Nicio regulă nu se potrivește.', facts:'Date despre lead',
+    toSql:(n)=>`Mai are nevoie de ${n} puncte până la SQL.`, isSql:'Lead-ul e deja SQL: merită contactat de vânzări.',
+    tips:'Ce l-ar aduce mai aproape', noTips:'Nicio regulă activă nu îl mai poate ridica. Poate trebuie o regulă nouă.',
+    foot:'Lead Scoring Studio v1.0.0 · de Laura Andreea · date demonstrative, fără server, totul rămâne în browser.', history:'Istoric versiuni',
+    ops:{gte:'≥',lte:'≤',eq:'=',is:'este',isnot:'nu este',true:'da',false:'nu'},
+    fields:{role:'Rol',size:'Angajați',industry:'Industrie',country:'Țară',source:'Sursă',emailOpens:'E-mailuri deschise',emailClicks:'Clicuri în e-mail',pricingVisits:'Vizite pe Prețuri',demoRequest:'A cerut demo',webinar:'A participat la webinar',trial:'Cont de probă activ',lastActive:'Zile fără activitate',unsubscribed:'Dezabonat',personalEmail:'E-mail personal (gmail etc.)'},
+    vals:{clevel:'C-level',director:'Director',manager:'Manager',specialist:'Specialist',student:'Student',saas:'SaaS',retail:'Retail',finance:'Finanțe',education:'Educație',manufacturing:'Producție',agency:'Agenție',organic:'Organic',webinar:'Webinar',paid:'Reclame plătite',referral:'Recomandare',event:'Eveniment',cold:'Prospectare rece',RO:'România',DE:'Germania',UK:'Marea Britanie',FR:'Franța',PL:'Polonia',US:'SUA'},
+    presets:{saas:'B2B SaaS (implicit)',ecom:'Furnizor pentru e-commerce',agency:'Agenție de marketing',blank:'Gol, de la zero'}
+  },
+  en: {
+    skip:'Skip to content', back:'← Portfolio', dark:'Dark', light:'Light',
+    h1:'Who is worth a call today?',
+    lede:'Build the scoring rules, see every lead’s score and why it got it, then check against conversion history whether the model really separates good leads from the rest. The data is demo data and stays in your browser.',
+    kLeads:'leads', kMql:'MQL', kSql:'SQL, sales-ready', kPrec:'of SQLs converted', kAuc:'AUC, model quality',
+    model:'Model', modelSub:'Start from a template, then adjust.', preset:'Template',
+    decay:'Engagement decay over time', decayHelp:'Engagement points halve after this many days without activity. 0 = no decay.',
+    days:n=> n===0?'off':`${n} days`, mqlT:'MQL threshold', sqlT:'SQL threshold',
+    rules:'Rules', rulesSub:'Fit = who the lead is. Engagement = what they did. Negative points lower the score.',
+    addFit:'+ Fit rule', addEng:'+ Engagement rule', ruleCount:(a,n)=>`${a} active of ${n}`,
+    fit:'Fit', engagement:'Engagement', on:'Active', del:'Delete', points:'Points', ruleOf:'Rule',
+    io:'Import & export', ioSub:'Your own leads as CSV (same columns as the export) or the rules as JSON.',
+    expCsv:'Export leads CSV', expJson:'Export rules JSON', imp:'Import CSV or JSON', impLabel:'Import file', reset:'Reset demo',
+    resetAsk:'Go back to the demo leads and model? Your rules will be lost.',
+    impOkCsv:n=>`Imported ${n} leads.`, impOkJson:'Imported the rules.', impErr:'The file is not in the expected format.',
+    leads:'Leads', leadsSub:'Click a row to see why it scored that way.', search:'Search', searchPh:'Search name, company, industry…', all:'All',
+    caption:'Leads with score and stage', cName:'Lead', cScore:'Score', cStage:'Stage', cInd:'Industry', cLast:'Last activity', cConv:'Converted',
+    ago:n=> n===0?'today':n===1?'yesterday':`${n} days ago`, yes:'Yes', no:'No', unknown:'—',
+    shown:(a,b)=>`Showing ${a} of ${b} leads.`,
+    quality:'Does the model work?', qualitySub:'Checked against history: high-scoring leads should have converted more often.',
+    chartCap:'Conversion rate per score band. Bars should rise to the right.',
+    mPrec:'SQL precision', mPrecS:'of SQLs converted', mRec:'SQL recall', mRecS:'of conversions were SQLs', mLift:'SQL lift', mLiftS:'vs the overall average', mAuc:'AUC', mAucS:'0.5 = random · 1 = perfect',
+    vGreat:'The model separates converting leads very well.', vGood:'A useful model: high scores really do convert more often.', vWeak:'Weak separation. Try stronger engagement rules or time decay.', vBad:'The model is close to random or inverted. Check the negative points.',
+    vNone:'Not enough history (needs both converted and non-converted leads).',
+    compare:'Compare two models', compareSub:'Save a version, change the rules and see whether the new version is better.',
+    saveA:'Save current model as A', restoreA:'Go back to A', compareEmpty:'You have not saved a model A yet.',
+    cmpMetric:'Metric', cmpA:'Model A', cmpB:'Current model', cmpDiff:'Difference', savedA:'Model A saved. Now change the rules.',
+    close:'Close', expl:'Where the score comes from', base:'Total', decayed:(f)=>`after decay ×${f}`,
+    noMatch:'No rule matches.', facts:'About this lead',
+    toSql:(n)=>`Needs ${n} more points to reach SQL.`, isSql:'This lead is already an SQL: worth a sales call.',
+    tips:'What would move it closer', noTips:'No active rule can raise it further. Maybe it needs a new rule.',
+    foot:'Lead Scoring Studio v1.0.0 · by Laura Andreea · demo data, no server, everything stays in the browser.', history:'Version history',
+    ops:{gte:'≥',lte:'≤',eq:'=',is:'is',isnot:'is not',true:'yes',false:'no'},
+    fields:{role:'Role',size:'Employees',industry:'Industry',country:'Country',source:'Source',emailOpens:'Emails opened',emailClicks:'Email clicks',pricingVisits:'Pricing page visits',demoRequest:'Requested a demo',webinar:'Attended a webinar',trial:'Active trial',lastActive:'Days inactive',unsubscribed:'Unsubscribed',personalEmail:'Personal email (gmail etc.)'},
+    vals:{clevel:'C-level',director:'Director',manager:'Manager',specialist:'Specialist',student:'Student',saas:'SaaS',retail:'Retail',finance:'Finance',education:'Education',manufacturing:'Manufacturing',agency:'Agency',organic:'Organic',webinar:'Webinar',paid:'Paid ads',referral:'Referral',event:'Event',cold:'Cold outreach',RO:'Romania',DE:'Germany',UK:'United Kingdom',FR:'France',PL:'Poland',US:'USA'},
+    presets:{saas:'B2B SaaS (default)',ecom:'E-commerce supplier',agency:'Marketing agency',blank:'Blank, from scratch'}
+  }
+};
+let lang = 'ro';
+const t = k => T[lang][k];
+
+/* ---------- schema ---------- */
+const FIELDS = {
+  role:{type:'enum',vals:['clevel','director','manager','specialist','student'],group:'fit'},
+  size:{type:'num',group:'fit'},
+  industry:{type:'enum',vals:['saas','retail','finance','education','manufacturing','agency'],group:'fit'},
+  country:{type:'enum',vals:['RO','DE','UK','FR','PL','US'],group:'fit'},
+  source:{type:'enum',vals:['organic','webinar','paid','referral','event','cold'],group:'fit'},
+  personalEmail:{type:'bool',group:'fit'},
+  emailOpens:{type:'num',group:'engagement'},
+  emailClicks:{type:'num',group:'engagement'},
+  pricingVisits:{type:'num',group:'engagement'},
+  demoRequest:{type:'bool',group:'engagement'},
+  webinar:{type:'bool',group:'engagement'},
+  trial:{type:'bool',group:'engagement'},
+  lastActive:{type:'num',group:'engagement'},
+  unsubscribed:{type:'bool',group:'engagement'}
+};
+const OPS = {num:['gte','lte','eq'],enum:['is','isnot'],bool:['true','false']};
+const COLS = ['name','company','role','size','industry','country','source','emailOpens','emailClicks','pricingVisits','demoRequest','webinar','trial','lastActive','unsubscribed','personalEmail','converted'];
+
+/* ---------- demo data (seeded, deterministic) ---------- */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+function demoLeads(){
+  const r = rng(20261210);
+  const pick = a => a[Math.floor(r()*a.length)];
+  const first = ['Ana','Mihai','Ioana','Radu','Elena','Andrei','Sofia','Matei','Clara','Tudor','Jonas','Lena','Oliver','Amelia','Camille','Hugo','Zofia','Piotr','Grace','Ethan','Irina','Vlad','Daria','Paul'];
+  const last = ['Popescu','Ionescu','Marin','Stan','Weber','Fischer','Taylor','Evans','Martin','Bernard','Nowak','Kowalska','Moore','Reed','Dumitru','Lazăr'];
+  const pre = ['Nord','Sol','Vertex','Lumen','Cobalt','Atlas','Brava','Orion','Delta','Kite','Quarry','Aurum','Tessel','Pine','Helix','Mosaic'];
+  const suf = ['Labs','Logistic','Retail','Analytics','Works','Studio','Systems','Foods','Finance','Learning','Cloud','Media'];
+  const out = [];
+  for(let i=0;i<64;i++){
+    const role = pick(['clevel','director','director','manager','manager','manager','specialist','specialist','specialist','student']);
+    const industry = pick(FIELDS.industry.vals);
+    const size = Math.round(Math.exp(1.5 + r()*6.2));
+    const source = pick(['organic','organic','webinar','paid','paid','referral','event','cold','cold']);
+    const country = pick(['RO','RO','RO','DE','UK','FR','PL','US']);
+    const personalEmail = role==='student' ? r()<.8 : r()<.15;
+    const lastActive = Math.floor(Math.pow(r(),2.2)*100);
+    const warm = r();
+    const emailOpens = Math.round(warm*14 + r()*3);
+    const emailClicks = Math.round(emailOpens*(.15 + r()*.35));
+    const pricingVisits = Math.round(Math.pow(warm,1.5)*6*(.4+r()*.6));
+    const demoRequest = r() < warm*.5;
+    const webinar = source==='webinar' || r() < .18;
+    const trial = r() < warm*.42;
+    const unsubscribed = r() < (1-warm)*.12;
+    const roleW = {clevel:1.2,director:1.0,manager:.6,specialist:0,student:-1.8}[role];
+    let logit = -3.1 + roleW + (size>=200?.8:size>=50?.35:-.4) + (industry==='saas'||industry==='finance'?.5:0)
+      + (demoRequest?2.1:0) + pricingVisits*.32 + (trial?1.2:0) + emailClicks*.12 + (webinar?.35:0)
+      - lastActive/32 - (personalEmail?1.1:0) - (unsubscribed?2.2:0) + (source==='referral'?.7:0) + (r()-.5)*1.4;
+    const converted = r() < 1/(1+Math.exp(-logit));
+    out.push({id:i+1,name:`${pick(first)} ${pick(last)}`,company:`${pick(pre)} ${pick(suf)}`,role,size,industry,country,source,emailOpens,emailClicks,pricingVisits,demoRequest,webinar,trial,lastActive,unsubscribed,personalEmail,converted});
+  }
+  return out;
+}
+
+/* ---------- presets ---------- */
+let uid = 1;
+const R = (group,field,op,value,points) => ({id:uid++,group,field,op,value,points,on:true});
+const PRESETS = {
+  saas: () => ({halfLife:45,mql:30,sql:50,rules:[
+    R('fit','role','is','clevel',15),R('fit','role','is','director',12),R('fit','role','is','manager',6),R('fit','role','is','student',-20),
+    R('fit','size','gte',200,12),R('fit','size','gte',50,6),R('fit','industry','is','saas',8),R('fit','industry','is','finance',6),
+    R('fit','personalEmail','true','',-12),R('fit','source','is','referral',8),
+    R('engagement','demoRequest','true','',25),R('engagement','trial','true','',15),R('engagement','pricingVisits','gte',2,12),
+    R('engagement','emailClicks','gte',3,8),R('engagement','webinar','true','',5),R('engagement','unsubscribed','true','',-25)]}),
+  ecom: () => ({halfLife:30,mql:28,sql:48,rules:[
+    R('fit','industry','is','retail',15),R('fit','industry','is','manufacturing',8),R('fit','size','gte',50,10),R('fit','role','isnot','student',6),
+    R('fit','source','is','event',6),R('engagement','pricingVisits','gte',1,10),R('engagement','pricingVisits','gte',3,10),
+    R('engagement','demoRequest','true','',20),R('engagement','emailOpens','gte',5,6),R('engagement','unsubscribed','true','',-20)]}),
+  agency: () => ({halfLife:45,mql:25,sql:42,rules:[
+    R('fit','role','is','clevel',18),R('fit','role','is','director',12),R('fit','size','lte',500,6),R('fit','country','is','RO',8),
+    R('fit','source','is','referral',15),R('fit','source','is','cold',-6),R('engagement','webinar','true','',10),
+    R('engagement','demoRequest','true','',22),R('engagement','emailClicks','gte',2,8),R('engagement','lastActive','gte',60,-10)]}),
+  blank: () => ({halfLife:30,mql:35,sql:60,rules:[]})
+};
+
+/* ---------- state ---------- */
+const saved = store.get(KEY);
+let state = saved && Array.isArray(saved.rules) ? saved : {preset:'saas',...PRESETS.saas(),leads:null,modelA:null};
+if (!Array.isArray(state.leads)) state.leads = demoLeads();
+uid = Math.max(uid, ...state.rules.map(r => r.id + 1), 1);
+let sortKey = 'score', sortDir = -1, stageFilter = 'all', query = '';
+const save = () => store.set(KEY, state);
+
+/* ---------- scoring ---------- */
+function matches(rule, lead){
+  const v = lead[rule.field], f = FIELDS[rule.field];
+  if (!f) return false;
+  if (f.type === 'bool') return rule.op === 'true' ? !!v : !v;
+  if (f.type === 'enum') return rule.op === 'is' ? v === rule.value : v !== rule.value;
+  const n = Number(v), x = Number(rule.value);
+  return rule.op === 'gte' ? n >= x : rule.op === 'lte' ? n <= x : n === x;
+}
+function decayFactor(model, lead){ return model.halfLife > 0 ? Math.pow(.5, (lead.lastActive||0) / model.halfLife) : 1; }
+function scoreLead(model, lead){
+  const f = decayFactor(model, lead);
+  let total = 0; const parts = [];
+  for (const rule of model.rules){
+    if (!rule.on || !matches(rule, lead)) continue;
+    const decays = rule.group === 'engagement' && rule.points > 0;
+    const pts = decays ? rule.points * f : rule.points;
+    total += pts; parts.push({rule, pts, decays});
+  }
+  const score = Math.max(0, Math.min(100, Math.round(total)));
+  const stage = score >= model.sql ? 'SQL' : score >= model.mql ? 'MQL' : 'Lead';
+  return {score, stage, parts, factor:f, raw:total};
+}
+function evaluate(model){
+  const rows = state.leads.map(l => ({l, ...scoreLead(model, l)}));
+  const known = rows.filter(r => typeof r.l.converted === 'boolean');
+  const pos = known.filter(r => r.l.converted), neg = known.filter(r => !r.l.converted);
+  const sqls = known.filter(r => r.stage === 'SQL');
+  const sqlConv = sqls.filter(r => r.l.converted).length;
+  let auc = null;
+  if (pos.length && neg.length){
+    let s = 0; for (const p of pos) for (const n of neg) s += p.score > n.score ? 1 : p.score === n.score ? .5 : 0;
+    auc = s / (pos.length * neg.length);
+  }
+  const base = known.length ? pos.length / known.length : 0;
+  const prec = sqls.length ? sqlConv / sqls.length : null;
+  const bands = [[0,19],[20,39],[40,59],[60,79],[80,100]].map(([a,b]) => {
+    const inB = known.filter(r => r.score >= a && r.score <= b);
+    return {label:`${a}–${b}`, n:inB.length, rate: inB.length ? inB.filter(r => r.l.converted).length / inB.length : null};
+  });
+  return {rows, known:known.length, auc, base, prec, rec: pos.length ? sqlConv / pos.length : null,
+    lift: prec !== null && base ? prec / base : null, sql: rows.filter(r => r.stage === 'SQL').length,
+    mql: rows.filter(r => r.stage === 'MQL').length, bands};
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => x === null ? '—' : Math.round(x*100) + '%';
+const num = (x, d=2) => x === null ? '—' : x.toLocaleString(lang === 'ro' ? 'ro-RO' : 'en-GB', {minimumFractionDigits:d, maximumFractionDigits:d});
+const valLabel = v => t('vals')[v] || v;
+function ruleText(rule){
+  const f = FIELDS[rule.field], name = t('fields')[rule.field];
+  if (f.type === 'bool') return `${name}: ${t('ops')[rule.op]}`;
+  if (f.type === 'enum') return `${name} ${t('ops')[rule.op]} ${valLabel(rule.value)}`;
+  return `${name} ${t('ops')[rule.op]} ${rule.value}`;
+}
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+/* ---------- render: model controls ---------- */
+function renderPresets(){
+  const sel = $('#preset');
+  sel.innerHTML = Object.keys(PRESETS).map(k => `<option value="${k}">${esc(t('presets')[k])}</option>`).join('') + (state.preset === 'custom' ? `<option value="custom">${lang==='ro'?'Personalizat':'Custom'}</option>` : '');
+  sel.value = state.preset;
+}
+function renderSliders(){
+  $('#halfLife').value = state.halfLife; $('#halfLifeOut').textContent = t('days')(state.halfLife);
+  $('#mqlT').value = state.mql; $('#mqlOut').textContent = state.mql;
+  $('#sqlT').value = state.sql; $('#sqlOut').textContent = state.sql;
+}
+function optionHtml(list, cur, labelFn){ return list.map(v => `<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(labelFn(v))}</option>`).join(''); }
+function renderRules(){
+  const ul = $('#rules');
+  ul.innerHTML = state.rules.map((r, i) => {
+    const f = FIELDS[r.field];
+    const fieldOpts = Object.keys(FIELDS).filter(k => FIELDS[k].group === r.group);
+    const valueCtl = f.type === 'enum'
+      ? `<select data-k="value" aria-label="${esc(t('ruleOf'))} ${i+1}: valoare">${optionHtml(f.vals, r.value, valLabel)}</select>`
+      : f.type === 'num' ? `<input data-k="value" type="number" min="0" value="${esc(r.value)}" aria-label="${esc(t('ruleOf'))} ${i+1}: valoare">`
+      : `<span></span>`;
+    return `<li class="rule${r.on?'':' off'}" data-id="${r.id}">
+      <span class="grp ${r.group}">${esc(t(r.group))}</span>
+      <div class="cfg">
+        <select data-k="field" aria-label="${esc(t('ruleOf'))} ${i+1}: câmp">${optionHtml(fieldOpts, r.field, k => t('fields')[k])}</select>
+        <select data-k="op" aria-label="${esc(t('ruleOf'))} ${i+1}: operator">${optionHtml(OPS[f.type], r.op, o => t('ops')[o])}</select>
+        ${valueCtl}
+        <label class="row" style="gap:6px"><span class="note">${esc(t('points'))}</span><input class="pts" data-k="points" type="number" step="1" min="-50" max="50" value="${r.points}" aria-label="${esc(t('ruleOf'))} ${i+1}: ${esc(t('points'))}"></label>
+      </div>
+      <div class="acts"><label class="row" style="gap:6px"><input type="checkbox" data-k="on"${r.on?' checked':''}> ${esc(t('on'))}</label><span class="note">${esc(ruleText(r))}</span><button type="button" data-act="del" class="danger" aria-label="${esc(t('del'))}: ${esc(ruleText(r))}">${esc(t('del'))}</button></div>
+    </li>`;
+  }).join('');
+  $('#ruleCount').textContent = t('ruleCount')(state.rules.filter(r => r.on).length, state.rules.length);
+}
+
+/* ---------- render: results ---------- */
+let lastEval = null;
+function renderResults(){
+  const ev = lastEval = evaluate(state);
+  $('#kLeads').textContent = state.leads.length;
+  $('#kMql').textContent = ev.mql;
+  $('#kSql').textContent = ev.sql;
+  $('#kPrec').textContent = pct(ev.prec);
+  $('#kAuc').textContent = ev.auc === null ? '—' : num(ev.auc);
+  renderTable(ev); renderQuality(ev); renderCompare(ev);
+}
+const stageRank = {SQL:2,MQL:1,Lead:0};
+function renderTable(ev){
+  const q = query.trim().toLowerCase();
+  let rows = ev.rows.filter(r => (stageFilter === 'all' || r.stage === stageFilter) &&
+    (!q || [r.l.name, r.l.company, valLabel(r.l.industry), valLabel(r.l.role)].join(' ').toLowerCase().includes(q)));
+  const keyOf = r => sortKey === 'score' ? r.score : sortKey === 'stage' ? stageRank[r.stage]*1000 + r.score
+    : sortKey === 'industry' ? valLabel(r.l.industry) : sortKey === 'converted' ? (r.l.converted === true ? 2 : r.l.converted === false ? 1 : 0)
+    : r.l[sortKey];
+  rows.sort((a,b) => { const x = keyOf(a), y = keyOf(b); return (typeof x === 'string' ? x.localeCompare(y, lang) : x - y) * sortDir || b.score - a.score; });
+  $('#tbody').innerHTML = rows.map(r => `<tr data-id="${r.l.id}" tabindex="0" aria-label="${esc(r.l.name)}, ${r.score}, ${r.stage}">
+    <td><div class="who">${esc(r.l.name)}</div><div class="co">${esc(r.l.company)} · ${esc(valLabel(r.l.role))}</div></td>
+    <td><div class="score"><span class="bar" aria-hidden="true"><i style="width:${r.score}%"></i></span><b>${r.score}</b></div></td>
+    <td><span class="stage ${r.stage}">${r.stage}</span></td>
+    <td class="hide-sm">${esc(valLabel(r.l.industry))}</td>
+    <td class="hide-sm">${esc(t('ago')(r.l.lastActive))}</td>
+    <td class="hide-sm">${r.l.converted === true ? `<span class="yes">${t('yes')}</span>` : r.l.converted === false ? `<span class="no">${t('no')}</span>` : t('unknown')}</td>
+  </tr>`).join('');
+  $('#tableNote').textContent = t('shown')(rows.length, ev.rows.length);
+  document.querySelectorAll('th[aria-sort]').forEach(th => {
+    const k = th.querySelector('button').dataset.sort;
+    th.setAttribute('aria-sort', k === sortKey ? (sortDir < 0 ? 'descending' : 'ascending') : 'none');
+    th.querySelector('button').dataset.arrow = k === sortKey ? (sortDir < 0 ? ' ↓' : ' ↑') : '';
+  });
+  document.querySelectorAll('th button').forEach(b => { b.textContent = t(b.dataset.t) + (b.dataset.arrow || ''); });
+}
+function renderQuality(ev){
+  const W = 420, H = 220, pad = 30, bw = (W - pad*2) / ev.bands.length;
+  const bars = ev.bands.map((b, i) => {
+    const h = b.rate === null ? 0 : b.rate * (H - 60);
+    const x = pad + i*bw + 8, y = H - 30 - h;
+    return `<rect x="${x}" y="${y}" width="${bw-16}" height="${Math.max(h,1)}" rx="6" fill="var(--bar)" opacity="${b.rate===null?.25:1}"></rect>
+      <text x="${x + (bw-16)/2}" y="${y - 6}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${b.rate===null?'—':Math.round(b.rate*100)+'%'}</text>
+      <text x="${x + (bw-16)/2}" y="${H - 14}" text-anchor="middle">${b.label}</text>
+      <text x="${x + (bw-16)/2}" y="${H - 2}" text-anchor="middle">n=${b.n}</text>`;
+  }).join('');
+  const baseY = H - 30 - ev.base * (H - 60);
+  const desc = ev.bands.map(b => `${b.label}: ${b.rate===null?'—':Math.round(b.rate*100)+'%'} (n=${b.n})`).join('; ');
+  $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('chartCap'))} ${esc(desc)}">
+    <line x1="${pad}" x2="${W-pad}" y1="${H-30}" y2="${H-30}" stroke="var(--line)"></line>
+    ${bars}
+    <line x1="${pad}" x2="${W-pad}" y1="${baseY}" y2="${baseY}" stroke="var(--accent)" stroke-dasharray="5 4"></line>
+    <text x="${W-pad}" y="${baseY-5}" text-anchor="end" style="fill:var(--accent)">${lang==='ro'?'medie':'average'} ${Math.round(ev.base*100)}%</text></svg>`;
+  $('#metrics').innerHTML = [
+    [t('mPrec'), pct(ev.prec), t('mPrecS')], [t('mRec'), pct(ev.rec), t('mRecS')],
+    [t('mLift'), ev.lift === null ? '—' : '×' + num(ev.lift, 1), t('mLiftS')], [t('mAuc'), ev.auc === null ? '—' : num(ev.auc), t('mAucS')]
+  ].map(([a,b,c]) => `<div class="metric"><span>${esc(a)}</span><b>${b}</b><span>${esc(c)}</span></div>`).join('');
+  $('#verdict').textContent = ev.auc === null ? t('vNone') : ev.auc >= .8 ? t('vGreat') : ev.auc >= .68 ? t('vGood') : ev.auc >= .58 ? t('vWeak') : t('vBad');
+}
+function renderCompare(ev){
+  $('#restoreA').disabled = !state.modelA;
+  if (!state.modelA){ $('#compareOut').innerHTML = `<p class="note">${esc(t('compareEmpty'))}</p>`; return; }
+  const a = evaluate(state.modelA);
+  const line = (label, va, vb, fmt, fmtDiff) => {
+    const d = (va === null || vb === null) ? null : vb - va;
+    const cls = d === null || Math.abs(d) < 1e-9 ? '' : d > 0 ? 'up' : 'down';
+    return `<tr><th scope="row">${esc(label)}</th><td>${fmt(va)}</td><td>${fmt(vb)}</td><td class="delta ${cls}">${d === null ? '—' : (d > 0 ? '+' : '') + fmtDiff(d)}</td></tr>`;
+  };
+  const pv = x => x === null ? '—' : Math.round(x*100) + '%';
+  const pp = x => Math.round(x*100) + (lang === 'ro' ? ' pp' : ' pts');
+  const n2 = x => x === null ? '—' : num(x);
+  const n0 = x => String(x);
+  $('#compareOut').innerHTML = `<div class="tscroll" style="max-height:none"><table><thead><tr><th scope="col">${esc(t('cmpMetric'))}</th><th scope="col">${esc(t('cmpA'))}</th><th scope="col">${esc(t('cmpB'))}</th><th scope="col">${esc(t('cmpDiff'))}</th></tr></thead><tbody>
+    ${line('AUC', a.auc, ev.auc, n2, n2)}
+    ${line(t('mPrec'), a.prec, ev.prec, pv, pp)}
+    ${line(t('mRec'), a.rec, ev.rec, pv, pp)}
+    ${line('SQL', a.sql, ev.sql, n0, n0)}
+    ${line('MQL', a.mql, ev.mql, n0, n0)}
+  </tbody></table></div>`;
+}
+
+/* ---------- detail dialog ---------- */
+let lastFocus = null;
+function openDetail(id){
+  const lead = state.leads.find(l => l.id === id); if (!lead) return;
+  const s = scoreLead(state, lead);
+  lastFocus = document.activeElement;
+  $('#dTitle').textContent = `${lead.name} · ${s.score}`;
+  $('#dSub').innerHTML = `${esc(lead.company)} · <span class="stage ${s.stage}">${s.stage}</span>`;
+  const f = Math.round(s.factor*100)/100;
+  const parts = s.parts.slice().sort((a,b) => Math.abs(b.pts) - Math.abs(a.pts));
+  const expl = parts.length ? parts.map(p => `<li><span>${esc(ruleText(p.rule))}${p.decays && f < 1 ? ` <span class="note">(${p.rule.points}, ${esc(t('decayed')(num(f)))})</span>` : ''}</span><span class="p${p.pts<0?' neg':''}">${p.pts>0?'+':''}${num(p.pts, Number.isInteger(p.pts)?0:1)}</span></li>`).join('')
+    + `<li><b>${esc(t('base'))}</b><b class="p">${s.score}${s.raw > 100 ? ' (max 100)' : ''}</b></li>`
+    : `<li>${esc(t('noMatch'))}</li>`;
+  let tip = '';
+  if (s.stage === 'SQL') tip = `<p class="callout">${esc(t('isSql'))}</p>`;
+  else {
+    const gap = state.sql - s.score;
+    // Only engagement can be earned; a new action is recent, so it counts at full value.
+    const can = state.rules.filter(r => r.on && r.group === 'engagement' && r.points > 0 && !matches(r, lead))
+      .sort((a,b) => b.points - a.points).slice(0,4).map(r => ({r}));
+    tip = `<p class="callout">${esc(t('toSql')(gap))}</p><h3 style="font-size:1rem;margin:14px 0 6px">${esc(t('tips'))}</h3>` +
+      (can.length ? `<ul class="expl">${can.map(x => `<li><span>${esc(ruleText(x.r))}</span><span class="p">+${x.r.points}</span></li>`).join('')}</ul>` : `<p class="note">${esc(t('noTips'))}</p>`);
+  }
+  const fl = t('fields');
+  const facts = [['role',valLabel(lead.role)],['size',lead.size],['industry',valLabel(lead.industry)],['country',valLabel(lead.country)],['source',valLabel(lead.source)],
+    ['emailOpens',lead.emailOpens],['emailClicks',lead.emailClicks],['pricingVisits',lead.pricingVisits],['demoRequest',lead.demoRequest?t('yes'):t('no')],
+    ['trial',lead.trial?t('yes'):t('no')],['webinar',lead.webinar?t('yes'):t('no')],['lastActive',lead.lastActive]]
+    .map(([k,v]) => `<div><dt>${esc(fl[k])}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('#dBody').innerHTML = `<h3 style="font-size:1rem;margin:0 0 8px">${esc(t('expl'))}</h3><ul class="expl">${expl}</ul>${tip}<h3 style="font-size:1rem;margin:16px 0 8px">${esc(t('facts'))}</h3><dl class="facts">${facts}</dl>`;
+  const d = $('#detail');
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  $('#dClose').focus();
+}
+function closeDetail(){ const d = $('#detail'); if (d.open) d.close ? d.close() : d.removeAttribute('open'); }
+$('#detail').addEventListener('close', () => { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+$('#dClose').addEventListener('click', closeDetail);
+$('#detail').addEventListener('click', e => { if (e.target === e.currentTarget) closeDetail(); });
+
+/* ---------- events ---------- */
+function changed(markCustom = true){ if (markCustom && state.preset !== 'custom'){ state.preset = 'custom'; renderPresets(); } save(); renderResults(); }
+$('#preset').addEventListener('change', e => {
+  const k = e.target.value; if (!PRESETS[k]) return;
+  Object.assign(state, PRESETS[k](), {preset:k}); save(); renderSliders(); renderRules(); renderResults();
+});
+$('#halfLife').addEventListener('input', e => { state.halfLife = +e.target.value; $('#halfLifeOut').textContent = t('days')(state.halfLife); changed(); });
+$('#mqlT').addEventListener('input', e => { state.mql = +e.target.value; if (state.mql >= state.sql){ state.sql = Math.min(100, state.mql + 1); } renderSliders(); changed(); });
+$('#sqlT').addEventListener('input', e => { state.sql = +e.target.value; if (state.sql <= state.mql){ state.mql = Math.max(5, state.sql - 1); } renderSliders(); changed(); });
+$('#rules').addEventListener('change', e => {
+  const li = e.target.closest('.rule'); if (!li) return;
+  const rule = state.rules.find(r => r.id === +li.dataset.id); const k = e.target.dataset.k; if (!rule || !k) return;
+  if (k === 'on') rule.on = e.target.checked;
+  else if (k === 'points') rule.points = Math.max(-50, Math.min(50, Math.round(+e.target.value || 0)));
+  else if (k === 'value') rule.value = FIELDS[rule.field].type === 'num' ? Math.max(0, +e.target.value || 0) : e.target.value;
+  else if (k === 'op') rule.op = e.target.value;
+  else if (k === 'field'){ rule.field = e.target.value; const f = FIELDS[rule.field]; rule.op = OPS[f.type][0]; rule.value = f.type === 'enum' ? f.vals[0] : f.type === 'num' ? 1 : ''; }
+  const focusKey = k, id = rule.id;
+  renderRules(); changed();
+  const again = document.querySelector(`.rule[data-id="${id}"] [data-k="${focusKey}"]`); if (again) again.focus();
+});
+$('#rules').addEventListener('click', e => {
+  const b = e.target.closest('[data-act=del]'); if (!b) return;
+  const li = b.closest('.rule'); const idx = state.rules.findIndex(r => r.id === +li.dataset.id);
+  state.rules.splice(idx, 1); renderRules(); changed();
+  const next = document.querySelectorAll('.rule [data-act=del]')[Math.min(idx, state.rules.length - 1)];
+  (next || $('#addFit')).focus();
+});
+function addRule(group){
+  const field = group === 'fit' ? 'role' : 'emailClicks'; const f = FIELDS[field];
+  state.rules.push(R(group, field, OPS[f.type][0], f.type === 'enum' ? f.vals[0] : 2, 5));
+  renderRules(); changed();
+  const all = document.querySelectorAll('.rule [data-k=field]'); all[all.length-1].focus();
+}
+$('#addFit').addEventListener('click', () => addRule('fit'));
+$('#addEng').addEventListener('click', () => addRule('engagement'));
+$('#q').addEventListener('input', e => { query = e.target.value; renderTable(lastEval); });
+$('#stageFilter').addEventListener('click', e => {
+  const b = e.target.closest('[data-stage]'); if (!b) return;
+  stageFilter = b.dataset.stage;
+  document.querySelectorAll('#stageFilter [data-stage]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderTable(lastEval);
+});
+document.querySelector('thead').addEventListener('click', e => {
+  const b = e.target.closest('[data-sort]'); if (!b) return;
+  const k = b.dataset.sort;
+  if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = (k === 'name' || k === 'industry') ? 1 : -1; }
+  renderTable(lastEval);
+});
+$('#tbody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) openDetail(+tr.dataset.id); });
+$('#tbody').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr')){ e.preventDefault(); openDetail(+e.target.dataset.id); } });
+$('#saveA').addEventListener('click', () => {
+  state.modelA = JSON.parse(JSON.stringify({halfLife:state.halfLife, mql:state.mql, sql:state.sql, rules:state.rules}));
+  save(); renderCompare(lastEval); $('#ioMsg').textContent = ''; announce(t('savedA'));
+});
+$('#restoreA').addEventListener('click', () => {
+  if (!state.modelA) return;
+  Object.assign(state, JSON.parse(JSON.stringify(state.modelA)), {preset:'custom'});
+  uid = Math.max(uid, ...state.rules.map(r => r.id + 1));
+  renderPresets(); renderSliders(); renderRules(); save(); renderResults();
+});
+function announce(msg){ const s = $('#tableNote'); s.textContent = msg; }
+
+/* ---------- import / export ---------- */
+const csvCell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+$('#expCsv').addEventListener('click', () => {
+  const head = [...COLS, 'score', 'stage'];
+  const lines = [head.join(',')].concat(lastEval.rows.map(r => head.map(c => csvCell(c === 'score' ? r.score : c === 'stage' ? r.stage : r.l[c])).join(',')));
+  download('lead-scoring-studio-leads.csv', '﻿' + lines.join('\n'), 'text/csv;charset=utf-8');
+});
+$('#expJson').addEventListener('click', () => {
+  download('lead-scoring-studio-model.json', JSON.stringify({app:'lead-scoring-studio', version:'1.0.0', halfLife:state.halfLife, mql:state.mql, sql:state.sql, rules:state.rules.map(({id, ...r}) => r)}, null, 2), 'application/json');
+});
+function parseCsv(text){
+  const rows = []; let row = [], cell = '', q = false;
+  text = text.replace(/^﻿/, '');
+  const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep){ row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const toBool = v => /^(1|true|da|yes|y|x)$/i.test(String(v).trim());
+function leadsFromCsv(text){
+  const rows = parseCsv(text); if (rows.length < 2) throw new Error('empty');
+  const head = rows[0].map(h => h.trim());
+  if (!head.includes('name')) throw new Error('no name');
+  return rows.slice(1).map((r, i) => {
+    const o = {id:i+1}; head.forEach((h, j) => { o[h] = (r[j] ?? '').trim(); });
+    const lead = {id:i+1, name:o.name || `Lead ${i+1}`, company:o.company || '', converted: o.converted === undefined || o.converted === '' ? null : toBool(o.converted)};
+    for (const [k, f] of Object.entries(FIELDS)) lead[k] = f.type === 'num' ? Math.max(0, Number(o[k]) || 0) : f.type === 'bool' ? toBool(o[k]) : (o[k] || '');
+    return lead;
+  });
+}
+function modelFromJson(obj){
+  if (!obj || !Array.isArray(obj.rules)) throw new Error('bad');
+  const rules = obj.rules.filter(r => FIELDS[r.field] && OPS[FIELDS[r.field].type].includes(r.op)).map(r => ({id:uid++, group:FIELDS[r.field].group, field:r.field, op:r.op, value:r.value ?? '', points:Math.max(-50, Math.min(50, Math.round(+r.points || 0))), on:r.on !== false}));
+  return {halfLife: Math.max(0, Math.min(90, +obj.halfLife || 0)), mql: Math.max(5, Math.min(95, +obj.mql || 35)), sql: Math.max(10, Math.min(100, +obj.sql || 60)), rules};
+}
+$('#impBtn').addEventListener('click', () => $('#impFile').click());
+$('#impFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const msg = $('#ioMsg');
+  try {
+    const text = await file.text();
+    if (/\.json$/i.test(file.name) || text.trim().startsWith('{')){
+      Object.assign(state, modelFromJson(JSON.parse(text)), {preset:'custom'});
+      renderPresets(); renderSliders(); renderRules(); msg.textContent = t('impOkJson');
+    } else {
+      state.leads = leadsFromCsv(text); msg.textContent = t('impOkCsv')(state.leads.length);
+    }
+    save(); renderResults();
+  } catch { msg.textContent = t('impErr'); }
+});
+$('#resetBtn').addEventListener('click', () => {
+  if (!confirm(t('resetAsk'))) return;
+  store.del(KEY); uid = 1;
+  state = {preset:'saas', ...PRESETS.saas(), leads:demoLeads(), modelA:null};
+  save(); renderAll(); $('#ioMsg').textContent = '';
+});
+
+/* ---------- language & theme ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  $('#langBtn').textContent = lang === 'ro' ? 'EN' : 'RO';
+  $('#langBtn').setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
+  $('#langBtn').setAttribute('lang', lang === 'ro' ? 'en' : 'ro');
+  document.title = 'Lead Scoring Studio';
+  updateThemeLabel();
+}
+function updateThemeLabel(){
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#themeBtn').textContent = dark ? t('light') : t('dark');
+  $('#themeBtn').setAttribute('aria-pressed', String(dark));
+}
+$('#langBtn').addEventListener('click', () => { lang = lang === 'ro' ? 'en' : 'ro'; store.set(KEY + '-lang', lang); renderAll(); });
+$('#themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'; store.set(KEY + '-theme', dark ? 'dark' : 'light'); updateThemeLabel();
+});
+
+function renderAll(){ applyLang(); renderPresets(); renderSliders(); renderRules(); renderResults(); }
+
+const params = new URLSearchParams(location.search);
+lang = ['ro','en'].includes(params.get('lang')) ? params.get('lang') : (store.get(KEY + '-lang') || ((navigator.language || 'ro').toLowerCase().startsWith('en') ? 'en' : 'ro'));
+const th = store.get(KEY + '-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.dataset.theme = th;
+renderAll();
+})();
+</script>
+</body>
+</html>
