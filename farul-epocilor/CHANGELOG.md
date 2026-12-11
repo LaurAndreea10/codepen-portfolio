@@ -1,5 +1,15 @@
 # Changelog · Farul Epocilor
 
+## 1.4.0 — 2026-12-11 · Kygo în Farul Epocilor
+
+- RO: Kygo animat din Blender (`assets/kygo-animat.glb`, 7 acțiuni) se plimbă acum prin oricare exponat: Farul, Cabana, Ceainăria sau Neon 2084. Butonul „🐩 Kygo” (tasta K) îl pornește; pe insula farului îi ia locul lui Kygo static.
+- RO: Traseul se calculează singur pentru fiecare exponat: din raze trase de sus se alege cel mai liber cerc din jurul centrului, fără clădiri, apă sau pante bruște. Kygo merge pe el, se întoarce adulmecând când dă de un obstacol și, din când în când, adulmecă, se așază sau se bucură.
+- RO: Kygo se schimbă odată cu epoca: sârmă de fosfor la Vector, fețe plate la 1993, Gouraud la PS1–PS2, Phong la PS3, PBR la PS4, iar la PS5 PBR fizic cu „sheen” pe blană și reflexii din cer. Blana își păstrează culorile din vertecși; umbrele apar doar în epocile care le au.
+- RO: „Turul lui Kygo prin epoci” (tasta T sau `?tur=1`): camera îl urmărește de aproape, iar epoca se schimbă la fiecare 5 secunde (6,5 cu mișcare redusă), de la Vector la PS5, cu descrierea fiecărei epoci anunțată pentru cititoarele de ecran. Orice alegere manuală a epocii oprește turul.
+- RO: Atingere sau clic pe Kygo (ori tasta B): sare de bucurie. Link direct `?kygo=1`. Dacă modelul nu se poate încărca, butoanele dispar și restul muzeului merge ca înainte.
+- EN: The Blender-animated Kygo now walks through any exhibit, on a path computed per exhibit with downward raycasts (the freest circle, avoiding buildings, water and steep steps), turning back when blocked and stopping to sniff, sit or celebrate. He is re-rendered in every era’s style (phosphor wireframe, flat, Gouraud, Phong, PBR, physical PBR with fur sheen). “Kygo’s tour of the eras” (T, `?tur=1`) follows him with the camera through all seven eras, announcing each one. Tap him (or press B) and he jumps.
+- Verificat automat în Chromium (WebGL software): turul complet pe Farul, Ceainăria și Neon 2084, Kygo pornit în fiecare exponat și în epocile Vector, PS1, PS4 și PS5, fără erori JS. GPU real, telefonul și cititorul de ecran rămân de verificat. Versiunea pentru CodePen (`index.pen.html`) nu include încă modelul animat.
+
 ## 1.3.0 — 2026-12-09 · Kygo animat
 
 - RO: `blender/build_kygo_anim.py`: schelet pe articulațiile lui Kygo, skinning rigid pe părți, 7 acțiuni (idle, walk, run, jump, sniff, sit, happy), export în `assets/forge3d/kygo-anim.json` pentru Forge3D 1.2 și în `assets/kygo-animat.glb` / `.blend`.
