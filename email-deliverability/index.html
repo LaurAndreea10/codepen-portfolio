@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Deliverability Checker</title>
+<meta name="description" content="Verificator de livrabilitate e-mail RO/EN, offline: SPF, DKIM și DMARC explicate și validate, aliniere, conținut (subiect, preheader, linkuri, imagini, cuvinte riscante), cerințele pentru expeditorii de volum și previzualizare în inbox, pe telefon și în mod întunecat.">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/email-deliverability/">
+<meta name="application-version" content="1.0.0">
+<meta name="author" content="Laura Andreea">
+<meta name="theme-color" content="#3b2a6b">
+<meta property="og:title" content="Email Deliverability Checker">
+<meta property="og:description" content="De ce ajunge e-mailul în spam și cum repari: SPF, DKIM, DMARC, conținut și previzualizare, direct în browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b2a6b'/%3E%3Cpath d='M12 20h40v26H12z' fill='none' stroke='%23d9c8ff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M12 20l20 15 20-15' fill='none' stroke='%23d9c8ff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='46' r='10' fill='%2335c48d'/%3E%3Cpath d='M43 46l4 4 6-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f5f4fa;--paper:#fff;--ink:#1d1830;--muted:#5d5873;--line:#dddaea;--soft:#eeebf8;--brand:#3b2a6b;--brand-ink:#fff;--accent:#b8541b;--ok:#13795b;--ok-bg:#dcf3ea;--warn:#8f5f00;--warn-bg:#fff1cf;--bad:#b3261e;--bad-bg:#fde3e0;--code:#f3f1fa;--shadow:0 10px 26px #1d18300d}
+[data-theme=dark]{color-scheme:dark;--bg:#110f1a;--paper:#1a1727;--ink:#ece9f7;--muted:#aaa4c2;--line:#302b47;--soft:#241f38;--brand:#c4b2ff;--brand-ink:#110f1a;--accent:#f0a160;--ok:#5fd6a0;--ok-bg:#12362a;--warn:#f2c661;--warn-bg:#3a2f12;--bad:#ff8a80;--bad-bg:#3d1714;--code:#15121f;--shadow:0 10px 26px #0006}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--brand)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--paper);padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:1320px;margin:auto;padding-inline:clamp(14px,3.5vw,40px)}
+nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:32px;height:32px}
+.navr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 11px;min-height:40px;cursor:pointer;max-width:100%}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--brand)}
+.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.primary:hover{background:var(--brand);filter:brightness(1.1)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number],textarea{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 9px;width:100%;min-height:40px}
+textarea{font:.85rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;background:var(--code)}
+.intro{padding:clamp(22px,4vw,44px) 0 18px}
+.intro h1{margin:0;font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.03em;line-height:1.05}
+.intro p{max-width:820px;color:var(--muted);margin:.6rem 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:18px;align-items:start}
+.grid>*{min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);box-shadow:var(--shadow);min-width:0}
+.panel+.panel{margin-top:18px}
+.panel h2{margin:0 0 4px;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.note{font-size:.85rem;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label,.lbl{font-weight:600;font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:.93rem}
+.check input{margin-top:4px}
+.scorebox{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:118px;height:118px}
+.ring text{font:700 30px system-ui;fill:var(--ink)}
+.ring .lab{font:600 11px system-ui;fill:var(--muted)}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.group{margin-top:16px}
+.group h3{font-size:1rem;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.find{border:1px solid var(--line);border-left-width:5px;border-radius:12px;padding:10px 12px;background:var(--bg)}
+.find.ok{border-left-color:var(--ok)}.find.info{border-left-color:var(--line)}.find.info .ic{color:var(--muted)}.find.warn{border-left-color:var(--warn)}.find.bad{border-left-color:var(--bad)}
+.find b{display:flex;gap:8px;align-items:baseline}
+.find b .ic{font-size:.8rem;font-weight:800;min-width:2.6ch}
+.find.ok .ic{color:var(--ok)}.find.warn .ic{color:var(--warn)}.find.bad .ic{color:var(--bad)}
+.find p{margin:4px 0 0;font-size:.9rem;color:var(--muted)}
+.find .fix{color:var(--ink)}
+.find code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:.85em;word-break:break-all}
+.inbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.device{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+.device .bar{background:var(--soft);font-size:.78rem;color:var(--muted);padding:6px 10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.mail{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:2px;font-size:.9rem}
+.mail.ghost{opacity:.45}
+.mail .from{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.mail .from small{font-weight:400;color:var(--muted)}
+.mail .subj,.mail .pre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .pre{color:var(--muted)}
+.phone .mail{font-size:.86rem}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.frame iframe{width:100%;height:420px;border:0;display:block;background:#fff}
+.frame.dark iframe{background:#121212}
+.frame.narrow{max-width:380px;margin-inline:auto}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1080px){.grid{grid-template-columns:1fr}}
+@media (max-width:640px){.two,.inbox{grid-template-columns:1fr}.scorebox{grid-template-columns:1fr;justify-items:start}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Sari la conținut</a>
+<header><div class="wrap"><nav aria-label="Principal">
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3b2a6b"/><path d="M12 20h40v26H12z" fill="none" stroke="#d9c8ff" stroke-width="4" stroke-linejoin="round"/><path d="M12 20l20 15 20-15" fill="none" stroke="#d9c8ff" stroke-width="4" stroke-linejoin="round"/><circle cx="48" cy="46" r="10" fill="#35c48d"/><path d="M43 46l4 4 6-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Deliverability Checker</a>
+  <div class="navr">
+    <a href="../portfolio.html" data-t="back" style="margin-right:6px">← Portofoliu</a>
+    <button id="langBtn" type="button">EN</button>
+    <button id="themeBtn" type="button" aria-pressed="false">Întunecat</button>
+  </div>
+</nav></div></header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1 data-t="h1">De ce ajunge în spam?</h1>
+    <p data-t="lede">Lipește înregistrările DNS ale domeniului și e-mailul. Primești ce e în regulă, ce lipsește și exact ce schimbi, plus cum arată mesajul în inbox, pe telefon și în mod întunecat. Totul se verifică în browser: nimic nu se trimite nicăieri și nu se interoghează DNS-ul real.</p>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="panel" aria-labelledby="sTitle">
+        <h2 id="sTitle" data-t="setup">Domeniu și DNS</h2>
+        <p class="sub" data-t="setupSub">Pornește de la un exemplu sau lipește valorile tale (înregistrările TXT, așa cum apar la furnizorul de DNS).</p>
+        <div class="field"><label for="preset" data-t="preset">Exemplu</label><select id="preset"></select></div>
+        <div class="two">
+          <div class="field"><label for="fromName" data-t="fromName">Nume expeditor</label><input id="fromName" type="text" data-k="fromName"></div>
+          <div class="field"><label for="fromAddr" data-t="fromAddr">Adresă From</label><input id="fromAddr" type="text" data-k="fromAddr" inputmode="email" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="returnPath" data-t="returnPath">Domeniu Return-Path (SPF)</label><input id="returnPath" type="text" data-k="returnPath" spellcheck="false"></div>
+          <div class="field"><label for="dkimDomain" data-t="dkimDomain">Domeniu semnătură DKIM (d=)</label><input id="dkimDomain" type="text" data-k="dkimDomain" spellcheck="false"></div>
+        </div>
+        <div class="field"><label for="spf">SPF · TXT @</label><textarea id="spf" rows="2" data-k="spf" spellcheck="false"></textarea></div>
+        <div class="field"><label for="dkimSel"><span data-t="dkimSel">Selector DKIM</span></label><input id="dkimSel" type="text" data-k="dkimSel" spellcheck="false"></div>
+        <div class="field"><label for="dkim">DKIM · TXT <span id="dkimHost" class="note"></span></label><textarea id="dkim" rows="3" data-k="dkim" spellcheck="false"></textarea></div>
+        <div class="field"><label for="dmarc">DMARC · TXT _dmarc</label><textarea id="dmarc" rows="2" data-k="dmarc" spellcheck="false"></textarea></div>
+      </section>
+
+      <section class="panel" aria-labelledby="eTitle">
+        <h2 id="eTitle" data-t="email">E-mailul</h2>
+        <div class="field"><label for="subject" data-t="subject">Subiect</label><input id="subject" type="text" data-k="subject"></div>
+        <div class="field"><label for="preheader" data-t="preheader">Preheader (textul de după subiect)</label><input id="preheader" type="text" data-k="preheader"></div>
+        <div class="field"><label for="html">HTML</label><textarea id="html" rows="12" data-k="html" spellcheck="false"></textarea></div>
+        <label class="check"><input type="checkbox" id="listUnsub" data-k="listUnsub"> <span data-t="listUnsub">Antet List-Unsubscribe</span></label>
+        <label class="check"><input type="checkbox" id="oneClick" data-k="oneClick"> <span data-t="oneClick">Antet List-Unsubscribe-Post (dezabonare dintr-un clic)</span></label>
+        <div class="two">
+          <div class="field"><label for="volume" data-t="volume">E-mailuri pe zi</label><select id="volume" data-k="volume"></select></div>
+          <div class="field"><label for="spam" data-t="spamRate">Rata de reclamații spam (%)</label><input id="spam" type="number" min="0" max="5" step="0.01" data-k="spam"></div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" aria-labelledby="rTitle">
+        <h2 id="rTitle" data-t="report">Raport</h2>
+        <div class="scorebox">
+          <svg class="ring" viewBox="0 0 120 120" role="img" id="ring"></svg>
+          <div><p id="verdict" style="margin:0;font-weight:600" aria-live="polite"></p><div class="counts" id="counts"></div>
+            <div class="row" style="margin-top:12px"><button type="button" id="copyBtn" data-t="copy">Copiază raportul</button><button type="button" id="dlBtn" data-t="download">Descarcă .md</button><span class="note" id="copyMsg" role="status"></span></div></div>
+        </div>
+        <div id="groups"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="pTitle">
+        <h2 id="pTitle" data-t="preview">Cum arată în inbox</h2>
+        <p class="sub" data-t="previewSub">Aproximare: fiecare aplicație de e-mail taie subiectul și preheaderul puțin diferit.</p>
+        <div class="inbox">
+          <div class="device"><div class="bar" data-t="desktop">Desktop</div><div id="inboxDesk"></div></div>
+          <div class="device phone"><div class="bar" data-t="phone">Telefon</div><div id="inboxPhone"></div></div>
+        </div>
+        <div class="row" style="margin:16px 0 10px;justify-content:space-between">
+          <span class="lbl" data-t="body">Conținutul mesajului</span>
+          <div class="row" role="group" data-ta="viewGroup" aria-label="Vizualizare">
+            <button type="button" data-view="light" aria-pressed="true" data-t="vLight">Luminos</button>
+            <button type="button" data-view="dark" aria-pressed="false" data-t="vDark">Întunecat (simulat)</button>
+            <button type="button" data-view="narrow" aria-pressed="false" data-t="vNarrow">Lățime telefon</button>
+          </div>
+        </div>
+        <div class="frame" id="frameWrap"><iframe id="frame" sandbox="" title="Previzualizare e-mail" referrerpolicy="no-referrer"></iframe></div>
+        <p class="note" data-t="frameNote">Previzualizarea rulează izolat, fără scripturi. Imaginile externe apar ca înlocuitori cu textul alternativ, cum le arată multe aplicații înainte să le permiți, și nu se descarcă nimic.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap"><p><span data-t="foot">Email Deliverability Checker v1.0.0 · de Laura Andreea · verificare locală a textului pe care îl lipești; nu interoghează DNS-ul și nu trimite e-mailuri.</span> <a href="CHANGELOG.md" data-t="changelog">Istoric versiuni</a> · <a href="../lead-scoring-studio/">Lead Scoring Studio</a> · <a href="../customer-health/">Customer Health</a></p></footer>
+
+<script>
+(() => {
+'use strict';
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const KEY = 'email-deliverability-v1';
+
+/* ---------- presets (example.com is reserved for documentation) ---------- */
+const GOOD_HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>body{margin:0;background:#f4f2fb;font-family:Arial,sans-serif;color:#1d1830}.box{max-width:560px;margin:auto;background:#fff;padding:28px}h1{font-size:24px;margin:0 0 12px}a.btn{display:inline-block;background:#3b2a6b;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none}p{line-height:1.55}.foot{font-size:12px;color:#6b6680}</style></head>
+<body><div class="box">
+<h1>Raportul tău lunar e gata</h1>
+<p>Bună, Ioana! În noiembrie, campaniile tale au avut 2.430 de deschideri și 318 clicuri. Am adunat cifrele importante într-un singur loc.</p>
+<img src="https://example.com/img/grafic-noiembrie.png" width="504" alt="Grafic: deschideri și clicuri pe săptămâni în noiembrie">
+<p><a class="btn" href="https://example.com/raport/noiembrie">Vezi raportul complet</a></p>
+<p>Ai întrebări? Răspunde direct la acest e-mail.</p>
+<p class="foot">Primești acest e-mail pentru că ai un cont Example. Exemplu SRL, Str. Exemplului 1, București.<br>
+<a href="https://example.com/preferinte">Preferințe e-mail</a> · <a href="https://example.com/dezabonare">Dezabonare</a></p>
+</div></body></html>`;
+const BAD_HTML = `<html><body style="background:#fff">
+<center><img src="http://example.net/banner-mare.jpg" width="600"></center>
+<h1 style="color:red">CÂȘTIGĂ ACUM!!! OFERTĂ LIMITATĂ</h1>
+<p>Click aici pentru premiul tău 100% GRATUIT. Garantat, fără risc!</p>
+<p><a href="http://bit.ly/x1y2z3">https://banca-ta.example.com/login</a></p>
+<img src="http://example.net/b2.jpg"><img src="http://example.net/b3.jpg">
+<form action="http://example.net/x"><input name="email"></form>
+</body></html>`;
+const PRESETS = {
+  good:{fromName:'Example Rapoarte',fromAddr:'rapoarte@example.com',returnPath:'bounce.example.com',dkimDomain:'example.com',
+    spf:'v=spf1 include:_spf.mailer.example.net ip4:203.0.113.25 -all',dkimSel:'s2026',
+    dkim:'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAPtYgjmUhBel31iEl2hpChYgCfrL1spNxnyVmihA/2O76UMFxFkM/R5Kjp1vRt+1fjORS/6ilI8ihN5KXSc7Tvo/hBKqFYY/kv5ZJr3J1TWDtkwtDDb+xHKas1VOqg6YYZYn9ZhyiA4uoRgnatmUdjAWtGSU8po+799NksnRH9ucAUsdMlHUvTCQCyEZDz/TddJ8HyS5SUkCnD8zRA9a9SkpXz9w3QlY7Zkuvqdt7s8Stqcbnr3yBdGBLEPH1qhT61qtc4xatws8phP9nhFyJfm5di4PzJ59FHz5r1pY4OjE2jBMptUsGr7CmY+uCu3ZR1zTOlUcR64cXQLioDnkHIfIDAQAB',
+    dmarc:'v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com; adkim=r; aspf=r; pct=100',
+    subject:'Raportul tău pe noiembrie: 318 clicuri',preheader:'Cifrele importante ale lunii, într-un singur loc.',html:GOOD_HTML,
+    listUnsub:true,oneClick:true,volume:'bulk',spam:0.04},
+  bad:{fromName:'OFERTE!!!',fromAddr:'promo@example.com',returnPath:'mailer.example.net',dkimDomain:'example.net',
+    spf:'v=spf1 include:a.example.net include:b.example.net include:c.example.net include:d.example.net include:e.example.net include:f.example.net include:g.example.net include:h.example.net mx a ptr +all\nv=spf1 include:old.example.net ~all',
+    dkimSel:'default',dkim:'v=DKIM1; k=rsa; t=y; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC5v2k9X7aQ1sF3dG5hJ7kL9zX1cV3bN5mQ7wE9rT1yU3iO5pA7sD9fG1hJ3kL5zX7cV9bN1mQ3wE5rT7yU9iO1pA3sD5fG7hJ9kL1zX3cV5bN7mQ9wIDAQAB',
+    dmarc:'v=DMARC1; p=none',
+    subject:'RE: CÂȘTIGĂ ACUM!!! 🎁🎁🎁 Premiul tău GRATUIT te așteaptă, ofertă limitată doar azi',preheader:'',html:BAD_HTML,
+    listUnsub:false,oneClick:false,volume:'bulk',spam:0.45},
+  blank:{fromName:'',fromAddr:'',returnPath:'',dkimDomain:'',spf:'',dkimSel:'',dkim:'',dmarc:'',subject:'',preheader:'',html:'',listUnsub:false,oneClick:false,volume:'small',spam:0}
+};
+
+/* ---------- i18n ---------- */
+const T = {
+ ro:{skip:'Sari la conținut',back:'← Portofoliu',dark:'Întunecat',light:'Luminos',h1:'De ce ajunge în spam?',
+  lede:'Lipește înregistrările DNS ale domeniului și e-mailul. Primești ce e în regulă, ce lipsește și exact ce schimbi, plus cum arată mesajul în inbox, pe telefon și în mod întunecat. Totul se verifică în browser: nimic nu se trimite nicăieri și nu se interoghează DNS-ul real.',
+  setup:'Domeniu și DNS',setupSub:'Pornește de la un exemplu sau lipește valorile tale (înregistrările TXT, așa cum apar la furnizorul de DNS).',preset:'Exemplu',
+  presets:{good:'Configurare corectă',bad:'Greșeli tipice',blank:'Gol, completez eu',custom:'Valorile mele'},
+  fromName:'Nume expeditor',fromAddr:'Adresă From',returnPath:'Domeniu Return-Path (SPF)',dkimDomain:'Domeniu semnătură DKIM (d=)',dkimSel:'Selector DKIM',
+  email:'E-mailul',subject:'Subiect',preheader:'Preheader (textul de după subiect)',listUnsub:'Antet List-Unsubscribe',oneClick:'Antet List-Unsubscribe-Post (dezabonare dintr-un clic)',
+  volume:'E-mailuri pe zi',vols:{small:'sub 5.000',bulk:'5.000 sau mai multe'},spamRate:'Rata de reclamații spam (%)',
+  report:'Raport',copy:'Copiază raportul',download:'Descarcă .md',copied:'Copiat.',copyFail:'Nu am putut copia. Folosește „Descarcă .md”.',
+  preview:'Cum arată în inbox',previewSub:'Aproximare: fiecare aplicație de e-mail taie subiectul și preheaderul puțin diferit.',desktop:'Desktop',phone:'Telefon',
+  body:'Conținutul mesajului',viewGroup:'Vizualizare',vLight:'Luminos',vDark:'Întunecat (simulat)',vNarrow:'Lățime telefon',frameTitle:'Previzualizare e-mail',
+  frameNote:'Previzualizarea rulează izolat, fără scripturi. Imaginile externe apar ca înlocuitori cu textul alternativ, cum le arată multe aplicații înainte să le permiți, și nu se descarcă nimic.',
+  foot:'Email Deliverability Checker v1.0.0 · de Laura Andreea · verificare locală a textului pe care îl lipești; nu interoghează DNS-ul și nu trimite e-mailuri.',changelog:'Istoric versiuni',
+  scoreLab:'din 100',v:[ 'Gata de trimis.','Aproape gata: câteva lucruri de reparat.','Riscant: multe mesaje pot ajunge în spam.','Nu trimite încă: autentificarea sau conținutul au probleme grave.'],
+  cnt:{bad:n=>`${n} grave`,warn:n=>`${n} de verificat`,ok:n=>`${n} în regulă`},
+  groups:{auth:'Autentificare (SPF, DKIM, DMARC)',align:'Aliniere cu adresa From',content:'Conținut',bulk:'Cerințe pentru expeditorii de volum'},
+  bulkIntro:'Din 2024, Gmail și Yahoo cer acestea expeditorilor care trimit în jur de 5.000 de mesaje pe zi sau mai mult.',
+  noNeed:'Sub 5.000 de mesaje pe zi, cerințele stricte nu se aplică, dar sunt în continuare o idee bună.',
+  sender:'Expeditor',ghostFrom:'Alt expeditor',ghostSubj:'Confirmarea comenzii tale',ghostPre:'Mulțumim! Comanda a fost înregistrată.',now:'acum',noSubject:'(fără subiect)',noFrom:'(fără nume)'},
+ en:{skip:'Skip to content',back:'← Portfolio',dark:'Dark',light:'Light',h1:'Why does it land in spam?',
+  lede:'Paste the domain’s DNS records and the email. You get what is fine, what is missing and exactly what to change, plus how the message looks in the inbox, on a phone and in dark mode. Everything is checked in the browser: nothing is sent anywhere and no real DNS lookups happen.',
+  setup:'Domain & DNS',setupSub:'Start from an example or paste your own values (the TXT records as your DNS provider shows them).',preset:'Example',
+  presets:{good:'Correct setup',bad:'Typical mistakes',blank:'Blank, I’ll fill it in',custom:'My values'},
+  fromName:'Sender name',fromAddr:'From address',returnPath:'Return-Path domain (SPF)',dkimDomain:'DKIM signing domain (d=)',dkimSel:'DKIM selector',
+  email:'The email',subject:'Subject',preheader:'Preheader (text after the subject)',listUnsub:'List-Unsubscribe header',oneClick:'List-Unsubscribe-Post header (one-click unsubscribe)',
+  volume:'Emails per day',vols:{small:'under 5,000',bulk:'5,000 or more'},spamRate:'Spam complaint rate (%)',
+  report:'Report',copy:'Copy report',download:'Download .md',copied:'Copied.',copyFail:'Could not copy. Use “Download .md”.',
+  preview:'How it looks in the inbox',previewSub:'An approximation: every email app cuts the subject and preheader a little differently.',desktop:'Desktop',phone:'Phone',
+  body:'Message body',viewGroup:'View',vLight:'Light',vDark:'Dark (simulated)',vNarrow:'Phone width',frameTitle:'Email preview',
+  frameNote:'The preview runs isolated, with no scripts. External images appear as placeholders with their alt text, as many apps show them before you allow images, and nothing is downloaded.',
+  foot:'Email Deliverability Checker v1.0.0 · by Laura Andreea · a local check of the text you paste; it does not query DNS or send email.',changelog:'Version history',
+  scoreLab:'out of 100',v:['Ready to send.','Almost ready: a few things to fix.','Risky: many messages may land in spam.','Don’t send yet: authentication or content has serious problems.'],
+  cnt:{bad:n=>`${n} serious`,warn:n=>`${n} to check`,ok:n=>`${n} fine`},
+  groups:{auth:'Authentication (SPF, DKIM, DMARC)',align:'Alignment with the From address',content:'Content',bulk:'Bulk sender requirements'},
+  bulkIntro:'Since 2024, Gmail and Yahoo require these from senders of roughly 5,000 or more messages a day.',
+  noNeed:'Under 5,000 messages a day the strict requirements do not apply, but they are still a good idea.',
+  sender:'Sender',ghostFrom:'Another sender',ghostSubj:'Your order confirmation',ghostPre:'Thank you! Your order has been received.',now:'now',noSubject:'(no subject)',noFrom:'(no name)'}
+};
+/* findings: [status, title, why, fix] per language; functions take details */
+const rn = (n, one, many) => n === 1 ? `1 ${one}` : (n % 100 >= 20 || (n > 0 && n % 100 === 0)) ? `${n} de ${many}` : `${n} ${many}`;
+const F = {
+ spfMissing:{ro:['SPF lipsește','Fără SPF, serverele nu pot verifica cine are voie să trimită în numele domeniului.','Adaugă un TXT pe domeniu, de ex. <code>v=spf1 include:&lt;furnizorul tău&gt; -all</code>.'],en:['SPF is missing','Without SPF, servers cannot check who may send for the domain.','Add a TXT record such as <code>v=spf1 include:&lt;your provider&gt; -all</code>.']},
+ spfSyntax:{ro:['SPF nu începe cu v=spf1','Înregistrarea e ignorată dacă nu începe exact așa.','Pune <code>v=spf1</code> la început.'],en:['SPF does not start with v=spf1','The record is ignored unless it starts exactly like that.','Put <code>v=spf1</code> first.']},
+ spfMulti:{ro:['Două înregistrări SPF','Când există mai multe, verificarea SPF eșuează pentru toate.','Unește-le într-una singură.'],en:['Two SPF records','With more than one, the SPF check fails for all of them.','Merge them into a single record.']},
+ spfLookups:{ro:[n=>`SPF face ${rn(n,'căutare','căutări')} DNS (maxim 10)`,'Peste 10, verificarea dă eroare permanentă și SPF e ca și inexistent.','Scoate furnizorii pe care nu-i mai folosești sau înlocuiește <code>include</code> cu adrese <code>ip4</code>/<code>ip6</code>.'],en:[n=>`SPF needs ${n} DNS lookups (max 10)`,'Above 10 the check returns a permanent error and SPF counts as missing.','Remove providers you no longer use or replace <code>include</code> with <code>ip4</code>/<code>ip6</code>.']},
+ spfLookupsOk:{ro:[n=>`SPF: ${rn(n,'căutare','căutări')} DNS din 10`,'Sub limita de 10.',''],en:[n=>`SPF: ${n} of 10 DNS lookups`,'Within the limit of 10.','']},
+ spfPlusAll:{ro:['SPF se termină cu +all','Orice server din lume are voie să trimită în numele tău: SPF nu mai protejează nimic.','Folosește <code>-all</code> sau <code>~all</code>.'],en:['SPF ends with +all','Any server in the world may send as you: SPF protects nothing.','Use <code>-all</code> or <code>~all</code>.']},
+ spfNeutral:{ro:['SPF se termină cu ?all sau fără all','Rezultatul e „neutru”: nu ajută la livrare.','Termină cu <code>-all</code> sau <code>~all</code>.'],en:['SPF ends with ?all or no all','The result is “neutral”: it does not help delivery.','End with <code>-all</code> or <code>~all</code>.']},
+ spfAll:{ro:[a=>`SPF se termină cu ${a}`,'Serverele nelistate sunt respinse (-all) sau marcate (~all).',''],en:[a=>`SPF ends with ${a}`,'Unlisted servers are rejected (-all) or flagged (~all).','']},
+ spfPtr:{ro:['SPF folosește ptr','Mecanismul ptr e lent, nerecomandat și unele servere îl ignoră.','Înlocuiește-l cu <code>ip4</code>, <code>a</code> sau <code>include</code>.'],en:['SPF uses ptr','The ptr mechanism is slow, discouraged and ignored by some servers.','Replace it with <code>ip4</code>, <code>a</code> or <code>include</code>.']},
+ spfLong:{ro:['Un șir SPF depășește 255 de caractere','Un singur șir TXT poate avea cel mult 255 de caractere.','Împarte-l în mai multe șiruri între ghilimele sau simplifică.'],en:['An SPF string exceeds 255 characters','One TXT string may hold at most 255 characters.','Split it into several quoted strings or simplify.']},
+ dkimMissing:{ro:['DKIM lipsește','Fără semnătură DKIM, mesajul poate fi modificat pe drum fără să se observe și reputația nu se leagă de domeniul tău.','Activează DKIM la furnizorul de e-mail și publică cheia la <code>selector._domainkey</code>.'],en:['DKIM is missing','Without a DKIM signature, the message can be altered in transit unnoticed and reputation isn’t tied to your domain.','Enable DKIM at your email provider and publish the key at <code>selector._domainkey</code>.']},
+ dkimNoP:{ro:['Cheia DKIM e goală (p=)','O cheie goală înseamnă cheie revocată: semnăturile eșuează.','Publică cheia publică actuală de la furnizor.'],en:['The DKIM key is empty (p=)','An empty key means a revoked key: signatures fail.','Publish the current public key from your provider.']},
+ dkimShort:{ro:['Cheie DKIM de aproximativ 1024 de biți','Funcționează, dar 2048 de biți e recomandarea actuală.','Generează o cheie de 2048 de biți la furnizor și rotește selectorul.'],en:['DKIM key of about 1024 bits','It works, but 2048 bits is the current recommendation.','Generate a 2048-bit key at your provider and rotate the selector.']},
+ dkimOk:{ro:[b=>`Cheie DKIM de aproximativ ${b} de biți`,'Lungime bună.',''],en:[b=>`DKIM key of about ${b} bits`,'Good length.','']},
+ dkimTest:{ro:['DKIM e în mod de test (t=y)','Unele servere tratează semnătura ca neverificată.','Scoate <code>t=y</code> după ce ai verificat că semnarea merge.'],en:['DKIM is in test mode (t=y)','Some servers treat the signature as unverified.','Remove <code>t=y</code> once signing works.']},
+ dkimSel:{ro:['Selector DKIM lipsă sau invalid','Selectorul spune unde se află cheia (selector._domainkey.domeniu).','Copiază selectorul exact de la furnizor.'],en:['DKIM selector missing or invalid','The selector says where the key lives (selector._domainkey.domain).','Copy the exact selector from your provider.']},
+ dmarcMissing:{ro:['DMARC lipsește','Fără DMARC, oricine poate folosi domeniul tău în From, iar marii furnizori îl cer de la expeditorii de volum.','Începe cu <code>v=DMARC1; p=none; rua=mailto:dmarc@domeniul-tau</code> și urcă treptat la quarantine.'],en:['DMARC is missing','Without DMARC anyone can use your domain in From, and big providers require it from bulk senders.','Start with <code>v=DMARC1; p=none; rua=mailto:dmarc@your-domain</code> and move up to quarantine.']},
+ dmarcSyntax:{ro:['DMARC nu începe cu v=DMARC1','Înregistrarea e ignorată.','Pune <code>v=DMARC1;</code> primul.'],en:['DMARC does not start with v=DMARC1','The record is ignored.','Put <code>v=DMARC1;</code> first.']},
+ dmarcNoP:{ro:['DMARC fără politică (p=)','p= e obligatoriu.','Adaugă <code>p=none</code>, <code>quarantine</code> sau <code>reject</code>.'],en:['DMARC without a policy (p=)','p= is required.','Add <code>p=none</code>, <code>quarantine</code> or <code>reject</code>.']},
+ dmarcNone:{ro:['DMARC e doar în monitorizare (p=none)','Îndeplinește cerința minimă, dar nu protejează domeniul de falsificare.','După câteva săptămâni de rapoarte curate, treci la <code>p=quarantine</code>.'],en:['DMARC is monitoring only (p=none)','It meets the minimum requirement but doesn’t protect against spoofing.','After a few weeks of clean reports, move to <code>p=quarantine</code>.']},
+ dmarcEnf:{ro:[p=>`DMARC aplică politica p=${p}`,'Mesajele care nu trec verificarea sunt puse în spam sau respinse.',''],en:[p=>`DMARC enforces p=${p}`,'Messages that fail are sent to spam or rejected.','']},
+ dmarcRua:{ro:['DMARC fără rapoarte (rua)','Nu afli cine trimite în numele tău și ce eșuează.','Adaugă <code>rua=mailto:dmarc@domeniul-tau</code>.'],en:['DMARC without reports (rua)','You won’t see who sends as you or what fails.','Add <code>rua=mailto:dmarc@your-domain</code>.']},
+ dmarcPct:{ro:[n=>`DMARC se aplică doar la ${n}% din mesaje`,'Restul nu sunt protejate.','Urcă <code>pct</code> la 100 când ești sigură.'],en:[n=>`DMARC applies to only ${n}% of messages`,'The rest are unprotected.','Raise <code>pct</code> to 100 when confident.']},
+ fromBad:{ro:['Adresa From nu e validă','Fără un domeniu în From nu se poate verifica alinierea.','Scrie o adresă completă, de ex. <code>nume@domeniu.ro</code>.'],en:['The From address is not valid','Without a domain in From, alignment can’t be checked.','Enter a full address such as <code>name@domain.com</code>.']},
+ alignSpf:{ro:[(a,b)=>`SPF aliniat: ${a} ↔ ${b}`,'Domeniul Return-Path aparține aceluiași domeniu ca From.',''],en:[(a,b)=>`SPF aligned: ${a} ↔ ${b}`,'The Return-Path domain belongs to the same domain as From.','']},
+ alignSpfNo:{ro:[(a,b)=>`SPF nealiniat: ${a} ≠ ${b}`,'SPF poate trece, dar nu contează pentru DMARC dacă domeniile diferă.','Configurează un Return-Path personalizat pe un subdomeniu al tău (de ex. <code>bounce.domeniul-tau</code>).'],en:[(a,b)=>`SPF not aligned: ${a} ≠ ${b}`,'SPF may pass but won’t count for DMARC when the domains differ.','Set up a custom Return-Path on a subdomain of yours (e.g. <code>bounce.your-domain</code>).']},
+ alignDkim:{ro:[(a,b)=>`DKIM aliniat: ${a} ↔ ${b}`,'Semnătura e făcută cu domeniul tău.',''],en:[(a,b)=>`DKIM aligned: ${a} ↔ ${b}`,'The signature uses your domain.','']},
+ alignDkimNo:{ro:[(a,b)=>`DKIM nealiniat: ${a} ≠ ${b}`,'Semnătura e a furnizorului, nu a ta: nu ajută DMARC.','Activează „DKIM pe domeniu propriu” la furnizor.'],en:[(a,b)=>`DKIM not aligned: ${a} ≠ ${b}`,'The signature belongs to the provider, not you: it doesn’t help DMARC.','Enable “custom domain DKIM” at your provider.']},
+ alignNone:{ro:['Nici SPF, nici DKIM nu sunt aliniate','DMARC eșuează chiar dacă SPF și DKIM trec separat.','Aliniază măcar DKIM (cel mai ușor).'],en:['Neither SPF nor DKIM is aligned','DMARC fails even if SPF and DKIM pass on their own.','Align at least DKIM (the easiest).']},
+ alignNote:{ro:['Notă despre aliniere','Verificarea compară ultimele două părți ale domeniului (sau trei pentru .co.uk, .com.ro etc.). Pentru domenii rare, verifică și cu un instrument online.',''],en:['A note on alignment','The check compares the last two labels of the domain (three for .co.uk, .com.ro etc.). For unusual domains, double-check with an online tool.','']},
+ subjEmpty:{ro:['Subiect gol','Mesajele fără subiect arată ca spam și se deschid rar.','Scrie un subiect concret, sub 60 de caractere.'],en:['Empty subject','Messages without a subject look like spam and rarely get opened.','Write a concrete subject under 60 characters.']},
+ subjLong:{ro:[n=>`Subiect lung (${rn(n,'caracter','caractere')})`,'Pe telefon se văd cam 35–45 de caractere.','Pune ideea principală la început sau scurtează.'],en:[n=>`Long subject (${n} characters)`,'Phones show about 35–45 characters.','Lead with the main idea or shorten it.']},
+ subjOk:{ro:[n=>`Subiect de ${rn(n,'caracter','caractere')}`,'Lungime bună.',''],en:[n=>`Subject of ${n} characters`,'Good length.','']},
+ subjCaps:{ro:['Multe cuvinte cu MAJUSCULE','Majusculele sunt un semnal clasic de spam și par că strigi.','Scrie normal; evidențiază cu o cifră sau un cuvânt precis.'],en:['Many words in CAPITALS','Capitals are a classic spam signal and read as shouting.','Write normally; highlight with a number or a precise word.']},
+ subjBang:{ro:['Semne de exclamare repetate','„!!!” scade încrederea și scorul la filtre.','Cel mult un semn de exclamare.'],en:['Repeated exclamation marks','“!!!” lowers trust and filter scores.','One exclamation mark at most.']},
+ subjEmoji:{ro:[n=>`${n === 1 ? 'Un emoji' : rn(n,'emoji','emoji')} în subiect`,'Unul poate ajuta; mai multe arată promoțional.','Păstrează cel mult unul.'],en:[n=>`${n} emoji in the subject`,'One can help; several look promotional.','Keep one at most.']},
+ subjFake:{ro:['Subiect cu RE: sau FWD: fals','Pretinde o conversație care nu există: filtrele și oamenii îl penalizează.','Scoate prefixul.'],en:['Fake RE: or FWD: in the subject','It pretends a conversation that doesn’t exist: filters and people punish it.','Remove the prefix.']},
+ words:{ro:[w=>`Formulări riscante: ${w}`,'Singure nu trimit mesajul în spam, dar adunate cu alte semnale cresc riscul.','Înlocuiește-le cu beneficiul concret.'],en:[w=>`Risky phrases: ${w}`,'On their own they won’t send mail to spam, but together with other signals they raise the risk.','Replace them with the concrete benefit.']},
+ preMissing:{ro:['Preheader lipsă','Clientul de e-mail afișează în loc primul text din mesaj (de multe ori „Vezi în browser”).','Scrie 40–110 caractere care continuă subiectul.'],en:['Missing preheader','The email app shows the first text in the message instead (often “View in browser”).','Write 40–110 characters that continue the subject.']},
+ preOk:{ro:[n=>`Preheader de ${rn(n,'caracter','caractere')}`,'Completează subiectul în inbox.',''],en:[n=>`Preheader of ${n} characters`,'It completes the subject in the inbox.','']},
+ preShort:{ro:[n=>`Preheader scurt (${rn(n,'caracter','caractere')})`,'Spațiul rămas se umple cu text din mesaj.','Țintește 40–110 caractere.'],en:[n=>`Short preheader (${n} characters)`,'The remaining space fills with text from the message.','Aim for 40–110 characters.']},
+ htmlEmpty:{ro:['Conținut HTML gol','Nu am ce verifica sau previzualiza.','Lipește HTML-ul mesajului.'],en:['Empty HTML body','There is nothing to check or preview.','Paste the message HTML.']},
+ size:{ro:[k=>`Mesaj de ${k} KB`,'Gmail taie mesajele de peste aproximativ 102 KB („Mesaj trunchiat”), iar linkul de dezabonare poate dispărea.','Scoate stilurile nefolosite și comentariile; mută imaginile pe server.'],en:[k=>`Message of ${k} KB`,'Gmail clips messages above about 102 KB (“Message clipped”), and the unsubscribe link may disappear.','Remove unused styles and comments; host images.']},
+ sizeOk:{ro:[k=>`Mesaj de ${k} KB`,'Sub limita de tăiere de ~102 KB.',''],en:[k=>`Message of ${k} KB`,'Below the ~102 KB clipping limit.','']},
+ alt:{ro:[n=>`${rn(n,'imagine','imagini')} fără text alternativ`,'Când imaginile sunt blocate sau citite cu un cititor de ecran, nu rămâne nimic.','Adaugă <code>alt</code> descriptiv (sau <code>alt=""</code> pentru imaginile decorative).'],en:[n=>`${n} images without alt text`,'When images are blocked or read by a screen reader, nothing is left.','Add descriptive <code>alt</code> (or <code>alt=""</code> for decorative images).']},
+ imgOnly:{ro:['Aproape numai imagini','Mesajele cu foarte puțin text și multe imagini arată ca spam și nu se citesc cu imaginile blocate.','Pune mesajul principal în text, nu în imagine.'],en:['Almost all images','Messages with very little text and many images look like spam and are unreadable with images blocked.','Put the main message in text, not in an image.']},
+ http:{ro:[n=>`${rn(n,'link sau imagine','linkuri sau imagini')} prin http://`,'Fără HTTPS, unele aplicații avertizează sau blochează.','Folosește <code>https://</code> peste tot.'],en:[n=>`${n} links or images over http://`,'Without HTTPS some apps warn or block.','Use <code>https://</code> everywhere.']},
+ short:{ro:['Scurtătoare de linkuri (bit.ly etc.)','Sunt folosite des în spam, deci domeniile lor au reputație slabă.','Folosește linkuri complete pe domeniul tău.'],en:['Link shorteners (bit.ly etc.)','They are common in spam, so their domains have poor reputation.','Use full links on your own domain.']},
+ mismatch:{ro:['Textul linkului arată alt domeniu decât destinația','E tiparul clasic de phishing: filtrele îl penalizează puternic.','Textul linkului să fie o descriere, nu un URL, sau exact URL-ul real.'],en:['Link text shows a different domain than the destination','It’s the classic phishing pattern: filters punish it hard.','Make the link text a description, not a URL, or the real URL exactly.']},
+ forms:{ro:['Formular sau script în e-mail','Majoritatea aplicațiilor le blochează, iar filtrele le consideră suspecte.','Trimite cititorul pe o pagină web pentru formular.'],en:['Form or script in the email','Most apps block them and filters treat them as suspicious.','Send the reader to a web page for the form.']},
+ unsubBody:{ro:['Nu există link de dezabonare în mesaj','E cerut de lege pentru mesajele comerciale și oamenii apasă „Spam” când nu-l găsesc.','Adaugă un link vizibil „Dezabonare” în subsol.'],en:['No unsubscribe link in the message','It’s legally required for commercial mail, and people hit “Spam” when they can’t find it.','Add a visible “Unsubscribe” link in the footer.']},
+ unsubBodyOk:{ro:['Link de dezabonare în mesaj','Vizibil în conținut.',''],en:['Unsubscribe link in the message','Visible in the content.','']},
+ links:{ro:[n=>`${rn(n,'link','linkuri')}`,'Număr rezonabil.',''],en:[n=>`${n} links`,'A reasonable number.','']},
+ manyLinks:{ro:[n=>`${rn(n,'link','linkuri')}`,'Multe linkuri într-un mesaj scurt arată ca spam.','Păstrează unul sau două îndemnuri clare.'],en:[n=>`${n} links`,'Many links in a short message look like spam.','Keep one or two clear calls to action.']},
+ bSpfDkim:{ro:['SPF și DKIM configurate','Ambele sunt obligatorii pentru expeditorii de volum.','Configurează-le pe amândouă.'],en:['SPF and DKIM in place','Both are required for bulk senders.','Set up both.']},
+ bDmarc:{ro:['DMARC publicat (minim p=none)','Obligatoriu pentru expeditorii de volum.','Publică o înregistrare DMARC.'],en:['DMARC published (at least p=none)','Required for bulk senders.','Publish a DMARC record.']},
+ bAlign:{ro:['From aliniat cu SPF sau DKIM','Obligatoriu pentru expeditorii de volum.','Aliniază măcar DKIM.'],en:['From aligned with SPF or DKIM','Required for bulk senders.','Align at least DKIM.']},
+ bOneClick:{ro:['Dezabonare dintr-un clic','Necesită anteturile List-Unsubscribe și List-Unsubscribe-Post; cererile trebuie onorate în 2 zile.','Activează „one-click unsubscribe” la platforma de e-mail.'],en:['One-click unsubscribe','Needs the List-Unsubscribe and List-Unsubscribe-Post headers; requests must be honoured within 2 days.','Enable one-click unsubscribe in your email platform.']},
+ bSpam:{ro:[n=>`Rata de reclamații spam: ${n}%`,'Pragul maxim este 0,3%; ținta recomandată e sub 0,1%.','Trimite doar celor care s-au abonat, curăță lista de inactivi și fă dezabonarea ușoară.'],en:[n=>`Spam complaint rate: ${n}%`,'The ceiling is 0.3%; the recommended target is below 0.1%.','Mail only people who opted in, prune inactive contacts and make unsubscribing easy.']}
+};
+
+let lang = 'ro';
+const t = k => T[lang][k];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = (n, d=0) => Number(n).toLocaleString(lang === 'ro' ? 'ro-RO' : 'en-GB', {maximumFractionDigits:d});
+
+/* ---------- state ---------- */
+let state = store.get(KEY) || {preset:'good', ...PRESETS.good};
+let view = 'light';
+const save = () => store.set(KEY, state);
+
+/* ---------- helpers ---------- */
+const TWO_LEVEL = /\.(co|com|org|net|gov|ac|edu)\.[a-z]{2}$/i;
+function orgDomain(d){
+  d = String(d || '').trim().toLowerCase().replace(/\.$/, '');
+  const parts = d.split('.').filter(Boolean);
+  if (parts.length < 2) return d;
+  return parts.slice(TWO_LEVEL.test(d) ? -3 : -2).join('.');
+}
+const domainOf = addr => { const m = String(addr || '').trim().match(/^[^@\s]+@([a-z0-9.-]+\.[a-z]{2,})$/i); return m ? m[1].toLowerCase() : null; };
+const tags = rec => Object.fromEntries(String(rec).split(';').map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf('='); return i < 0 ? [x.toLowerCase(), ''] : [x.slice(0,i).trim().toLowerCase(), x.slice(i+1).trim()]; }));
+const cleanTxt = s => String(s || '').replace(/"\s*"/g, '').replace(/^"|"$/gm, '').trim();
+
+/* ---------- checks ---------- */
+function check(s){
+  const out = {auth:[], align:[], content:[], bulk:[]};
+  const add = (g, st, key, ...args) => out[g].push({st, key, args});
+  /* SPF */
+  const spfLines = cleanTxt(s.spf).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const spfRecs = spfLines.filter(x => /^v=spf1\b/i.test(x));
+  let spfOk = false;
+  if (!spfLines.length) add('auth','bad','spfMissing');
+  else if (!spfRecs.length) add('auth','bad','spfSyntax');
+  else {
+    if (spfRecs.length > 1) add('auth','bad','spfMulti');
+    const terms = spfRecs[0].split(/\s+/).slice(1);
+    const lookups = terms.filter(x => /^[+\-~?]?(include:|a\b|a:|a\/|mx\b|mx:|mx\/|ptr|exists:|redirect=)/i.test(x)).length;
+    add('auth', lookups > 10 ? 'bad' : 'ok', lookups > 10 ? 'spfLookups' : 'spfLookupsOk', lookups);
+    const all = terms.find(x => /^[+\-~?]?all$/i.test(x));
+    if (!all || /^\?all$/i.test(all)) add('auth','warn','spfNeutral');
+    else if (/^\+?all$/i.test(all)) add('auth','bad','spfPlusAll');
+    else add('auth','ok','spfAll', all);
+    if (terms.some(x => /^[+\-~?]?ptr/i.test(x))) add('auth','warn','spfPtr');
+    if (spfRecs[0].length > 255 && !/"/.test(s.spf)) add('auth','warn','spfLong');
+    spfOk = spfRecs.length === 1 && lookups <= 10 && all && !/^\+?all$/i.test(all);
+  }
+  /* DKIM */
+  let dkimOk = false;
+  const dk = cleanTxt(s.dkim);
+  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(String(s.dkimSel || '').trim()) && dk) add('auth','warn','dkimSel');
+  if (!dk) add('auth','bad','dkimMissing');
+  else {
+    const tg = tags(dk);
+    if (!('p' in tg) || !tg.p) add('auth','bad','dkimNoP');
+    else {
+      const len = tg.p.replace(/\s+/g,'').length;
+      const bits = len >= 680 ? 4096 : len >= 360 ? 2048 : len >= 200 ? 1024 : 512;
+      if (bits < 2048) add('auth','warn','dkimShort'); else add('auth','ok','dkimOk', bits);
+      dkimOk = true;
+      if (/(^|:)y(:|$)/i.test(tg.t || '')) add('auth','warn','dkimTest');
+    }
+  }
+  /* DMARC */
+  const dm = cleanTxt(s.dmarc);
+  let dmarcP = null;
+  if (!dm) add('auth','bad','dmarcMissing');
+  else if (!/^v=DMARC1\s*;?/i.test(dm)) add('auth','bad','dmarcSyntax');
+  else {
+    const tg = tags(dm);
+    dmarcP = (tg.p || '').toLowerCase();
+    if (!['none','quarantine','reject'].includes(dmarcP)){ add('auth','bad','dmarcNoP'); dmarcP = null; }
+    else if (dmarcP === 'none') add('auth','warn','dmarcNone');
+    else add('auth','ok','dmarcEnf', dmarcP);
+    if (!/mailto:/i.test(tg.rua || '')) add('auth','warn','dmarcRua');
+    if (tg.pct && +tg.pct < 100) add('auth','warn','dmarcPct', +tg.pct);
+  }
+  /* alignment */
+  const fromD = domainOf(s.fromAddr);
+  let aligned = false;
+  if (!fromD) add('align','bad','fromBad');
+  else {
+    const fo = orgDomain(fromD);
+    const rp = String(s.returnPath || '').trim().toLowerCase(), dd = String(s.dkimDomain || '').trim().toLowerCase();
+    const spfA = rp && orgDomain(rp) === fo, dkimA = dd && orgDomain(dd) === fo;
+    if (rp) add('align', spfA ? 'ok' : 'warn', spfA ? 'alignSpf' : 'alignSpfNo', rp, fromD);
+    if (dd) add('align', dkimA ? 'ok' : 'warn', dkimA ? 'alignDkim' : 'alignDkimNo', dd, fromD);
+    aligned = (spfA && spfOk) || (dkimA && dkimOk);
+    if (!aligned) add('align','bad','alignNone');
+    add('align','info','alignNote');
+  }
+  /* content: subject */
+  const subj = String(s.subject || '').trim();
+  const emojis = (subj.match(/\p{Extended_Pictographic}/gu) || []).length;
+  if (!subj) add('content','bad','subjEmpty');
+  else {
+    const n = [...subj].length;
+    add('content', n > 60 ? 'warn' : 'ok', n > 60 ? 'subjLong' : 'subjOk', n);
+    const words = subj.split(/\s+/).filter(w => /\p{L}{3,}/u.test(w));
+    const caps = words.filter(w => w === w.toUpperCase() && w !== w.toLowerCase());
+    if (caps.length >= 2 && caps.length / words.length > .3) add('content','warn','subjCaps');
+    if (/!{2,}/.test(subj)) add('content','warn','subjBang');
+    if (emojis > 1) add('content','warn','subjEmoji', emojis);
+    if (/^\s*(re|fwd?|tr)\s*:/i.test(subj)) add('content','bad','subjFake');
+  }
+  const pre = String(s.preheader || '').trim();
+  if (!pre) add('content','warn','preMissing'); else add('content', [...pre].length < 30 ? 'warn' : 'ok', [...pre].length < 30 ? 'preShort' : 'preOk', [...pre].length);
+  /* content: html */
+  const html = String(s.html || '');
+  if (!html.trim()) add('content','bad','htmlEmpty');
+  else {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const kb = Math.round(new Blob([html]).size / 102.4) / 10;
+    add('content', kb > 102 ? 'warn' : 'ok', kb > 102 ? 'size' : 'sizeOk', fmtN(kb, 1));
+    const imgs = [...doc.querySelectorAll('img')];
+    const noAlt = imgs.filter(i => !i.hasAttribute('alt')).length;
+    if (noAlt) add('content','warn','alt', noAlt);
+    const text = (doc.body ? doc.body.textContent : '').replace(/\s+/g,' ').trim();
+    if (imgs.length >= 2 && text.length < 220) add('content','warn','imgOnly');
+    const urls = [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).concat(imgs.map(i => i.getAttribute('src') || ''));
+    const http = urls.filter(u => /^http:\/\//i.test(u)).length;
+    if (http) add('content','warn','http', http);
+    const links = [...doc.querySelectorAll('a[href]')].filter(a => /^https?:/i.test(a.getAttribute('href')));
+    if (links.some(a => /(^|\/\/)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|cutt\.ly)\//i.test(a.getAttribute('href')))) add('content','warn','short');
+    const host = u => { try { return new URL(u).hostname.toLowerCase(); } catch { return null; } };
+    if (links.some(a => { const tx = a.textContent.trim(); const m = tx.match(/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i); if (!m) return false;
+      const shown = host(/^https?:/i.test(tx) ? tx : 'https://' + tx), real = host(a.getAttribute('href')); return shown && real && orgDomain(shown) !== orgDomain(real); })) add('content','bad','mismatch');
+    if (doc.querySelector('script, form, iframe, object, embed')) add('content','bad','forms');
+    add('content', links.length > 15 ? 'warn' : 'ok', links.length > 15 ? 'manyLinks' : 'links', links.length);
+    const unsub = links.some(a => /unsub|dezabon|optout|opt-out|preferin/i.test(a.getAttribute('href') + ' ' + a.textContent));
+    add('content', unsub ? 'ok' : 'bad', unsub ? 'unsubBodyOk' : 'unsubBody');
+    /* risky words, subject + text */
+    const hay = (subj + ' ' + text).toLowerCase();
+    const list = ['gratuit','gratis','câștigă','castiga','garantat','fără risc','ofertă limitată','oferta limitata','click aici','apasă aici','100%','premiu','urgent','bani rapid','free','winner','risk-free','act now','limited offer','click here','guaranteed','cash','$$$','prize'];
+    const hits = [...new Set(list.filter(w => hay.includes(w)))];
+    if (hits.length >= 2) add('content','warn','words', hits.slice(0,6).map(w => `„${w}”`).join(', '));
+  }
+  /* bulk */
+  const isBulk = s.volume === 'bulk';
+  const bulkSt = ok => ok ? 'ok' : isBulk ? 'bad' : 'warn';
+  add('bulk', bulkSt(spfOk && dkimOk), 'bSpfDkim');
+  add('bulk', bulkSt(!!dmarcP), 'bDmarc');
+  add('bulk', bulkSt(aligned), 'bAlign');
+  add('bulk', bulkSt(!!(s.listUnsub && s.oneClick)), 'bOneClick');
+  const rate = Math.max(0, +s.spam || 0);
+  add('bulk', rate >= .3 ? 'bad' : rate >= .1 ? 'warn' : 'ok', 'bSpam', fmtN(rate, 2));
+  /* score: serious issues cost more; alignment note and passes cost nothing */
+  const all = Object.values(out).flat();
+  const bad = all.filter(f => f.st === 'bad').length, warn = all.filter(f => f.st === 'warn').length, ok = all.filter(f => f.st === 'ok').length;
+  const score = Math.max(0, Math.min(100, 100 - bad*12 - warn*4));
+  return {out, bad, warn, ok, score, isBulk};
+}
+
+/* ---------- render ---------- */
+function text(f){
+  const e = F[f.key][lang];
+  const v = x => typeof x === 'function' ? x(...f.args) : x;
+  return {title: v(e[0]), why: e[1], fix: e[2]};
+}
+const ICON = {ok:'OK', warn:'!', bad:'✕', info:'i'};
+let last = null;
+function render(){
+  const r = last = check(state);
+  const pct = r.score / 100, C = 2 * Math.PI * 50;
+  const col = r.score >= 85 ? 'var(--ok)' : r.score >= 60 ? 'var(--warn)' : 'var(--bad)';
+  $('#ring').setAttribute('aria-label', `${r.score} ${t('scoreLab')}`);
+  $('#ring').innerHTML = `<circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/>
+    <circle cx="60" cy="60" r="50" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="66" text-anchor="middle">${r.score}</text><text class="lab" x="60" y="84" text-anchor="middle">${esc(t('scoreLab'))}</text>`;
+  const vi = r.bad === 0 && r.score >= 85 ? 0 : r.bad === 0 || r.score >= 70 ? 1 : r.score >= 40 ? 2 : 3;
+  $('#verdict').textContent = t('v')[vi];
+  $('#counts').innerHTML = ['bad','warn','ok'].map(k => `<span class="pill ${k}">${esc(t('cnt')[k](k === 'bad' ? r.bad : k === 'warn' ? r.warn : r.ok))}</span>`).join('');
+  $('#groups').innerHTML = Object.entries(r.out).map(([g, list]) => {
+    const order = {bad:0, warn:1, ok:2, info:3};
+    const items = list.slice().sort((a,b) => order[a.st] - order[b.st]).map(f => { const x = text(f);
+      return `<li class="find ${f.st}"><b><span class="ic" aria-hidden="true">${ICON[f.st]}</span><span><span class="sr">${f.st === 'info' ? 'Info' : f.st === 'ok' ? 'OK' : f.st === 'warn' ? (lang==='ro'?'De verificat':'To check') : (lang==='ro'?'Grav':'Serious')}: </span>${esc(x.title)}</span></b>
+        <p>${esc(x.why)}</p>${x.fix && (f.st === 'bad' || f.st === 'warn') ? `<p class="fix">→ ${x.fix}</p>` : ''}</li>`; }).join('');
+    const intro = g === 'bulk' ? `<p class="note" style="margin:0 0 8px">${esc(t('bulkIntro'))}${r.isBulk ? '' : ' ' + esc(t('noNeed'))}</p>` : '';
+    return `<div class="group"><h3><span>${esc(t('groups')[g])}</span></h3>${intro}<ul class="finds">${items}</ul></div>`;
+  }).join('');
+  renderInbox(); renderFrame();
+}
+function renderInbox(){
+  const from = state.fromName.trim() || t('noFrom'), subj = state.subject.trim() || t('noSubject');
+  let pre = state.preheader.trim();
+  if (!pre && state.html){ const d = new DOMParser().parseFromString(state.html, 'text/html'); pre = (d.body ? d.body.textContent : '').replace(/\s+/g,' ').trim().slice(0, 140); }
+  const item = (f, s, p, ghost) => `<div class="mail${ghost ? ' ghost' : ''}"><div class="from"><span>${esc(f)}</span><small>${ghost ? '09:12' : esc(t('now'))}</small></div><div class="subj">${esc(s)}</div><div class="pre">${esc(p)}</div></div>`;
+  const ghost = item(t('ghostFrom'), t('ghostSubj'), t('ghostPre'), true);
+  $('#inboxDesk').innerHTML = `<div class="mail"><div class="from"><span>${esc(from)}</span><small>${esc(t('now'))}</small></div><div class="subj"><b>${esc(subj)}</b> <span style="color:var(--muted)">— ${esc(pre)}</span></div></div>` + ghost.replace('<div class="subj">', '<div class="subj">');
+  $('#inboxPhone').innerHTML = item(from, subj, pre, false) + ghost;
+}
+function renderFrame(){
+  const wrap = $('#frameWrap');
+  wrap.className = 'frame' + (view === 'dark' ? ' dark' : '') + (view === 'narrow' ? ' narrow' : '');
+  const darkCss = view === 'dark' ? '<style>html{filter:invert(1) hue-rotate(180deg);background:#fff}img,picture,video,[style*="background-image"]{filter:invert(1) hue-rotate(180deg)}</style>' : '';
+  let html = state.html.trim() ? state.html : '<p style="font:14px system-ui;color:#777;padding:20px">—</p>';
+  // External images are not loaded (as in many email apps, and so nothing is requested from third-party servers).
+  html = html.replace(/<img\b([^>]*?)\bsrc\s*=\s*(["'])(https?:)?\/\/[^"']*\2([^>]*)>/gi, (m, a, q, p, b) => {
+    const attrs = a + ' ' + b, w = (attrs.match(/width\s*=\s*["']?(\d+)/i) || [])[1] || 300, alt = (attrs.match(/alt\s*=\s*(["'])(.*?)\1/i) || [])[2] || '';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${Math.round(w*0.45)}"><rect width="100%" height="100%" fill="#e8e6f0"/><text x="50%" y="50%" font-family="Arial" font-size="14" fill="#6b6680" text-anchor="middle">${alt ? '🖼 ' + alt.replace(/[<&"]/g,'') : '🖼 ' + (lang === 'ro' ? 'imagine fără alt' : 'image without alt')}</text></svg>`;
+    return `<img${a}src="data:image/svg+xml,${encodeURIComponent(svg)}"${b}>`;
+  });
+  $('#frame').srcdoc = html.replace(/<\/head>/i, darkCss + '</head>').replace(/^(?![\s\S]*<\/head>)/, darkCss);
+  $('#frame').title = t('frameTitle');
+}
+
+/* ---------- form binding ---------- */
+function fill(){
+  $('#preset').innerHTML = Object.keys(T.ro.presets).filter(k => k !== 'custom' || state.preset === 'custom').map(k => `<option value="${k}">${esc(t('presets')[k])}</option>`).join('');
+  $('#preset').value = state.preset;
+  $('#volume').innerHTML = ['small','bulk'].map(k => `<option value="${k}">${esc(t('vols')[k])}</option>`).join('');
+  document.querySelectorAll('[data-k]').forEach(el => { const v = state[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  updateDkimHost();
+}
+function updateDkimHost(){ const d = domainOf(state.fromAddr) || 'domeniu'; $('#dkimHost').textContent = `${(state.dkimSel || 'selector').trim()}._domainkey.${state.dkimDomain || d}`; }
+let tm;
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  state[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (state.preset !== 'custom'){ state.preset = 'custom'; $('#preset').insertAdjacentHTML('beforeend', `<option value="custom">${esc(t('presets').custom)}</option>`); $('#preset').value = 'custom'; }
+  updateDkimHost(); save(); clearTimeout(tm); tm = setTimeout(render, 180);
+});
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.k && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) e.target.dispatchEvent(new Event('input', {bubbles:true})); });
+$('#preset').addEventListener('change', e => { const p = PRESETS[e.target.value]; if (!p) return; state = {preset:e.target.value, ...p}; save(); fill(); render(); });
+document.querySelector('[data-ta=viewGroup]').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderFrame(); });
+
+/* ---------- report export ---------- */
+function reportMd(){
+  const r = last, lines = [`# Email Deliverability · ${r.score}/100`, '', t('v')[r.bad === 0 && r.score >= 85 ? 0 : r.bad === 0 || r.score >= 70 ? 1 : r.score >= 40 ? 2 : 3], '',
+    `- From: ${state.fromName} <${state.fromAddr}>`, `- ${t('subject')}: ${state.subject}`, ''];
+  for (const [g, list] of Object.entries(r.out)){
+    lines.push(`## ${t('groups')[g]}`, '');
+    for (const f of list){ const x = text(f); const mark = f.st === 'info' ? 'ℹ️' : f.st === 'ok' ? '✅' : f.st === 'warn' ? '⚠️' : '❌';
+      lines.push(`- ${mark} **${x.title}** — ${x.why}${x.fix && (f.st === 'bad' || f.st === 'warn') ? ' → ' + x.fix.replace(/<\/?code>/g,'`').replace(/&lt;/g,'<').replace(/&gt;/g,'>') : ''}`); }
+    lines.push('');
+  }
+  lines.push('—', 'Email Deliverability Checker v1.0.0 · Laura Andreea');
+  return lines.join('\n');
+}
+$('#copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(reportMd()); $('#copyMsg').textContent = t('copied'); } catch { $('#copyMsg').textContent = t('copyFail'); } });
+$('#dlBtn').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reportMd()], {type:'text/markdown;charset=utf-8'})); a.download = 'email-deliverability-raport.md'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); });
+
+/* ---------- language & theme ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ta)));
+  const lb = $('#langBtn'); lb.textContent = lang === 'ro' ? 'EN' : 'RO'; lb.setAttribute('lang', lang === 'ro' ? 'en' : 'ro'); lb.setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
+  themeLabel();
+}
+function themeLabel(){ const d = document.documentElement.dataset.theme === 'dark'; $('#themeBtn').textContent = d ? t('light') : t('dark'); $('#themeBtn').setAttribute('aria-pressed', String(d)); }
+$('#langBtn').addEventListener('click', () => { lang = lang === 'ro' ? 'en' : 'ro'; store.set(KEY + '-lang', lang); applyLang(); fill(); render(); });
+$('#themeBtn').addEventListener('click', () => { const d = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = d ? 'dark' : 'light'; store.set(KEY + '-theme', d ? 'dark' : 'light'); themeLabel(); });
+
+const params = new URLSearchParams(location.search);
+lang = ['ro','en'].includes(params.get('lang')) ? params.get('lang') : (store.get(KEY + '-lang') || ((navigator.language || 'ro').toLowerCase().startsWith('en') ? 'en' : 'ro'));
+document.documentElement.dataset.theme = store.get(KEY + '-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyLang(); fill(); render();
+})();
+</script>
+</body>
+</html>
