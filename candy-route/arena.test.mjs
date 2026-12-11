@@ -151,3 +151,20 @@ test("optional standings file survives restart and malformed files are preserved
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test("one client cannot hold the shared room pool, and finished rooms are released", async () => {
+  let time = 0;
+  const server = createArenaServer({ now: () => time });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = (url, body) => fetch(base + url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  try {
+    for (let i = 0; i < 3; i++) assert.equal((await post("/rooms", { name: "A" + i })).status, 200);
+    assert.equal((await post("/rooms", { name: "A9" })).status, 429);
+    time += 5 * 60 * 1000 + 1; // unjoined rooms expire after 5 minutes
+    assert.equal((await post("/rooms", { name: "A10" })).status, 200);
+  } finally {
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});
