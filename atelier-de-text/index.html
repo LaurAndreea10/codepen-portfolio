@@ -156,6 +156,18 @@ body.focus-mode .workspace{grid-template-columns:1fr}body.focus-mode #draft{min-
 <label data-label="Backend URL (optional)">Adresă server (opțional) <input id="backend" type="url" placeholder="http://localhost:8787"></label>
 <div class="actions"><button id="focusMode" aria-pressed="false" data-en="Focus mode">Mod concentrare</button><button id="dictate" data-en="Dictate">Dictează</button><button id="speakDraft" data-en="Read draft aloud">Citește textul</button><button id="wipe" data-en="Clear saved data">Șterge datele salvate</button><button id="install" hidden data-en="Install app">Instalează aplicația</button></div>
 </details>
+<details id="support-desk"><summary data-en="Approved customer support replies">Răspunsuri aprobate pentru suport</summary>
+<label data-label="Reply">Răspuns <select id="support-template"></select></label>
+<label data-label="Reply language">Limba răspunsului <select id="support-language"><option value="ro">RO</option><option value="en">EN</option></select></label>
+<div id="support-fields" class="actions"></div>
+<div class="actions"><button id="support-use" data-en="Prepare reply">Pregătește răspunsul</button><button id="support-delete" data-en="Remove saved reply">Șterge răspunsul salvat</button></div>
+<label data-label="Approved reply name">Nume răspuns aprobat <input id="support-name" maxlength="80"></label>
+<label data-label="Romanian reply">Răspuns în română <textarea id="support-ro" maxlength="2000" rows="2"></textarea></label>
+<label data-label="English reply">Răspuns în engleză <textarea id="support-en" maxlength="2000" rows="2"></textarea></label>
+<p data-en="Use the same placeholders in both versions, for example {{order}}.">Folosește aceleași variabile în ambele versiuni, de exemplu {{order}}.</p>
+<div class="actions"><button id="support-save" data-en="Save approved reply">Salvează răspunsul aprobat</button><button id="support-audit" data-en="Check amounts, dates and order IDs">Verifică sumele, datele și ID-urile</button></div>
+<div id="support-facts" role="status"></div>
+</details>
 <details><summary data-en="Sharing and collaboration">Partajare și colaborare</summary>
 <label data-label="Share link">Link de partajare <input id="shareLink" type="url"></label><label data-label="Comment or proposed edit">Comentariu sau propunere <textarea id="comment" rows="2"></textarea></label>
 <div class="actions"><button id="share" data-en="Share current draft">Partajează ciorna</button><button id="openShare" data-en="Open share link">Deschide link</button><button id="postComment" data-en="Post comment">Adaugă comentariu</button><button id="proposeEdit" data-en="Propose edit">Propune editare</button><button id="refreshShare" data-en="Refresh">Actualizează</button></div>
@@ -1138,6 +1150,86 @@ updateDraft();
   const labels=[...document.querySelectorAll('[data-label]')].map(node=>[node.firstChild,node.firstChild.textContent,node.dataset.label+' ']);
   const translations=[...document.querySelectorAll('[data-en]')].map(node=>[node,node.textContent,node.dataset.en]);
   const translatedTitles=[['#editor-title label',initialLabels.editorTitle],['#tools-title',initialLabels.toolsTitle],['.intro h1',initialLabels.heading],['.intro p',initialLabels.intro],['#hint',initialLabels.hint]];
+  const supportDefaults = [
+    {id:'status',name:'Status comandă / Order status',ro:'Bună, {{name}}. Comanda {{order}} are statusul: {{status}}. Revin cu o actualizare până la {{date}}.',en:'Hello {{name}}. The status of order {{order}} is: {{status}}. I will follow up by {{date}}.'},
+    {id:'refund',name:'Rambursare / Refund',ro:'Bună, {{name}}. Am inițiat o rambursare de {{amount}} pentru comanda {{order}} la data de {{date}}.',en:'Hello {{name}}. I initiated a refund of {{amount}} for order {{order}} on {{date}}.'}
+  ];
+  const approved = () => [...supportDefaults,...(Array.isArray(state.approvedSupport)?state.approvedSupport:[])];
+  const supportFields = byId('support-fields');
+  const template = () => approved().find(item=>item.id===value('support-template'));
+  const variables = text => [...new Set(Array.from(text.matchAll(/\{\{([a-z][a-z0-9_]{0,29})\}\}/gi),match=>match[1]))];
+  function renderSupport(){
+    options('support-template',approved().map(item=>[item.name,item.id]));
+    if (!template()) set('support-template',supportDefaults[0].id);
+    const item=template(), independent=value('support-language');
+    const before = new Map([...supportFields.querySelectorAll('input')].map(input=>[input.name,input.value]));
+    supportFields.replaceChildren();
+    for(const key of variables(item[independent]||item.ro||'')){
+      const label=el('label',key,supportFields), field=el('input',undefined,label);
+      field.name=key; field.maxLength=180; field.required=true; field.value=before.get(key)||'';
+    }
+    byId('support-delete').disabled=supportDefaults.some(entry=>entry.id===item.id);
+  }
+  bind('support-template',renderSupport,'change');
+  bind('support-language',renderSupport,'change');
+  bind('support-use',()=>{
+    const fields=[...supportFields.querySelectorAll('input')];
+    const missing=fields.find(input=>!input.value.trim());
+    if(missing){missing.focus();say('Completează toate variabilele.','Fill in all variables.');return;}
+    const item=template(), language=value('support-language'), base=picked();
+    const values=Object.fromEntries(fields.map(input=>[input.name,input.value.trim()]));
+    const output=(item[language]||item.ro).replace(/\{\{([a-z][a-z0-9_]{0,29})\}\}/gi,(_,key)=>values[key]);
+    setResult(output,language,base,t('Răspuns pregătit. Verifică-l înainte de aplicare.','Reply ready. Review it before applying.'));
+  });
+  bind('support-save',()=>{
+    if(byId('privateMode').checked){say('Dezactivează modul privat pentru a salva un răspuns aprobat.','Turn off private mode to save an approved reply.');return;}
+    const name=value('support-name').trim(), ro=value('support-ro').trim(), en=value('support-en').trim();
+    if(!name||!ro||!en){say('Adaugă numele și ambele versiuni ale răspunsului.','Enter a name and both reply versions.');return;}
+    if(JSON.stringify(variables(ro).sort())!==JSON.stringify(variables(en).sort())){
+      say('Versiunile trebuie să folosească aceleași variabile.','Both versions must use the same variables.');return;
+    }
+    state.approvedSupport ||= [];
+    if(state.approvedSupport.length>=100){say('Limita este 100 de răspunsuri aprobate.','The limit is 100 approved replies.');return;}
+    const id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36);
+    state.approvedSupport.push({id,name,ro,en});
+    persist(); renderSupport(); set('support-template',id); renderSupport();
+    say('Răspuns aprobat salvat.','Approved reply saved.');
+  });
+  bind('support-delete',()=>{
+    if(byId('privateMode').checked) return;
+    state.approvedSupport=(state.approvedSupport||[]).filter(item=>item.id!==value('support-template'));
+    persist(); renderSupport();
+  });
+  function factAudit(before,after){
+    const patterns=[
+      [t('Sumă','Amount'),/(?:[€$£]\s*\d[\d.,]*(?:[ \u00a0]\d{3})*|\b\d[\d.,]*(?:[ \u00a0]\d{3})*\s*(?:EUR|USD|GBP|RON|lei|€|\$|£)(?![\p{L}\p{N}]))/giu],
+      [t('Dată numerică','Numeric date'),/\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})\b/g],
+      [t('ID comandă','Order ID'),/(?:#[A-Z\d][A-Z\d-]{2,}|\b[A-Z]{2,}[\s-]?\d{3,}\b)/gi]
+    ];
+    const findings=[];
+    for(const [label,pattern] of patterns){
+      const collect=text=>Array.from(text.matchAll(pattern),match=>[match[0],match[0].replace(/[\s\u00a0]/g,'').toUpperCase()]);
+      const sourceFacts=collect(before), targetFacts=collect(after), remaining=[...targetFacts];
+      for(const [raw,key] of sourceFacts){
+        const index=remaining.findIndex(([,candidate])=>candidate===key);
+        if(index<0)findings.push(label+' · '+t('Lipsește sau s-a schimbat','Missing or changed')+': '+raw);
+        else remaining.splice(index,1);
+      }
+      for(const [raw] of remaining)findings.push(label+' · '+t('Nou în rezultat','New in result')+': '+raw);
+    }
+    return findings;
+  }
+  function showFacts(){
+    const out=byId('support-facts');
+    out.replaceChildren();
+    if(!captured){el('p',t('Generează sau traduce un rezultat înainte de verificare.','Generate or translate a result before checking.'),out);return;}
+    const findings=factAudit(captured.text,captured.output);
+    if(!findings.length){el('p',t('Nu am găsit diferențe în sumele, datele numerice și ID-urile detectate.','No differences found in detected amounts, numeric dates and IDs.'),out);return;}
+    const list=el('ul',undefined,out);
+    for(const line of findings)el('li',line,list);
+  }
+  bind('support-audit',showFacts);
+
   function renderUI(){
     document.documentElement.lang=ui()?'en':'ro';
     for(const [node,ro,en] of labels)node.textContent=t(ro,en);
@@ -1150,7 +1242,7 @@ updateDraft();
     suggestions.setAttribute('aria-label',t('Sugestii de cuvinte','Word suggestions'));
     result.setAttribute('aria-label',t('Rezultat','Result'));
     langOptions('source');langOptions('targetPlus');langOptions('target');selectTarget();
-    refreshDocs();refreshTemplates();refreshVocab();refreshSuggestions();
+    refreshDocs();refreshTemplates();refreshVocab();refreshSuggestions();renderSupport();
   }
   function renderPrefs(){
     const root=document.documentElement;

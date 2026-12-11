@@ -207,6 +207,24 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
         <p class="note" id="tableNote" aria-live="polite"></p>
       </section>
 
+      <section class="panel" aria-labelledby="retention-title" id="retention">
+        <h2 id="retention-title">Intervenții și reînnoiri</h2>
+        <div class="row"><label><span id="retention-file-label">Set de clienți CSV</span> <input type="file" id="retention-file" accept=".csv,text/csv"></label>
+          <button type="button" id="retention-sample">Descarcă exemplul</button><button type="button" id="retention-apply" disabled>Importă previzualizarea</button>
+          <button type="button" id="retention-report">Exportă raportul</button></div>
+        <pre id="retention-preview" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status"></pre>
+        <form id="retention-form" class="row">
+          <label><span id="retention-account-label">Client</span> <select name="account" required></select></label>
+          <label><span id="retention-owner-label">Responsabil</span> <input name="owner" required maxlength="80"></label>
+          <label><span id="retention-date-label">Termen</span> <input name="due" type="date" required></label>
+          <label><span id="retention-action-label">Acțiune</span> <input name="action" required maxlength="180"></label>
+          <button id="retention-add">Adaugă intervenția</button>
+        </form>
+        <p id="retention-metrics" class="note"></p>
+        <label><span id="retention-filter-label">Istoric client</span> <select id="retention-filter"></select></label>
+        <ul class="plan" id="retention-list"></ul>
+      </section>
+
       <section class="panel" aria-labelledby="hTitle">
         <h2 id="hTitle" data-t="history">Scorul ar fi prezis reînnoirile trecute?</h2>
         <p class="sub" data-t="historySub">120 de reînnoiri din ultimul an, cu scorul calculat cu ponderile tale la 90 de zile înainte. Clienții critici ar trebui să fi plecat mai des.</p>
@@ -369,7 +387,7 @@ const bandOf = s => s >= state.tOk ? 'ok' : s < state.tBad ? 'bad' : 'warn';
 /* ---------- state ---------- */
 const saved = store.get(KEY);
 let state = saved && saved.w ? saved : {preset:'balanced', w:{...PRESETS.balanced.w}, tOk:65, tBad:40, plan:[]};
-const accounts = demoAccounts();
+let accounts = Array.isArray(state.imported) ? state.imported : demoAccounts();
 const past = history();
 let sortKey = 'health', sortDir = 1, bandFilter = 'all', query = '', onlySoon = false, owner = 'all';
 const save = () => store.set(KEY, state);
@@ -402,16 +420,16 @@ function renderAll(){
   current = rows();
   const mrr = current.reduce((s,r)=>s+r.a.mrr,0);
   const risk = current.filter(r => r.band !== 'ok').reduce((s,r)=>s+r.a.mrr,0);
-  const avg = Math.round(current.reduce((s,r)=>s+r.score,0) / current.length);
+  const avg = current.length ? Math.round(current.reduce((s,r)=>s+r.score,0) / current.length) : '—';
   const renew = current.filter(r => r.a.renewal <= 90 && r.band !== 'ok').length;
   const rated = accounts.filter(a => a.npsRating !== null);
-  const nps = Math.round((rated.filter(a => a.npsRating >= 9).length - rated.filter(a => a.npsRating <= 6).length) / rated.length * 100);
+  const nps = rated.length ? Math.round((rated.filter(a => a.npsRating >= 9).length - rated.filter(a => a.npsRating <= 6).length) / rated.length * 100) : '—';
   $('#kMrr').textContent = money(mrr);
-  $('#kRisk').textContent = money(risk); $('#kRiskPct').textContent = Math.round(risk/mrr*100) + '%';
+  $('#kRisk').textContent = money(risk); $('#kRiskPct').textContent = mrr ? Math.round(risk/mrr*100) + '%' : '—';
   $('#kAvg').textContent = avg;
   $('#kRenew').textContent = renew;
   $('#kNps').textContent = (nps > 0 ? '+' : '') + nps;
-  renderMatrix(); renderTable(); renderHistory(); renderPlan();
+  renderMatrix(); renderTable(); renderHistory(); renderPlan(); renderRetention();
 }
 function renderMatrix(){
   const narrow = ($('#matrix').clientWidth || 760) < 560;
@@ -558,7 +576,7 @@ $('#expCsv').addEventListener('click', () => {
   a.download = 'customer-health.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
 });
 $('#resetBtn').addEventListener('click', () => { if (!confirm(t('resetAsk'))) return; store.del(KEY);
-  state = {preset:'balanced', w:{...PRESETS.balanced.w}, tOk:65, tBad:40, plan:[]}; save(); renderWeights(); renderAll(); });
+  state = {preset:'balanced', w:{...PRESETS.balanced.w}, tOk:65, tBad:40, plan:[]}; accounts = demoAccounts(); owner = 'all'; applyLang(); save(); renderWeights(); renderAll(); });
 
 /* ---------- language & theme ---------- */
 function applyLang(){
@@ -568,12 +586,164 @@ function applyLang(){
   document.querySelectorAll('[data-ta]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.ta)); });
   const lb = $('#langBtn'); lb.textContent = lang === 'ro' ? 'EN' : 'RO'; lb.setAttribute('lang', lang === 'ro' ? 'en' : 'ro');
   lb.setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
-  $('#owner').innerHTML = `<option value="all">${esc(t('allOwners'))}</option>` + OWNERS.map(o => `<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
+  $('#owner').innerHTML = `<option value="all">${esc(t('allOwners'))}</option>` + [...new Set(accounts.map(a => a.owner))].sort().map(o => `<option value="${esc(o)}"${o===owner?' selected':''}>${esc(o)}</option>`).join('');
   themeLabel();
 }
 function themeLabel(){ const dark = document.documentElement.dataset.theme === 'dark'; $('#themeBtn').textContent = dark ? t('light') : t('dark'); $('#themeBtn').setAttribute('aria-pressed', String(dark)); }
 $('#langBtn').addEventListener('click', () => { lang = lang === 'ro' ? 'en' : 'ro'; store.set(KEY + '-lang', lang); applyLang(); renderWeights(); renderAll(); if (openId) openDetail(openId); });
 $('#themeBtn').addEventListener('click', () => { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; store.set(KEY + '-theme', dark ? 'dark' : 'light'); themeLabel(); });
+
+const rt = (ro, en) => lang === 'ro' ? ro : en;
+const interventions = () => state.interventions ||= [];
+const retentionForm = $('#retention-form');
+const retentionList = $('#retention-list');
+const retentionFilter = $('#retention-filter');
+const fileLabel = $('#retention-preview');
+const fields = ['id','name','owner','plan','seats','mrr','renewal_days','usage_1','usage_2','usage_3','usage_4','usage_5','usage_6','usage_7','usage_8','features','tickets','escalated','nps','days_since_contact','late'];
+let csvPreview = null;
+let importRequest = 0;
+
+function readAccounts(input){
+  const text = input.replace(/^\uFEFF/, '');
+  const delimiter = text.split(/\r?\n/,1)[0].includes(';') ? ';' : ',';
+  const lines = [];
+  let row = [], cell = '', quoted = false;
+  for (let i=0;i<text.length;i++){
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i+1] === '"') { cell += '"'; i++; }
+      else if (quoted || !cell) quoted = !quoted;
+      else throw Error('CSV');
+    } else if (!quoted && (c === delimiter || c === '\n')) {
+      row.push(cell.trim()); cell = '';
+      if (c === '\n') { if (row.some(Boolean)) lines.push(row); row = []; }
+    } else if (c !== '\r' || quoted) cell += c;
+  }
+  if (quoted) throw Error('CSV');
+  row.push(cell.trim());
+  if (row.some(Boolean)) lines.push(row);
+  const headings = lines.shift()?.map(v => v.toLowerCase());
+  if (!headings || fields.some(key => !headings.includes(key)) || new Set(headings).size !== headings.length || !lines.length || lines.length > 1000) throw Error('CSV');
+  const ids = new Set();
+  return lines.map((row, i) => {
+    const v = Object.fromEntries(headings.map((key,j) => [key,row[j] ?? '']));
+    function integer(key,min,max){
+      const n = Number(v[key]);
+      if (!/^-?\d+$/.test(v[key]) || !Number.isSafeInteger(n) || n<min || n>max) throw Error('Row ' + (i+2) + ': ' + key);
+      return n;
+    }
+    const id = integer('id', 1000, 999999999);
+    if (ids.has(id) || !v.name || !v.owner || !v.plan || [v.name,v.owner,v.plan].some(x => x.length>100) ||
+      !/^(?:0|1|true|false)$/i.test(v.late) || !/^\d+(?:\.\d{1,2})?$/.test(v.mrr) || Number(v.mrr)>1e9) throw Error('Row ' + (i+2));
+    ids.add(id);
+    const seats = integer('seats',1,10000000), tickets = integer('tickets',0,100000);
+    return {id,name:v.name,owner:v.owner,plan:v.plan,seats,mrr:Number(v.mrr),renewal:integer('renewal_days',-3650,3650),
+      usage:Array.from({length:8},(_,j)=>integer('usage_'+(j+1),0,seats)), features:integer('features',0,6),tickets,
+      escalated:integer('escalated',0,tickets),npsRating:v.nps===''?null:integer('nps',0,10),
+      contact:integer('days_since_contact',0,3650),late:/^(1|true)$/i.test(v.late)};
+  });
+}
+function retentionCsv(name, entries){
+  // Prefix formula-like strings to keep exported values inert in spreadsheets.
+  const cell = value => '"' + String(value ?? '').replace(/^[\t\r ]*[=+@-]/, match => "'" + match).replace(/"/g,'""') + '"';
+  const url = URL.createObjectURL(new Blob(['\ufeff', entries.map(row=>row.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a'); link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderRetention(){
+  const titles = [
+    ['retention-title','Intervenții și reînnoiri','Interventions and renewals'],['retention-file-label','Set de clienți CSV','Account CSV'],
+    ['retention-sample','Descarcă exemplul','Download sample'],['retention-apply','Importă previzualizarea','Import preview'],
+    ['retention-report','Exportă raportul','Export report'],['retention-account-label','Client','Account'],
+    ['retention-owner-label','Responsabil','Owner'],['retention-date-label','Termen','Due date'],['retention-action-label','Acțiune','Action'],
+    ['retention-add','Adaugă intervenția','Add intervention'],['retention-filter-label','Istoric client','Account history']
+  ];
+  for (const [id,ro,en] of titles) $('#'+id).textContent=rt(ro,en);
+  const previousAccount = retentionForm.elements.account.value;
+  const previousFilter = retentionFilter.value;
+  const ranked = [...current].sort((a,b)=>(a.band==='ok')-(b.band==='ok') || b.a.mrr-a.a.mrr);
+  retentionForm.elements.account.replaceChildren(...ranked.map(({a,score,band})=>new Option(a.name+' · '+money(a.mrr)+' · '+score+' · '+t(band),a.id)));
+  if (ranked.some(({a})=>String(a.id)===previousAccount)) retentionForm.elements.account.value=previousAccount;
+  const clients = new Map([...current.map(({a})=>[a.id,a.name]),...interventions().map(item=>[item.account,item.name])]);
+  retentionFilter.replaceChildren(new Option(rt('Toți clienții','All accounts'),'all'),...Array.from(clients,([id,name])=>new Option(name,id)));
+  retentionFilter.value = clients.has(Number(previousFilter)) ? previousFilter : 'all';
+  const records = interventions();
+  const closed = records.filter(record=>record.outcome).length;
+  $('#retention-metrics').textContent = rt(
+    `Deschise: ${records.length-closed} · Închise: ${closed} · Reînnoite: ${records.filter(x=>x.outcome==='renewed').length}`,
+    `Open: ${records.length-closed} · Closed: ${closed} · Renewed: ${records.filter(x=>x.outcome==='renewed').length}`);
+  const outcomes = [['renewed',rt('Reînnoit','Renewed')],['churned',rt('Pierdut','Churned')],['completed',rt('Intervenție încheiată','Intervention completed')]];
+  const today = new Date();
+  const localDay = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  retentionList.replaceChildren(...records.filter(item=>retentionFilter.value==='all'||String(item.account)===retentionFilter.value)
+    .sort((a,b)=>Number(Boolean(a.outcome))-Number(Boolean(b.outcome)) || a.due.localeCompare(b.due)).map(item=>{
+      const li=document.createElement('li');
+      const detail=document.createElement('div');
+      const overdue = !item.outcome && item.due < localDay ? rt(' · întârziat',' · overdue') : '';
+      detail.textContent=`${item.name} · ${item.action} · ${item.owner} · ${item.due}${overdue} · ${rt('Scor inițial','Initial score')}: ${item.score}`;
+      li.append(detail);
+      if (item.outcome){
+        const info=document.createElement('p');
+        info.textContent=`${outcomes.find(([key])=>key===item.outcome)?.[1]} · ${item.closedAt} · ${rt('Scor la închidere','Closing score')}: ${item.closeScore ?? '—'} · ${item.result || '—'}`;
+        li.append(info);
+      }else{
+        const form=document.createElement('form'); form.className='row';
+        const select=document.createElement('select'); select.setAttribute('aria-label',rt('Rezultat','Outcome'));
+        select.replaceChildren(...outcomes.map(([key,name])=>new Option(name,key)));
+        const result=document.createElement('input'); result.maxLength=180; result.placeholder=rt('Notă despre rezultat','Outcome note'); result.setAttribute('aria-label',result.placeholder);
+        const button=document.createElement('button'); button.textContent=rt('Închide intervenția','Close intervention');
+        form.append(select,result,button);
+        form.onsubmit=event=>{
+          event.preventDefault();
+          item.outcome=select.value; item.result=result.value.trim(); item.closedAt=localDay;
+          item.closeScore=current.find(({a})=>a.id===item.account)?.score ?? null;
+          save(); renderRetention(); retentionFilter.focus();
+        };
+        li.append(form);
+      }
+      return li;
+    }));
+}
+retentionFilter.addEventListener('change',renderRetention);
+retentionForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const values=new FormData(retentionForm);
+  const account=current.find(({a})=>a.id===Number(values.get('account')));
+  const owner=values.get('owner').trim(), action=values.get('action').trim();
+  if (!account || !owner || !action || interventions().length>=1000) return;
+  interventions().push({id:crypto.randomUUID(),account:account.a.id,name:account.a.name,owner,action,due:values.get('due'),score:account.score,mrr:account.a.mrr});
+  save(); retentionForm.reset(); renderRetention(); retentionForm.elements.action.focus();
+});
+$('#retention-sample').onclick=()=>retentionCsv('customer-health-import.csv',[fields,
+  [1001,'Luna Bakery','Ana M.','Pro',20,640,34,17,16,14,12,10,9,7,5,2,4,2,5,30,1],
+  [1002,'Atelier Verde','Radu P.','Starter',10,190,115,3,4,4,5,6,6,7,8,4,1,0,9,4,0]]);
+$('#retention-file').onchange=async event=>{
+  const request=++importRequest, file=event.target.files[0];
+  csvPreview=null; $('#retention-apply').disabled=true; fileLabel.textContent='';
+  if (!file) return;
+  try {
+    if (file.size>2e6) throw Error('2 MB');
+    const data=readAccounts(await file.text());
+    if (request!==importRequest) return;
+    csvPreview=data;
+    fileLabel.textContent=rt(`${data.length} clienți. Importul înlocuiește lista de conturi și păstrează istoricul intervențiilor după ID.`,
+      `${data.length} accounts. Import replaces the account list and retains intervention history by ID.`)+'\n'+
+      data.slice(0,5).map(a=>a.name+' · '+money(a.mrr)).join('\n');
+    $('#retention-apply').disabled=false;
+  } catch(error) {
+    if (request===importRequest) fileLabel.textContent=rt('CSV invalid. Folosește modelul. ','Invalid CSV. Use the sample. ')+error.message;
+  }
+};
+$('#retention-apply').onclick=()=>{
+  if (!csvPreview) return;
+  state.imported=accounts=csvPreview; csvPreview=null; owner='all';
+  save(); applyLang(); renderAll(); $('#retention-apply').disabled=true;
+  fileLabel.textContent=rt('Clienți importați.','Accounts imported.');
+};
+$('#retention-report').onclick=()=>retentionCsv('customer-retention-report.csv',[
+  ['account_id','account','owner','action','due','initial_score','mrr','outcome','closed_at','closing_score','notes'],
+  ...interventions().map(x=>[x.account,x.name,x.owner,x.action,x.due,x.score,x.mrr,x.outcome,x.closedAt,x.closeScore,x.result])
+]);
 
 const params = new URLSearchParams(location.search);
 lang = ['ro','en'].includes(params.get('lang')) ? params.get('lang') : (store.get(KEY + '-lang') || ((navigator.language || 'ro').toLowerCase().startsWith('en') ? 'en' : 'ro'));
