@@ -1,4 +1,4 @@
-const CACHE = 'atelier-text-v2.0.0';
+const CACHE = 'atelier-text-v2.1.0';
 const FILES = ['./','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

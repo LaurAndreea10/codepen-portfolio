@@ -239,6 +239,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
         </div>
       </section>
 
+      <section class="panel" aria-labelledby="followup-title">
+        <h2 id="followup-title">Coada de follow-up</h2>
+        <p id="followup-summary"></p>
+        <div class="row"><button id="followup-publish" type="button">Publică local coada</button><button id="followup-export" type="button" disabled>Exportă coada publicată</button></div>
+        <p id="followup-status" role="status"></p><div id="followup-rows"></div>
+      </section>
       <section class="panel compare" aria-labelledby="cTitle">
         <div class="row" style="justify-content:space-between"><h2 id="cTitle" data-t="compare">Compară două modele</h2>
           <div class="row"><button type="button" id="saveA" class="primary" data-t="saveA">Salvează modelul curent ca A</button><button type="button" id="restoreA" data-t="restoreA" disabled>Revino la A</button></div></div>
@@ -542,7 +548,7 @@ function renderResults(){
   $('#kSql').textContent = ev.sql;
   $('#kPrec').textContent = pct(ev.prec);
   $('#kAuc').textContent = ev.auc === null ? '—' : num(ev.auc);
-  renderTable(ev); renderQuality(ev); renderCompare(ev);
+  renderTable(ev); renderQuality(ev); renderCompare(ev); renderFollowup(ev);
 }
 const stageRank = {SQL:2,MQL:1,Lead:0};
 function renderTable(ev){
@@ -802,6 +808,56 @@ $('#themeBtn').addEventListener('click', () => {
 });
 
 function renderAll(){ applyLang(); renderPresets(); renderSliders(); renderRules(); renderResults(); }
+
+const ft = (ro,en) => lang==='ro' ? ro : en;
+const followupStatus = $('#followup-status');
+const followupCell = value => csvCell(String(value??'').replace(/^[\t\r ]*[=+@-]/, match=>"'"+match));
+function followupRows(ev) {
+  const prior = state.modelA ? new Map(evaluate(state.modelA).rows.map(row=>[row.l.id,row])) : null;
+  return ev.rows.map(row=>{
+    const before = prior?.get(row.l.id);
+    const byRule = new Map((before?.parts || []).map(part=>[ruleText(part.rule),part.pts]));
+    const drivers = row.parts.map(part=>({label:ruleText(part.rule), delta:part.pts-(byRule.get(ruleText(part.rule))??0)}))
+      .filter(part=>Math.abs(part.delta)>=0.5).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+    const explanation = drivers[0]?.label || (before && row.stage!==before.stage
+      ? ft('Schimbare de prag sau reguli eliminate','Threshold change or removed rules')
+      : ft('Scor la modelul curent','Current model score'));
+    return {id:row.l.id,name:row.l.name,company:row.l.company,score:row.score,stage:row.stage,before:before?.stage,previousScore:before?.score,explanation,
+      priority: before && row.stage==='SQL' && before.stage!=='SQL' ? 0 : row.stage==='SQL' ? 1 : row.stage==='MQL' ? 2 : 3};
+  }).filter(row=>row.priority<3 || (row.before && row.before!==row.stage))
+    .sort((a,b)=>a.priority-b.priority||b.score-a.score);
+}
+function renderFollowup(ev){
+  for(const [id,ro,en] of [
+    ['followup-title','Coada de follow-up','Follow-up queue'],['followup-publish','Publică local coada','Publish queue locally'],
+    ['followup-export','Exportă coada publicată','Export published queue']
+  ]) $('#'+id).textContent=ft(ro,en);
+  const items=followupRows(ev);
+  const moves=items.filter(item=>item.before && item.before!==item.stage);
+  const published=state.followup;
+  $('#followup-summary').textContent=ft(
+    `Previzualizare: ${moves.length} schimbări de etapă · ${items.filter(x=>x.priority===0).length} SQL noi.`,
+    `Preview: ${moves.length} stage changes · ${items.filter(x=>x.priority===0).length} new SQLs.`
+  )+' '+(published?ft('Ultima publicare: ','Last published: ')+new Date(published.created).toLocaleString(lang)
+    :ft('Coada se salvează în acest browser.','The queue is saved in this browser.'));
+  $('#followup-export').disabled=!published;
+  $('#followup-publish').disabled=!items.length;
+  const labels=[ft('Lead','Lead'),ft('Etapă','Stage'),ft('Scor','Score'),ft('Explicație','Explanation')];
+  $('#followup-rows').innerHTML='<div class="tscroll"><table><thead><tr>'+labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')+
+    '</tr></thead><tbody>'+items.slice(0,30).map(item=>`<tr><th scope="row">${esc(item.name)} · ${esc(item.company)}</th><td>${esc(item.before?item.before+' → ':'')}${esc(item.stage)}</td><td>${item.previousScore!=null?item.previousScore+' → ':''}${item.score}</td><td>${esc(item.explanation)}</td></tr>`).join('')+'</tbody></table></div>';
+}
+$('#followup-publish').onclick=()=>{
+  const rows=followupRows(lastEval);
+  if (!rows.length) return;
+  state.followup={created:new Date().toISOString(),rows}; save(); renderFollowup(lastEval);
+  followupStatus.textContent=ft('Coada a fost publicată local.','The queue was published locally.');
+};
+$('#followup-export').onclick=()=>{
+  if (!state.followup) return;
+  const rows=[['lead','company','previous_stage','stage','previous_score','score','reason','published_at'],
+    ...state.followup.rows.map(row=>[row.name,row.company,row.before,row.stage,row.previousScore,row.score,row.explanation,state.followup.created])];
+  download('lead-follow-up.csv','\ufeff'+rows.map(row=>row.map(followupCell).join(',')).join('\n'),'text/csv;charset=utf-8');
+};
 
 const params = new URLSearchParams(location.search);
 lang = ['ro','en'].includes(params.get('lang')) ? params.get('lang') : (store.get(KEY + '-lang') || ((navigator.language || 'ro').toLowerCase().startsWith('en') ? 'en' : 'ro'));
