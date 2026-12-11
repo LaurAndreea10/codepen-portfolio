@@ -1,5 +1,14 @@
 # Changelog — Produse digitale
 
+## 1.2.4 — Widgets: audit de accesibilitate
+
+- RO: Roata și cardul de răzuit anunță acum și „Copiat ✓” cititoarelor de ecran (lipsea regiunea de anunț).
+- RO: Roata: după învârtire, focusul trece pe butonul de copiere (sau pe rezultat, dacă nu mai e nicio încercare), ca să nu rămână pe un buton dezactivat.
+- RO: Quiz: întrebarea nouă nu mai e citită de două ori (focus + anunț).
+- RO: Memory: prima carte întoarsă e anunțată, util pentru TalkBack.
+- RO: Pagina Widgets: jurnalul de evenimente nu mai afișează ora (cifre pe ecran) și nu mai e regiune live; titlu de secțiune pentru cititoare și fără `aside` imbricat (axe curat pe iPhone, Android și desktop, în ambele teme).
+- EN: Widgets accessibility audit: copy announcements for wheel and scratch card, focus kept after spinning, no duplicate quiz announcements, first memory card announced, digit-free event log, heading order and landmark fixes.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
