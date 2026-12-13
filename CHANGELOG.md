@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Link Video Editor Studio · Regie creativă
+
+- RO: [Link Video Editor Studio](https://laurandreea10.github.io/Link-Video-Editor-Studio/) primește tabul „Regie creativă”, adăugat la Finalizat, Istoric și rezumatul de 30 s: sugestii de îmbunătățire din analiza reală a cadrelor și a sunetului (scor, corecții cu un click, comandă FFmpeg), cadre generate (cele mai clare din video, hook, personaj, CTA, thumbnail, storyboard, prompturi pentru imagini), accente pe personaje și situații (8 situații, 7 efecte, punct de focus, `accents.sh`) și muzică originală fără drepturi generată în browser, cu detecție de tempo, aliniere pe beat și biblioteci gratuite. [Implementare](https://github.com/LaurAndreea10/Link-Video-Editor-Studio/pull/25).
+- EN: [Link Video Editor Studio](https://laurandreea10.github.io/Link-Video-Editor-Studio/) gets a “Creative direction” tab, added to completed projects, history and the 30-second summary: improvement suggestions from real frame and audio analysis, generated frames, character and situation accents with an FFmpeg script, and original royalty-free music generated in the browser and synced to the beat. [Implementation](https://github.com/LaurAndreea10/Link-Video-Editor-Studio/pull/25).
+
 ## 2026-12-10 — Juggle Arena 3D v5.0.0 · ediție privată
 
 - RO: Ediție privată cu 18 moduri, inclusiv penalty cu portar mobil, antrenament cu jonglerii, șut la țintă și mers liber. Runda pornește după configurarea RO/EN, cu joystick de 64 px, sunet și gol validat când mingea trece complet linia porții. Verificări în toate cele 18 moduri, 23 de simulări și verificare a comenzilor la 390 px. [Acces privat](https://juggle-arena-3d.plugaru-laura10.chatgpt.site/).
