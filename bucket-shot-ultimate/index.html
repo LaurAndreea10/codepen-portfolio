@@ -1,0 +1,609 @@
+<!doctype html><html lang="ro"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="Bucket Shot Ultimate • Play basketball offline, master the rooftop court and chase your best streak."><meta name=application-version content=3.0.0><link rel="manifest" href="app.webmanifest"><title>Bucket Shot Ultimate</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:14px;max-width:1080px;background:#0b0e19;color:#f6f7ff;font:16px system-ui;--lime:#c0fa62;--panel:#1a2032}body.light{background:#edf1fa;color:#13162a;--panel:white;--lime:#307010}body.hc{background:black;color:white;--panel:black;--lime:yellow}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font:italic 1000 clamp(22px,4vw,36px) Arial;letter-spacing:-1.6px;margin:0 auto 0 0}em,strong{color:var(--lime)}button,input,select{border:1px solid #8997ae66;border-radius:10px;background:var(--panel);color:inherit;min-height:44px;font:inherit;font-weight:650;max-width:100%;padding:8px 11px}button,select{cursor:pointer}button:hover,select:hover{border-color:var(--lime)}:focus-visible{outline:3px solid #ff8248}#shoot,#go{background:#baf85b;color:#11192b;font-weight:900}nav,section,footer{margin:12px 0}nav select{flex:auto;min-width:0}section,details{background:var(--panel);border-radius:14px;padding:12px}summary{cursor:pointer;font-weight:bold;padding:6px}details{margin:7px 0}label{display:inline-flex;flex-direction:column;margin:6px;max-width:95%;gap:3px;font-size:.92em}#hud{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-variant-numeric:tabular-nums}article{position:relative}canvas,iframe{width:100%;border:0;border-radius:16px;display:block}iframe{height:82vh}#court,#shoot,#stick{touch-action:none;user-select:none;-webkit-touch-callout:none}output{display:block;text-align:center;padding:7px;font-weight:bold}#stick{width:76px;height:76px;position:relative;border:2px solid #9fa4bb;border-radius:50%;background:#272e46}#stick i{position:absolute;background:#d3d9ee;border-radius:50%;inset:23px}aside{flex:1;min-width:100px}#bar{position:relative;background:#49516e;border-radius:6px;height:18px;margin:10px 0}#bar *{position:absolute;height:100%}#zone{background:repeating-linear-gradient(45deg,#59e696 0 5px,#a0ffce 5px 8px);border-inline:2px solid white}#pin{width:5px;top:-5px;height:28px;background:#ff7849;box-shadow:0 0 0 1px #111}#shoot{min-height:60px;padding-inline:24px}p{line-height:1.55;margin:6px 0}#map{max-width:500px;margin:8px 0}small{opacity:.88}[hidden]{display:none!important}@media(max-width:600px){body{padding:7px;font-size:14px}#shoot{padding-inline:13px}#hud{padding:8px;gap:6px}header{gap:4px}button{padding:7px}nav select{width:42%}#stick{transform:scale(.88)}}
+</style>
+<header><h1>BUCKET <em>SHOT</em></h1><button id=lang></button><button id=sound></button><button id=full aria-label="Fullscreen">⛶</button></header>
+<nav><select id=mode aria-label="Mode"></select><select id=diff aria-label="Difficulty"></select><select id=arena aria-label="Arena"></select><button id=go></button></nav>
+<iframe hidden title="Sunset Classic"></iframe>
+<main><section id=hud></section><article><canvas id=court width=1200 height=600 tabindex=0 aria-label="Basketball"></canvas></article>
+<output aria-live=polite></output>
+<footer><div id=stick><i></i></div><aside><small id=power></small><div id=bar><i id=zone></i><b id=pin></b></div></aside><button id=shoot></button></footer>
+<div class=row><button id=pass></button><button id=jump></button><button id=boost></button><button id=pause></button><button id=replay></button><button id=save></button></div><small id=info></small><p id=help></p>
+<details><summary id=guide></summary><p id=walk></p><button id=demo></button></details><details><summary id=player></summary><div id=custom></div></details>
+<details><summary id=stats></summary><div id=report></div><canvas id=map width=500 height=210></canvas><div class=row><button id=csv>CSV</button><button id=json>JSON</button><button id=png>PNG</button><input type=file accept=".json" id=load aria-label="Import JSON"></div></details>
+<details><summary id=settings></summary><div id=options></div></details>
+<details><summary id=calendarTitle></summary><div id=calendar></div></details><details><summary id=labTitle></summary><div id=lab></div></details><details><summary id=analysisTitle></summary><div id=analysis></div></details><details><summary>Online · Beta</summary><p id=desc></p><input id=room maxlength=24 placeholder="Room"><button id=join></button><div class=row><input id=token aria-label="Transfer code" placeholder="Code"><button id=share></button><button id=claim></button></div><p id=net></p></details></main>
+<script>
+'use strict'
+const $=q=>document.querySelector(q),el=k=>$('#'+k),cv=el('court'),c=cv.getContext('2d'),cl=(x,a,b)=>Math.max(a,Math.min(x,b)),R=Math.random
+let profile=0;try{profile=Number(localStorage.slot)||0}catch{}
+const initial={weekReward:-10,lastDay:-10,chain:0,celebrate:1,event:-1,badges:{},contract:0,history:[],role:0,haircut:0,accessory:0,agility:0,stamina:0,spring:0,agilityKey:'b',passKey:'p',jumpKey:'j',pitch:0,spin:0,sensitivity:100,hoop:'#ff6428',floor:'#805270',music:0,fx:65,vibrate:0,fps:0,trail:1,mirror:0,name:'Player 1',number:10,shirt:'#bafa60',skin:'#bc7551',hair:'#251928',ball:'#ff782c',shoes:'#ffffff',team:'Comets',height:100,lang:0,sound:0,volume:40,view:2,speed:100,tap:0,theme:0,reduce:0,assist:0,voice:0,wind:0,zoom:100,xp:0,coins:0,log:[],best:{},kit:0,hand:0,gender:0,quality:1,font:100,skill:0,reward:0,wins:0,season:1,games:0,seasonWins:0,league:1,perk:0,arena:0,diff:2,mode:0}
+let D=structuredClone(initial),S,A,ac,held=null,keys={},stick=[0,0],movie=[],play=0,ghost=[],room='',uid=Math.random().toString(36).slice(2),pad=false
+D=readProfile()
+const t=s=>s.split('|')[D.lang]||s.split('|')[0],put=(id,v)=>el(id).textContent=t(v),store=()=>{try{localStorage['bucketUltimate'+(profile||'')]=JSON.stringify(D)}catch{}}
+const modes=['Antrenament|Practice','Classic','10 aruncări|10 shots','Contra timp|Time attack','Supraviețuire|Survival','Moarte subită|Sudden death','Coș mobil|Moving hoop','Trei puncte|Three points','Aruncări libere|Free throws','Trick shot','Slam dunk','În jurul lumii|Around the world','H.O.R.S.E.','1 vs 1','2 vs 2','3 vs 3','5 vs 5','Duel AI|VS AI','Duel local|Local duel','Carieră|Career','Campionat|Championship','Provocarea zilei|Daily challenge','Zen','Arcade ∞','Boss','Țintă variabilă|Shifting target','Duel online|Online duel']
+const arenas='Sunset Court,Neon City,Street,Pro Arena,Beach,Winter,Rooftop,Space,Cyberpunk,Forest,Desert,Tokyo Night,Retro,Floating Islands,Kygo Arena'.split(',')
+const colors='f68f62 23dae9 cb7461 7899cb 56cfd1 c3e7ff ff778a 6654aa e454dc 429579 edaa51 9964de 487ac5 90d4d7 f3ba85'.split(' ')
+const levels=['Asistat|Assisted','Începător|Beginner','Ușor|Easy','Normal','Dificil|Hard','Expert','Legendă|Legend']
+function select(id,list){let a=el(id);a.replaceChildren(...list.map(v=>new Option(t(v))));a.selectedIndex=D[id];a.onchange=()=>{D[id]=a.selectedIndex;if(id==='mode')D.event=-1;store();reset()}}
+function field(parent,id,label,kind,min,max){
+ let l=document.createElement('label'),a=document.createElement(Array.isArray(kind)?'select':'input');l.append(t(label),a);el(parent).append(l)
+ if(Array.isArray(kind)){a.append(...kind.map(v=>new Option(t(v))));a.selectedIndex=D[id]}
+ else{a.type=kind;a.value=D[id];a.maxLength=18;if(min!=null){a.min=min;a.max=max}}
+ a.onchange=()=>{D[id]=a.tagName==='SELECT'?a.selectedIndex:typeof initial[id]==='number'?cl(+a.value,min,max):a.value.slice(0,18);store();style();hud()}
+}
+function style(){$('footer').style.flexDirection=D.mirror?'row-reverse':'row';document.body.className=['','light','hc'][D.theme];document.body.style.fontSize=D.font+'%';cv.style.imageRendering=D.arena===12?'pixelated':'auto'}
+function ui(){
+ extraUI()
+ document.documentElement.lang=D.lang?'en':'ro'
+ select('mode',modes);select('diff',levels);select('arena',arenas)
+ for(let [k,v] of Object.entries({lang:'EN|RO',sound:D.sound?'Sunet ✓|Sound ✓':'Sunet ×|Sound ×',go:'Reîncepe|Restart',pass:'Pasă P|Pass P',jump:'Salt J|Jump J',boost:'Turbo B',replay:'Reluare|Replay',save:'Salvează|Save',player:'Jucător și echipă|Player and team',stats:'Progres, magazin și statistici|Progress, shop and stats',settings:'Accesibilitate și setări|Accessibility and settings',join:'Conectare|Connect',desc:'Server Python necesar. Folosiți același cod pentru o cursă de 10 aruncări. Trimite doar scorul și numărul aruncărilor.|Python server required. Use the same code for a 10-shot race. Only score and shot count are shared.'}))put(k,v)
+ el('custom').replaceChildren();el('options').replaceChildren()
+ for(let f of [['name','Nume|Name','text'],['gender','Avatar',['Sportivă|Female','Sportiv|Male','Neutru|Neutral']],['number','Număr|Number','number',0,99],['team','Echipă|Team','text'],['height','Înălțime|Height','range',85,115],['shirt','Tricou|Jersey','color'],['skin','Piele|Skin','color'],['hair','Păr|Hair','color'],['shoes','Pantofi|Shoes','color'],['ball','Minge|Ball','color'],['hand','Mână|Hand',['Dreapta|Right','Stânga|Left']]])field('custom',...f)
+ const yn=['Nu|No','Da|Yes']
+ for(let f of [['perk','Arcade ∞',['Turbo','×2','×3','Magnet','Slow motion','Viață extra|Extra life','Gravity','Golden ball','Fire','Ice','Time freeze','Giant hoop','Mini hoop','Multi ball','Invisible hoop','Platform']],['view','Cameră|Camera',['2D','2.5D','3D','De sus|Overhead','Urmărire|Tracking','Din spate|Behind','Persoana I|First person','Cinema']],['zoom','Zoom','range',85,110],['speed','Viteză|Speed','range',40,130],['tap','Două apăsări|Two taps',yn],['assist','Asistență|Assist',yn],['reduce','Mișcare redusă|Reduced motion',yn],['theme','Temă|Theme',['Dark','Light','Contrast']],['font','Text %','range',85,145],['quality','Detalii|Detail',['Eco','HD']],['wind','Vânt|Wind',yn],['volume','Volum|Volume','range',0,100],['voice','Comentariu|Commentary',yn]])field('options',...f)
+ style()
+}
+function tone(h,d=.15,gain=D.fx){
+ if(!D.sound||!ac)return
+ let o=ac.createOscillator(),v=ac.createGain()
+ o.frequency.value=h;v.gain.value=.003*D.volume*gain/100;v.gain.exponentialRampToValueAtTime(.00001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)
+}
+const m=()=>D.mode,team=()=>[13,14,15,16].includes(m()),duo=()=>[12,18].includes(m()),ai=()=>team()||[17,19,20,24].includes(m()),day=()=>Math.floor(Date.now()/86400000)
+function kickoff(){
+ const count=[1,2,3,5][m()-13]
+ S.matchState={count,side:0,owner:0,clock:90,shot:14,delay:0,age:0,ball:null,players:[],steals:0,blocks:0,reb:0,feint:0}
+ const M=S.matchState
+ for(let j=0;j<count*2;j++){
+ let i=j%count
+ M.players.push({x:(j<count?-1:1)*(4-i*.64),z:i?Math.cos(i*3.1)*(1+i*.58):0,side:+(j>=count),jump:0})
+ }
+ S.x=-4;S.z=0;S.target=.66
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+function possess(i,clock=14){
+ let M=S.matchState,q=M.players[i]
+ M.owner=i;M.side=q.side;M.ball=null;M.age=0;M.shot=clock;M.delay=.55;S.boost=0;S.p=0;held=null
+ if(!q.side){M.control=i;S.x=q.x;S.z=q.z}
+}
+function closest(q,side,except=-1){
+ let M=S.matchState,idx=-1,min=Infinity
+ M.players.forEach((v,j)=>{if(j!==except&&(side===2||v.side===side)&&dist(q,v)<min){idx=j;min=dist(q,v)}})
+ return idx
+}
+function matchAction(k){
+ const M=S.matchState,q=M.players[M.control||0],o=M.players[M.owner]
+ if(k==='j'&&!q.jump&&S.energy>=5){S.energy-=5;q.jump=.83;S.jump=.83;tone(320)}
+ if(k==='b'&&S.energy>20){S.energy-=20;M.feint=1;S.boost=1}
+ if(k==='p'&&!M.ball){
+ if(M.side){M.control=closest(o,0);return}
+ if(M.count>1){let idx=(M.owner+1)%M.count
+ let v=M.players[idx];M.ball={kind:'pass',x:q.x,y:1.55,z:q.z,sx:q.x,sz:q.z,to:idx,time:0,duration:.19+dist(q,v)/18,lob:q.jump>0}
+ held=null;S.p=0;tone(300)}
+ }
+}
+function steal(){
+ let M=S.matchState,q=M.players[M.control||0],o=M.players[M.owner]
+ if(M.delay||M.ball)return
+ M.delay=.6
+ if(dist(q,o)<1.75){M.steals++;possess(M.control||0);tone(720);note(t('Intercepție|Steal'))}
+ else note(t('Apropie-te de minge|Move closer to the ball'))
+}
+function fireMatch(){
+ let M=S.matchState,o=M.players[M.owner],side=M.side,def=M.players[closest(o,1-side)]
+ let dir=side?-1:1,d=Math.hypot(5.9*dir-o.x,o.z),dunk=d<2&&o.jump>0
+ let err=side?(R()-.5)*(4.7-D.diff*.39+d*.15):(S.p-S.target)/S.width
+ if(!side&&dist(o,def)<1.3&&!o.jump&&!M.feint)err+=.68
+ if(dunk)err*=.32;if(!side&&D.role===1)err*=.88
+ let T=dunk?.46:1.12,h=1.75+(o.jump?1.13:0)
+ M.ball={kind:'shot',side,x:o.x,y:h,z:o.z,sx:o.x,sz:o.z,time:0,duration:T,vx:(5.9*dir+err*.38-o.x)/T,vz:-o.z/T,vy:(3.05-h)/T+6*T,points:d>7?3:2,dunk,err}
+ if(!side){S.n++;ghost=[]}
+ held=null;S.boost=0;tone(430)
+}
+function moveTo(q,x,z,v){
+ let a=Math.min(1,v/(Math.hypot(x-q.x,z-q.z)||1));q.x+=(x-q.x)*a;q.z+=(z-q.z)*a
+}
+function matchStep(dt){
+ let M=S.matchState,ps=M.players,o=ps[M.owner],q=ps[M.control||0],b=M.ball
+ M.clock=Math.max(0,M.clock-dt);M.shot=Math.max(0,M.shot-dt);M.age+=dt
+ M.delay=Math.max(0,M.delay-dt);M.feint=Math.max(0,M.feint-dt)
+ if(!M.clock&&b?.kind!=='shot'){over();tone(110,.7);return}
+ if(!M.shot&&!b){possess(closest(o,1-M.side));note('14 s');return}
+ let dx=stick[0]+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=stick[1]+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)
+ let speed=(M.feint?8:4.7)+(D.role===0?.35:0)*(S.energy<10?.7:1)+D.agility*.14
+ if(dx||dz)S.energy=Math.max(0,S.energy-dt*(5.6-D.stamina*.25))
+ q.x=cl(q.x+dx*dt*speed,-7,7);q.z=cl(q.z+dz*dt*speed,-3.6,3.6);S.x=q.x;S.z=q.z
+ ps.forEach((p,j)=>{
+ p.jump=Math.max(0,p.jump-dt)
+ if(p===q)return
+ if(b?.kind==='loose'){moveTo(p,b.x,b.z,dt*3.3);return}
+ if(p===o){if(!b)moveTo(p,-4.8,Math.sin(S.time*2),dt*(2.1+D.diff*.28));return}
+ let i=j%M.count
+ if(p.side===M.side){
+ if(b?.kind!=='pass'||j!==b.to)moveTo(p,(p.side?-1:1)*(1.5+2.7*Math.sin(i+S.time*.7)),3.3*Math.cos(S.time*.93+i*2),dt*2.7)
+ }else{
+ let mark=ps[i+(p.side?0:M.count)]
+ moveTo(p,cl(mark.x+(p.side?1.45:-1.45),-6,6),mark.z+Math.sin(j+S.time)*.72,dt*(1.9+D.diff*.32))
+ }
+ })
+ S.jump=q.jump
+ if(!b){
+ if(M.side&&M.age>2.8){
+ if(M.count>1&&M.shot>9&&dist(q,o)<2.4){
+ let k=M.count+(M.owner+1)%M.count;M.ball={kind:'pass',x:o.x,z:o.z,y:1.6,sx:o.x,sz:o.z,to:k,duration:.56,time:0}
+ }else fireMatch()
+ }else if(!M.side){
+ if(held!==null){S.phase+=dt*(.65+D.diff*.07)*(S.boost?.55:1);S.p=S.manual??(1-Math.abs(1-S.phase%2))}
+ let j=closest(o,1);if(!M.delay&&!M.feint&&dist(o,ps[j])<.52){possess(j);note(t('Minge pierdută|Turnover'))}
+ }
+ return
+ }
+ b.time+=dt
+ if(b.kind==='pass'){
+ let v=ps[b.to],u=Math.min(1,b.time/b.duration)
+ b.x=b.sx+(v.x-b.sx)*u;b.z=b.sz+(v.z-b.sz)*u;b.y=1.5+Math.sin(Math.PI*u)*(b.lob?2:.38)
+ let j=closest(b,1-M.side)
+ if(u>.15&&u<.95&&b.y<2.1&&dist(b,ps[j])<.56){if(!ps[j].side)M.steals++;possess(j);note(t('Intercepție|Interception'));return}
+ if(u===1){possess(b.to,M.shot);S.passes++;if(b.lob&&dist(v,{x:5.9,z:0})<2){v.jump=.6;S.p=S.target;fireMatch();note('Alley-oop!')}}
+ return
+ }
+ b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt-6*dt*dt;b.vy-=12*dt
+ if(!b.side)ghost.push([b.x,b.y,b.z,0])
+ if(b.kind==='shot'){
+ if(b.side&&q.jump&&b.time<.38&&dist(q,b)<(D.role===2?1.65:1.25)&&b.y<3.6){M.blocks++;b.kind='loose';b.vx=2;b.vy=-2;note(t('Capac!|Block!'));return}
+ if(b.time>=b.duration){
+ let ok=Math.hypot(b.x-(b.side?-5.9:5.9),b.z)<.47
+ if(!b.side){movie=ghost;S.run=ok?S.run+1:0;S.hits+=+ok;D.xp+=ok?12:1;D.coins+=ok?2:0
+ record(b.sx,b.sz,S.p,ok,b.points,b.vx,b.vy);D.best[m()]=Math.max(D.best[m()]||0,S.score[0]+(ok?b.points:0));store()}
+ if(ok){S.score[b.side]+=b.points;note((b.dunk?'DUNK':b.side?'AI':D.name)+' +'+b.points);tone(700,.35);possess(closest(b,1-b.side))}
+ else{b.kind='loose';b.vx=cl(-b.vx*.28,-3,3);b.vz=R()*3-1.5;b.vy=1.4;tone(160)}
+ }
+ }else{
+ b.x=cl(b.x,-7,7);b.z=cl(b.z,-3.5,3.5)
+ if(b.y<.2){b.y=.2;b.vy=Math.abs(b.vy)*.55}
+ let j=closest(b,2)
+ if(b.y<1.6&&(dist(ps[j],b)<1.25||b.time>3.5)){if(!ps[j].side)M.reb++;possess(j);note(t('Recuperare|Rebound'))}
+ }
+}
+function matchHud(){
+ const M=S.matchState
+ el('hud').textContent=D.team+'  '+S.score.join(' : ')+'  AI  •  '+Math.ceil(M.clock)+'s  /  '+Math.ceil(M.shot)+'s  •  ⚡'+Math.round(S.energy)+'  •  '+[M.steals,M.blocks,M.reb].join(' / ')
+ put('help','Ataci spre dreapta. În apărare, apropie-te și apasă Aruncă pentru intercepție sau J pentru capac. P schimbă apărătorul. J + P pentru alley-oop. B pentru fentă. Statistici în ordine — intercepții, capace, recuperări.|Attack right. On defense move close and press Shoot to steal or J to block. P switches defenders. J + P for an alley-oop. B to feint. Stats show steals, blocks and rebounds.')
+ if(M.side&&!S.end){put('shoot','Interceptează|Steal');put('pass','Schimbă|Switch')}
+ else put('pass','Pasă P|Pass P')
+}
+function record(x,z,power,ok,points,vx,vy){
+ D.log.push({day:day(),mode:m(),x:+x.toFixed(2),z:+z.toFixed(2),power:+power.toFixed(3),hit:+ok,points:ok?points:0,seconds:Math.round(S.time),speed:+Math.hypot(vx,vy).toFixed(1),angle:Math.round(Math.atan2(Math.abs(vy),Math.abs(vx))*180/Math.PI),delta:+(power-S.target).toFixed(3)})
+ D.log=D.log.slice(-1000)
+ if(ok&&D.vibrate&&navigator.vibrate)navigator.vibrate(45)
+ if(ok&&D.sound)tone(890,.32)
+ if(ok){
+ let today=day(),d=D.log.filter(v=>v.hit&&v.day===today).length,w=D.log.filter(v=>v.hit&&today-v.day<7).length
+ if(d===1){D.chain=D.lastDay===today-1?D.chain+1:1;D.lastDay=today;D.coins+=Math.min(7,D.chain)}
+ if(d===10)D.coins+=10
+ if(w>=50&&today-D.weekReward>=7){D.weekReward=today;D.coins+=40}
+ }
+ if(ok&&D.event>=0){
+ let id=day()+'-'+D.event
+ D.badges[id]=(D.badges[id]||0)+1
+ if(D.badges[id]===events[D.event][2]){D.coins+=50;D.xp+=100}
+ }
+}
+const events=[['Crăciun|Christmas',5,12,25],['Halloween',8,13,9],['Vară|Summer',4,15,7],['Winter Wonderland',5,10,6],['Anul Nou|New Year',1,5,3],['All-Star',3,8,2],['Dunk',6,5,10],['3 PT',11,4,7],['Internațional|International',3,8,20],['100',2,100,0],['Surpriză|Surprise',day()%15,8,23],['Kygo',14,7,11]]
+function extraUI(){
+ put('guide','Cum joc?|How to play')
+ put('walk','1. Alege modul și arena. 2. Ține apăsat sau glisează pe teren. 3. Eliberează pe banda hașurată. Încearcă ghidajul pentru o aruncare automată în Antrenament.|1. Choose mode and arena. 2. Hold or drag on court. 3. Release on the striped band. Try the guide for an automatic practice shot.')
+ put('demo','Demonstrație|Demo')
+ put('share','Transferă profilul|Share profile');put('claim','Importă profilul|Import profile')
+ el('lab').replaceChildren();el('calendar').replaceChildren()
+ put('labTitle','Profiluri, antrenament și personalizare|Profiles, training and customization')
+ put('calendarTitle','Calendar de provocări|Challenge calendar')
+ put('analysisTitle','Analiză și rezultate|Analysis and results')
+ let selector=document.createElement('select')
+ for(let i=0;i<4;i++)selector.append(new Option(t('Profil|Profile')+' '+(i+1)))
+ selector.selectedIndex=profile;selector.ariaLabel=t('Profil|Profile')
+ selector.onchange=()=>{store();profile=selector.selectedIndex;try{localStorage.slot=profile}catch{};D=readProfile();ui();reset();report()}
+ el('lab').append(selector)
+ const yn=['Nu|No','Da|Yes']
+ for(let f of [['celebrate','Celebrare|Celebration',yn],['agilityKey','Sprint','text'],['passKey','Pasă|Pass','text'],['jumpKey','Salt|Jump','text'],['sensitivity','Joystick','range',40,160],['pitch','Unghi|Angle','range',-15,15],['spin','Efect|Spin','range',-10,10],['hoop','Inel|Rim','color'],['floor','Parchet|Floor','color'],['haircut','Coafură|Hairstyle',['Classic','Afro','Bob']],['accessory','Accesoriu|Accessory',['—','Bandana','Coroană|Crown']],['role','Post|Position',['Guard','Forward','Center']],['fx','Efecte|Effects','range',0,100],['music','Muzică|Music','range',0,100],['vibrate','Vibrații|Vibration',yn],['fps','FPS',yn],['trail','Urmă|Trail',yn],['mirror','Stângaci|Left-handed',yn]])field('lab',...f)
+ let msg=document.createElement('p');msg.textContent=new Date().toLocaleDateString(D.lang?'en-GB':'ro-RO')+' · '+t('Alege o probă. Atinge ținta de coșuri astăzi pentru 50 🪙 și 100 XP.|Pick an event. Reach the basket target today for 50 🪙 and 100 XP.');el('calendar').append(msg)
+ events.forEach(([name,arena,count,mode],j)=>{
+ let b=document.createElement('button');b.textContent=t(name)+' · '+count;b.onclick=()=>{D.event=j;D.mode=mode;D.arena=arena;ui();reset();store();cv.focus()};el('calendar').append(b)
+ })
+}
+function insights(){
+ const r=el('analysis');r.replaceChildren()
+ const last=D.log.slice(-100),week=D.log.filter(v=>v.hit&&day()-v.day<7).length,short=last.filter(v=>!v.hit&&v.delta<0).length,long=last.filter(v=>!v.hit&&v.delta>0).length
+ let n=last.at(-1),s=document.createElement('p')
+ s.textContent=(n?n.speed+' m/s · '+n.angle+'° · ':'')+t('Prea scurte|Short')+' '+short+' / '+t('Prea lungi|Long')+' '+long+' · '+(short>long?t('Ține puțin mai mult.|Hold slightly longer.'):long>short?t('Eliberează mai devreme.|Release earlier.'):t('Țintește centrul zonei.|Aim for the center.'))+' · '+t('7 zile|7 days')+' '+week+'/50'
+ r.append(s)
+ const graph=document.createElement('canvas');graph.width=800;graph.height=126;let g=graph.getContext('2d')
+ g.fillStyle='#192337';g.fillRect(0,0,800,126)
+ last.forEach((v,i)=>{g.fillStyle=v.hit?'#bafa60':'#ed7664';g.fillRect(i*8,120,6,-10-v.points*13)})
+ r.append(graph)
+ function buy(label,cost,fn,disabled=false){let b=document.createElement('button');b.textContent=t(label)+' · '+cost+' 🪙';b.disabled=D.coins<cost||disabled;b.onclick=()=>{D.coins-=cost;fn();store();report()};r.append(b)}
+ for(let [k,name] of [['agility','Viteză|Speed'],['stamina','Rezistență|Stamina'],['spring','Salt|Jump']])buy(t(name)+' '+D[k]+'/5',12,()=>D[k]++,D[k]>=5)
+ for(let club of ['Kygo BC','Iași Stars','Moon Runners','RO All-Stars'])buy(club,club==='RO All-Stars'?0:25,()=>{D.team=club;D.contract=5;ui();hud()},club===D.team||club==='RO All-Stars'&&D.wins<10)
+ let info=document.createElement('p');info.textContent=t('Zile consecutive|Day streak')+' '+D.chain+' · '+t('Contract • meciuri rămase|Contract • games left')+' '+D.contract+' · '+t('Victorii pentru selecție|Wins for selection')+' '+D.wins+'/10';r.append(info)
+ for(let v of D.history.slice(-10).reverse()){let p=document.createElement('p');p.textContent=v.date+' · '+t(modes[v.mode])+' · '+v.score.join(' : ')+' · '+v.seconds+' s';r.append(p)}
+}
+function readProfile(){
+ try{return Object.assign(structuredClone(initial),JSON.parse(localStorage['bucketUltimate'+(profile||'')]||'{}'))}catch{return structuredClone(initial)}
+}
+function soundscape(){
+ if(!D.sound||S.paused||S.end||!ac)return
+ let n=Math.floor(S.time*2)
+ if(n!==S.beat){S.beat=n
+ if(!S.flight&&!S.matchState?.ball&&held===null)tone(92,.11)
+ if(D.music)tone([220,277,330,415,330,277,247,165][n%8],.34,D.music)
+ }
+}
+
+function reset(){
+ let classic=m()===1
+ $('iframe').hidden=!classic;$('main').hidden=classic
+ if(classic){$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob('PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz0icm8iPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij48bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+PHRpdGxlPkJ1Y2tldCBTaG90IOKAoiBTdW5zZXQgQ291cnQ8L3RpdGxlPgo8c3R5bGU+Cip7Ym94LXNpemluZzpib3JkZXItYm94fWJvZHl7bWFyZ2luOjA7YmFja2dyb3VuZDpyYWRpYWwtZ3JhZGllbnQoZWxsaXBzZSBhdCB0b3AsIzI1MjM0MiwjMGMwZDE5IDc1JSk7Y29sb3I6d2hpdGU7bWluLWhlaWdodDoxMDBzdmg7ZGlzcGxheTpncmlkO3BsYWNlLWl0ZW1zOmNlbnRlcjtmb250OjE1cHggc3lzdGVtLXVpfW1haW57d2lkdGg6bWluKDkyMHB4LDk0dncpO3BhZGRpbmc6MThweCAwfWhlYWRlcixzZWN0aW9uLGZvb3RlcixuYXZ7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtnYXA6OHB4O2ZsZXgtd3JhcDp3cmFwfWgxe2ZvbnQ6aXRhbGljIDEwMDAgY2xhbXAoMjRweCw1dncsNDBweCkgQXJpYWw7bGV0dGVyLXNwYWNpbmc6LTJweDttYXJnaW46MCBhdXRvIDAgMH1lbXtjb2xvcjojZmY5MTU3fWJ1dHRvbixzZWxlY3R7YmFja2dyb3VuZDojMjkyOTQwO2JvcmRlcjoxcHggc29saWQgIzQ5NDk2MTtjb2xvcjp3aGl0ZTtib3JkZXItcmFkaXVzOjEycHg7cGFkZGluZzoxMHB4O2ZvbnQ6Ym9sZCAxNHB4IHN5c3RlbS11aTttaW4taGVpZ2h0OjQ0cHg7Y3Vyc29yOnBvaW50ZXJ9YnV0dG9uOmhvdmVye2ZpbHRlcjpicmlnaHRuZXNzKDEuMjMpfTpmb2N1cy12aXNpYmxle291dGxpbmU6M3B4IHNvbGlkICM3N2ZmZTB9c2VjdGlvbnttYXJnaW46MTVweCAwO2JhY2tncm91bmQ6IzE5MTkyZDtib3JkZXItcmFkaXVzOjE2cHg7cGFkZGluZzoxMnB4IDB9c2VjdGlvbiBkaXZ7dGV4dC1hbGlnbjpjZW50ZXI7ZmxleDoxO2ZvbnQtc2l6ZToxMnB4O2NvbG9yOiNjNWM2ZTF9YntkaXNwbGF5OmJsb2NrO2NvbG9yOndoaXRlO2ZvbnQ6OTAwIDIzcHggc3lzdGVtLXVpfXNlY3Rpb24gZGl2OmZpcnN0LWNoaWxkIGJ7Y29sb3I6I2ZmOTk1OH1hcnRpY2xle3Bvc2l0aW9uOnJlbGF0aXZlfWNhbnZhc3t3aWR0aDoxMDAlO2Rpc3BsYXk6YmxvY2s7Ym9yZGVyLXJhZGl1czoxOHB4O3RvdWNoLWFjdGlvbjpub25lO2N1cnNvcjpwb2ludGVyfW91dHB1dHtwb3NpdGlvbjphYnNvbHV0ZTtib3R0b206NSU7bGVmdDo1MCU7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTUwJSk7d2hpdGUtc3BhY2U6bm93cmFwO2JhY2tncm91bmQ6IzE0MTEyNGViO2JvcmRlci1yYWRpdXM6MzBweDtwYWRkaW5nOjZweCAxNXB4O2ZvbnQtd2VpZ2h0OjgwMDtmb250LXNpemU6Y2xhbXAoMTJweCwydncsMTdweCk7cG9pbnRlci1ldmVudHM6bm9uZX1mb290ZXJ7bWFyZ2luLXRvcDoxNnB4O2dhcDoxOHB4fWFzaWRle2ZsZXg6MTttaW4td2lkdGg6MTY1cHh9bmF2e2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2ZvbnQtc2l6ZToxM3B4O2ZvbnQtd2VpZ2h0OmJvbGR9LnRyYWNre2hlaWdodDoxNnB4O2JhY2tncm91bmQ6IzQyNDA1Yztwb3NpdGlvbjpyZWxhdGl2ZTtib3JkZXItcmFkaXVzOjZweDttYXJnaW46OXB4IDB9aSx1LHNtYWxse3Bvc2l0aW9uOmFic29sdXRlO2hlaWdodDoxMDAlO2JvcmRlci1yYWRpdXM6NHB4fWl7YmFja2dyb3VuZDojZmY5ODU2fXV7YmFja2dyb3VuZDojNTdlZGFjO2JvcmRlci1pbmxpbmU6MnB4IHNvbGlkIHdoaXRlfXNtYWxse3dpZHRoOjVweDtiYWNrZ3JvdW5kOndoaXRlO2hlaWdodDoyNnB4O3RvcDotNXB4O2JveC1zaGFkb3c6MCAwIDVweCAjMTExfSNmaXJle2JhY2tncm91bmQ6I2ZmOTg1Njtjb2xvcjojMjQxNTJhO2ZvbnQtd2VpZ2h0OjkwMDtwYWRkaW5nOjE2cHggMzRweDt0b3VjaC1hY3Rpb246bm9uZX1we2NvbG9yOiNjZWNlZTM7bWFyZ2luOjEwcHggMCAwO2ZvbnQtc2l6ZToxNHB4fW1haW57dXNlci1zZWxlY3Q6bm9uZTstd2Via2l0LXRvdWNoLWNhbGxvdXQ6bm9uZX1AbWVkaWEobWF4LXdpZHRoOjYyMHB4KXtoZWFkZXIgc2VsZWN0e29yZGVyOjU7d2lkdGg6MTAwJX0jZmlyZXt3aWR0aDoxMDAlfWZvb3RlcntnYXA6N3B4fXNlY3Rpb257Z2FwOjFweH1zZWN0aW9uIGRpdntmb250LXNpemU6MTFweH1ie2ZvbnQtc2l6ZToxOXB4fX0KPC9zdHlsZT4KPG1haW4+PGhlYWRlcj48aDE+QlVDS0VUIDxlbT5TSE9UPC9lbT48L2gxPjxzZWxlY3QgaWQ9Im1vZGUiIGFyaWEtbGFiZWw9Ik1vZCAvIE1vZGUiPjxvcHRpb24+PC9vcHRpb24+PG9wdGlvbj48L29wdGlvbj48b3B0aW9uPjwvb3B0aW9uPjwvc2VsZWN0PjxidXR0b24gaWQ9ImF1ZGlvQnRuIj48L2J1dHRvbj48YnV0dG9uIGlkPSJsYW5nIj5FTjwvYnV0dG9uPjxidXR0b24gaWQ9InJlc2V0Ij7ihrs8L2J1dHRvbj48L2hlYWRlcj4KPHNlY3Rpb24+PC9zZWN0aW9uPjxhcnRpY2xlPjxjYW52YXMgd2lkdGg9IjE4MDAiIGhlaWdodD0iOTIwIiB0YWJpbmRleD0iMCIgYXJpYS1kZXNjcmliZWRieT0iaGludCI+PC9jYW52YXM+PG91dHB1dCByb2xlPSJzdGF0dXMiPjwvb3V0cHV0PjwvYXJ0aWNsZT4KPGZvb3Rlcj48YXNpZGU+PG5hdj48c3BhbiBpZD0ibGFiZWwiPjwvc3Bhbj48c3BhbiBpZD0icGN0Ij48L3NwYW4+PC9uYXY+PGRpdiBjbGFzcz0idHJhY2siPjxpPjwvaT48dT48L3U+PHNtYWxsPjwvc21hbGw+PC9kaXY+PC9hc2lkZT48YnV0dG9uIGlkPSJmaXJlIj48L2J1dHRvbj48L2Zvb3Rlcj48cCBpZD0iaGludCI+PC9wPjwvbWFpbj4KPHNjcmlwdD4KY29uc3QgJD1zPT5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKHMpLGN2PSQoJ2NhbnZhcycpLGM9Y3YuZ2V0Q29udGV4dCgnMmQnKSxtb2RlPSQoJyNtb2RlJyksZmlyZT0kKCcjZmlyZScpCmMuc2NhbGUoMiwyKQpsZXQgZW49ZmFsc2Usc291bmQ9ZmFsc2UsYWMsc2NvcmUscnVuLG4saGl0cyxiZXN0LHRhcmdldCxoYWxmLHAsb3duZXIsZmxpZ2h0LGRvbmUseCx5LHZ4LHZ5LG1hZGUsYWdlLG1zZyxib251cyxzaGFrZT0wLHBoYXNlCmNvbnN0IHRyPShhLGIpPT5lbj9iOmEsa2V5PSgpPT4gJ3N1bnNldC12MS0nK21vZGUuc2VsZWN0ZWRJbmRleApmdW5jdGlvbiBiZWVwKGYsZD0uMSl7CiBpZighYWN8fCFzb3VuZClyZXR1cm4KIGxldCBvPWFjLmNyZWF0ZU9zY2lsbGF0b3IoKSx2PWFjLmNyZWF0ZUdhaW4oKQogby5mcmVxdWVuY3kudmFsdWU9Zjt2LmdhaW4udmFsdWU9LjA4O3YuZ2Fpbi5leHBvbmVudGlhbFJhbXBUb1ZhbHVlQXRUaW1lKC4wMDAxLGFjLmN1cnJlbnRUaW1lK2QpCiBvLmNvbm5lY3QodikuY29ubmVjdChhYy5kZXN0aW5hdGlvbik7by5zdGFydCgpO28uc3RvcChhYy5jdXJyZW50VGltZStkKQp9CmZ1bmN0aW9uIG1ldGVyKCl7CiAkKCdpJykuc3R5bGUud2lkdGg9JCgnc21hbGwnKS5zdHlsZS5sZWZ0PXAqMTAwKyclJwogJCgnI3BjdCcpLnRleHRDb250ZW50PU1hdGgucm91bmQocCoxMDApKyclJwp9CmZ1bmN0aW9uIGh1ZCgpewogY29uc3QgbmFtZXM9ZW4/WydTY29yZScsJ1N0cmVhaycsJ1Nob3RzJywnQWNjdXJhY3knLCdCZXN0J106WydTY29yJywnU2VyaWUnLCdBcnVuY8SDcmknLCdQcmVjaXppZScsJ1JlY29yZCddCiAkKCdzZWN0aW9uJykuaW5uZXJIVE1MPVtzY29yZSxydW4sbisobW9kZS5zZWxlY3RlZEluZGV4PT09MT8nLzEwJzonJyksTWF0aC5yb3VuZCgxMDAqaGl0cy8obnx8MSkpKyclJyxiZXN0XS5tYXAoKHYsaik9Pic8ZGl2PicrbmFtZXNbal0rJzxiPicrdisnPC9iPjwvZGl2PicpLmpvaW4oJycpCiAkKCdvdXRwdXQnKS50ZXh0Q29udGVudD1kb25lP3RyKCdGaW5hbCcsJ0ZpbmFsJykrJyDCtyAnK2hpdHMrJy8xMCDCtyAnK3Njb3JlK3RyKCcgcHVuY3RlJywnIHB0cycpOiBbdHIoJ1ByZWfEg3RpdCcsJ1JlYWR5JyksdHIoJ1ByZWEgc2xhYicsJ1RvbyBzb2Z0JyksdHIoJ1ByZWEgdGFyZScsJ1RvbyBzdHJvbmcnKSx0cignw45uIGFlcicsJ0luIGZsaWdodCcpLHRyKCdDb8iZJywnQnVja2V0JykrJyArJytib251cyx0cignUGVyZmVjdCcsJ1BlcmZlY3QnKSsnICsnK2JvbnVzLHRyKCdSYXRhcmUnLCdNaXNzJyksdHIoJ8OObmNhcmPEg+KApicsJ0NoYXJnaW5n4oCmJyldW21zZ10KIGZpcmUudGV4dENvbnRlbnQ9ZG9uZT90cignSm9hY8SDIGRpbiBub3UnLCdQbGF5IGFnYWluJyk6dHIoJ0FydW5jxIMnLCdTaG9vdCcpCiAkKCcjbGFiZWwnKS50ZXh0Q29udGVudD10cignUHV0ZXJlJywnUG93ZXInKSsnIMK3ICcrTWF0aC5yb3VuZCgodGFyZ2V0LWhhbGYpKjEwMCkrJ+KAkycrTWF0aC5yb3VuZCgodGFyZ2V0K2hhbGYpKjEwMCkrJyUnCiAkKCd1Jykuc3R5bGUuY3NzVGV4dD0nbGVmdDonKzEwMCoodGFyZ2V0LWhhbGYpKyclO3dpZHRoOicrMjAwKmhhbGYrJyUnCiBtZXRlcigpCn0KZnVuY3Rpb24gdWkoKXsKIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5sYW5nPWVuPydlbic6J3JvJwogJCgnI2xhbmcnKS50ZXh0Q29udGVudD1lbj8nUk8nOidFTicKICQoJyNhdWRpb0J0bicpLnRleHRDb250ZW50PXRyKCdTdW5ldCcsJ1NvdW5kJykrKHNvdW5kPycg4pyTJzonIMOXJykKICQoJyNyZXNldCcpLmFyaWFMYWJlbD0kKCcjcmVzZXQnKS50aXRsZT10cignUmXDrm5jZXBlJywnUmVzdGFydCcpCiA7W3RyKCdBbnRyZW5hbWVudCcsJ1ByYWN0aWNlJyksdHIoJzEwIGFydW5jxINyaScsJzEwIHNob3RzJyksdHIoJ8iaaW50xIMgdmFyaWFiaWzEgycsJ1NoaWZ0aW5nIHRhcmdldCcpXS5mb3JFYWNoKChhLGopPT5tb2RlLm9wdGlvbnNbal0udGV4dD1hKQogJCgnI2hpbnQnKS50ZXh0Q29udGVudD10cignyJppbmUgYXDEg3NhdCBwZSB0ZXJlbiwgcGUgYnV0b24gc2F1IHBlIFNwYcibaXUuIEVsaWJlcmVhesSDIMOubiB6b25hIHZlcmRlLiBFc2NhcGUgYW51bGVhesSDIGFydW5jYXJlYS4nLCdIb2xkIHRoZSBjb3VydCwgdGhlIGJ1dHRvbiBvciBTcGFjZS4gUmVsZWFzZSBpbiB0aGUgZ3JlZW4gem9uZS4gRXNjYXBlIGNhbmNlbHMgdGhlIHNob3QuJykKIGN2LmFyaWFMYWJlbD10cignQXJ1bmNhcmUgbGEgY2/ImScsJ1Nob290IGEgYmFza2V0JykKIGh1ZCgpCn0KZnVuY3Rpb24gcmVhZHkoKXsKIGZsaWdodD1mYWxzZTtvd25lcj1udWxsO3BoYXNlPXA9MDt4PTE0NTt5PTM1NQogaGFsZj1bLjA3LC4wNSwuMDRdW21vZGUuc2VsZWN0ZWRJbmRleF0KIHRhcmdldD1tb2RlLnNlbGVjdGVkSW5kZXg9PT0yPyg0NStNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkqMzkpKS8xMDA6LjcKIGh1ZCgpCn0KZnVuY3Rpb24gcmVzZXQoKXsKIHNjb3JlPXJ1bj1uPWhpdHM9YmVzdD1tc2c9c2hha2U9MDtkb25lPWZhbHNlCiB0cnl7YmVzdD1OdW1iZXIobG9jYWxTdG9yYWdlLmdldEl0ZW0oa2V5KCkpKXx8MH1jYXRjaHt9CiByZWFkeSgpCn0KbW9kZS5vbmNoYW5nZT0kKCcjcmVzZXQnKS5vbmNsaWNrPXJlc2V0CiQoJyNsYW5nJykub25jbGljaz0oKT0+e2VuPSFlbjt1aSgpfQokKCcjYXVkaW9CdG4nKS5vbmNsaWNrPSgpPT57c291bmQ9IXNvdW5kO2lmKHNvdW5kJiZ3aW5kb3cuQXVkaW9Db250ZXh0KXthYz8/PW5ldyBBdWRpb0NvbnRleHQoKTthYy5yZXN1bWUoKTtiZWVwKDU1MCl9dWkoKX0KZnVuY3Rpb24gYmVnaW4oaWQpewogaWYoZG9uZSl7cmVzZXQoKTtyZXR1cm59CiBpZihvd25lciE9PW51bGx8fGZsaWdodClyZXR1cm4KIG93bmVyPWlkO21zZz03O2h1ZCgpCn0KZnVuY3Rpb24gY2FuY2VsKCl7aWYob3duZXIhPT1udWxsKXtvd25lcj1udWxsO3BoYXNlPXA9bXNnPTA7aHVkKCl9fQpmdW5jdGlvbiByZWxlYXNlKGlkKXsKIGlmKG93bmVyIT09aWQpcmV0dXJuCiBvd25lcj1udWxsO2ZsaWdodD10cnVlO21hZGU9ZmFsc2U7YWdlPTA7bisrO21zZz0zCiAvLyBBaW0gYXQgdGhlIHJpbSBwbGFuZSBhZnRlciBleGFjdGx5IG9uZSBzZWNvbmQuCiB2eD01NTUrMTQqKHAtdGFyZ2V0KS9oYWxmO3Z5PS04NDYKIGJlZXAoMjgwKTtodWQoKQp9CmZvcihjb25zdCBlbCBvZiBbY3YsZmlyZV0pewogZWwub25jb250ZXh0bWVudT1lPT5lLnByZXZlbnREZWZhdWx0KCkKIGVsLm9ucG9pbnRlcmRvd249ZT0+e2lmKGUuYnV0dG9ufHwhZS5pc1ByaW1hcnkpcmV0dXJuO2VsLnNldFBvaW50ZXJDYXB0dXJlKGUucG9pbnRlcklkKTtiZWdpbihlLnBvaW50ZXJJZCl9CiBlbC5vbnBvaW50ZXJ1cD1lPT5yZWxlYXNlKGUucG9pbnRlcklkKQogZWwub25sb3N0cG9pbnRlcmNhcHR1cmU9ZWwub25wb2ludGVyY2FuY2VsPWU9PntpZihvd25lcj09PWUucG9pbnRlcklkKWNhbmNlbCgpfQp9CmZpcmUub25jbGljaz1lPT57aWYoIWUuZGV0YWlsKXtpZihvd25lcj09PSd0YXAnKXJlbGVhc2UoJ3RhcCcpO2Vsc2UgYmVnaW4oJ3RhcCcpfX0Kb25rZXlkb3duPWU9PnsKIGlmKGUua2V5PT09J0VzY2FwZScpY2FuY2VsKCkKIGlmKGUuY29kZT09PSdTcGFjZScmJltkb2N1bWVudC5ib2R5LGN2LGZpcmVdLmluY2x1ZGVzKGUudGFyZ2V0KSl7ZS5wcmV2ZW50RGVmYXVsdCgpO2lmKCFlLnJlcGVhdCliZWdpbigna2V5Jyl9Cn0Kb25rZXl1cD1lPT57aWYoZS5jb2RlPT09J1NwYWNlJylyZWxlYXNlKCdrZXknKX0Kb25ibHVyPWNhbmNlbApmdW5jdGlvbiBzdGVwKGR0KXsKIGlmKG93bmVyIT09bnVsbCl7CiBwaGFzZSs9ZHQqWy43NSwxLDEuMDhdW21vZGUuc2VsZWN0ZWRJbmRleF0KIGxldCBvbGQ9cDtwPTEtTWF0aC5hYnMoMS1waGFzZSUyKQogaWYoTWF0aC5hYnMob2xkLXRhcmdldCk+aGFsZiYmTWF0aC5hYnMocC10YXJnZXQpPD1oYWxmKWJlZXAoOTAwLC4wNikKIH0KIHNoYWtlPU1hdGgubWF4KDAsc2hha2UtZHQpCiBpZighZmxpZ2h0KXJldHVybgogYWdlKz1kdAogY29uc3Qgb3g9eCxveT15CiB4Kz12eCpkdDt5Kz12eSpkdCs2NTAqZHQqZHQ7dnkrPTEzMDAqZHQKIGlmKCFtYWRlKXsKIGlmKHg+PTc0OCYmeT40NiYmeTwyMjYmJnZ4PjApe3g9NzQ4O3Z4Kj0tLjY0O2JlZXAoMTM1KX0KIGZvcihjb25zdCBhIG9mIFs2NTcsNzQzXSl7CiBsZXQgZHg9eC1hLGR5PXktMTU5LHI9TWF0aC5oeXBvdChkeCxkeSl8fC4wMDEsaz0oZHgqdngrZHkqdnkpL3IKIGlmKHI8MTgmJms8MCl7dngtPTEuNTUqaypkeC9yO3Z5LT0xLjU1KmsqZHkvcjt4PWErMTgqZHgvcjt5PTE1OSsxOCpkeS9yO2JlZXAoMTkwKX0KIH0KIGlmKG95PDE1OSYmeT49MTU5JiZ2eT4wJiZNYXRoLmFicyhveCsoeC1veCkqKDE1OS1veSkvKHktb3kpLTcwMCk8PTI1KXsKIG1hZGU9dHJ1ZTtoaXRzKys7c2hha2U9LjU7dng9KDcwMC14KSo2O3Z5Kj0uNjUKIGxldCBwZXJmZWN0PU1hdGguYWJzKHAtdGFyZ2V0KTwuMDE1CiBib251cz0yK01hdGgubWluKHJ1bisrLDMpK051bWJlcihwZXJmZWN0KTtzY29yZSs9Ym9udXM7bXNnPXBlcmZlY3Q/NTo0CiBpZihzY29yZT5iZXN0KXtiZXN0PXNjb3JlO3RyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbShrZXkoKSxiZXN0KX1jYXRjaHt9fQogYmVlcCg3NTAsLjM1KTtodWQoKQogfQogfQogaWYoeT40MjV8fGFnZT4zfHx4PDB8fHg+OTIwKXsKIGlmKCFtYWRlKXtydW49MDttc2c9cDx0YXJnZXQtaGFsZj8xOnA+dGFyZ2V0K2hhbGY/Mjo2O2JlZXAoMTEwLC4yNSl9CiBkb25lPW1vZGUuc2VsZWN0ZWRJbmRleD09PTEmJm49PT0xMDtyZWFkeSgpCiB9Cn0KZnVuY3Rpb24gcmVjdChhLGIsdyxoLGNvbCl7Yy5maWxsU3R5bGU9Y29sO2MuZmlsbFJlY3QoYSxiLHcsaCl9CmZ1bmN0aW9uIGRpc2MoYSxiLHIsY29sKXtjLmZpbGxTdHlsZT1jb2w7Yy5iZWdpblBhdGgoKTtjLmFyYyhhLGIsciwwLDcpO2MuZmlsbCgpfQpmdW5jdGlvbiBsaW5lKGEsYixkLGUsY29sLHc9Mil7Yy5zdHJva2VTdHlsZT1jb2w7Yy5saW5lV2lkdGg9dztjLmJlZ2luUGF0aCgpO2MubW92ZVRvKGEsYik7Yy5saW5lVG8oZCxlKTtjLnN0cm9rZSgpfQpmdW5jdGlvbiBncmFkKHksaCwuLi5jb2xvcnMpe2xldCBnPWMuY3JlYXRlTGluZWFyR3JhZGllbnQoMCx5LDAsaCk7Y29sb3JzLmZvckVhY2goKHYsaik9PmcuYWRkQ29sb3JTdG9wKGovKGNvbG9ycy5sZW5ndGgtMSksdikpO3JldHVybiBnfQpmdW5jdGlvbiBjb3VydCgpewogcmVjdCgwLDAsOTAwLDQ2MCxncmFkKDAsMzEwLCcjNDEzOTg1JywnI2Q4NmE5OCcsJyNmZmI0NmInLCcjZmZkZDhlJykpCiBkaXNjKDM0OCwxOTYsODMsJyNmZmRlOWEnKQogZm9yKGxldCBqPTA7ajw3O2orKylyZWN0KDI1MCwxOTgraioxMSwxOTAsMitqLCcjZmZhMzc1JykKIGZvcihsZXQgbGF5ZXI9MDtsYXllcjwyO2xheWVyKyspewogZm9yKGxldCBqPTA7ajwyOTtqKyspewogbGV0IGE9aiozNC0xMCxiPTE0OCtsYXllcio1NStNYXRoLnNpbihqKjcxK2xheWVyKSo1MgogcmVjdChhLGIsMzUsMzIwLWIsbGF5ZXI/JyMzNjI4NTMnOicjOTE1MDgwJykKIGlmKGolND09PTApcmVjdChhKzE2LGItMzAsMiwzMSwnIzYzMzk2NicpCiBmb3IobGV0IGw9MDtsPDM7bCsrKWZvcihsZXQgbT0wO208ODttKyspaWYoTWF0aC5zaW4oaipsK20qMjQraik+LjM1KXJlY3QoYSs1K2wqOSxiKzEwK20qMTQsNCw2LCcjZmZkN2E1NzcnKQogfX0KIGZvcihsZXQgaj0tMTAwO2o8MTAwMDtqKz0xNil7bGluZShqLDI0NSxqKzc2LDMyMSwnIzFiMTgzYzY2JywxKTtsaW5lKGosMjQ1LGotNzYsMzIxLCcjMWIxODNjNjYnLDEpfQogZm9yKGxldCBqPTA7ajw5MTA7ais9MTEyKXJlY3QoaiwyNDIsNSw4MCwnIzIxMWQ0MScpCiByZWN0KDAsMjQzLDkwMCw1LCcjMjExZDQxJyk7cmVjdCgwLDMxMyw5MDAsMTIsJyMxOTE5MzMnKQogcmVjdCgwLDMyNSw5MDAsMTM1LGdyYWQoMzI1LDQ2MCwnI2I0NjA3OCcsJyM1NTM3NjMnLCcjMzAyNjUyJykpCiBjb25zdCBjaGFsaz0nI2ZmZDliZTk5JwogZm9yKGxldCBqPS0xMDAwO2o8MjAwMDtqKz0xNDApbGluZSg0NTArKGotNDUwKSouMjMsMzI1LGosNDYwLCcjMjkxZTQ1MzMnKQogbGluZSgwLDM0MCw5MDAsMzQwLGNoYWxrKTtsaW5lKDAsNDMxLDkwMCw0MzEsY2hhbGssNCkKIGxpbmUoNTIwLDM1MSw5MDAsMzUxLGNoYWxrKTtsaW5lKDU1Miw0MDEsOTAwLDQwMSxjaGFsayk7bGluZSg1MjAsMzUxLDU1Miw0MDEsY2hhbGspCiBjLmJlZ2luUGF0aCgpO2MuZWxsaXBzZSg1MzYsMzc2LDY4LDI1LDAsMCw3KTtjLnN0cm9rZSgpCiBjLmJlZ2luUGF0aCgpO2MuZWxsaXBzZSg4MDAsMzgwLDQ1Myw5MywwLDAsNyk7Yy5zdHJva2UoKQogcmVjdCg4MTEsMTE4LDE3LDI1MiwnIzE3MTgzMCcpO3JlY3QoNzkwLDM2MSw2MSwxNSwnIzIwMTkzNCcpO2xpbmUoODIxLDEyNiw3NjcsMTAxLCcjMTcxODMwJywxMykKIHJlY3QoNzYyLDYwLDE0LDE1NCwnI2ZjZTBkNCcpO3JlY3QoNzcxLDYwLDcsMTU0LCcjNTQzMzUyJyk7cmVjdCg3NDEsMTU1LDI1LDgsJyNlMzQ5MzEnKQp9CmNvdXJ0KCkKY29uc3QgYmc9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnY2FudmFzJyk7Ymcud2lkdGg9Y3Yud2lkdGg7YmcuaGVpZ2h0PWN2LmhlaWdodDtiZy5nZXRDb250ZXh0KCcyZCcpLmRyYXdJbWFnZShjdiwwLDApCmZ1bmN0aW9uIGRyYXcoKXsKIGMuZHJhd0ltYWdlKGJnLDAsMCw5MDAsNDYwKQogbGV0IHM9TWF0aC5zaW4oc2hha2UqMTUpKnNoYWtlKjIzCiBmb3IobGV0IGo9MDtqPD04O2orKyl7CiBsZXQgYT02NTcraioxMC43NSxiPTY3MytqKjYuNzUrcwogbGluZShhLDE2MCxiLDIxOStzaGFrZSoxOCwnI2ZmZjJlZWNhJykKIGlmKGo8Nyl7bGluZShhLDE2MCxiKzEzLjUsMjE5K3NoYWtlKjE4LCcjZmZmMmVlYmInKTtsaW5lKGErMjEuNSwxNjAsYiwyMTkrc2hha2UqMTgsJyNmZmYyZWViYicpfQogfQogbGluZSg2NzMrcywyMTkrc2hha2UqMTgsNzI3K3MsMjE5K3NoYWtlKjE4LCcjZmZmMmVlJykKIGlmKCFmbGlnaHQpewogZm9yKGxldCBqPTE7ajwxNTtqKyspe2xldCB0PWovMTU7ZGlzYygxNDUrdCooNTU1KzE0Kigob3duZXI9PT1udWxsP3RhcmdldDpwKS10YXJnZXQpL2hhbGYpLDM1NS04NDYqdCs2NTAqdCp0LDMsJyNmZmZmZmZhYScpfQogfQogYy5zYXZlKCk7Yy50cmFuc2xhdGUoeCwzNzgpO2Muc2NhbGUoMSwuMjEpO2Rpc2MoMCwwLDIzLCcjMTkxMzJjODgnKTtjLnJlc3RvcmUoKQogYy5zYXZlKCk7Yy50cmFuc2xhdGUoeCx5KTtjLnJvdGF0ZSgoeC0xNDUpLzM2LS40KQogZGlzYygwLDAsMTcsJyMyNzE4MmMnKTtkaXNjKDAsMCwxNSxncmFkKC0xNSwxNSwnI2ZmY2I2NCcsJyNmZjc2MmQnLCcjY2YzODIxJykpCiBsaW5lKDAsLTE1LDAsMTUsJyM0NzIwMzUnKTtsaW5lKC0xNSwwLDE1LDAsJyM0NzIwMzUnKQogZm9yKGxldCBkIG9mIFstMSwxXSl7Yy5iZWdpblBhdGgoKTtjLm1vdmVUbyhkKjExLC0xMSk7Yy5xdWFkcmF0aWNDdXJ2ZVRvKGQqMiwwLGQqMTEsMTEpO2Muc3Ryb2tlKCl9CiBjLnJlc3RvcmUoKQogcmVjdCg2NTMsMTU1LDk0LDgsJyNmZjRlMjEnKTtyZWN0KDY1MywxNTUsOTQsMywnI2ZmYmU2ZScpCn0KbGV0IGxhc3Q9cGVyZm9ybWFuY2Uubm93KCksYWNjPTAKZnVuY3Rpb24gbG9vcChub3cpewogYWNjKz1NYXRoLm1pbiguMSwobm93LWxhc3QpLzEwMDApO2xhc3Q9bm93CiB3aGlsZShhY2M+PTEvMjQwKXtzdGVwKDEvMjQwKTthY2MtPTEvMjQwfQogaWYob3duZXIhPT1udWxsKW1ldGVyKCkKIGRyYXcoKTtyZXF1ZXN0QW5pbWF0aW9uRnJhbWUobG9vcCkKfQpyZXNldCgpO3VpKCk7cmVxdWVzdEFuaW1hdGlvbkZyYW1lKGxvb3ApCjwvc2NyaXB0PjwvaHRtbD4K'),a=>a.charCodeAt(0)));return}
+ $('iframe').removeAttribute('srcdoc')
+ held=null;keys={};stick=[0,0];play=0;movie=[];try{localStorage.removeItem('bucketRound'+(profile||''))}catch{}
+ S={time:0,left:60,score:[0,0],turn:0,n:0,hits:0,run:0,lives:m()===5?1:3,stage:1,x:-5,z:0,p:0,jump:0,energy:100,next:0,paused:false,end:false,flash:0,boost:0,letters:[0,0],note:'',passes:0}
+ if(team())kickoff();next();hud()
+}
+function next(){
+ let a=m(),k=S.n
+ S.flight=null;S.p=0;S.phase=0;S.wind=D.wind?(R()-.5)*2:0
+ S.target=a===21?.4+((day()*31+k*17)%40)/100:[6,9,23,24,25].includes(a)?.35+R()*.48:.7
+ if(a===10)S.x=4
+ if([7,11,12,21].includes(a)){let j=a===11?S.hits:a===12?Math.floor(k/2):k;S.z=3*Math.sin(j*1.6);S.x=a===7?-6:-5+Math.cos(j*1.6)*2}
+ if(a===8){S.x=1;S.z=0}
+ S.width=([30,22,18,14,9,5,3][D.diff]/200+D.assist*.05+D.skill*.003)*(a===23?Math.max(.35,1-k*.035):a===22?2:1)
+ S.goal=0;S.energy=Math.min(100,S.energy+12)
+}
+function basket(time){return [6,24].includes(m())?2.45*Math.sin(time*(m()===6?1.5:2.4)):0}
+function note(v){S.note=v;S.flash=2;$('output').textContent=v}
+function hud(){
+ if(!S)return
+ const a=m(),two=duo()||ai(),who=duo()?'P'+(S.turn+1):D.name
+ put('hud',who+'  •  '+S.score[0]+(two?' : '+S.score[1]:'')+'   /   '+t('Coșuri|Baskets')+' '+S.hits+'/'+S.n+'   /   ×'+S.run+'   /   ⚡'+Math.round(S.energy)+(a===3?'   '+Math.ceil(S.left)+'s':'')+([4,5,23].includes(a)?'   ♥ '+S.lives:'')+(a===12?'   '+S.letters.join(' – '):'')+(a===20?'   R'+S.stage:'')+'   /   ★ '+(D.best[a]||0))
+ put('boost',a===23?['Turbo','×2','×3','Magnet','Slow','♥','Gravity','Gold','Fire','Ice','Freeze','Giant','Mini','Multi','Ghost','Lift'][D.perk]+' B':'Turbo B')
+ put('pause',S.paused?'Continuă|Resume':'Pauză|Pause');put('shoot',S.end?'Din nou|Again':held!==null&&D.tap?'Eliberează|Release':'Aruncă|Shoot')
+ el('pass').hidden=!team()||a===13
+ el('boost').disabled=S.energy<35||!!S.boost
+ const goal=({3:'60 s',4:'3 ♥',5:'1 ♥',7:'5 × 3',8:'10 × 1',9:'Folosește panoul|Bank shots',10:'Sari înainte să arunci|Jump before release',11:'7 poziții|7 spots',12:'Repetă coșul sau primești o literă|Match the basket or take a letter',20:'3 runde × 5|3 rounds × 5',21:'10 • '+new Date().toISOString().slice(0,10),24:'Depășește 18 puncte în 10 aruncări|Beat 18 in 10 shots',26:'10 • Online'})[a]||(a===23?'3 ♥':a===0||[6,22,25].includes(a)?'∞':duo()?'2 × 10':'10')
+ put('help',t(goal)+' · '+t('Mișcare WASD / săgeți. Ține apăsat pe teren sau Spațiu și eliberează în zona hașurată. J salt, B încetinește bara, Esc pauză.','') )
+ if(D.lang)el('help').textContent=t(goal)+' · Move with WASD / arrows. Hold court or Space and release in the striped zone. J jump, B slow meter, Esc pause.'
+ if(team())matchHud()
+ if(a===0)el('help').textContent+=t(' Poți trage și cu degetul pe teren pentru a seta puterea.|You can also drag across the court to set power.')
+ if(!S.flash||S.paused||S.end){
+ let label=S.end?S.note:S.paused?t('Pauză|Paused'):t(modes[a])+' · '+D.team
+ if($('output').textContent!==label)$('output').textContent=label
+ }
+}
+function action(k){
+ if(!S||S.paused||S.end||S.flight||play)return;cv.focus?.({preventScroll:true})
+ if(team()){matchAction(k);return}
+ if(k==='j'&&S.jump<=0&&S.energy>=5){S.jump=.85;S.energy-=5;tone(240)}
+ if(k==='b'&&S.energy>=35&&!S.boost){S.boost=1;S.energy-=35;if(m()===3&&D.perk===10)S.freeze=3}
+ if(k==='p'&&team()&&m()>13){let q=mates()[S.passes%mates().length];S.x=q[0];S.z=q[1];S.passes++;tone(330);note(t('Pasă|Pass'))}
+}
+function start(id){
+ if(!S||S.paused||S.flight||play||m()===1)return;cv.focus?.({preventScroll:true})
+ if(S.end){reset();return}
+ if(team()){if(S.matchState.ball)return;if(S.matchState.side){steal();return}}
+ if(held!==null){if(D.tap)launch();return}
+ S.manual=null;held=id;S.phase=S.p=0;hud()
+}
+const jumpHeight=()=>Math.sin(Math.PI*S.jump/.85)*(1.5+D.spring*.08)
+function launch(){
+ if(held===null)return
+ if(team()){fireMatch();return}
+ held=null
+ let a=m(),dur=(D.arena===7?1.55:1.04),err=(S.p-S.target)/S.width
+ let perk=a===23&&S.boost?D.perk:0;if(perk===3)err*=.28;let h=1.65*D.height/100+jumpHeight(),x=S.x+.36,z=S.z,bank=a===9,dunk=a===10
+ dur+=D.pitch*.008;if(dunk)dur=.5
+ const goal=basket(S.time+dur),ex=5.9+err*.36,ez=goal+S.wind*.13+D.spin*.035
+ if(perk===15){h+=1.2}
+ let g=perk===6?6:dunk?10:D.arena===7?5:12
+ S.flight={perk,x,y:h,z,vx:((bank?13.6-ex:ex)-x)/dur,vy:(3.05-h)/dur+g*dur/2,vz:(ez-z)/dur,g,age:0,err,bank:false,hit:false,rim:false,blocked:dunk&&(S.jump<=0||S.x<3),origin:[S.x,S.z],power:S.p}
+ if(perk===13)S.flight.extras=[-.24,.24].map(offset=>({x,y:h,z,vx:S.flight.vx+offset,vy:S.flight.vy+.06,vz:S.flight.vz+offset*.55,hit:false}))
+ S.flight.startVX=S.flight.vx;S.flight.startVY=S.flight.vy;S.n++;S.boost=0;ghost=[];tone(420);hud()
+}
+function finish(){
+ let f=S.flight,a=m(),u=S.turn,ok=f.hit
+ let points=a===8?1:a===7||a===9||a===10?3:f.origin[0]<-3?3:2
+ if([0,2,3,4,5,6,23,25].includes(a))points+=Math.min(S.run,3)
+ if(f.perk===8)points+=3
+ if(f.perk===13)points*=1+f.extras.filter(q=>q.hit).length
+ if(f.perk===12||f.perk===14)points+=4
+ if(f.perk===1||f.perk===2)points*=f.perk+1
+ if(f.perk===7&&ok)D.coins+=8
+ if(f.perk===5&&!ok)S.lives++
+ if(ok){S.score[u]+=points;S.hits++;S.run++;D.xp+=10+points;D.coins+=2}
+ else{S.run=0;S.lives--}
+ if(a===12){if(!u)S.match=ok;else{if(ok!==S.match)S.letters[ok?0:1]++;S.match=false}}
+ if(duo())S.turn=1-u
+ if(ai())S.score[1]+=a===24?(S.n%5===0?1:2):R()<.32+D.diff*.075+S.stage*.04+(a===19?D.league*.02:0)?2:0
+ let text=ok?(f.bank?t('Panou|Bank'):a===10?'Dunk':Math.abs(f.err)<.22?'Swish':t('Coș|Bucket'))+' +'+points:f.blocked?t('Sari lângă coș!|Jump near the hoop!'):f.err<0?t('Prea scurt|Too short'):t('Prea lung|Too far')
+ if(D.sound&&D.voice&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(text);u.lang=D.lang?'en-US':'ro-RO';speechSynthesis.speak(u)}
+ record(...f.origin,f.power,ok,points,f.startVX,f.startVY)
+ D.log=D.log.slice(-1000);D.best[a]=Math.max(D.best[a]||0,S.score[0])
+ let end=[2,8,9,10,13,14,15,16,17,19,21,24,26].includes(a)&&S.n>=10||a===7&&S.n>=5||[4,5,23].includes(a)&&S.lives<=0||a===11&&S.hits>=7||a===18&&S.n>=20||a===12&&S.letters.includes(5)||a===3&&S.left<=0
+ if(a===20&&S.n%5===0){if(S.score[0]<=S.score[1]||S.stage===3)end=true;else{S.stage++;S.score=[0,0]}}
+ if(a===19&&end){
+ D.games++
+ if(S.score[0]>S.score[1]){D.wins++;D.seasonWins++;D.xp+=100;D.coins+=20}
+ if(D.games>=5){D.league=cl(D.league+(D.seasonWins>=3?1:-1),1,10);D.games=D.seasonWins=0;D.season++}
+ }
+ if(a===21&&end&&S.hits>=7&&D.reward!==day()){D.reward=day();D.coins+=25}
+ movie=ghost;next();note(text);if(end)over();hud();store();report();if(a===26)sync()
+}
+function over(){
+ D.history.push({mode:m(),date:new Date().toISOString().slice(0,10),score:[...S.score],seconds:Math.round(S.time)})
+ D.history=D.history.slice(-100)
+ if(m()===19&&D.contract){D.contract--;D.coins+=5}
+ store();report()
+ S.end=true;held=null
+ let [l,r]=m()===12?S.letters.map(v=>-v):S.score
+ note(t('Final')+' · '+(duo()||ai()?S.score.join(' : '):S.score[0])+(duo()||ai()?l===r?t(' • Egal| • Tie'):l>r?t(' • P1 câștigă| • P1 wins'):duo()?t(' • P2 câștigă| • P2 wins'):t(' • Înfrângere| • Defeat'):'')+' · '+S.hits+'/'+S.n);hud()
+}
+function tick(dt){
+ if(S.paused||S.end||play)return
+ if(S.flight?.perk===4||S.flight?.perk===9)dt*=.45;S.time+=dt;S.flash=Math.max(0,S.flash-dt);S.jump=Math.max(0,S.jump-dt);S.energy=Math.min(100,S.energy+dt*4)
+ if(team()){matchStep(dt);return}
+ S.freeze=Math.max(0,(S.freeze||0)-dt);if(m()===3&&!S.freeze){S.left=Math.max(0,60-S.time);if(!S.left&&!S.flight){over();return}}
+ let f=S.flight
+ if(!f){
+ if(![7,8,11,12,21].includes(m())){
+ let dx=stick[0]+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=stick[1]+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)
+ S.x=cl(S.x+dx*dt*5,-7,4.7);S.z=cl(S.z+dz*dt*4,-3.6,3.6)
+ }
+ if(held!==null){let old=S.p;S.phase+=dt*(.66+D.diff*.08)*(S.boost?.42:1);S.p=S.manual??(1-Math.abs(1-S.phase%2));if(Math.abs(old-S.target)>S.width&&Math.abs(S.p-S.target)<=S.width)tone(800);if(held==='demo'&&S.p>=S.target)launch()}
+ return
+ }
+ if(f.extras)for(let q of f.extras){
+ let prev=q.y;q.x+=q.vx*dt;q.z+=q.vz*dt;q.y+=q.vy*dt-f.g*dt*dt/2;q.vy-=f.g*dt
+ if(prev>=3.05&&q.y<3.05)q.hit=Math.hypot(q.x-5.9,q.z)<.45
+ }
+ let oy=f.y
+ f.age+=dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt-f.g*dt*dt/2;f.vy-=f.g*dt
+ if(f.x>=6.8&&f.y>=2.7&&f.y<=5&&Math.abs(f.z-basket(S.time))<1.6&&!f.bank){f.bank=true;f.x=13.6-f.x;f.vx*=-1;tone(150)}
+ if(!f.hit&&!f.rim&&oy>=3.05&&f.y<3.05){
+ let d=Math.hypot(f.x-5.9,f.z-basket(S.time))
+ if(d<=(f.perk===11?.88:f.perk===12?.28:.45)&&!f.blocked&&(m()!==9||f.bank)){f.hit=true;f.vx=0;f.vz=0;tone(660,.35)}
+ else if(d<.89){f.rim=true;f.vy=Math.abs(f.vy)*.39;f.vx*=-.42;tone(180)}
+ }
+ ghost.push([f.x,f.y,f.z,basket(S.time)])
+ if(f.y<.14||f.age>3||Math.abs(f.x)>10)finish()
+}
+function mates(){return Array.from({length:({14:1,15:2,16:4})[m()]||0},(_,i)=>[-3+i*1.9+Math.cos(S.time+i),2.6*Math.sin(S.time*.8+i*2)])}
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function dot(x,y,r,col,b=r){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,b,0,0,7);c.fill()}
+function path(ps,col,w=2,fill=false){c.beginPath();ps.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));if(fill){c.fillStyle=col;c.fill()}else{c.lineWidth=w;c.strokeStyle=col;c.stroke()}}
+function draw(){
+ let a=D.arena,tim=D.reduce?0:S.time,accent='#'+colors[a],gr=c.createLinearGradient(0,0,0,365)
+ gr.addColorStop(0,'#171938');gr.addColorStop(.85,accent);gr.addColorStop(1,'#22243e');box(0,0,1200,600,gr)
+ if(D.quality&&!D.reduce&&a===3){for(let i=0;i<5;i++)path([[70+i*260,0],[i*260-100,300],[i*260+200,300]],'#ffffff16',0,true)}
+ dot(288,165,83,'#ffecb9')
+ for(let i=0;i<48;i++){
+ let x=i*26,y=210+54*Math.sin(i*37)+28*Math.sin(i*4)
+ if(a===4||a===10||a===13)dot(x,320,100,'#483959',60+30*Math.sin(i*.32))
+ else if(a===9)path([[x-50,327],[x,y-50],[x+50,327]],'#163742',0,true)
+ else if(a!==7){box(x,y,27,340-y,'#27243f');if(D.quality)for(let k=0;k<6;k++)box(x+7,y+10+k*15,6,5,(i+k)%3?'#ffc79380':'#403a61')}
+ }
+ if(a===4){box(0,251,1200,80,'#3b92b0');for(let i=0;i<16;i++)box(i*80+20*Math.sin(tim+i),265+i%4*12,55,2,'#bdeeff')}
+ if(a===10)for(let i=0;i<60;i++)box((i*57+tim*72)%1200,170+i*43%150,10,2,'#f8cb8f')
+ if(a===5||a===7)for(let i=0;i<100;i++)dot(i*67%1200,(i*101+tim*(a===5?60:0))%350,i%3+1,'white')
+ if(a===3||a===14)for(let i=0;i<80;i++)dot(i*15,294+6*Math.sin(i+tim*5),8,i%2?accent:'#faf4db')
+ if(a===14){c.font='bold 54px system-ui';c.fillStyle='white';c.fillText('KYGO  🐾',505,180)}
+ let f=S.flight,re=play?movie[Math.min(movie.length-1,Math.floor(play))]:null,rim=re?re[3]:basket(S.time)
+ const P=(x,y,z)=>{
+ if(D.view===5||D.view===6){
+ const first=D.view===6,dir=team()&&S.matchState.side?-1:1,depth=Math.max(1.3,dir*(x-S.x)+(first?2:5.5)),scale=435/depth*D.zoom/100
+ return [600+(z-S.z)*scale*dir,first?315+(1.75-y)*scale:248+(3.45-y)*scale]
+ }
+ if(D.view===7){const a=D.reduce?.3:Math.sin(tim*.4)*.45,l=x*Math.cos(a)-z*Math.sin(a),w=x*Math.sin(a)+z*Math.cos(a),r=19/(22-w);return [600+l*r*52,370+(w*24-y*52)*r]}
+ let s=D.view===2||D.view===4?20/(20-z):1,shift=D.view===4&&!D.reduce?cl((f?f.x:S.x)*12,-55,55):0
+ return [600+(x*56*s+(D.view===1?z*18:0)-shift)*D.zoom/100,392+(z*(D.view===3?37:D.view===0?10:29)-y*(D.view===3?36:55))*s*D.zoom/100]}
+ let line=(p,q,col,w)=>path([P(...p),P(...q)],col,w)
+ for(let i=-8;i<8;i++)path([P(i,0,-4.5),P(i+1,0,-4.5),P(i+1,0,4.5),P(i,0,4.5)],i%2?D.floor:'#78506b',0,true)
+ c.globalAlpha=.22;path([P(-8,0,-4.5),P(8,0,-4.5),P(8,0,4.5),P(-8,0,4.5)],accent,0,true);c.globalAlpha=1
+ const chalk='#ffefdcad'
+ for(let i of [-1,1]){line([-8,0,i*4.4],[8,0,i*4.4],chalk,3);line([i*8,0,-4.4],[i*8,0,4.4],chalk,3);line([2,0,i*1.7],[8,0,i*1.7],chalk,3)}
+ line([0,0,-4.4],[0,0,4.4],chalk,3);line([2,0,-1.7],[2,0,1.7],chalk,3)
+ function ring(x,y,z,r,col,w){path(Array.from({length:49},(_,i)=>P(x+r*Math.cos(i*Math.PI/24),y,z+r*Math.sin(i*Math.PI/24))),col,w)}
+ ring(0,0,0,1.5,chalk,3);ring(2,0,0,1.7,chalk,3)
+ line([7.4,0,rim],[7.4,4,rim],'#141931',16);line([7.4,4,rim],[6.8,4,rim],'#141931',12)
+ line([6.8,2.7,rim],[6.8,5,rim],'#eef6ff',13)
+ if(f?.perk!==14)for(let j=0;j<12;j++){let v=j*Math.PI/6;line([5.9+.67*Math.cos(v),3.05,rim+.67*Math.sin(v)],[5.9+.4*Math.cos(v+.65),f?.hit?1.8:2.1,rim+.4*Math.sin(v+.65)],'white',2)}
+ if(f?.perk!==14)ring(5.9,3.05,rim,f?.perk===11?1.1:f?.perk===12?.5:.67,D.hoop,7)
+ if(team()){
+ line([-7.4,0,0],[-7.4,4,0],'#141931',16);line([-7.4,4,0],[-6.8,4,0],'#141931',12)
+ line([-6.8,2.7,0],[-6.8,5,0],'white',13)
+ ring(-5.9,3.05,0,.67,D.hoop,7)
+ for(let j=0;j<10;j++){let v=j*Math.PI/5;line([-5.9+.67*Math.cos(v),3.05,.67*Math.sin(v)],[-5.9+.4*Math.cos(v+.4),2,.4*Math.sin(v+.4)],'white',2)}
+ }
+ if(D.trail&&!D.reduce&&(f||S.matchState?.ball))ghost.slice(-30).forEach((v,j)=>dot(...P(...v),j*.35,S.run>=3?'#ff8b38aa':'#fff8e955'))
+ function person(x,z,col,num,main=false){
+ if(main&&D.view===6)return
+ let h=main?D.height/100:1,J=main?jumpHeight():0,skin=main?D.skin:'#9d6049',s=main?Math.sin(tim*10)*(Object.values(keys).some(Boolean)||stick.some(Boolean)?.26:.04):Math.sin(tim*6+x)*.21
+ if(D.view>=2&&D.quality){
+ let facing=col==='#ff6960'?-1:1,step=main?s:Math.sin(tim*6+x)*.24
+ let lift=main&&(J>.1||held!==null||f&&f.age<.33||S.matchState?.ball?.kind==='shot'&&!S.matchState.side)
+ let center=(u,v,w)=>P(x+facing*u,J+h*v,z+w)
+ function segment(a,b,r,color){
+ let sides=[],N=8
+ for(let i=0;i<N;i++){
+ let k=i*2*Math.PI/N,l=(i+1)*2*Math.PI/N
+ let at=(p,angle)=>center(p[0]+r*Math.cos(angle),p[1],p[2]+r*Math.sin(angle))
+ let shape=[at(a,k),at(b,k),at(b,l),at(a,l)]
+ sides.push({shape,d:Math.sin((k+l)/2)+(D.view===5||D.view===6?-facing*Math.cos((k+l)/2):0),light:Math.cos(k)})
+ }
+ sides.sort((a,b)=>a.d-b.d)
+ for(let face of sides){path(face.shape,color,0,true);path(face.shape,'rgba(15,9,36,'+(.17+face.light*.15)+')',0,true)}
+ }
+ const scale=cl(Math.abs(center(0,1,0)[1]-center(0,0,0)[1])/54,.36,1.9)
+ dot(...P(x,0,z),30*scale,'#1c102953',9*scale)
+ for(let side of [-1,1]){
+ let foot=[step*side,.08,side*.16],knee=[.06+step*side*.6,.5,.15*side]
+ segment([0,1,.13*side],knee,.132,'#202339');segment(knee,foot,.085,skin)
+ dot(...center(...foot),10*scale,main?D.shoes:'#ffffff',5*scale)
+ }
+ segment([0,.9,0],[.03,1.56,0],.30,col)
+ for(let side of [-1,1]){
+ let arm=main&&D.celebrate&&S.run>0&&S.flash>.5
+ let elbow=[lift?.18:.12,lift?1.77:1.21,.36*side],palm=[arm?.12:lift?.43:.34,arm?2.36:lift?2.09:1+.16*step*side,.34*side]
+ segment([0,1.48,.24*side],elbow,.092,skin);segment(elbow,palm,.078,skin)
+ dot(...center(...palm),4*scale,skin)
+ }
+ let head=center(.06,1.86,0),hair=main?D.hair:'#231829'
+ dot(...head,13*scale,skin,15*scale);dot(...center(.03,2,0),scale*(main&&D.haircut===1?18:14),hair,scale*(main&&D.haircut===2?13:9))
+ if(main&&!D.gender)dot(...center(-.21,1.88,0),8*scale,hair)
+ if(main&&D.accessory)dot(...center(0,1.99,0),14*scale,D.accessory===1?col:'#ffd45a',3*scale)
+ c.fillStyle='#14152c';c.font='bold '+Math.max(9,Math.round(15*scale))+'px Arial';c.textAlign='center';c.fillText(num,...center(0,1.14,.18))
+ return
+ }
+ let pt=(u,v)=>P(x+u,J+v*h,z),limb=(u,v,w,q,color,width)=>path([pt(u,v),pt(w,q)],color,width)
+ dot(...P(x,0,z),30,'#17142866',8)
+ for(let d of [-1,1]){let foot=d*(.17+s);limb(d*.12,.82,foot,.09,skin,11);limb(d*.12,.89,d*.16,.54,'#20203a',16);limb(foot,.07,foot+.15,.07,main?D.shoes:'white',10)}
+ limb(0,.92,0,1.42,col,34);dot(...pt(0,1.95),15,skin);dot(...pt(0,2.1),16,main?D.hair:'#231829',8)
+ if(main&&D.haircut)dot(...pt(0,2.18),D.haircut===1?20:17,D.hair,13)
+ if(main&&D.accessory)limb(-.23,2.05,.23,2.05,D.accessory===1?D.shirt:'#ffd75c',6)
+ if(main&&!D.gender)dot(...pt(-.29,1.95),9,D.hair)
+ for(let d of [-1,1])limb(d*.25,1.45,d*.45,main&&(held!==null||J||f&&f.age<.35)?2.15:1.03+d*s,skin,10)
+ c.fillStyle='#11162a';c.font='bold 16px Arial';c.textAlign='center';c.fillText(num,...pt(0,1.11))
+ }
+ c.lineCap='round'
+ let live=null
+ if(team()){
+ let M=S.matchState,o=M.players[M.owner]
+ M.players.map((v,j)=>[v,j]).sort(([a],[b])=>a.z-b.z).forEach(([v,j])=>{
+ let active=j===(M.control||0)
+ if(active)ring(v.x,0,v.z,.52,'#d7ff70',5)
+ person(v.x,v.z,v.side?'#ff6960':D.shirt,active?D.number:j+1,active)
+ })
+ let ball=M.ball
+ live=ball?[ball.x,ball.y,ball.z]:[o.x+(M.side?-.45:.45),held!==null?1.95+jumpHeight():.25+Math.abs(Math.sin(tim*6))*1.12,o.z]
+ }else{
+ let people=mates().map(([x,z],i)=>[x,z,D.shirt,i+1]);if(ai())for(let j=0;j<=mates().length;j++)people.push([2.6+Math.sin(j+tim),3*Math.cos(tim+j*2),'#ff6960',j+4])
+ people.push([S.x,S.z,S.turn?'#78ceff':D.shirt,D.number,true]);people.sort((a,b)=>a[1]-b[1]).forEach(q=>person(...q))
+ }
+ let b=re||live||(f?[f.x,f.y,f.z]:[S.x+(D.hand?-.5:.5),jumpHeight()+(held!==null?1.95:.24+Math.abs(Math.sin(tim*5))*1.04),S.z])
+ let [x,y]=P(...b)
+ if(D.view===6&&!re&&!f&&!S.matchState?.ball&&(!team()||!S.matchState.side)){x=690;y=505}
+ if(D.view>=0){c.fillStyle='white';c.font='bold 22px system-ui';c.textAlign='left';c.fillText((ai()||duo()?S.score.join(' : '):S.score[0])+'  •  '+String(Math.floor(S.time/60)).padStart(2,'0')+':'+String(Math.floor(S.time%60)).padStart(2,'0'),26,40)}
+ 
+ if(f?.extras)for(let q of f.extras)dot(...P(q.x,q.y,q.z),15,D.ball)
+ if(f?.perk===8)dot(x,y,28,'#ff451680')
+ if(f?.perk===15)box(...P(S.x,1.2,S.z),60,7,'#77f9fb')
+ c.save();c.translate(x,y);c.rotate(b[0]*2);dot(0,0,17,'#301c2c');dot(0,0,15,D.kit?'#ffd24a':D.ball)
+ path([[-15,0],[15,0]],'#49242a');path([[0,-15],[0,15]],'#49242a');dot(-6,-7,4,'#ffffff70');c.restore()
+ if(f?.hit&&!D.reduce)for(let i=0;i<22;i++)dot(x+Math.sin(i)*80,y+Math.cos(i*13)*60,4,i%2?'#fff':'#caff65')
+ if(S.paused||play){box(0,0,1200,600,'#0a0d2144');c.font='bold 34px system-ui';c.fillStyle='white';c.fillText(play?'REPLAY':'Ⅱ',600,78)}
+}
+function report(){
+ insights()
+ let a=D.log,h=a.filter(q=>q.hit).length,d=a.filter(q=>q.day===day()&&q.hit).length
+ let r=el('report');r.textContent=t('Sezon|Season')+' '+D.season+' · '+t('Liga|League')+' '+D.league+' · '+D.games+'/5 · '+t('Victorii|Wins')+' '+D.wins+' • Lv '+Math.min(100,1+Math.floor(D.xp/100))+' · '+D.xp+' XP · '+D.coins+' 🪙 · '+h+'/'+a.length+' ('+Math.round(100*h/(a.length||1))+'%) · '+t('Azi|Today')+' '+Math.min(10,d)+'/10 · 🏆 '+[1,10,50,100,500].filter(v=>v<=h).length+'/5 '
+ for(let [label,cost,id] of [['Golden ball',30,'kit'],['Precision +',20,'skill']]){
+ let b=document.createElement('button');b.textContent=label+' · '+cost;b.disabled=D.coins<cost||D[id]>=(id==='kit'?1:5);b.onclick=()=>{D.coins-=cost;D[id]++;store();report()};r.append(b)
+ }
+ let g=el('map').getContext('2d');g.fillStyle='#192337';g.fillRect(0,0,500,210);g.strokeStyle='white';g.strokeRect(10,40,480,160);g.fillStyle='white';g.font='16px system-ui';g.fillText(t('Ultimele 100 • + coș / − ratare|Last 100 • + hit / − miss'),14,25)
+ for(let q of a.slice(-100)){g.fillStyle=q.hit?'#bafa60':'#fa9675';g.fillText(q.hit?'+':'−',240+q.x*30,120+q.z*18)}
+}
+function file(name,data){let a=document.createElement('a');a.download='bucket.'+name;a.href=URL.createObjectURL(data);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+el('csv').onclick=()=>file('csv',new Blob(['day,mode,x,z,power,hit,points,seconds\n'+D.log.map(q=>[q.day,q.mode,q.x,q.z,q.power,q.hit,q.points,q.seconds].map(Number).join(',')).join('\n')]))
+el('png').onclick=()=>el('map').toBlob(b=>file('png',b))
+el('json').onclick=()=>file('json',new Blob([JSON.stringify(D)]))
+function importData(v){
+ if(!v||!Number.isInteger(v.mode)||!modes[v.mode]||!levels[v.diff]||!arenas[v.arena]||!Array.isArray(v.log)||v.log.length>1000||!v.log.every(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.z)))throw Error()
+ let next=structuredClone(initial)
+ for(let k of Object.keys(initial)){
+ let q=v[k]
+ if(typeof q!==typeof initial[k]||q==null)continue
+ if(typeof q==='number'&&!Number.isFinite(q))continue
+ if(typeof q==='string'&&q.length>40)continue
+ if(typeof q==='object'&&Array.isArray(q)!==Array.isArray(initial[k]))continue
+ next[k]=q
+ }
+ if(!next.history.every(h=>h&&modes[h.mode]&&Array.isArray(h.score))||!Number.isInteger(next.event)||next.event< -1||next.event>=events.length)throw Error()
+ D=next;store();ui();reset();report()
+}
+el('load').onchange=async e=>{try{importData(JSON.parse(await e.target.files[0].text()))}catch{note('JSON invalid')}}
+async function transfer(send){
+ try{
+ const code=el('token').value.trim()
+ if(!send&&!confirm(t('Înlocuiești profilul curent?|Replace current profile?')))return
+ let r=await fetch(send?'/share':'/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(send?D:{code})})
+ if(!r.ok)throw Error()
+ let data=await r.json()
+ if(send)el('token').value=data.code
+ else importData(data)
+ put('net',send?'Cod valabil 5 minute, o singură utilizare.|Single-use code, valid for 5 minutes.':'Profil importat|Profile imported')
+ }catch{put('net','Verifică serverul și codul.|Check server and code.')}
+}
+el('share').onclick=()=>transfer(true);el('claim').onclick=()=>transfer(false)
+async function sync(){
+ if(!room||m()!==26)return
+ try{let res=await fetch('/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,uid,score:S.score[0],n:S.n})})
+ let a=await res.json();put('net',a.map(([id,s,n],i)=>(i+1)+'. '+(id===uid?'★':'P'+id.slice(-3))+' '+s+' ('+n+'/10)').join(' • '))}catch{put('net','Server indisponibil|Server unavailable')}
+}
+el('join').onclick=()=>{room=el('room').value.trim();if(!/^[a-zA-Z0-9_-]{1,24}$/.test(room)){room='';put('net','Cod invalid|Invalid room');return}if(room){D.mode=26;ui();reset();sync()}}
+setInterval(sync,3500)
+function pause(){if(!S||S.end)return;held=null;S.p=0;S.paused=!S.paused;keys={};stick=[0,0];play=0;hud()}
+el('pause').onclick=pause;el('go').onclick=reset
+el('save').onclick=()=>{try{localStorage['bucketRound'+(profile||'')]=JSON.stringify({S,mode:m(),arena:D.arena,diff:D.diff});note(t('Salvat • se reia la redeschidere|Saved • resumes on reopen'))}catch{note('Storage ×')}}
+el('lang').onclick=()=>{D.lang=1-D.lang;ui();hud();report();store()}
+el('sound').onclick=()=>{D.sound=1-D.sound;if(window.AudioContext){ac??=new AudioContext();ac.resume();tone(550)}ui();store()}
+el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+el('replay').onclick=()=>{if(movie.length&&!S.flight&&!S.paused&&held===null)play=.001}
+for(let id of ['jump','pass','boost'])el(id).onclick=()=>action(id[0])
+for(let a of [cv,el('shoot')]){
+ a.oncontextmenu=e=>e.preventDefault()
+ a.onpointerdown=e=>{if(e.button)return;a.setPointerCapture(e.pointerId);start(e.pointerId)}
+ a.onpointerup=e=>{if(!D.tap&&held===e.pointerId)launch()}
+ a.onpointercancel=e=>{if(held===e.pointerId){held=null;S.p=0}}
+}
+el('shoot').onclick=e=>{if(!e.detail){if(held!==null)launch();else start('access')}}
+let joy=el('stick')
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);joy.onpointermove(e)}
+joy.onpointermove=e=>{if(!joy.hasPointerCapture(e.pointerId))return;let b=joy.getBoundingClientRect();stick=[e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2].map(n=>cl(n/26*D.sensitivity/100,-1,1));$('#stick i').style.transform='translate('+stick[0]*22+'px,'+stick[1]*22+'px)'}
+joy.onlostpointercapture=()=>{stick=[0,0];$('#stick i').style.transform=''}
+onkeydown=e=>{
+ if(m()===1||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
+ let k=e.key.toLowerCase();if(k===' '&&e.target.tagName==='BUTTON'&&e.target!==el('shoot'))return
+ if(k===' '||k.startsWith('arrow'))e.preventDefault()
+ if(e.repeat)return;keys[k]=true
+ if(k===' ')start('key');if(k==='escape')pause();if(k===D.jumpKey)action('j');if(k===D.passKey)action('p');if(k===D.agilityKey)action('b')
+}
+onkeyup=e=>{keys[e.key.toLowerCase()]=false;if(held==='key'&&!D.tap&&e.code==='Space')launch()}
+window.onblur=()=>{if(S&&m()!==1){held=null;keys={};stick=[0,0];S.p=0}}
+document.onvisibilitychange=()=>{if(document.hidden&&m()!==1&&!S.paused)pause()}
+el('demo').onclick=()=>{D.mode=0;D.event=-1;ui();reset();start('demo')}
+let drag=null
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]})
+cv.addEventListener('pointermove',e=>{
+ if(!D.tap&&drag&&held===e.pointerId&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>9){
+ S.manual=cl(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])/(cv.clientWidth*.35),0,1);S.p=S.manual
+ }
+})
+let last=0,paint=0
+function loop(now){
+ let dt=Math.min(.08,(now-last)/1000)*D.speed/100;last=now
+ if(m()!==1){
+ let g;try{g=navigator.getGamepads?.()[0]}catch{}
+ if(g?.buttons?.length&&g.axes.length>=2){let a=g.buttons[0].pressed;if(a&&!pad)start('pad');if(!a&&pad&&held==='pad'&&!D.tap)launch();pad=a;stick=g.axes.slice(0,2).map(v=>Math.abs(v)<.2?0:v)}
+ if(play){play+=dt*70;if(play>=movie.length)play=0}
+ else while(dt>0){let sub=Math.min(dt,1/240);tick(sub);dt-=sub}
+ if(now-paint>(D.quality?12:32)){
+ let fps=1000/(now-paint);paint=now;draw();soundscape();el("info").textContent=(D.fps?Math.round(fps)+" FPS · ":"")+(D.event>=0?t(events[D.event][0])+" "+(D.badges[day()+"-"+D.event]||0)+"/"+events[D.event][2]:"")
+ let lo=Math.max(0,S.target-S.width),hi=Math.min(1,S.target+S.width)
+ el('zone').style.cssText='left:'+100*lo+'%;width:'+100*(hi-lo)+'%';el('pin').style.left=S.p*100+'%'
+ put('power',Math.round(S.p*100)+'%  /  '+Math.round(lo*100)+'–'+Math.round(hi*100)+'%')
+ if(!S.hudAt||now-S.hudAt>130){S.hudAt=now;hud()}
+ }
+ }
+ requestAnimationFrame(loop)
+}
+if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('lang')==='en')D.lang=1;let saved;try{saved=localStorage['bucketRound'+(profile||'')]}catch{};ui();reset();report()
+try{let q=JSON.parse(saved);if(q&&m()===q.mode&&m()!==1){S=q.S;S.hudAt=0;D.arena=q.arena;D.diff=q.diff;S.paused=!S.end;ui();hud();localStorage.removeItem('bucketRound'+(profile||''))}}catch{}
+requestAnimationFrame(loop)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');</script></html>
