@@ -35,7 +35,7 @@ produse-digitale/
 - **Fără server propriu:** ZIP-urile se construiesc în browser, PDF-urile din fereastra de printare, PNG-urile din canvas. Serverul din arhiva Atelier de Text e opțional și rulează doar dacă îl pornești tu.
 - **Web Components cu Shadow DOM:** se lipesc pe orice site fără conflicte de CSS.
 - **Accesibilitate:** RO/EN, dark/light, contrast ridicat, tastatură, regiuni `aria-live`, `prefers-reduced-motion`.
-- **Confidențialitate:** în produsele studioului nimic nu e trimis nicăieri; în browser se păstrează doar tema, limba și recordurile din joc. În Atelier de Text, traducerea online trimite textul către MyMemory doar după confirmare, iar AI-ul prin server folosește doar adresa completată de tine; ciornele rămân în browser.
+- **Confidențialitate:** în produsele studioului nimic nu e trimis nicăieri; în browser se păstrează doar tema, limba și recordurile din joc. În Atelier de Text, traducerea online trimite textul către MyMemory doar după confirmare, iar AI-ul prin server trimite textul, după confirmare, la adresa completată de tine sau, implicit, la serverul local din arhivă (pe GitHub Pages, `localhost`; pe alt hosting, aceeași origine); ciornele rămân în browser.
 
 Codurile de reducere din widgeturi sunt generate în browser, pentru demonstrație; într-un magazin real se validează pe server.
 
