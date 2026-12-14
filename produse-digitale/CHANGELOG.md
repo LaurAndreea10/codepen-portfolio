@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.2.4 — aceeași poveste despre server pe toată pagina
+
+- RO: Introducerea, cartonașul din hero, secțiunea „Cum sunt construite” și întrebarea „Ce scriu e trimis undeva?” spun acum același lucru: produsele studioului rulează în browser, fără server; Atelier de Text poate trimite textul către MyMemory doar după confirmare și poate folosi AI prin server doar după confirmare, la adresa dată de tine sau la serverul local din arhivă.
+- RO: Atelier de Text apare și în versiunea CodePen (`index.pen.html`), în datele structurate și în README.
+- EN: Consistent wording about servers and data across the hub page; Atelier de Text added to the CodePen version, structured data and README.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
