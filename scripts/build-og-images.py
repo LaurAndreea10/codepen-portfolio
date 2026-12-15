@@ -63,6 +63,7 @@ GAMES = [
     ("skydreams-portal", "☁️", "SkyDreams Portal", "Curse printre nori, Cloud Maze, Daily Maze și campionat.", ["Canvas", "RO/EN", "Fără cont"], "#93c5fd", "rgba(147,197,253,.32)"),
     ("growth-quest", "📈", "LaurAI Growth Quest", "Joc de agenție: CRM, campanii, calendar editorial și analiză.", ["CRM", "RO/EN", "Offline"], "#34d399", "rgba(52,211,153,.32)"),
     ("snowfall", "❄️", "Snowfall · Cabana dintre fulgi", "Dezgheață geamul, aprinde focul, prinde fulgi și pornește artificiile.", ["CodePen Challenge", "Canvas", "RO/EN"], "#93c5fd", "rgba(147,197,253,.34)"),
+    ("atelier-de-text", "✍️", "Atelier de Text", "Editor RO/EN cu sugestii, corectare, rescriere și traducere, direct în browser.", ["RO/EN", "Corectare", "Ciorne locale"], "#22d3ee", "rgba(34,211,238,.32)"),
 ]
 
 
