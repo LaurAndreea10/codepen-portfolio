@@ -1,5 +1,10 @@
 # Changelog — Snowfall · Cabana dintre fulgi
 
+## 1.0.1 — 2026-12-08
+
+- RO: Compatibilitate CodePen pe mobil: scriptul e transpilat la ES2017 (fără `??=`, `?.`, `??` și `catch {}` fără variabilă), iar o eroare JavaScript apare acum ca mesaj vizibil jos pe ecran, nu doar în consolă.
+- EN: CodePen mobile compatibility: the script is transpiled to ES2017 (no `??=`, `?.`, `??` or bare `catch {}`), and a JavaScript error now shows as a visible message at the bottom of the screen, not only in the console.
+
 ## 1.0.0 — 2026-12-07 · Finalizat / Completed
 
 - RO: Intrare la CodePen Challenge (Winter Wonderland): cabană de iarnă în care dezgheți geamul cu degetul, aprinzi focul, pregătești o băutură caldă și pornești artificiile. Plus: prinderea fulgilor (4 moduri, 3 dificultăți, fulgi aurii), atelier de zăpadă (bulgări, oameni de zăpadă, îngerași), curtea de iarnă cu 3 salvări, sanie și patinaj cu Cupa de iarnă, laborator de cristale cu export SVG/PNG, mini-jocuri și calendar Advent.
