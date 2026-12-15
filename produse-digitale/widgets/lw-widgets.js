@@ -1,4 +1,4 @@
-/*! Gamified Marketing Widgets v1.1.0 · Laura Andreea · MIT
+/*! Gamified Marketing Widgets v1.1.1 · Laura Andreea · MIT
  *  Web Components fără dependențe: <lw-spin-wheel>, <lw-scratch-card>, <lw-quiz>, <lw-memory>.
  *  Fiecare widget emite evenimentul `lw-win` cu { widget, prize, code } — îl poți lega de analytics.
  *  Atribute comune: lang="ro|en", primary, accent, code, once (o singură încercare per vizitator).
@@ -8,8 +8,8 @@
   if (window.customElements?.get("lw-spin-wheel")) return;
 
   const TXT = {
-    ro: { spin: "Învârte roata", spinning: "Se învârte…", won: "Ai câștigat", code: "Codul tău", copy: "Copiază codul", copied: "Copiat ✓", again: "Mai încearcă", used: "Ai folosit deja încercarea.", reveal: "Dezvăluie", scratch: "Răzuiește cu degetul sau mouse-ul", next: "Următoarea", result: "Recomandarea noastră", restart: "Reia", moves: "Mutări", pairs: "Perechi", memWin: "Bravo! Ai găsit toate perechile.", memLose: "Aproape! Încearcă din nou în mai puține mutări.", noPrize: "Nu de data asta", match: "Pereche găsită", noMatch: "Nu se potrivesc", hidden: "Carte ascunsă", covered: "Card acoperit. Folosește butonul Dezvăluie.", question: "Întrebarea următoare" },
-    en: { spin: "Spin the wheel", spinning: "Spinning…", won: "You won", code: "Your code", copy: "Copy code", copied: "Copied ✓", again: "Try again", used: "You have already used your try.", reveal: "Reveal", scratch: "Scratch with your finger or mouse", next: "Next", result: "Our recommendation", restart: "Restart", moves: "Moves", pairs: "Pairs", memWin: "Well done! You found every pair.", memLose: "So close! Try again in fewer moves.", noPrize: "Not this time", match: "Pair found", noMatch: "Not a match", hidden: "Hidden card", covered: "Covered card. Use the Reveal button.", question: "Next question" }
+    ro: { spin: "Învârte roata", spinning: "Se învârte…", won: "Ai câștigat", code: "Codul tău", copy: "Copiază codul", copied: "Copiat ✓", again: "Mai încearcă", used: "Ai folosit deja încercarea.", reveal: "Dezvăluie", scratch: "Răzuiește cu degetul sau mouse-ul", next: "Următoarea", result: "Recomandarea noastră", restart: "Reia", moves: "Mutări", pairs: "Perechi", memWin: "Bravo! Ai găsit toate perechile.", memLose: "Aproape! Încearcă din nou în mai puține mutări.", movesMany: "multe rămase", movesFew: "puține rămase", movesNone: "niciuna rămasă", pairsNone: "niciuna găsită", pairsSome: "unele găsite", pairsAll: "toate găsite", noPrize: "Nu de data asta", match: "Pereche găsită", noMatch: "Nu se potrivesc", hidden: "Carte ascunsă", covered: "Card acoperit. Folosește butonul Dezvăluie.", question: "Întrebarea următoare" },
+    en: { spin: "Spin the wheel", spinning: "Spinning…", won: "You won", code: "Your code", copy: "Copy code", copied: "Copied ✓", again: "Try again", used: "You have already used your try.", reveal: "Reveal", scratch: "Scratch with your finger or mouse", next: "Next", result: "Our recommendation", restart: "Restart", moves: "Moves", pairs: "Pairs", memWin: "Well done! You found every pair.", memLose: "So close! Try again in fewer moves.", movesMany: "plenty left", movesFew: "few left", movesNone: "none left", pairsNone: "none found yet", pairsSome: "some found", pairsAll: "all found", noPrize: "Not this time", match: "Pair found", noMatch: "Not a match", hidden: "Hidden card", covered: "Covered card. Use the Reveal button.", question: "Next question" }
   };
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -27,7 +27,7 @@
     p{margin:0 0 12px;opacity:.8}
     button{font:700 1rem Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--p);color:var(--on-p,#111);min-height:44px}
     button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
-    button:disabled{opacity:.55;cursor:not-allowed}
+    button:disabled,button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
     .ghost{background:transparent;color:inherit;border:2px solid currentColor}
     .result{margin-top:14px;min-height:1.5em;font-weight:600}
     .code{display:inline-flex;gap:8px;align-items:center;margin-top:8px;padding:8px 8px 8px 16px;border:2px dashed var(--a);border-radius:12px;font:700 1.05rem "JetBrains Mono",ui-monospace,monospace}
@@ -99,7 +99,11 @@
       const L = this.L, go = this.root.querySelector(".go"), wheel = this.root.querySelector(".wheel"), out = this.root.querySelector(".result");
       const n = this.prizes.length, seg = 360 / n;
       const idx = crypto.getRandomValues(new Uint32Array(1))[0] % n;
-      go.disabled = true; go.textContent = L.spinning; out.textContent = "";
+      // aria-disabled în loc de disabled: focusul rămâne pe buton, cititorul de ecran nu sare la începutul paginii
+      if (go.getAttribute("aria-disabled") === "true" || go.disabled) return;
+      const once = this.hasAttribute("once");
+      const lock = on => on ? go.setAttribute("aria-disabled", "true") : go.removeAttribute("aria-disabled");
+      lock(true); go.textContent = L.spinning; out.textContent = "";
       // segmentul idx trebuie să ajungă sub indicatorul de sus (0deg)
       const target = 360 - (idx * seg + seg / 2) + (Math.random() - .5) * seg * .6;
       this.rot += 360 * (reduced() ? 1 : 6) + ((target - (this.rot % 360)) + 360) % 360;
@@ -107,10 +111,11 @@
       const done = () => {
         const prize = this.prizes[idx];
         const lose = /încearcă|try again|nimic|nothing/i.test(prize);
-        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) this.markUsed(); return; }
+        if (lose) { out.textContent = L.noPrize + " — " + prize; lock(once); go.textContent = L.again; if (once) this.markUsed(); return; }
         const code = this.attr("code", "ROATA") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ"[v % 24]).join("");
         out.innerHTML = `${L.won}: <strong>${esc(prize)}</strong><br>${this.codeHTML(code)}`;
-        this.bindCopy(); go.textContent = L.spin; go.disabled = this.hasAttribute("once");
+        this.bindCopy(); go.textContent = L.spin; lock(once);
+        if (once && this.root.activeElement === go) out.querySelector("[data-copy]")?.focus();
         this.win(prize, code);
       };
       setTimeout(done, reduced() ? 300 : 4300);
@@ -245,7 +250,7 @@
         .stats{display:flex;justify-content:center;gap:18px;font:600 .9rem "JetBrains Mono",monospace;opacity:.85;align-items:center;flex-wrap:wrap}.bar{display:inline-block;width:80px;height:9px;border-radius:6px;background:#0d1a2d1f;overflow:hidden;vertical-align:middle}.bar b{display:block;height:100%;width:100%;background:var(--a);border-radius:6px;transition:width .2s}
       </style>
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Match the pairs" : "Găsește perechile"))}</h3>
-        <div class="stats"><span>${L.moves}: <i class="bar" aria-hidden="true"><b class="mv"></b></i></span><span>${L.pairs}: <b class="pr" aria-hidden="true">${"○".repeat(set.length)}</b></span></div>
+        <div class="stats"><span>${L.moves}: <i class="bar" aria-hidden="true"><b class="mv"></b></i><span class="sr mvs">${L.movesMany}</span></span><span>${L.pairs}: <b class="pr" aria-hidden="true">${"○".repeat(set.length)}</b><span class="sr prs">${L.pairsNone}</span></span></div>
         <div class="grid">${deck.map((c, i) => `<button type="button" class="c" data-i="${i}" aria-pressed="false" aria-label="${L.hidden}"><span>${c.v}</span></button>`).join("")}</div>
         <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
       const out = this.root.querySelector(".result");
@@ -255,13 +260,15 @@
         b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", deck[+b.dataset.i].v);
         open.push(b);
         if (open.length < 2) return;
-        moves++; this.root.querySelector(".mv").style.width = Math.max(0, (max - moves) / max * 100) + "%";
+        moves++; const left = Math.max(0, (max - moves) / max); this.root.querySelector(".mv").style.width = left * 100 + "%";
+        this.root.querySelector(".mvs").textContent = left > .5 ? L.movesMany : left > 0 ? L.movesFew : L.movesNone;
         const [x, y] = open; open = [];
         if (deck[+x.dataset.i].v === deck[+y.dataset.i].v) {
           x.classList.add("ok"); y.classList.add("ok"); found++;
           [x, y].forEach(c => c.setAttribute("aria-disabled", "true"));
           if (found < set.length) this.say(L.match + ": " + deck[+x.dataset.i].v);
           this.root.querySelector(".pr").textContent = "●".repeat(found) + "○".repeat(set.length - found);
+          this.root.querySelector(".prs").textContent = found === set.length ? L.pairsAll : L.pairsSome;
           if (found === set.length) {
             if (moves <= max) {
               const code = this.attr("code", "MEMORIE");
