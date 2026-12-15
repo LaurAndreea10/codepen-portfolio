@@ -45,7 +45,8 @@
   </section>
 
   <section class="w-layout">
-    <aside class="card">
+    <h2 class="sr-only" data-en="Configure and preview">Configurează și previzualizează</h2>
+    <div class="card">
       <div class="tabs" role="group" aria-label="Widget">
         <button class="chip-btn btn-sm" type="button" data-w="lw-spin-wheel" aria-pressed="true" data-en="🎡 Wheel">🎡 Roată</button>
         <button class="chip-btn btn-sm" type="button" data-w="lw-scratch-card" aria-pressed="false" data-en="🪙 Scratch">🪙 Răzuit</button>
@@ -68,7 +69,7 @@
         <select id="cLang"><option value="ro">Română</option><option value="en">English</option></select>
         <label><input type="checkbox" id="cOnce"> <span data-en="One try per visitor">O singură încercare per vizitator</span></label>
       </form>
-    </aside>
+    </div>
     <div class="grid">
       <div class="preview" id="preview" aria-live="off"></div>
       <div class="card">
@@ -77,7 +78,7 @@
       </div>
       <div class="card">
         <h3 data-en="Event log (lw-win)">Jurnal evenimente (lw-win)</h3>
-        <pre class="log" id="log" aria-live="polite">—</pre>
+        <pre class="log" id="log">—</pre>
         <p class="muted" style="font-size:.88rem;margin:10px 0 0" data-en="Listen for it with <code>document.addEventListener('lw-win', e =&gt; …)</code> and send it to Google Analytics, Meta Pixel or your CRM.">Îl asculți cu <code>document.addEventListener('lw-win', e =&gt; …)</code> și îl trimiți în Google Analytics, Meta Pixel sau CRM-ul tău.</p>
       </div>
     </div>
@@ -140,7 +141,7 @@
   $("cfg").addEventListener("change", update);
   const log = [];
   document.addEventListener("lw-win", e => {
-    log.unshift(`${new Date().toLocaleTimeString()}  ${JSON.stringify(e.detail)}`);
+    log.unshift(JSON.stringify(e.detail));
     $("log").textContent = log.slice(0, 20).join("\n");
   });
   document.addEventListener("pd:lang", e => { $("cLang").value = e.detail; update(); });
