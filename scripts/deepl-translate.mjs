@@ -207,22 +207,43 @@ for (const e of entries) { const k = `${e.lang}|${e.en}`; (unique[k] ||= { lang:
 for (const lang of ['hu', 'uk']) {
   const items = Object.values(unique).filter(u => u.lang === lang), prot = items.map(u => protect(u));
   const res = await translate(prot.map(p => p.text), lang);
-  items.forEach((u, i) => { const t = restore(res[i], prot[i].keep); u.list.forEach(e => { e.deepl = t; }); });
+  items.forEach((u, i) => { const t = restore(res[i], prot[i].keep); u.list.forEach(e => { e.deepl = t; e.raw = res[i]; e.keep = prot[i].keep; }); });
 }
 const changed = entries.filter(e => e.deepl && e.deepl.trim() !== e.ours.trim());
 mkdirSync(OUT_DIR, { recursive: true });
 const keepFile = join(OUT_DIR, 'keep.json');
 const keep = new Set(existsSync(keepFile) ? JSON.parse(readFileSync(keepFile, 'utf8')).keep || [] : []);
+// Apply only binds to text a human already reviewed: read the committed report before it is overwritten.
+const reviewFile = join(OUT_DIR, 'deepl-review.json');
+const reviewed = new Map(existsSync(reviewFile) ? (JSON.parse(readFileSync(reviewFile, 'utf8')).items || []).map(i => [`${i.file}|${i.id}`, i.deepl]) : []);
 writeFileSync(join(OUT_DIR, 'deepl-review.json'), JSON.stringify({ generated: new Date().toISOString(), total: entries.length, different: changed.length,
   items: changed.map(({ node, ...e }) => ({ id: e.id, file: e.file, lang: e.lang, where: e.where, en: e.en, ours: e.ours, deepl: e.deepl, kept: keep.has(e.id) })) }, null, 1));
 console.log(`Diferite de DeepL: ${changed.length}. Raport: curious-garden/translations/deepl-review.json`);
 if (MODE !== 'apply') process.exit(0);
 
 // ——— Aplicarea: fiecare text se rescrie în locul lui, cu același tip de ghilimele; ${expresiile} rămân neschimbate.
+// DeepL output is untrusted text. Escape every text segment for the target literal and put back only the
+// original placeholders, by tag index. Any missing, extra, duplicated or unknown tag rejects the entry.
+const JS_STR_ESC = { '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\u2028': '\\u2028', '\u2029': '\\u2029' };
+function escText(text, n) {
+  let t = text.replace(/[\\\n\r\u2028\u2029]/g, c => JS_STR_ESC[c]);
+  if (n.type === 'str') { t = t.replace(new RegExp(n.quote, 'g'), '\\' + n.quote); return n.quote === '`' ? t.replace(/\$\{/g, '\\${') : t; }
+  return t.replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+}
 function literal(e) {
-  const n = e.node, t = e.deepl;
-  if (n.type === 'str') return n.quote + t.replace(/\\/g, '\\\\').replace(new RegExp(n.quote, 'g'), '\\' + n.quote).replace(/\n/g, '\\n') + n.quote;
-  return '`' + t.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$(?!\{)/g, '$') + '`';
+  const n = e.node, parts = String(e.raw).split(/<x i="(\d+)"\s*\/>/), used = [];
+  let out = '';
+  parts.forEach((part, k) => {
+    if (k % 2 === 0) { out += escText(unesc(part), n); return; }
+    const i = +part, ph = e.keep[i];
+    if (!Number.isInteger(i) || ph === undefined) throw new Error('unknown placeholder');
+    used.push(i);
+    // `${expr}` comes from the repository source, so it stays code only inside template literals.
+    out += n.type === 'tpl' && ph.startsWith('${') ? ph : escText(ph, n);
+  });
+  if (used.slice().sort((a, b) => a - b).join() !== e.keep.map((_, i) => i).join()) throw new Error('placeholder set changed');
+  const q = n.type === 'str' ? n.quote : '`';
+  return q + out + q;
 }
 const byFile = {};
 for (const e of changed) if (!keep.has(e.id)) (byFile[e.file] ||= []).push(e);
@@ -231,9 +252,10 @@ for (const [file, list] of Object.entries(byFile)) {
   const seen = new Set();
   for (const e of list.sort((a, b) => b.node.start - a.node.start)) {
     if (seen.has(e.node.start)) continue; seen.add(e.node.start);
-    const tplOk = e.node.type !== 'tpl' || (e.deepl.match(/\$\{/g) || []).length === e.node.parts.filter(p => typeof p !== 'string').length;
-    if (!tplOk) { console.warn(`Sar peste ${e.id}: expresiile din text nu s-au păstrat.`); continue; }
-    src = src.slice(0, e.node.start) + literal(e) + src.slice(e.node.end);
+    if (reviewed.get(`${e.file}|${e.id}`) !== e.deepl) { console.warn(`Sar peste ${e.id}: textul nu a fost revizuit în deepl-review.json.`); continue; }
+    if (e.node.type === 'tpl' && e.keep.filter(k => k.startsWith('${')).length !== e.node.parts.filter(p => typeof p !== 'string').length) { console.warn(`Sar peste ${e.id}: expresiile din text nu se potrivesc.`); continue; }
+    let lit; try { lit = literal(e); } catch (err) { console.warn(`Sar peste ${e.id}: ${err.message}.`); continue; }
+    src = src.slice(0, e.node.start) + lit + src.slice(e.node.end);
   }
   writeFileSync(join(ROOT, file), src);
   console.log(`${file}: ${seen.size} texte actualizate`);
