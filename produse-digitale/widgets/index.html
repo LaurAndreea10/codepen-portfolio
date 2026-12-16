@@ -52,6 +52,10 @@
         <button class="chip-btn btn-sm" type="button" data-w="lw-quiz" aria-pressed="false">❓ Quiz</button>
         <button class="chip-btn btn-sm" type="button" data-w="lw-memory" aria-pressed="false">🃏 Memory</button>
       </div>
+      <div class="tabs" role="group" aria-label="Variantă" data-en-label="Edition">
+        <button class="chip-btn btn-sm" type="button" data-preset="std" aria-pressed="true" data-en="Standard">Standard</button>
+        <button class="chip-btn btn-sm" type="button" data-preset="craciun" aria-pressed="false" data-en="🎄 Christmas">🎄 Crăciun</button>
+      </div>
       <form id="cfg" onsubmit="return false">
         <div class="field" data-for="lw-spin-wheel lw-scratch-card lw-memory"><label for="cTitle" data-en="Title">Titlu</label><input id="cTitle" maxlength="50" placeholder="(implicit)" data-en-placeholder="(default)"></div>
         <div class="field" data-for="lw-spin-wheel"><label for="cPrizes" data-en="Prizes (separated by |)">Premii (separate prin |)</label><textarea id="cPrizes" rows="3" placeholder="Reducere|Transport gratuit|Mai încearcă" data-en-placeholder="Discount|Free shipping|Try again"></textarea></div>
@@ -111,6 +115,32 @@
     en: { title: "Which plan fits you?", questions: [{ q: "How big is your team?", a: [["Just me", 0], ["A small team", 1], ["A large team", 2]] }, { q: "What do you want to solve first?", a: [["Customer records", 0], ["Automated emails", 1], ["Reports", 2]] }], results: [["Starter", "Simple and free."], ["Growth", "Automations for small teams."], ["Scale", "Reports and roles for large teams."]] }
   };
 
+  const QUIZ_XMAS = {
+    ro: { title: "Ce cadou i se potrivește?", questions: [{ q: "Cui îi pregătești cadoul?", a: [["Cuiva din familie", 0], ["Unui prieten", 1], ["Colegilor", 2]] }, { q: "Ce îi place cel mai mult?", a: [["Să citească", 0], ["Să gătească", 1], ["Să se joace", 2]] }], results: [["Carte cu dedicație", "O poveste bună și un mesaj scris de mână."], ["Coș cu bunătăți", "Dulciuri de sărbători, gata de împărțit."], ["Joc de societate", "Seri lungi și râsete împreună."]] },
+    en: { title: "Which gift fits them?", questions: [{ q: "Who is the gift for?", a: [["Someone in the family", 0], ["A friend", 1], ["Colleagues", 2]] }, { q: "What do they enjoy most?", a: [["Reading", 0], ["Cooking", 1], ["Playing", 2]] }], results: [["A signed book", "A good story and a handwritten note."], ["A treat basket", "Holiday sweets, ready to share."], ["A board game", "Long evenings and laughter together."]] }
+  };
+  const XMAS = {
+    ro: { titles: { "lw-spin-wheel": "Roata de Crăciun", "lw-scratch-card": "Cadoul de sub brad", "lw-memory": "Memory de iarnă" }, prizes: "Ambalaj cadou|Reducere|Mai încearcă|Felicitare|Surpriză|Bomboane", prize: "Ambalare cadou gratuită la comanda de sărbători" },
+    en: { titles: { "lw-spin-wheel": "Christmas wheel", "lw-scratch-card": "The gift under the tree", "lw-memory": "Winter memory" }, prizes: "Gift wrap|Discount|Try again|Greeting card|Surprise|Sweets", prize: "Free gift wrapping on your holiday order" }
+  };
+  const qp = new URLSearchParams(location.search).get("preset");
+  let preset = qp === "craciun" || (qp !== "std" && PD.holiday) ? "craciun" : "std";
+  function applyPreset() {
+    document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset === preset)));
+    const L = XMAS[$("cLang").value === "en" ? "en" : "ro"];
+    if (preset === "craciun") {
+      $("cTitle").value = L.titles[w] || "";
+      $("cPrizes").value = L.prizes; $("cPrize").value = L.prize;
+      $("cIcons").value = "🎄🎁⛄❄️🔔🦌"; $("cCode").value = "CRACIUN";
+      $("cP").value = "#2fa36b"; $("cA").value = "#ffb547";
+    } else {
+      $("cTitle").value = ""; $("cPrizes").value = ""; $("cPrize").value = "";
+      $("cIcons").value = "🍓🍋🥝🫐🍑🍇"; $("cCode").value = "BINE";
+      $("cP").value = "#4fd1e8"; $("cA").value = "#ffb547";
+    }
+  }
+  const quizData = lang => (preset === "craciun" ? QUIZ_XMAS : QUIZ_JSON)[lang];
+
   function attrs() {
     const a = { lang: $("cLang").value, primary: $("cP").value, accent: $("cA").value, code: $("cCode").value.trim().toUpperCase() || "BINE" };
     if ($("cTitle").value.trim() && w !== "lw-quiz") a.title = $("cTitle").value.trim();
@@ -123,7 +153,7 @@
     document.querySelectorAll(".field").forEach(f => f.hidden = !f.dataset.for.split(" ").includes(w));
     const a = attrs(), once = $("cOnce").checked;
     const attrStr = Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ") + (once ? " once" : "");
-    const json = w === "lw-quiz" ? `\n  <script type="application/json">${JSON.stringify(QUIZ_JSON[a.lang], null, 2).replace(/\n/g, "\n  ")}<\/script>\n` : "";
+    const json = w === "lw-quiz" ? `\n  <script type="application/json">${JSON.stringify(quizData(a.lang), null, 2).replace(/\n/g, "\n  ")}<\/script>\n` : "";
     $("snippet").textContent = `<script src="${SRC}" defer><\/script>\n\n<${w} id="promo" ${attrStr}>${json}</${w}>\n\n<script>\n  document.addEventListener("lw-win", e => {\n    console.log(e.detail); // { widget, prize, code }\n    // gtag("event", "promo_win", e.detail);\n  });\n<\/script>`;
     const p = $("preview");
     p.innerHTML = "";
@@ -131,11 +161,12 @@
     el.id = "demo-" + w;
     Object.entries(a).forEach(([k, v]) => el.setAttribute(k, v));
     if (once) el.setAttribute("once", "");
-    if (w === "lw-quiz") { const s = document.createElement("script"); s.type = "application/json"; s.textContent = JSON.stringify(QUIZ_JSON[a.lang]); el.appendChild(s); }
+    if (w === "lw-quiz") { const s = document.createElement("script"); s.type = "application/json"; s.textContent = JSON.stringify(quizData(a.lang)); el.appendChild(s); }
     p.appendChild(el);
     document.querySelectorAll("[data-w]").forEach(b => { const on = b.dataset.w === w; b.setAttribute("aria-pressed", String(on)); });
   }
-  document.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => { w = b.dataset.w; update(); }));
+  document.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => { w = b.dataset.w; if (preset === "craciun") $("cTitle").value = XMAS[$("cLang").value === "en" ? "en" : "ro"].titles[w] || ""; update(); }));
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => { preset = b.dataset.preset; applyPreset(); update(); }));
   let tmr; $("cfg").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(update, 250); });
   $("cfg").addEventListener("change", update);
   const log = [];
@@ -143,7 +174,10 @@
     log.unshift(`${new Date().toLocaleTimeString()}  ${JSON.stringify(e.detail)}`);
     $("log").textContent = log.slice(0, 20).join("\n");
   });
-  document.addEventListener("pd:lang", e => { $("cLang").value = e.detail; update(); });
+  document.addEventListener("pd:lang", e => { $("cLang").value = e.detail; if (preset === "craciun") applyPreset(); update(); });
+  $("cLang").addEventListener("change", () => { if (preset === "craciun") applyPreset(); });
+  $("cLang").value = PD.lang;
+  applyPreset();
   update();
 })();
 </script>

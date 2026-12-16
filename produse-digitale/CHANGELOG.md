@@ -1,5 +1,16 @@
 # Changelog — Produse digitale
 
+## 1.3.0 — ediția de iarnă
+
+- RO: Decor de iarnă pe toate paginile: ghirlandă de beculețe sub antet și ninsoare discretă. Pornește singur în decembrie și se oprește după Bobotează; butonul ❄ din antet îl oprește (alegerea rămâne salvată). Ninsoarea nu apare la mișcare redusă, la contrast ridicat și la printare. Pentru test: `?iarna=1` sau `?iarna=0`.
+- RO: Studioul are o secțiune „Gata de sărbători”, vizibilă doar în sezon, cu legături spre variantele de mai jos.
+- RO: Template Hub: șablon nou „Felicitare de Crăciun” (filtrul Sărbători) și o paletă verde cu amber; în sezon se deschide primul.
+- RO: Widgets: varianta „Crăciun” — roata și cardul de răzuit cu premii de sărbători, memory cu iconițe de iarnă, quizul „Ce cadou i se potrivește?” și codul CRACIUN. Se alege din butoanele Standard / Crăciun sau cu `?preset=craciun`.
+- RO: Fișe printabile: „Scrisoare către Moș Crăciun” (scris și desen) și „Numără podoabele” (cu răspunsuri).
+- RO: Game Jam Kit: Star Catch de iarnă — prinzi cadouri cu sania, eviți cărbunii, ninge (fulgii stau pe loc la mișcare redusă). Proiectul de pornire rămâne varianta clasică.
+- RO: Pagina principală: cardurile din „Cum sunt construite” au un romb în loc de numerotare.
+- EN: Winter edition: automatic seasonal decor in December with an off switch, a holiday section on the studio page, a Christmas card template, a Christmas widget preset and gift quiz, two Christmas printables and a winter skin for Star Catch. The "How they are built" cards no longer show numbers.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
