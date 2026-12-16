@@ -181,7 +181,7 @@ const App = (() => {
     try { state.cleanup = r.render(root) || null; }
     catch (e) { console.error(e); root.innerHTML = `<div class="card bad">${L('Eroare la încărcare: ', 'Load error: ')}${esc(e.message)}</div>`; }
     main.insertAdjacentHTML('beforeend', `<footer class="footer">Marketing Lab · ${L('creat de', 'built by')} <b>Laura Andreea</b> · <a href="https://laurandreea10.github.io/codepen-portfolio/">${L('Portofoliu', 'Portfolio')}</a></footer>`);
-    document.title = (id === 'home' ? 'Marketing Lab' : T(r.title) + ' · Marketing Lab') + ' — Laura Andreea';
+    document.title = id === 'home' ? (window.__mlHomeTitle ||= document.title) : T(r.title) + ' · Marketing Lab — Laura Andreea';
     document.documentElement.lang = state.lang;
     renderChrome();
     $('#sidebar').classList.remove('open');
