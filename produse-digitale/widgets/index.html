@@ -127,7 +127,8 @@
   let preset = qp === "craciun" || (qp !== "std" && PD.holiday) ? "craciun" : "std";
   function applyPreset() {
     document.querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset === preset)));
-    const L = XMAS[$("cLang").value === "en" ? "en" : "ro"];
+    presetLang = $("cLang").value === "en" ? "en" : "ro";
+    const L = XMAS[presetLang];
     if (preset === "craciun") {
       $("cTitle").value = L.titles[w] || "";
       $("cPrizes").value = L.prizes; $("cPrize").value = L.prize;
@@ -138,6 +139,17 @@
       $("cIcons").value = "🍓🍋🥝🫐🍑🍇"; $("cCode").value = "BINE";
       $("cP").value = "#4fd1e8"; $("cA").value = "#ffb547";
     }
+  }
+  // la schimbarea limbii traducem doar textele de sezon neatinse; codul, culorile și ce a scris utilizatorul rămân
+  let presetLang = null;
+  function relocalize() {
+    const to = $("cLang").value === "en" ? "en" : "ro";
+    if (preset !== "craciun" || !presetLang || presetLang === to) { presetLang = to; return; }
+    const A = XMAS[presetLang], B = XMAS[to];
+    if ($("cTitle").value === (A.titles[w] || "")) $("cTitle").value = B.titles[w] || "";
+    if ($("cPrizes").value === A.prizes) $("cPrizes").value = B.prizes;
+    if ($("cPrize").value === A.prize) $("cPrize").value = B.prize;
+    presetLang = to;
   }
   const quizData = lang => (preset === "craciun" ? QUIZ_XMAS : QUIZ_JSON)[lang];
 
@@ -174,8 +186,8 @@
     log.unshift(`${new Date().toLocaleTimeString()}  ${JSON.stringify(e.detail)}`);
     $("log").textContent = log.slice(0, 20).join("\n");
   });
-  document.addEventListener("pd:lang", e => { $("cLang").value = e.detail; if (preset === "craciun") applyPreset(); update(); });
-  $("cLang").addEventListener("change", () => { if (preset === "craciun") applyPreset(); });
+  document.addEventListener("pd:lang", e => { $("cLang").value = e.detail; relocalize(); update(); });
+  $("cLang").addEventListener("change", relocalize);
   $("cLang").value = PD.lang;
   applyPreset();
   update();
