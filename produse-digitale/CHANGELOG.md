@@ -1,5 +1,13 @@
 # Changelog — Produse digitale
 
+## 1.2.4 — Atelier de Text fără cifre pe ecran, cu previzualizare la distribuire
+
+- RO: Contorul de sub editor nu mai arată numere: spune „Încă nu ai scris nimic”, „Text scurt”, „Text mediu” sau „Text lung”, în română sau engleză, după limba interfeței.
+- RO: „Limită cuvinte” devine „Lungime la scurtare” (Foarte scurt / Scurt / Mediu), iar nivelurile de vocabular au nume în cuvinte (Simplu / Uzual / Avansat).
+- RO: Mesajele despre limita de import și de răspunsuri aprobate nu mai conțin cifre; glisorul pentru mărimea textului e anunțat în cuvinte de cititoarele de ecran.
+- RO: Open Graph, Twitter card și o imagine dedicată (`assets/og/og-atelier-de-text.jpg`), plus titlu cu „Produse digitale”.
+- EN: Atelier de Text shows no digits on screen (worded length indicator, named length and vocabulary options, digit-free messages) and gets Open Graph / Twitter tags with a dedicated image.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
