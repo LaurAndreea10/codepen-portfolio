@@ -135,3 +135,27 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
   .pd-head, .pd-foot, .no-print, .toast { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ---------- decor de iarnă: activ automat în sezon, se oprește din butonul ❄ ---------- */
+#seasonBtn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+[data-season="winter"] .pd-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 12px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 75%, var(--amber) 0 3px, transparent 3.6px) 0 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 75%, var(--cyan) 0 3px, transparent 3.6px) 24px 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 75%, var(--pink) 0 3px, transparent 3.6px) 48px 0 / 72px 12px repeat-x,
+    linear-gradient(var(--line), var(--line)) 0 4px / 100% 1px no-repeat;
+  animation: pd-twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes pd-twinkle { to { opacity: .55; } }
+[data-season="winter"] .hero .eyebrow::before { content: "❄ "; content: "❄ " / ""; }
+.pd-snow { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+.pd-snow i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: pd-fall var(--d) linear var(--dl) infinite; will-change: transform; }
+[data-theme="light"] .pd-snow i { background: var(--cyan); opacity: calc(var(--o) * .6); }
+@keyframes pd-fall { to { transform: translate3d(var(--sw), 105vh, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-snow { display: none; }
+  [data-season="winter"] .pd-head::after { animation: none; }
+}
+[data-contrast="high"] .pd-snow { display: none; }
+@media print { .pd-snow { display: none !important; } }

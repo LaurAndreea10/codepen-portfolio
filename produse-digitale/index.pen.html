@@ -158,6 +158,29 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
   body { background: #fff; color: #000; }
 }
 
+/* ---------- decor de iarnă: activ automat în sezon, se oprește din butonul ❄ ---------- */
+#seasonBtn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+[data-season="winter"] .pd-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 12px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 75%, var(--amber) 0 3px, transparent 3.6px) 0 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 75%, var(--cyan) 0 3px, transparent 3.6px) 24px 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 75%, var(--pink) 0 3px, transparent 3.6px) 48px 0 / 72px 12px repeat-x,
+    linear-gradient(var(--line), var(--line)) 0 4px / 100% 1px no-repeat;
+  animation: pd-twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes pd-twinkle { to { opacity: .55; } }
+[data-season="winter"] .hero .eyebrow::before { content: "❄ "; content: "❄ " / ""; }
+.pd-snow { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+.pd-snow i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: pd-fall var(--d) linear var(--dl) infinite; will-change: transform; }
+[data-theme="light"] .pd-snow i { background: var(--cyan); opacity: calc(var(--o) * .6); }
+@keyframes pd-fall { to { transform: translate3d(var(--sw), 105vh, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-snow { display: none; }
+  [data-season="winter"] .pd-head::after { animation: none; }
+}
+[data-contrast="high"] .pd-snow { display: none; }
+@media print { .pd-snow { display: none !important; } }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CollectionPage","name":"Produse digitale","url":"https://laurandreea10.github.io/codepen-portfolio/produse-digitale/","author":{"@type":"Person","name":"Laura Andreea","url":"https://laurandreea10.github.io/codepen-portfolio/"},"inLanguage":["ro","en"],"hasPart":[
@@ -210,8 +233,14 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
   .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
   .faq summary { cursor: pointer; font-weight: 700; }
   .faq p { color: var(--muted); margin: 10px 0 0; }
-  .how { counter-reset: s; }
-  .how .card::before { counter-increment: s; content: "0" counter(s); font: 700 .8rem var(--mono); color: var(--amber); display: block; margin-bottom: 6px; }
+  .xmas { border: 1px solid color-mix(in srgb, var(--cyan) 45%, transparent); border-radius: 24px; padding: 26px; margin-top: 6px; background: radial-gradient(600px 220px at 90% 0%, color-mix(in srgb, var(--amber) 14%, transparent), transparent 70%), var(--surface); }
+  .xmas h2 { margin-top: 6px; }
+  .xmas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+  .xmas-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s; }
+  .xmas-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+  .xmas-card .muted { font-size: .85rem; }
+  .xmas-ico { font-size: 1.8rem; line-height: 1; }
+  .how .card::before { content: "◆"; font: 700 .8rem var(--mono); color: var(--amber); display: block; margin-bottom: 6px; }
 </style>
 </head>
 <body data-title-en="Digital products — Laura Andreea">
@@ -233,6 +262,19 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="stat"><b>Web Components</b><span data-en="paste into any site">se lipesc pe orice site</span></div>
       <div class="stat"><b>ZIP</b><span data-en="built in the browser">generat în browser</span></div>
       <div class="stat"><b data-en="No backend">Fără backend</b><span data-en="no dependencies, free hosting">fără dependențe, hosting gratuit</span></div>
+    </div>
+  </section>
+
+  <section class="xmas" data-season-only hidden aria-labelledby="xmasT">
+    <div class="xmas-head"><span class="eyebrow" data-en="Winter edition">Ediția de iarnă</span>
+    <h2 id="xmasT" data-en="Ready for the holidays">Gata de sărbători</h2>
+    <p class="muted" data-en="Holiday versions of the products, free like everything else. They switch on by themselves in December and step aside after the holidays.">Variante de sărbători ale produselor, gratuite ca toate celelalte. Pornesc singure în decembrie și se retrag după sărbători.</p></div>
+    <div class="xmas-grid">
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/template-hub/?t=craciun"><span class="xmas-ico" aria-hidden="true">🎄</span><b data-en="Christmas card">Felicitare de Crăciun</b><span class="muted" data-en="Template Hub · HTML and PNG">Template Hub · HTML și PNG</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/widgets/?w=lw-spin-wheel&amp;preset=craciun"><span class="xmas-ico" aria-hidden="true">🎁</span><b data-en="Christmas wheel and gift quiz">Roata de Crăciun și quiz de cadouri</b><span class="muted" data-en="Gamified Widgets">Gamified Widgets</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/printables/?type=xletter"><span class="xmas-ico" aria-hidden="true">✉️</span><b data-en="Letter to Santa">Scrisoare către Moș Crăciun</b><span class="muted" data-en="Printable sheet for kids">Fișă printabilă pentru copii</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/printables/?type=xcount"><span class="xmas-ico" aria-hidden="true">🔔</span><b data-en="Count the ornaments">Numără podoabele</b><span class="muted" data-en="Printable sheet with answer key">Fișă printabilă cu răspunsuri</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/game-jam-kit/"><span class="xmas-ico" aria-hidden="true">🛷</span><b data-en="Winter Star Catch">Star Catch de iarnă</b><span class="muted" data-en="Catch the gifts, dodge the coal">Prinzi cadourile, eviți cărbunii</span></a>
     </div>
   </section>
 
@@ -488,6 +530,59 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
   }
 
+  /* ---------- sezon de iarnă: pornește singur în decembrie și se oprește după Bobotează ---------- */
+  const today = new Date();
+  const inSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+  const seasonQ = new URLSearchParams(location.search).get("iarna");
+  const seasonOn = seasonQ === "1" ? true : seasonQ === "0" ? false : inSeason;
+  if (seasonOn) {
+    root.dataset.holiday = "winter";
+    if (seasonQ === "1" || store.get("season") !== "off") root.dataset.season = "winter";
+  }
+  function snow(on) {
+    let layer = document.querySelector(".pd-snow");
+    if (!on) { layer?.remove(); return; }
+    if (layer || !document.body) return;
+    layer = document.createElement("div");
+    layer.className = "pd-snow";
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement("i");
+      f.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--s:${(3 + Math.random() * 5).toFixed(1)}px;--d:${(10 + Math.random() * 12).toFixed(1)}s;--dl:${(-Math.random() * 22).toFixed(1)}s;--o:${(.3 + Math.random() * .5).toFixed(2)};--sw:${(Math.random() * 8 - 4).toFixed(1)}vw`;
+      layer.appendChild(f);
+    }
+    document.body.appendChild(layer);
+  }
+  function syncSeason() {
+    const on = root.dataset.season === "winter";
+    const b = document.getElementById("seasonBtn");
+    if (b) {
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", t("Decor de iarnă", "Winter decor"));
+      b.title = t("Decor de iarnă", "Winter decor");
+    }
+    document.querySelectorAll("[data-season-only]").forEach(el => { el.hidden = !seasonOn; });
+    snow(on);
+  }
+  function setupSeason() {
+    if (!seasonOn) { syncSeason(); return; }
+    const tools = document.querySelector(".pd-tools");
+    if (tools && !document.getElementById("seasonBtn")) {
+      const b = document.createElement("button");
+      b.id = "seasonBtn"; b.type = "button"; b.className = "btn btn-sm"; b.textContent = "❄";
+      tools.prepend(b);
+      b.addEventListener("click", () => {
+        const on = root.dataset.season !== "winter";
+        if (on) root.dataset.season = "winter"; else delete root.dataset.season;
+        store.set("season", on ? "on" : "off");
+        syncSeason();
+        toast(on ? t("Decor de iarnă pornit", "Winter decor on") : t("Decor de iarnă oprit", "Winter decor off"));
+        document.dispatchEvent(new CustomEvent("pd:season", { detail: on ? "winter" : "" }));
+      });
+    }
+    syncSeason();
+  }
+
   /* ---------- pornire ---------- */
   function init() {
     document.getElementById("themeBtn")?.addEventListener("click", () => {
@@ -499,7 +594,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
     document.getElementById("langBtn")?.addEventListener("click", () => {
       lang = lang === "en" ? "ro" : "en";
       store.set("lang", lang);
-      applyLang(); syncThemeBtn();
+      applyLang(); syncThemeBtn(); syncSeason();
     });
     const cb = document.getElementById("contrastBtn");
     if (cb) {
@@ -516,11 +611,11 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       if (el) copy(el.value ?? el.textContent);
     }));
     document.querySelectorAll(".pd-year").forEach(el => { el.textContent = new Date().getFullYear(); });
-    applyLang(); syncThemeBtn();
+    applyLang(); syncThemeBtn(); setupSeason();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
-  window.PD = { t, get lang() { return lang; }, toast, copy, download, zip, crc32, esc, store };
+  window.PD = { t, get lang() { return lang; }, get holiday() { return seasonOn; }, get decor() { return root.dataset.season === "winter"; }, toast, copy, download, zip, crc32, esc, store };
 })();
 
 </script>

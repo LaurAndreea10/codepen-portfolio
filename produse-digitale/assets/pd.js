@@ -154,6 +154,59 @@
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
   }
 
+  /* ---------- sezon de iarnă: pornește singur în decembrie și se oprește după Bobotează ---------- */
+  const today = new Date();
+  const inSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+  const seasonQ = new URLSearchParams(location.search).get("iarna");
+  const seasonOn = seasonQ === "1" ? true : seasonQ === "0" ? false : inSeason;
+  if (seasonOn) {
+    root.dataset.holiday = "winter";
+    if (seasonQ === "1" || store.get("season") !== "off") root.dataset.season = "winter";
+  }
+  function snow(on) {
+    let layer = document.querySelector(".pd-snow");
+    if (!on) { layer?.remove(); return; }
+    if (layer || !document.body) return;
+    layer = document.createElement("div");
+    layer.className = "pd-snow";
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement("i");
+      f.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--s:${(3 + Math.random() * 5).toFixed(1)}px;--d:${(10 + Math.random() * 12).toFixed(1)}s;--dl:${(-Math.random() * 22).toFixed(1)}s;--o:${(.3 + Math.random() * .5).toFixed(2)};--sw:${(Math.random() * 8 - 4).toFixed(1)}vw`;
+      layer.appendChild(f);
+    }
+    document.body.appendChild(layer);
+  }
+  function syncSeason() {
+    const on = root.dataset.season === "winter";
+    const b = document.getElementById("seasonBtn");
+    if (b) {
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", t("Decor de iarnă", "Winter decor"));
+      b.title = t("Decor de iarnă", "Winter decor");
+    }
+    document.querySelectorAll("[data-season-only]").forEach(el => { el.hidden = !seasonOn; });
+    snow(on);
+  }
+  function setupSeason() {
+    if (!seasonOn) { syncSeason(); return; }
+    const tools = document.querySelector(".pd-tools");
+    if (tools && !document.getElementById("seasonBtn")) {
+      const b = document.createElement("button");
+      b.id = "seasonBtn"; b.type = "button"; b.className = "btn btn-sm"; b.textContent = "❄";
+      tools.prepend(b);
+      b.addEventListener("click", () => {
+        const on = root.dataset.season !== "winter";
+        if (on) root.dataset.season = "winter"; else delete root.dataset.season;
+        store.set("season", on ? "on" : "off");
+        syncSeason();
+        toast(on ? t("Decor de iarnă pornit", "Winter decor on") : t("Decor de iarnă oprit", "Winter decor off"));
+        document.dispatchEvent(new CustomEvent("pd:season", { detail: on ? "winter" : "" }));
+      });
+    }
+    syncSeason();
+  }
+
   /* ---------- pornire ---------- */
   function init() {
     document.getElementById("themeBtn")?.addEventListener("click", () => {
@@ -165,7 +218,7 @@
     document.getElementById("langBtn")?.addEventListener("click", () => {
       lang = lang === "en" ? "ro" : "en";
       store.set("lang", lang);
-      applyLang(); syncThemeBtn();
+      applyLang(); syncThemeBtn(); syncSeason();
     });
     const cb = document.getElementById("contrastBtn");
     if (cb) {
@@ -182,9 +235,9 @@
       if (el) copy(el.value ?? el.textContent);
     }));
     document.querySelectorAll(".pd-year").forEach(el => { el.textContent = new Date().getFullYear(); });
-    applyLang(); syncThemeBtn();
+    applyLang(); syncThemeBtn(); setupSeason();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
-  window.PD = { t, get lang() { return lang; }, toast, copy, download, zip, crc32, esc, store };
+  window.PD = { t, get lang() { return lang; }, get holiday() { return seasonOn; }, get decor() { return root.dataset.season === "winter"; }, toast, copy, download, zip, crc32, esc, store };
 })();
