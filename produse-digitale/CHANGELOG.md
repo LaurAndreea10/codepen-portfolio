@@ -1,12 +1,19 @@
 # Changelog — Produse digitale
 
-## 1.2.4 — widgeturi verificate cu tastatura și cititorul de ecran
+## 1.2.5 — roata păstrează focusul
 
-- RO: Roata nu mai pierde focusul cât se învârte (butonul e marcat inactiv, nu dezactivat); cu „o singură încercare”, focusul trece pe butonul de copiere după câștig.
-- RO: Memory anunță fiecare cartonaș întors și ce pereche nu se potrivește; zona cu mutări și perechi are acum text pentru cititorul de ecran, fără cifre („mai ai puține mutări”, „unele găsite”).
-- RO: Copierea codului nu mai e anunțată de două ori când butonul e într-o zonă care se citește deja.
-- RO: Jurnalul de evenimente nu mai afișează ora (avea cifre pe ecran) și nu mai e citit automat, ca să nu dubleze anunțul widgetului; pagina are un titlu ascuns pentru zona de configurare, ca ordinea titlurilor să fie corectă. Versiunea CodePen e sincronizată.
-- EN: Spin wheel keeps focus while spinning; memory announces each flipped card, mismatches and a digit-free status; copy is announced once; the event log drops the timestamp and is no longer live; hidden section heading fixes heading order. CodePen version synced.
+- RO: Roata nu mai pierde focusul cât se învârte (butonul e marcat inactiv, nu dezactivat), așa că tastatura și cititorul de ecran rămân pe buton; cu „o singură încercare”, după câștig focusul trece pe „Copiază codul”.
+- RO: Pagina Widgets are un titlu ascuns pentru zona de configurare, ca ordinea titlurilor să fie corectă. `index.pen.html` e sincronizat.
+- EN: The spin wheel keeps focus while spinning and moves it to the copy button after a single-try win; a hidden section heading fixes the widgets page heading order.
+
+## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
+
+- RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
+- RO: Codul e anunțat „Codul tău: …”. Dacă browserul nu permite copierea, codul rămâne selectat și se anunță că trebuie copiat manual, în loc să spună „Copiat”.
+- RO: Memory anunță prima carte întoarsă, spune ce carte a fost a doua când nu se potrivesc, iar perechile găsite se citesc „…, Pereche găsită”. Contoarele vizuale de mutări și perechi nu mai sunt citite fără conținut.
+- RO: Pagina Widgets: jurnalul de evenimente nu mai afișează ora (fără cifre pe ecran) și nu mai e regiune live, ca să nu vorbească peste rezultatul widgetului.
+- RO: Listă nouă de pași pentru testul de mână pe telefon: `TESTARE.md`. `index.pen.html` e sincronizat.
+- EN: Widgets ready for the VoiceOver/TalkBack hand test: copy is announced in every widget, failed copies are honest, Memory announces turned and matched cards, the event log shows no time and no longer speaks over the widget; new `TESTARE.md` checklist.
 
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
