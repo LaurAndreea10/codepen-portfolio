@@ -1,5 +1,13 @@
 # Changelog — Produse digitale
 
+## 1.2.4 — widgeturi verificate cu tastatura și cititorul de ecran
+
+- RO: Roata nu mai pierde focusul cât se învârte (butonul e marcat inactiv, nu dezactivat); cu „o singură încercare”, focusul trece pe butonul de copiere după câștig.
+- RO: Memory anunță fiecare cartonaș întors și ce pereche nu se potrivește; zona cu mutări și perechi are acum text pentru cititorul de ecran, fără cifre („mai ai puține mutări”, „unele găsite”).
+- RO: Copierea codului nu mai e anunțată de două ori când butonul e într-o zonă care se citește deja.
+- RO: Jurnalul de evenimente nu mai afișează ora (avea cifre pe ecran) și nu mai e citit automat, ca să nu dubleze anunțul widgetului; pagina are un titlu ascuns pentru zona de configurare, ca ordinea titlurilor să fie corectă. Versiunea CodePen e sincronizată.
+- EN: Spin wheel keeps focus while spinning; memory announces each flipped card, mismatches and a digit-free status; copy is announced once; the event log drops the timestamp and is no longer live; hidden section heading fixes heading order. CodePen version synced.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
