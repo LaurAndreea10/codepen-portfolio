@@ -1,5 +1,14 @@
 # Changelog — Produse digitale
 
+## 1.2.5 — Dashboard Kit pentru cititoarele de ecran
+
+- RO: KPI: săgeata nu mai e citită ca simbol; direcția e spusă în cuvinte doar când valoarea și nota n-o spun deja; sparkline-ul din card nu mai citește un șir de cifre.
+- RO: Sparkline separat: descriere în cuvinte („Tendință în creștere / în scădere / stabilă”) sau eticheta din atributul `label`.
+- RO: Bare și donut cu `hide-values`: descrieri utile în cuvinte (bara cea mai mare și cea mai mică; sursele de la cea mai mare la cea mai mică). Pipeline: barele decorative nu mai sunt anunțate.
+- RO: Tabel: focusul rămâne pe butoanele de paginare, săgeata de sortare nu se mai citește (rămâne `aria-sort`), căutarea anunță „Tabel actualizat” sau „Niciun rezultat”.
+- RO: Pagina demo anunță datele noi; `TESTARE.md` are secțiune pentru Dashboard Kit; `index.pen.html` sincronizat.
+- EN: Dashboard Kit screen reader pass: word-based descriptions instead of digit lists, hidden decorative arrows and bars, focus kept on table pagination, announced search results and new demo data.
+
 ## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
 
 - RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
