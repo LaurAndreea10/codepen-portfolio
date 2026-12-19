@@ -1,4 +1,4 @@
-/*! Gamified Marketing Widgets v1.2.0 · Laura Andreea · MIT
+/*! Gamified Marketing Widgets v1.2.1 · Laura Andreea · MIT
  *  Web Components fără dependențe: <lw-spin-wheel>, <lw-scratch-card>, <lw-quiz>, <lw-memory>.
  *  Fiecare widget emite evenimentul `lw-win` cu { widget, prize, code } — îl poți lega de analytics.
  *  Atribute comune: lang="ro|en", primary, accent, code, once (o singură încercare per vizitator).
@@ -27,7 +27,7 @@
     p{margin:0 0 12px;opacity:.8}
     button{font:700 1rem Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--p);color:var(--on-p,#111);min-height:44px}
     button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
-    button:disabled{opacity:.55;cursor:not-allowed}
+    button:disabled,button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
     .ghost{background:transparent;color:inherit;border:2px solid currentColor}
     .result{margin-top:14px;min-height:1.5em;font-weight:600}
     .code{display:inline-flex;gap:8px;align-items:center;margin-top:8px;padding:8px 8px 8px 16px;border:2px dashed var(--a);border-radius:12px;font:700 1.05rem "JetBrains Mono",ui-monospace,monospace}
@@ -97,13 +97,13 @@
       this.rot = 0;
       const go = this.root.querySelector(".go");
       if (this.used()) { go.disabled = true; this.root.querySelector(".result").textContent = L.used; }
-      go.onclick = () => this.spin();
+      go.onclick = () => { if (go.getAttribute("aria-disabled") !== "true") this.spin(); };
     }
     spin() {
       const L = this.L, go = this.root.querySelector(".go"), wheel = this.root.querySelector(".wheel"), out = this.root.querySelector(".result");
       const n = this.prizes.length, seg = 360 / n;
       const idx = crypto.getRandomValues(new Uint32Array(1))[0] % n;
-      go.disabled = true; go.textContent = L.spinning; out.textContent = "";
+      go.setAttribute("aria-disabled", "true"); go.textContent = L.spinning; out.textContent = "";
       // segmentul idx trebuie să ajungă sub indicatorul de sus (0deg)
       const target = 360 - (idx * seg + seg / 2) + (Math.random() - .5) * seg * .6;
       this.rot += 360 * (reduced() ? 1 : 6) + ((target - (this.rot % 360)) + 360) % 360;
@@ -111,10 +111,13 @@
       const done = () => {
         const prize = this.prizes[idx];
         const lose = /încearcă|try again|nimic|nothing/i.test(prize);
-        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) this.markUsed(); return; }
+        const once = this.hasAttribute("once"), hadFocus = this.root.activeElement === go;
+        go.setAttribute("aria-disabled", String(once));
+        if (lose) { out.textContent = L.noPrize + " — " + prize; go.textContent = L.again; if (once) this.markUsed(); return; }
         const code = this.attr("code", "ROATA") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ"[v % 24]).join("");
         out.innerHTML = `${L.won}: <strong>${esc(prize)}</strong><br>${this.codeHTML(code)}`;
-        this.bindCopy(); go.textContent = L.spin; go.disabled = this.hasAttribute("once");
+        this.bindCopy(); go.textContent = L.spin;
+        if (once && hadFocus) out.querySelector("[data-copy]")?.focus();
         this.win(prize, code);
       };
       setTimeout(done, reduced() ? 300 : 4300);

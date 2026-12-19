@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.2.5 — roata păstrează focusul
+
+- RO: Roata nu mai pierde focusul cât se învârte (butonul e marcat inactiv, nu dezactivat), așa că tastatura și cititorul de ecran rămân pe buton; cu „o singură încercare”, după câștig focusul trece pe „Copiază codul”.
+- RO: Pagina Widgets are un titlu ascuns pentru zona de configurare, ca ordinea titlurilor să fie corectă. `index.pen.html` e sincronizat.
+- EN: The spin wheel keeps focus while spinning and moves it to the copy button after a single-try win; a hidden section heading fixes the widgets page heading order.
+
 ## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
 
 - RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
