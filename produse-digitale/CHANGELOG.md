@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.2.5 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3); variațiile din cardul Dashboard UI Kit au contrast 5,5:1 pe fundal deschis.
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3); the deltas in the Dashboard UI Kit card reach 5.5:1 on the light background.
+- Versiunea anterioară / previous version: [v1.2.4](versions/v1.2.4/)
+
 ## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
 
 - RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
