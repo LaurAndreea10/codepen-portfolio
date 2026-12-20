@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Portofoliu: animațiile React Bits, de 4,7 ori mai ușoare
+
+- RO: Chunk-ul cu insulele React Bits (particule, cifre, banda de text, luciu, scântei) a scăzut de la 333 KB la 71 KB (de la 112 KB la 27 KB comprimat). Insulele rulează pe Preact în loc de React, iar CountUp și ScrollVelocity nu mai depind de biblioteca `motion`. Arată și se comportă la fel, inclusiv cu „reduce motion”.
+- EN: The React Bits islands chunk (particles, counters, text band, shine, sparks) went from 333 KB to 71 KB (112 KB to 27 KB gzipped). The islands run on Preact instead of React, and CountUp and ScrollVelocity no longer depend on `motion`. Same look and behaviour, including with reduced motion.
+
 ## 2026-12-20 — Portofoliu: verificare și corecturi (fără schimbări de structură)
 
 - RO: Căutarea și filtrele din „Colecții” acoperă acum și cele 12 proiecte din „Recente & jocuri” (au și o categorie proprie). Numărul afișat urmează tab-ul ales, deci arată doar proiectele de pe ecran.
