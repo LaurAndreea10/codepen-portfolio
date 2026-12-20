@@ -1,5 +1,10 @@
 # DICE DRIFT 3D — Version History
 
+## 2026-12-09 — v1.1.0 · Forge3D
+
+- RO: Cristalele devin grupuri de prisme hexagonale sculptate, iar zarurile au muchii rotunjite și puncte gravate (instanțiate, un draw call). Mediu de lumină procedural în stil neon, contur rece, vinietă discretă și rezoluție adaptivă după FPS. Același lucru în `index.pen.html`. Copia de dinainte rămâne jucabilă în `arhiva-3d-dice-drift-3d/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
+- EN: Crystals become sculpted hexagonal prism clusters; dice get rounded edges and instanced pips. Procedural neon light environment, cool rim light, subtle vignette and FPS-adaptive resolution. Same in `index.pen.html`. The previous version stays playable in `arhiva-3d-dice-drift-3d/`; the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.
+
 ## 2026-11-03 — v1.0.0 · Finalizat / Completed
 
 - RO: Joc 3D de zbor pentru CodePen Challenge CSS random(). CSS calculează valori `random()` în proprietăți `@property`, jocul le citește cu `getComputedStyle` și construiește din ele valurile de cristale, porțile, paleta lumii și evenimentele Oracolului. Zarul 3D al Oracolului, scânteile de la lovituri și praful de stele din meniu sunt plasate tot de `random()`.

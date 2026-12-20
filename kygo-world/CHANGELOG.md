@@ -1,5 +1,42 @@
 # Kygo World — istoric al versiunilor / Version history
 
+## 2026-12-10 · Intro complet pe telefon
+
+- RO: Intro-ul nu mai apare doar 3 secunde pe telefon. Pornește abia după ce jocul s-a încărcat și ecranul se mișcă fluent. Dacă telefonul se blochează în timpul clipului, acesta reia de unde a rămas, ca să se vadă tot. Pe iPhone, o eroare la WebM nu mai închide intro-ul, ci trece la MP4. Clipul se oprește cât tab-ul e ascuns.
+- EN: The intro no longer flashes for 3 seconds on phones: it starts once the game has loaded and frames are smooth, resumes where it left off after a freeze, falls back from WebM to MP4 instead of closing, and pauses while the tab is hidden.
+
+## 2026-12-09 · Intro pe telefon
+
+- RO: Intro-ul apare imediat după o actualizare: memoria offline cere mereu pagina nouă de la server și se încarcă din nou versiunea nouă a intro-ului. Dacă telefonul blochează pornirea automată a videoului (de exemplu în modul Economisire baterie), apare un buton mare ▶ peste imagine. Testele automate nu mai văd intro-ul.
+- EN: The intro shows right after an update (the offline cache always revalidates the page and the intro script is versioned). If the phone blocks autoplay (e.g. Low Power Mode), a large ▶ button appears over the poster. Automated tests skip the intro.
+
+## 2026-12-09 · Kygo animat în Blender
+
+- RO: Kygo: Pe Urme folosește Kygo 3D din Blender, cu blană creață în straturi și clipuri animate în Blender: aleargă (merge la viteză mică), adulmecă lângă o țintă și țopăie la victorie. Modelul vechi rămâne cu `?kygo=classic`. Cache-ul offline include clipurile.
+- RO: La începutul jocului (Kygo World și Pe Urme) rulează intro-ul „Kygo în toamnă”, clipul randat în Blender: o dată pe sesiune, fără sunet, cu „Sari peste”. Kygo 3D e refăcut după poză: cap mare și pufos, urechi lungi, gura deschisă cu limba scoasă, papion crem cu buline.
+- RO: În Kygo World rămâne imaginea realistă a lui Kygo. Kygo 3D animat, cu blană, se poate încerca în modul 3D cu `?kygo=3d`: merge, aleargă, sare și se așază după 6 s pe loc.
+- EN: The "Kygo in autumn" Blender clip now plays as a skippable, silent intro at the start (once per session); the 3D Kygo is remade after his photo. Pe Urme uses the Blender-made 3D Kygo with curly shell fur and Blender-animated clips: runs, sniffs near a target and hops on a win (`?kygo=classic` for the old model). Kygo World keeps its realistic sprite; the animated, furry 3D Kygo can be tried in 3D mode with `?kygo=3d`.
+
+## 2026-12-09 · Salon 3: analiză și îmbunătățiri / Salon 3: review and improvements
+- RO: după o analiză de accesibilitate, de folosire pe telefon și de echilibru, salonul are scenă verticală pe telefon (ținte cu ~50% mai mari), ținte de minimum ~24 px, lupă care găsește căpușa fără atingere exactă, reacții ale lui Kygo, indiciu vizual după 6 secunde, patru teme de murdărie și stele care țin mai mult cont de greșeli.
+- EN: portrait phone stage, larger touch targets, hover magnifier, Kygo reactions, idle hint, dirt themes and rebalanced stars.
+- [Istoric detaliat / Release notes](salon/CHANGELOG.md)
+
+## 2026-12-09 · Salon 2: iarnă, provocarea zilei, album / Salon 2: winter, daily, album
+- RO: clinica primește cazul **❄️ Lăbuțe înghețate**, salonul are **📅 Provocarea zilei**, iar sesiunile adaugă insigne (✂️ 🛁 📅 🩺 ❄️ 🏥) în albumul din Kygo World. În Poveste, ecranul de rezultat propune salonul la finalul fiecărui capitol și clinica după un nivel pierdut. Salonul are și versiune CodePen (`salon/index.pen.html`) și o listă de verificat pe telefon.
+- EN: “Frozen paws” winter case, daily salon challenge, World album badges, salon/clinic links on Story results, a CodePen build and a phone checklist.
+- [Istoric detaliat / Release notes](salon/CHANGELOG.md)
+
+## 2026-12-09 · Salonul și clinica lui Kygo / Kygo’s Salon & Vet Clinic
+- RO: joc nou cu două moduri: **✂️ Salon de grooming** (perie, apă călduță, șampon, clătire, uscare, tuns, unghii, accesoriu; trei dificultăți, stele după buna dispoziție) și **🩺 Clinica veterinară** (șase cazuri cu examinare, diagnostic și tratament: control și vaccin, spin în lăbuță, ureche, dinți, căpușă, burtică). Mod asistat cu „Fă pasul pentru mine”, tastatură completă, RO/EN, progres în pașaport și în backupul comun.
+- EN: new game with two modes — an eight-stage grooming salon and a six-case vet clinic — with assisted mode, full keyboard play, RO/EN, passport rewards and shared backup.
+- [Joacă / Play](salon/) · [Istoric detaliat / Release notes](salon/CHANGELOG.md). Kygo World are două linkuri noi în bara de aventuri. / Two new links on the World adventure bar.
+
+## 2026-12-09 · Forge3D
+
+- RO: Stâncile sunt sculptate procedural, norii sunt 14 obiecte în loc de 70 (aceeași formă, mai puține draw call-uri). Mediu de lumină PBR, contur și rezoluție adaptivă și în Kygo: Pe Urme (lună, ceață). Modelul lui Kygo din aceste jocuri rămâne cel original. Copia de dinainte rămâne jucabilă în `arhiva-3d-kygo-world/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
+- EN: Stones are sculpted procedurally; clouds are 14 objects instead of 70 (same shape, fewer draw calls). PBR light environment, rim light and adaptive resolution, also in Kygo: Pe Urme (moonlight, fog). Kygo's own model in these games is unchanged. The previous version stays playable in `arhiva-3d-kygo-world/`; the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`) marks the exact restore point.
+
 ## 2026-11-22 · performanță / performance
 - Three.js r128 găzduit local și încărcat la prima interacțiune (înainte se descărca de pe cdnjs imediat la deschidere); până atunci jocul rulează pe canvasul 2D.
 - Etichetele de deasupra jocului au textul inițial în HTML, ca zona de joc să nu mai coboare la încărcare; ilustrația din panoul lateral se încarcă leneș (`loading="lazy"`).

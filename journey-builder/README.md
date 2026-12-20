@@ -2,7 +2,7 @@
 
 Editor vizual de automatizări de marketing, cu simulare. Desenezi fluxul din pași (Trigger, Email, SMS, Așteptare, Condiție, Test A/B, Obiectiv, Ieșire), apeși „Simulează” și vezi până la 5.000 de contacte curgând prin el, cu numărători pe fiecare pas și pe fiecare legătură.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Ce face
 

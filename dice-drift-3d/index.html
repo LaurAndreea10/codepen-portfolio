@@ -187,6 +187,7 @@ html.rm .pop, html.rm #count span{animation-duration:.01s}
 html.rm #dust i{animation:none;opacity:.6}
 @media (max-width:560px){ .screen{padding-top:68px}  .hud-right{top:calc(max(12px,env(safe-area-inset-top)) + 54px)} .keys{display:none} #roll{top:14%;padding:10px 14px 10px 10px} }
 </style>
+<script src="../assets/forge3d/forge3d.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "../assets/vendor/three/0.170.0/build/three.module.js",
@@ -516,6 +517,7 @@ try {
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+if (window.Forge3D) Forge3D.enhance({ THREE, renderer, mood: 'neon', envIntensity: .25, vignette: .2 });
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050b1f);
 scene.fog = new THREE.Fog(0x050b1f, 55, 205);
@@ -639,16 +641,19 @@ const gateMat = new THREE.MeshBasicMaterial({ color:cur.b.clone().multiplyScalar
 const gateInner = new THREE.MeshBasicMaterial({ color:cur.b.clone(), transparent:true, opacity:.08, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending });
 const orbMat = new THREE.MeshStandardMaterial({ color:0x2a1a00, emissive:new THREE.Color('#fbbf24'), emissiveIntensity:1.6, metalness:.4, roughness:.3 });
 const orbEdge = new THREE.LineBasicMaterial({ color:new THREE.Color('#fff7d6').multiplyScalar(2.5) });
-const icoGeo = new THREE.IcosahedronGeometry(1, 0), icoEdges = new THREE.EdgesGeometry(icoGeo);
+// Forge3D: cristalele devin grupuri de prisme hexagonale sculptate
+const icoGeo = window.Forge3D ? Forge3D.geo.crystal(THREE, { count: 4, size: .78, seed: 9 }) : new THREE.IcosahedronGeometry(1, 0), icoEdges = new THREE.EdgesGeometry(icoGeo);
 const torusGeo = new THREE.TorusGeometry(1, .06, 10, 56), discGeo = new THREE.CircleGeometry(1, 48);
-const boxGeo = new THREE.BoxGeometry(.9, .9, .9), boxEdges = new THREE.EdgesGeometry(boxGeo);
+// Forge3D: zarul devine un zar adevărat — muchii rotunjite și puncte gravate (instanțiate)
+const boxGeo = window.Forge3D ? Forge3D.geo.roundedBox(THREE, .9, .9, .9, .14, 3) : new THREE.BoxGeometry(.9, .9, .9), boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(.9, .9, .9));
+const pipTpl = window.Forge3D ? Forge3D.models.dice(THREE, { size: .9, pip: 0x1a1030 }).children[1] : null;
 const pools = { crystal:[], gate:[], orb:[] };
 const objs = [];
 function make(type){
   let m;
   if (type === 'crystal'){ m = new THREE.Mesh(icoGeo, crystalMat); m.add(new THREE.LineSegments(icoEdges, edgeMat)); }
   else if (type === 'gate'){ m = new THREE.Group(); m.add(new THREE.Mesh(torusGeo, gateMat)); m.add(new THREE.Mesh(discGeo, gateInner)); }
-  else { m = new THREE.Mesh(boxGeo, orbMat); m.add(new THREE.LineSegments(boxEdges, orbEdge)); const h = new THREE.Sprite(new THREE.SpriteMaterial({ map:DOT, color:0xfbbf24, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:.75 })); h.scale.setScalar(3.2); m.add(h); }
+  else { m = new THREE.Mesh(boxGeo, orbMat); m.add(new THREE.LineSegments(boxEdges, orbEdge)); if (pipTpl) m.add(pipTpl.clone()); const h = new THREE.Sprite(new THREE.SpriteMaterial({ map:DOT, color:0xfbbf24, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:.75 })); h.scale.setScalar(3.2); m.add(h); }
   m.userData.type = type; scene.add(m); return m;
 }
 function spawn(type, x, y, z, s){

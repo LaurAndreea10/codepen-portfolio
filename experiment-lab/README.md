@@ -2,7 +2,7 @@
 
 Patru experimente interactive despre A/B testing și atribuire, în care intuiția se construiește prin simulare, nu prin formule.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Cele patru experimente
 

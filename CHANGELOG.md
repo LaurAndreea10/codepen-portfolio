@@ -1,5 +1,201 @@
 # Changelog
 
+## 2026-12-13 — Link Video Editor Studio · Regie creativă
+
+- RO: [Link Video Editor Studio](https://laurandreea10.github.io/Link-Video-Editor-Studio/) primește tabul „Regie creativă”, adăugat la Finalizat (împreună cu Montajul video): sugestii de îmbunătățire din analiza reală a cadrelor și a sunetului (scor, corecții cu un click, comandă FFmpeg), cadre generate (cele mai clare din video, hook, personaj, CTA, thumbnail, storyboard, prompturi pentru imagini), accente pe personaje și situații (8 situații, 7 efecte, punct de focus, `accents.sh`) și muzică originală fără drepturi generată în browser, cu detecție de tempo, aliniere pe beat și biblioteci gratuite. [Implementare](https://github.com/LaurAndreea10/Link-Video-Editor-Studio/pull/25).
+- EN: [Link Video Editor Studio](https://laurandreea10.github.io/Link-Video-Editor-Studio/) gets a “Creative direction” tab, added to completed projects next to the video montage: improvement suggestions from real frame and audio analysis, generated frames, character and situation accents with an FFmpeg script, and original royalty-free music generated in the browser and synced to the beat. [Implementation](https://github.com/LaurAndreea10/Link-Video-Editor-Studio/pull/25).
+
+## 2026-12-10 — Juggle Arena 3D v5.0.0 · ediție privată
+
+- RO: Ediție privată cu 18 moduri, inclusiv penalty cu portar mobil, antrenament cu jonglerii, șut la țintă și mers liber. Runda pornește după configurarea RO/EN, cu joystick de 64 px, sunet și gol validat când mingea trece complet linia porții. Verificări în toate cele 18 moduri, 23 de simulări și verificare a comenzilor la 390 px. [Acces privat](https://juggle-arena-3d.plugaru-laura10.chatgpt.site/).
+- EN: Private edition with 18 modes, including penalties against a moving goalkeeper, juggling practice, target shooting and free walk. Rounds start after RO/EN setup, with a 64 px joystick, sound and goal detection when the entire ball crosses the line. Checked all 18 modes, ran 23 simulations, and tested controls at 390 px. [Private access](https://juggle-arena-3d.plugaru-laura10.chatgpt.site/).
+
+## 2026-12-09 — Kygo animat în Blender, cu blană realistă · Forge3D 1.3
+
+- RO: Kygo are schelet și 7 clipuri animate în Blender (repaus, mers, alergare, săritură, adulmecat, șezut, bucurie), din `farul-epocilor/blender/build_kygo_anim.py`. Forge3D 1.2 le redă în jocuri cu `Forge3D.animate()`, cu tranziții line și animația din cod ca rezervă (`assets/forge3d/kygo-anim.json`, 28 KB).
+- RO: Forge3D 1.3: Kygo refăcut după poză (cap mare și pufos, urechi lungi, gura deschisă cu limba scoasă, papion crem cu buline) și blană în straturi în timp real (10 straturi de bucle, 6 pe telefon; botul mai scurt, ochii liberi).
+- RO: Intro la începutul jocurilor cu Kygo: clipul „Kygo în toamnă” (`assets/forge3d/kygo-intro.js`), o dată pe sesiune, fără sunet, cu „Sari peste”; cu `prefers-reduced-motion` doar afișul și un buton.
+- RO: [Pe Urme](kygo-world/pe-urme/) folosește Kygo 3D din Blender, cu blană și animat: aleargă, adulmecă lângă urmă și țopăie la victorie (modelul vechi: `?kygo=classic`). [Kygo: Arhipelagul](kygo-arhipelagul/) folosește clipurile de alergare și repaus. În [Kygo World](kygo-world/) rămâne imaginea realistă; Kygo 3D animat se poate încerca cu `?kygo=3d`.
+- RO: Clip video randat în Cycles, „Kygo în toamnă” (10,5 s), cu fire de păr adevărate (particule hair cu bucle, Principled Hair BSDF), în [studiul de caz Farul Epocilor](farul-epocilor/case-study.html); scheletul și acțiunile sunt și în `farul-epocilor/assets/kygo-animat.glb`.
+- EN: Kygo gets a Blender rig and seven Blender-animated clips (idle, walk, run, jump, sniff, sit, happy). Forge3D 1.2 plays them with `Forge3D.animate()`, with crossfades and the coded animation as a fallback. Forge3D 1.3 remakes Kygo after his photo (big fluffy head, long ears, open smiling mouth, polka-dot bow) and adds real-time shell fur; the film now plays as a skippable intro at the start of the Kygo games. Pe Urme uses the furry animated 3D Kygo (`?kygo=classic` for the old model), Kygo: Arhipelagul uses the run and idle clips, and Kygo World keeps its realistic sprite (`?kygo=3d` to try the 3D Kygo). A 10.5 s Cycles film with real hair strands, "Kygo in autumn", is in the Era Lighthouse case study.
+
+## 2026-12-09 — Farul Epocilor v1.2.0 · Mai realist
+
+- RO: [Farul Epocilor](farul-epocilor/) mai realist: modele cu teșituri, iarbă și pietriș din Geometry Nodes și texturi fără cusături cu hărți normale; epoci mai fidele (4:3 cu CRT automat, cadrele pe secundă ale fiecărei console, fosfor cu persistență, PS3 sub-HD); PS5 fotorealist (cer fizic, lumină de mediu din cer, GTAO, umbre 4K, tilt-shift, ceață atmosferică); mod Peisaj fără soclu. GLB-uri cuantizate, 1,4–2,3 MB.
+- EN: [Era Lighthouse](farul-epocilor/) made more realistic: detailed models and seamless textures, more faithful eras, a photoreal PS5 and a Landscape mode; quantised GLBs.
+
+## 2026-12-09 — Farul Epocilor v1.1.0 · Muzeul Epocilor, Kygo din Blender, studiu de caz
+
+- RO: [Farul Epocilor](farul-epocilor/) devine muzeu: trei exponate noi construite în Blender (Cabana din pădure, Ceainăria, Neon 2084), selector și galerie, linkuri directe pe exponat și epocă. [Studiu de caz](farul-epocilor/case-study.html) și [articol în Insights](insights/blender-din-cod-sapte-epoci.html).
+- RO: Forge3D 1.1: `models.kygo` și `kygoHead` folosesc Kygo modelat în Blender (`assets/forge3d/kygo-blender.json`, ~10 800 triunghiuri, AO copt), cu aceleași pivoturi și culorile de blană din joc. Modelul procedural rămâne rezerva; dezactivare cu `{ blender: false }` sau `Forge3D.config.blenderKygo = false`. Folosit acum în Kygo: Arhipelagul.
+- EN: [Era Lighthouse](farul-epocilor/) becomes a museum with three new Blender-built exhibits, an exhibit picker, a gallery and deep links, plus a [case study](farul-epocilor/case-study.html) and an [Insights article](insights/blender-din-cod-sapte-epoci.html).
+- EN: Forge3D 1.1: `models.kygo` and `kygoHead` swap in a Blender-made Kygo with the same pivots and in-game coat colours; the procedural model stays as the fallback.
+
+## 2026-12-09 — Farul Epocilor v1.0.0
+
+- RO: [Farul Epocilor](farul-epocilor/) adăugat la Finalizat, Istoric și rezumatul de 30 s; numărul de proiecte trece la 101. Un diorama construit din cod în Blender 5 (bpy, headless) cu skill-urile din arjun988/blender-skills (Geometry Nodes, LOD0/LOD1, AO copt, export GLB, randare Cycles), redat în browser prin 7 epoci de grafică cu comparație glisantă, zi/noapte, CRT și VHS. Spre deosebire de Forge3D, aici modelele chiar sunt generate în Blender și livrate ca .glb.
+- EN: [Era Lighthouse](farul-epocilor/) added to completed projects, history and the 30-second summary; the project count moves to 101. A diorama built from code in Blender 5 (bpy, headless) with the arjun988/blender-skills pack (Geometry Nodes, LOD0/LOD1, baked AO, GLB export, Cycles render), rendered in the browser through 7 graphics eras with a split comparison, day/night, CRT and VHS. Unlike Forge3D, the models here really are generated in Blender and shipped as a .glb.
+
+## 2026-12-09 — Atelier de Text v2.0.0
+
+- RO: [Atelier de Text](atelier-de-text/) adăugat la Finalizat, Marketing-Tech și Produse digitale. Editor RO/EN cu completări în timp ce scrii, corectare, rescriere și traducere. Include șabloane pentru e-mailuri, postări și suport clienți, comparație și ciorne locale. Pachetul complet include serverul opțional și extensia.
+- EN: [Atelier de Text](atelier-de-text/) added to completed projects, Marketing-Tech and Digital Products. RO/EN editor with inline suggestions, proofreading, rewriting and translation. Includes email, social and customer support templates, change comparison and local drafts. The full package includes the optional server and extension.
+
+## 2026-12-09 — Forge3D: kit 3D comun pentru cele 6 jocuri Three.js
+
+- RO: Kit nou `assets/forge3d/forge3d.js`, inspirat de pachetul blender-skills, dar generat procedural direct în browser (fără Blender, fără fișiere de modele): brazi, copaci, tufișuri, stânci, nori, cristale, zaruri, minge și Kygo (toy poodle roșu tuns teddy). Adaugă un mediu de lumină PBR procedural, contur rece, umbre mai fine, vinietă discretă și rezoluție adaptivă după FPS. Merge cu Three r128–r170.
+- RO: Aplicat în Carpați Enduro, DICE DRIFT 3D, Kygo: Arhipelagul, Kygo World (plus Pe Urme), Juggle Arena 3D și GENOBOARD: Evo Rush. Dacă kitul nu se încarcă, fiecare joc rulează exact ca înainte.
+- RO: Copii de siguranță jucabile în `arhiva-3d-*/` (blocate în robots.txt) și ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`).
+- EN: New shared kit `assets/forge3d/forge3d.js`, inspired by the blender-skills pack but generated procedurally in the browser (no Blender, no model files): pines, trees, bushes, rocks, clouds, crystals, dice, a football and Kygo (red teddy-cut toy poodle). Adds a procedural PBR light environment, cool rim light, finer shadows, a subtle vignette and FPS-adaptive resolution. Works with Three r128–r170.
+- EN: Applied to Carpați Enduro, DICE DRIFT 3D, Kygo: Arhipelagul, Kygo World (plus Pe Urme), Juggle Arena 3D and GENOBOARD: Evo Rush. If the kit fails to load, every game runs exactly as before.
+- EN: Playable backups in `arhiva-3d-*/` (blocked in robots.txt) and the git branch `claude/pre-3d-2026-12-09` (commit `4060e3f`).
+
+## 2026-12-08 — Portofoliu: pass de finisare (unslop)
+
+- RO: Un singur accent albastru în locul gradientelor albastru–violet; fără halouri colorate și umbre-glow pe butoane. Butoanele principale au contrast 5.2:1.
+- RO: Etichetele trec din MAJUSCULE spațiate în scriere normală; titlul din hero are greutate 600 și ocupă mai puține rânduri. Caruselul Alpis din hero rămâne neschimbat.
+- RO: Emoji-urile folosite ca iconițe din meniu, rezumatul de 30 s și jurnal au devenit text simplu sau puncte de status (verde = livrat, chihlimbar = în curs). Conținutul și ordinea secțiunilor sunt aceleași.
+- EN: One blue accent instead of blue-to-violet gradients; no coloured glows on buttons. Primary buttons reach 5.2:1 contrast.
+- EN: Labels move from tracked caps to sentence case; the hero headline uses weight 600 and fewer lines. The Alpis hero carousel is unchanged.
+- EN: Emoji used as icons in the menu, the 30-second summary and the work log became plain text or status dots (green = shipped, amber = in progress). Content and section order are unchanged.
+- RO: Audit de accesibilitate WCAG 2.1 AA (axe-core, tastatură, zoom 200%): 0 probleme automate în dark și light, pe desktop și mobil. Numele accesibile ale linkurilor încep acum cu textul vizibil (2.5.3), jurnalul „La ce lucrez” nu mai pune linkurile pe rânduri separate, iar elementele finalizate au contrast corect în locul opacității de 75%. Cardul CodePen arată 99 de proiecte, ca restul paginii.
+- EN: WCAG 2.1 AA accessibility audit (axe-core, keyboard, 200% zoom): 0 automated issues in dark and light, desktop and mobile. Link names now start with their visible text (2.5.3), the "Now" log no longer puts each link on its own row, and done items get proper contrast instead of 75% opacity. The CodePen card shows 99 projects, like the rest of the page.
+- Polish pass following [unslop](https://heydamir.design/unslop) by Damir Sokolovsky, CC BY 4.0. All overrides live in `assets/portfolio-unslop.css`.
+
+## 2026-12-07 — Snowfall · Cabana dintre fulgi v1.0.0 · CodePen Challenge, Finalizat
+
+- RO: Proiect nou în `snowfall/`: intrarea mea Winter Wonderland — cabană de iarnă cu geam de dezghețat, foc, artificii, fulgi de prins, atelier de zăpadă, curtea de iarnă, sanie și patinaj, laborator de cristale și calendar Advent. Versiune CodePen completă în `snowfall/index.pen.html`.
+- RO: Apare în Challenges (decembrie 2026), în sezoanele de challenge, la „Finalizat recent”, în „Istoric” și în rezumatul de 30 de secunde. Numărul de proiecte live: 99.
+- EN: New project in `snowfall/`: my Winter Wonderland entry — a winter cabin with a window to defrost, a fire, fireworks, flakes to catch, a snow workshop, a winter yard, sledding and skating, a crystal lab and an Advent calendar. Full CodePen version in `snowfall/index.pen.html`.
+- EN: Listed in Challenges (December 2026), the challenge seasons, "Recently completed", "History" and the 30-second summary. Live project count: 99.
+
+## 2026-12-06 — Juggle Arena 3D v4.8.0 · goluri, trucuri și provocări active
+
+- RO: Penalty-urile au portar cu direcție de salt, goluri și parade numărate, minge animată până la poartă și rezultat clar după seria de șuturi.
+- RO: Modul de trucuri acceptă glisări în patru direcții, săgeți și joystick; combinațiile alternează mișcările și dau bonus. Duelul afișează scorul ambelor echipe, iar jaloanele raportează treceri, greșeli și timp.
+- RO: Provocarea zilnică rotește modul selectat și urmărește progresul acelui mod. Cariera păstrează golurile și paradele, iar prima victorie deblochează o realizare.
+- EN: Penalties now feature goalkeeper dive directions, counted goals and saves, a ball flight into the goal, and a clear shootout result.
+- EN: Trick mode accepts four-way swipes, arrow keys, and joystick input; alternating moves build a bonus chain. Duels show both scores, and cone courses report clears, errors, and time.
+- EN: The daily challenge rotates its game mode and tracks progress for that mode. Career history stores goals and saves, and the first career win unlocks a trophy.
+
+## 2026-12-06 — Juggle Arena 3D v4.7.0 · teren tactil interactiv
+
+- RO: Atingerile și glisările pe teren sunt controale contextuale: stânga/dreapta deplasează jucătorul, selectează ținta sau trece de jaloane; centrul execută acțiunea modului.
+- RO: Instrucțiunile de sub scenă se adaptează modurilor cu ținte și trasee. Interacțiunile directe funcționează împreună cu joystickul și tastatura.
+- EN: Added contextual tap and swipe controls to the field: move left/right, aim, or clear cones; center taps perform the mode action.
+- EN: Stage instructions now reflect target and course controls, alongside joystick and keyboard input.
+
+## 2026-12-06 — Juggle Arena 3D v4.6.0 · înscriere accesibilă în fiecare mod
+
+- RO: Asistența fără eșec este activată implicit: o atingere acordă puncte chiar și în afara ferestrei de timing, ținta șuturilor se sincronizează automat, iar butonul principal avansează jaloanele. Jucătoarea poate opri asistența din Accesibilitate pentru provocarea de timing și țintire.
+- EN: No-fail assist is on by default: touches score outside the timing window, shots align with the active target, and the main action button advances course gates. Players can turn assist off for timing and aiming challenges.
+
+## 2026-12-06 — Juggle Arena 3D v4.5.0 · scene distincte pentru fiecare mod
+
+- RO: Fiecare dintre cele 17 moduri are acum paletă și accent propriu; terenurile 2D și 3D se schimbă la selecție. Porțile, inelele aeriene, zidul de lovituri libere, cercurile de preluare, țintele reactive și obstacolele oferă recuzită specifică modului.
+- RO: Poarta, portarul și adversarii apar doar în modurile relevante; set-piece-ul se actualizează imediat când se schimbă selecția.
+- EN: Added distinct palettes and scene props for all 17 modes across both 2D and 3D. Passing gates, aerial hoops, free-kick wall, first-touch zones, reaction targets, and obstacles now match the selected mode.
+- EN: Goals, goalkeeper, and rivals are shown only in relevant modes; selecting a mode updates the scene immediately.
+
+## 2026-12-06 — Juggle Arena 3D v4.4.0 · comenzi mobile și moduri vizibile
+
+- RO: Modurile de joc și dificultatea sunt disponibile prin selectoare compacte, vizibile deasupra terenului, și rămân sincronizate cu formularul de start.
+- RO: Joystickul tactil este mai mic și ancorat în colțul din stânga jos; mingea 2D/3D și umbra ei sunt redimensionate.
+- EN: Added compact, always-visible game mode and difficulty selectors above the field, synchronized with setup.
+- EN: Reduced the touch joystick, anchored it in the bottom-left corner, and scaled down the 2D/3D ball and shadow.
+
+## 2026-12-06 — Juggle Arena 3D v4.3.0 · alegere de mod și start clar
+
+- RO: Formularul inițial permite alegerea unuia dintre cele 17 moduri și a dificultății; alegerile sunt salvate pentru rundele următoare.
+- RO: Butonul „ÎNCEPE JOCUL” pornește acum numărătoarea vizibilă 3–2–1, apoi schimbă statusul în „JOC ÎN DESFĂȘURARE”. Tutorialul este separat și opțional.
+- EN: The setup form now lets players choose any of the 17 modes and a difficulty, and remembers those choices.
+- EN: START GAME shows a visible 3–2–1 countdown before play. The tutorial is separate and optional.
+
+## 2026-12-06 — Juggle Arena 3D v4.2.0 · joystick tactil
+
+- RO: Joystick tactil activat implicit pe ecrane tactile: deplasare analogică stânga/dreapta, atingere în centru sau împingere în sus pentru jonglerie cu asistență de timing. În slalom și dribling, joystickul schimbă banda și trece jaloanele.
+- RO: Butonul mare de lovire este înlocuit pe telefoane de joystick; utilizatoarea îl poate reactiva din Accesibilitate. Joystickul poate fi pornit/oprit, răspunde la tastatură și păstrează alternativa cu buton pe desktop.
+- EN: Added a touch joystick enabled by default on touchscreens: analog left/right movement, center tap or upward push to juggle with timing assistance. In slalom and dribbling, steer between lanes and cones.
+- EN: The large kick button is replaced on phones; it can be restored in Accessibility. The joystick can be toggled, supports keyboard focus, and leaves the button alternative on desktop.
+
+
+## 2026-12-06 — Juggle Arena 3D v4.1.0 · jonglerii și animație pe întreaga scenă
+
+- RO: Jucătorul are un ciclu continuu de jonglerii cu picioare alternate, ridicarea genunchiului, balansul brațelor și trunchiului; la slalom trece în alergare, iar atingerea mingii declanșează o lovire vizibilă.
+- RO: Portarul se aruncă spre ținta aleasă, adversarii se deplasează și presează în funcție de modul și banda jucătorului, iar camera urmărește discret deplasarea.
+- RO: Fallback-ul 2D animează jucătorul, portarul, doi adversari și publicul; ritmul este controlat de setarea de mișcare redusă.
+- EN: Added continuous alternating-foot juggling with knee lift, arm and torso sway; slalom switches to a running cycle, and touches trigger a visible kick.
+- EN: The goalkeeper dives toward the selected target, opponents reposition and press according to the game mode and player lane, and the camera subtly follows movement.
+- EN: The 2D fallback animates the player, goalkeeper, two opponents, and crowd. Motion respects reduced-motion settings.
+
+
+## 2026-12-06 — Juggle Arena 3D v4.0.0 · extindere în 70 de puncte
+
+- RO: 17 moduri de joc și reguli configurabile: durata rundelor, numărul de șuturi și jaloane, tipul atingerii și dificultatea adaptivă. Adaugă tutorial, reluarea ultimei runde, obiective zilnice/săptămânale și cupă locală în cinci runde.
+- RO: Carieră cu capitole, post, atribute, plan săptămânal, antrenor și încredere, probe, contract, bonusuri, recuperare, transferuri și progres local. Include rival AI, clasament local și linkuri de provocare.
+- RO: Scenă 3D extinsă cu avatar, portari și adversari, animații, echipament, minge, teren, vreme și cameră personalizabile. Mingea rămâne mare și contrastantă în fallback-ul 2D; ritmul implicit al indicatorului este mai lent.
+- RO: Profilul inițial permite selectarea limbii, genului opțional, postului, numărului de tricou, lotului și dificultății. Setările, cariera, trofeele și provocările se păstrează local.
+- RO: Accesibilitate extinsă: un singur comutator, tastă configurabilă, butoane mari, asistență, dificultate adaptivă, viteză reglabilă, ghid vocal, subtitrări audio, contrast ridicat, palete alternative, text mărit, interfață simplificată, mișcare redusă și flash dezactivabil.
+- RO: Multiplayer-ul și clasamentul global necesită un backend; versiunea statică oferă rival AI, cupă și clasament local.
+- EN: Expanded to 17 modes with configurable round length, shot/gate limits, touch type, adaptive difficulty, tutorial, last-round replay, daily/weekly goals, and a five-round local cup.
+- EN: Career chapters, positions, attributes, weekly training, coach trust, tryouts, contracts, bonuses, recovery, transfers, AI rival, local leaderboard, and shareable challenge links.
+- EN: Expanded 3D scene with avatar, goalkeeper and opponents, animation, customizable kit, ball, pitch, weather, and camera. The ball remains large and high contrast in the 2D fallback; default timing is slower.
+- EN: Initial profile now includes language, optional gender, position, jersey number, squad size, and difficulty. Settings, career, trophies, and challenges persist locally.
+- EN: Added single-switch input, remappable key, large controls, assistance, adaptive difficulty, adjustable speed, voice guidance, audio captions, high contrast, alternative palettes, larger text, simplified UI, reduced motion, and a no-flash option.
+- EN: Online multiplayer and a global leaderboard require a backend; the static release includes an AI rival, local cup, and local leaderboard.
+
+
+## 2026-12-06 — Juggle Arena 3D v3.0 · carieră, exerciții și accesibilitate
+
+- RO: 11 moduri de joc, inclusiv penalty, pase la țintă, reflexe de portar, control aerian și duel 1v1 cu rival local. Cupă locală în trei meciuri.
+- RO: Carieră cu post, atribute ce cresc prin antrenament, plan de antrenament, feedback de la antrenor, energie, recuperare, contract și istoric de rezultate.
+- RO: Personalizare pentru tonul pielii și unghiuri de cameră; distribuirea scorurilor prin link de provocare.
+- RO: Ghid vocal și subtitrări audio, comenzi cu un singur comutator, taste configurabile, palete alternative și salvarea setărilor de accesibilitate.
+- EN: Added 11 game modes, including penalties, target passing, goalkeeper reflexes, aerial control, and a 1v1 local rival; plus a three-match local cup.
+- EN: Career progression adds a position, training-based attributes, a training plan, coach feedback, energy, recovery, contract, and match history.
+- EN: Added skin tone and camera customization, shareable score challenges, voice guidance, audio captions, single-switch control, remappable keys, alternative palettes, and persistent accessibility settings.
+
+
+
+## 2026-12-06 — Juggle Arena 3D v2.1.1 · limbă la pornire
+
+- RO: Formularul inițial permite alegerea românei sau englezei înainte de configurarea jucătorului. Alegerea se salvează și se aplică imediat întregii interfețe.
+- EN: The initial setup now lets players choose Romanian or English before configuring their player. The choice is saved and applied to the full interface.
+
+
+
+## 2026-12-06 — Juggle Arena 3D v2.1 · control, antrenament și carieră
+
+- RO: Mișcarea și indicatorul de sincronizare sunt mai lente; mingea este mărită și are o umbră mai clară. Sunetul poate fi pornit/oprit.
+- RO: Configurare inițială pentru profilul jucătorului: gen opțional, număr pe tricou, dificultate, mărimea echipei și echipă de start. Se poate face transfer între echipe.
+- RO: Două exerciții noi cu obiective și progres: șut la țintă și slalom printre jaloane. Controale cu tastatură și atingere.
+- EN: Slower movement and timing, a larger ball with a clearer shadow, and toggleable sound.
+- EN: Initial player setup adds optional gender, jersey number, difficulty, squad size and starting team; players can transfer between teams.
+- EN: Added objective based target shooting and cone slalom drills with keyboard and touch controls.
+
+
+
+## 2026-12-05 — Juggle Arena 3D v2.0 · moduri, misiuni și progres
+
+- RO: Patru moduri: Antrenament, Jonglerii fără sfârșit, Provocare de 60 s și Precizie cu 10 atingeri. Misiuni pentru evenimente, niveluri cu XP, trofee persistente și monede pentru mingi, echipamente și stadioane deblocate.
+- RO: Accesibilitate extinsă cu viteză reglabilă, trei ferestre de sincronizare și asistență fără eșec; setările și progresul se păstrează local. Interfața rămâne RO/EN, compatibilă cu tastatură, atingere, contrast ridicat și mișcare redusă.
+- EN: Added four game modes, event missions, XP levels, saved trophies and coin-based unlockables, plus adjustable speed/timing and no-fail assist. Progress saves locally and the interface remains RO/EN and accessible.
+
+
+## 2026-12-05 — Juggle Arena 3D · stadion realist și jonglerii cu fizică
+
+- RO: Scena Canvas plată a fost înlocuită cu un stadion WebGL 3D: teren cu marcaje și benzi, tribune, acoperiș, reflectoare și poartă cu plasă; jucător și minge texturată animată cu gravitație, rotație și ricoșeu. Evenimentele de iarnă, Halloween și primăvară au particule tematice; derby-ul acordă puncte duble.
+- RO: Randarea Three.js este încărcată din CDN; dacă WebGL sau CDN-ul nu este disponibil, jocul rămâne funcțional cu scena Canvas de rezervă.
+- EN: Upgraded to a WebGL 3D stadium with pitch markings, stands, floodlights and a netted goal. The textured ball now spins and bounces under gravity; seasonal events have particles and derby night awards double points. Canvas 2D remains the fallback.
+
+
+## 2026-12-05 — Juggle Arena 3D
+
+- RO: Joc autonom de jonglerii de fotbal, cu arenă în perspectivă 3D, combo-uri, record local și cinci evenimente tematice. RO/EN, tastatură/mouse/atingere, contrast ridicat, mișcare redusă și anunțuri pentru cititoare de ecran.
+- RO: Adăugat în catalogul de proiecte și la „Finalizat recent”; pagină publică și URL inclus în sitemap.
+- EN: Added the Juggle Arena 3D football juggling game with themed events, local high scores and accessibility settings. Listed in the portfolio's completed projects and sitemap.
+
+
 ## 2026-11-26 — Produse digitale · Studio cu șase produse gratuite
 
 - RO: Pagină nouă `produse-digitale/` (RO/EN, dark/light, contrast ridicat) cu șase produse care combină Canva, front-end, marketing, jocuri și educație: Template Hub (șabloane Canva ca HTML/CSS, export HTML și PNG), Gamified Marketing Widgets (roată, răzuit, quiz, memory ca Web Components), CRM Dashboard UI Kit (7 Web Components, 3 teme), Marketing Starter Kit (ZIP cu 8 fișiere generat în browser), Fișe printabile (7 tipuri A4, PDF) și Game Jam Kit (`gamekit.js`, joc demo, ZIP de pornire). Fără backend și fără dependențe; ZIP writer propriu (STORE + CRC-32). Versiune într-un singur fișier: `produse-digitale/index.pen.html`.

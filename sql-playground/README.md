@@ -2,7 +2,7 @@
 
 SQLite adevărat, rulat în browser prin WebAssembly, peste o bază de date CRM fictivă. Scrii interogări, vezi rezultatul ca tabel sau ca grafic și rezolvi opt provocări verificate pe loc.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Ce face
 

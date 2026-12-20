@@ -2,7 +2,7 @@
 
 Builder de emailuri din blocuri, cu previzualizare, verificări înainte de trimitere și export HTML care funcționează în clienții de email reali.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Ce face
 

@@ -1,5 +1,40 @@
 # Changelog — Produse digitale
 
+## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
+
+- RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
+- RO: Codul e anunțat „Codul tău: …”. Dacă browserul nu permite copierea, codul rămâne selectat și se anunță că trebuie copiat manual, în loc să spună „Copiat”.
+- RO: Memory anunță prima carte întoarsă, spune ce carte a fost a doua când nu se potrivesc, iar perechile găsite se citesc „…, Pereche găsită”. Contoarele vizuale de mutări și perechi nu mai sunt citite fără conținut.
+- RO: Pagina Widgets: jurnalul de evenimente nu mai afișează ora (fără cifre pe ecran) și nu mai e regiune live, ca să nu vorbească peste rezultatul widgetului.
+- RO: Listă nouă de pași pentru testul de mână pe telefon: `TESTARE.md`. `index.pen.html` e sincronizat.
+- EN: Widgets ready for the VoiceOver/TalkBack hand test: copy is announced in every widget, failed copies are honest, Memory announces turned and matched cards, the event log shows no time and no longer speaks over the widget; new `TESTARE.md` checklist.
+
+## 1.2.3 — exemple de cod fără cifre pe ecran
+
+- RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.
+- RO: Game Jam Kit: aliasuri noi `createLang` și `access` (pentru `createI18n` și `a11y`), atributele `data-text` / `data-text-label` alături de cele vechi și `util.clear(ctx)`; exemplul de pe pagină nu mai conține cifre.
+- RO: Widgets: fragmentul de integrare folosește `id="promo"`.
+- EN: Digit-free names in on-screen code samples (named dashboard colour variables, `createLang`, `access`, `data-text`, `util.clear`), with the old names kept for compatibility.
+
+## 1.2.2 — widgeturi mai prietenoase cu cititoarele de ecran
+
+- RO: Cardul de răzuit nu mai lasă cititorul de ecran să spună premiul înainte de Dezvăluie; după dezvăluire, focusul trece pe butonul de copiere.
+- RO: Quizul nu mai ține butoanele într-o regiune live: după fiecare răspuns, focusul merge pe întrebare și întrebarea e anunțată; la final se anunță recomandarea. Răspunsurile implicite nu mai au cifre („O echipă mică”, „O echipă mare”).
+- RO: Memory anunță „Pereche găsită” și „Nu se potrivesc”, perechile găsite sunt marcate ca inactive, iar iconițele cartonașelor ascunse nu se mai văd în niciun browser (și nu mai apar în oglindă).
+- RO: Copierea codului e anunțată; selectorul de widget de pe pagină folosește butoane apăsate, nu file fără panou.
+- EN: Screen reader fixes for the scratch card, quiz and memory widgets; quiz defaults without numbers; copy is announced; the widget picker uses pressed buttons instead of tabs.
+
+## 1.2.1 — fără „A4” și „GA4” în texte
+
+- RO: Fișele printabile și pagina principală spun „fișe printabile” și „formatul standard de hârtie” în loc de „A4”; widgeturile trimit evenimentul în „Google Analytics” în loc de „GA4”. Formatul de printare din CSS rămâne neschimbat.
+- EN: Copy no longer shows “A4” or “GA4”: printables say “printable sheets” and “the standard paper size”, widgets say “Google Analytics”. The print CSS is unchanged.
+
+## 1.2.0 — imagini Open Graph dedicate
+
+- RO: Fiecare pagină are acum propria imagine de previzualizare (`assets/og/`), în estetica navy/cyan cu accent amber, Fraunces + Inter + JetBrains Mono, fără cifre. Paginile produselor au primit și `og:type`, `og:image:alt`, `twitter:card` și `twitter:image`.
+- RO: Descrierea Open Graph a Game Jam Kit nu mai folosește prescurtarea cu cifre pentru accesibilitate.
+- EN: Each page now has its own Open Graph image, plus `og:image:alt` and Twitter card tags; the Game Jam Kit description no longer uses the numeronym for accessibility.
+
 ## 1.1.0 — fără cifre pe ecran
 
 - RO: Demo-urile nu mai afișează cifre: dashboard-ul arată tendințe și cuvinte (noile atribute `note`, `direction`, `hide-values`, `hide-counts`), widgeturile au premii în cuvinte, coduri din litere și progres vizual la memory, șabloanele au puncte în loc de numerotare, jocul arată stelele și timpul ca simboluri și bară, Starter Kit alege lansarea dintr-o listă, fișele au niveluri în cuvinte. Formulele și exercițiile de calcul din fișe rămân, pentru că sunt conținutul în sine.

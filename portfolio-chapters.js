@@ -34,7 +34,8 @@
     let paused = false;
 
     function readItems() {
-      const source = document.querySelectorAll('#now-panel-active .now-item');
+      // Finished items (✅ .now-item-done) belong in "Finalizat recent", not in the band or its count.
+      const source = document.querySelectorAll('#now-panel-active .now-item:not(.now-item-done)');
       return [...source].map(li => {
         const strong = li.querySelector('strong');
         const body = li.querySelector('span:last-child') || li;
@@ -57,6 +58,14 @@
       updatedEl.textContent = d === null ? time.textContent.trim() : copy().updated(d);
     }
 
+    // The accessible name starts with the visible text (WCAG 2.5.3), then lists every item.
+    // Changing aria-label is not announced, so the rotation stays silent.
+    function nameTrigger() {
+      const shown = [copy().now, itemEl.textContent, countEl ? countEl.textContent : ''].filter(Boolean).join(' ');
+      const all = items.map(x => x.title).join('; ') || copy().empty;
+      trigger.setAttribute('aria-label', `${shown}. ${all}`);
+    }
+
     function showItem(i, animate) {
       if (!items.length) {
         itemEl.textContent = copy().empty;
@@ -72,6 +81,7 @@
             : (items.length > 1 ? `${index + 1}/${items.length}` : '');
         }
         itemEl.classList.remove('is-fading');
+        nameTrigger();
       };
       if (animate && !reduceMotion.matches) {
         itemEl.classList.add('is-fading');
@@ -109,8 +119,7 @@
       renderUpdated();
       renderPanel();
       showItem(Math.min(index, Math.max(items.length - 1, 0)), false);
-      // Screen readers get the full title on the button; rotation stays silent.
-      trigger.setAttribute('aria-label', `${copy().now}: ${items.map(x => x.title).join('; ') || copy().empty}`);
+      nameTrigger();
       start();
     }
 

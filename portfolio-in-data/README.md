@@ -2,7 +2,7 @@
 
 O poveste cu scrollytelling construită din datele reale ale acestui repository: câte commituri, în ce zile, în ce luni, ce proiecte au ieșit din ele.
 
-**Autor:** Laura Andreea · Iași
+**Autor:** Laura Andreea
 
 ## Ce face
 

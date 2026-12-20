@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const PREVIOUS_MAIN = 'main-core.js?v=20261025';
+  const PREVIOUS_MAIN = 'main-core.js?v=20261208';
 
   // Single source of truth for CodePen growth.
   // 83 projects were already represented before this Pen was added.

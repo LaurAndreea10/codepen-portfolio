@@ -13,8 +13,8 @@
     ro: {
       documentTitle: 'Laura Andreea — Dezvoltatoare front-end CRM & dashboard-uri',
       langButton: 'RO | EN',
-      themeLight: '☀️ Light',
-      themeDark: '🌙 Dark',
+      themeLight: 'Light',
+      themeDark: 'Dark',
       contrastOn: 'Contrast normal',
       contrastOff: 'Contrast ridicat',
       brand: 'Laura Andreea',
@@ -32,14 +32,14 @@
       implementationRoadmap: 'Roadmap',
       statusEditHint: 'Implementation status updated automatically from main.js.',
       nowUpdatedPrefix: 'Actualizat:',
-      nowLabel: '⚡ Now',
+      nowLabel: 'Now',
       nowTitle: 'La ce lucrez săptămâna asta'
     },
     en: {
       documentTitle: 'Laura Andreea — Front-end CRM & Dashboard Developer',
       langButton: 'EN | RO',
-      themeLight: '☀️ Light',
-      themeDark: '🌙 Dark',
+      themeLight: 'Light',
+      themeDark: 'Dark',
       contrastOn: 'Normal contrast',
       contrastOff: 'High contrast',
       brand: 'Laura Andreea',
@@ -57,7 +57,7 @@
       implementationRoadmap: 'Roadmap',
       statusEditHint: 'Implementation status updated automatically from main.js.',
       nowUpdatedPrefix: 'Updated:',
-      nowLabel: '⚡ Now',
+      nowLabel: 'Now',
       nowTitle: 'What I am working on this week'
     }
   };
@@ -141,7 +141,7 @@
     ro: {
       get datetime() { return getNowDatetime(); },
       get label() { return getNowLabel('ro'); },
-      tabs: { active: '🔄 În curs', done: '✅ Finalizat recent', history: '📅 Istoric' },
+      tabs: { active: 'În curs', done: 'Finalizat recent', history: 'Istoric' },
       active: [
         { title: 'Case study screenshots & before/after visuals', body: 'adaug capturi, comparații before/after și mini explicații vizuale pentru proiectele principale, ca studiile de caz să fie mai ușor de scanat.', tag: 'În lucru' },
         { title: 'Project metrics & validation notes', body: 'completez proiectele-cheie cu dovezi simple: problema rezolvată, flow simplificat, decizie UX și mod de verificare live.', tag: 'UX proof' },
@@ -160,7 +160,7 @@
     en: {
       get datetime() { return getNowDatetime(); },
       get label() { return getNowLabel('en'); },
-      tabs: { active: '🔄 In progress', done: '✅ Recently shipped', history: '📅 History' },
+      tabs: { active: 'In progress', done: 'Recently shipped', history: 'History' },
       active: [
         { title: 'Case study screenshots & before/after visuals', body: 'I am adding screenshots, before/after comparisons and short visual explanations for the main projects, so the case studies are easier to scan.', tag: 'In progress' },
         { title: 'Project metrics & validation notes', body: 'I am completing key projects with simple proof: solved problem, simplified flow, UX decision and live verification path.', tag: 'UX proof' },
