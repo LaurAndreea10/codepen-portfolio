@@ -1,5 +1,11 @@
 # Customer Health Dashboard — Istoric versiuni / Version History
 
+## 1.0.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v1.0.0](versions/v1.0.0/)
+
 ## 2026-12-10 — v1.0.0 · Finalizat / Completed
 
 - RO: Dashboard de customer health pentru echipele de Customer Success: scor de sănătate 0–100 pentru 48 de clienți, din șapte componente (utilizare, tendință pe 4 săptămâni, adopția a 6 funcții cheie, suport, NPS, relație, facturare) cu ponderi reglabile și patru profiluri (echilibrat, produs pe bază de utilizare, enterprise, doar NPS ca contraexemplu). Praguri „Sănătos” și „Critic” reglabile.
