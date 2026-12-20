@@ -1029,7 +1029,7 @@ function dateParts(){const d=new Date();return{day:d.getDate(),mon:d.toLocaleDat
 function renderMenu(){if(!HAS_DOM)return;document.documentElement.lang=LANG;document.body.classList.toggle('contrast',ST.prefs.contrast);document.body.classList.toggle('calm',ST.prefs.motion);syncTouch();document.body.classList.toggle('light',ST.prefs.theme==='light'||(ST.prefs.theme==='auto'&&root.matchMedia('(prefers-color-scheme: light)').matches));
   $('heroTitle').innerHTML=`${tr('heroA')} <em>${tr('heroB')}</em>`;
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=tr(el.dataset.i18n);});
-  const lb=$('langBtn');lb.textContent=LANG==='ro'?'EN':'RO';lb.lang=LANG==='ro'?'en':'ro';lb.setAttribute('aria-label',LANG==='ro'?'Switch to English':'Schimbă în română');
+  const lb=$('langBtn');lb.textContent=LANG==='ro'?'EN':'RO';lb.lang=LANG==='ro'?'en':'ro';lb.setAttribute('aria-label',LANG==='ro'?'EN, switch to English':'RO, schimbă în română');
   $('pauseBtn').setAttribute('aria-label',tr('paused'));$('exitBtn').setAttribute('aria-label',tr('menu'));
   const lv=levelOf(ST.xp),a=xpFor(lv),b=xpFor(lv+1),pct=Math.round((ST.xp-a)/(b-a)*100);
   setTxt('lvlBadge',lv);setTxt('lvlLabel',`${tr('level')} ${lv}`);setTxt('coins',tr('coinsN',ST.coins));setTxt('xpText',tr('xpOf',ST.xp,b));
