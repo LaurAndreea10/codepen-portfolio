@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-20 — Portofoliu: cifre aliniate, fără duplicate, texte mai scurte
+
+- RO: „Colecții” are acum tab și pentru Studio (produse digitale), iar tab-urile, contorul „proiecte afișate”, antetele secțiunilor și textul introductiv dau aceeași cifră (30), actualizată automat din carduri. Textul explică faptul că cele 30 sunt o selecție din cele 104 de pe CodePen și GitHub. Top 3 nu mai intră în contorul colecțiilor.
+- RO: Atelier de Text apare o singură dată (în Studio). Cardul „ClientFlow SaaS CRM”, care ducea la același repo ca ClientFlow PRO, se numește acum ClientFlow PRO și duce la demo-ul, studiul de caz și repo-ul lui.
+- RO: Descrieri scurtate la LIVADA, PentArena, Kygo: Pe Urme, Carpați Enduro, Puck & Pool Arena și la introducerea Studio.
+- RO: Etichete traduse în versiunea română: Demo live, NOU, Studiu de caz, Ecosistem CRM, Rezumat executiv, scorecard-ul de accesibilitate, filtrul de status și punctele din bara „Acum”.
+- RO: Pe telefon, navigarea stă pe un singur rând (linkurile se derulează lateral); s-a scos paragraful gol de pe cardul Lead Magnet Landing.
+- EN: "Collections" gets a Studio tab; tabs, the "projects shown" counter, section headers and the intro now all give the same number, computed from the cards, and the intro says it is a selection of the 104 public projects. Removed the duplicate Atelier de Text card and merged the "ClientFlow SaaS CRM" card into ClientFlow PRO (same repo). Shorter game descriptions, Romanian labels on the Romanian page, one-row navigation on phones, and no empty paragraph on Lead Magnet Landing.
+
 ## 2026-12-20 — Portofoliu: animațiile React Bits, de 4,7 ori mai ușoare
 
 - RO: Chunk-ul cu insulele React Bits (particule, cifre, banda de text, luciu, scântei) a scăzut de la 333 KB la 71 KB (de la 112 KB la 27 KB comprimat). Insulele rulează pe Preact în loc de React, iar CountUp și ScrollVelocity nu mai depind de biblioteca `motion`. Arată și se comportă la fel, inclusiv cu „reduce motion”.

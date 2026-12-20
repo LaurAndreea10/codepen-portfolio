@@ -143,10 +143,10 @@
       get label() { return getNowLabel('ro'); },
       tabs: { active: 'În curs', done: 'Finalizat recent', history: 'Istoric' },
       active: [
-        { title: 'Case study screenshots & before/after visuals', body: 'adaug capturi, comparații before/after și mini explicații vizuale pentru proiectele principale, ca studiile de caz să fie mai ușor de scanat.', tag: 'În lucru' },
-        { title: 'Project metrics & validation notes', body: 'completez proiectele-cheie cu dovezi simple: problema rezolvată, flow simplificat, decizie UX și mod de verificare live.', tag: 'UX proof' },
-        { title: 'Portfolio content cleanup RO/EN', body: 'rafinez textele bilingve, titlurile, microcopy-ul și CTA-urile pentru un portofoliu mai coerent și mai profesional.', tag: 'Content' },
-        { title: 'Recruiter / reviewer quick path', body: 'construiesc un traseu rapid pentru vizitatori: top 3 proiecte, proof-of-work, GitHub, live demos și contact vizibile în 30–60 secunde.', tag: 'Portfolio UX' }
+        { title: 'Capturi și comparații înainte/după în studiile de caz', body: 'adaug capturi, comparații înainte/după și mici explicații vizuale pentru proiectele principale, ca studiile de caz să fie mai ușor de scanat.', tag: 'În lucru' },
+        { title: 'Metrici și note de validare pe proiecte', body: 'completez proiectele-cheie cu dovezi simple: problema rezolvată, fluxul simplificat, decizia UX și cum se verifică live.', tag: 'Dovezi UX' },
+        { title: 'Curățarea textelor RO/EN', body: 'rafinez textele bilingve, titlurile, microcopy-ul și butoanele, pentru un portofoliu mai coerent și mai profesional.', tag: 'Conținut' },
+        { title: 'Traseu rapid pentru recrutori și evaluatori', body: 'construiesc un traseu rapid pentru vizitatori: top 3 proiecte, dovezi de lucru, GitHub, demo-uri live și contact, vizibile în 30–60 de secunde.', tag: 'UX portofoliu' }
       ],
       done: shippedRo,
       history: [
