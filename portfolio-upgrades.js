@@ -2,8 +2,8 @@
   'use strict';
   const ro = () => document.documentElement.lang !== 'en';
   const copy = {
-    ro:{search:'Caută proiecte',placeholder:'Nume, tehnologie sau rezultat…',category:'Categorie',status:'Status',all:'Toate',live:'Live',caseStudy:'Case study',soon:'Roadmap',results:n=>n+' proiecte afișate',empty:'Niciun proiect nu corespunde filtrelor.',featured:'Featured Challenges',featuredTitle:'Patru experimente recente, grupate într-o colecție clară',featuredText:'Studii vizuale și interactive separate de produsele CRM.',open:'Deschide proiectul',a11y:'Scorecard accesibilitate',a11yTitle:'WCAG verificabil pentru proiectele-cheie',a11yText:'Criterii urmărite explicit: tastatură, focus, contrast, reduced motion, semantică și alternative text.',details:'Vezi scorecard-ul complet',change:'Vezi changelog-ul'},
-    en:{search:'Search projects',placeholder:'Name, technology or outcome…',category:'Category',status:'Status',all:'All',live:'Live',caseStudy:'Case study',soon:'Roadmap',results:n=>n+' projects shown',empty:'No projects match these filters.',featured:'Featured Challenges',featuredTitle:'Four recent experiments in one clear collection',featuredText:'Visual and interactive studies kept separate from the CRM products.',open:'Open project',a11y:'Accessibility scorecard',a11yTitle:'Verifiable WCAG checks for key projects',a11yText:'Explicit checks: keyboard, focus, contrast, reduced motion, semantics and text alternatives.',details:'Open the full scorecard',change:'Open changelog'}
+    ro:{search:'Caută proiecte',placeholder:'Nume, tehnologie sau rezultat…',category:'Categorie',status:'Status',all:'Toate',live:'Live',caseStudy:'Case study',soon:'Roadmap',recent:'Recente & jocuri',results:n=>n===1?'1 proiect afișat':n+' proiecte afișate',empty:'Niciun proiect nu corespunde filtrelor.',featured:'Featured Challenges',featuredTitle:'Patru experimente recente, grupate într-o colecție clară',featuredText:'Studii vizuale și interactive separate de produsele CRM.',open:'Deschide proiectul',a11y:'Scorecard accesibilitate',a11yTitle:'WCAG verificabil pentru proiectele-cheie',a11yText:'Criterii urmărite explicit: tastatură, focus, contrast, reduced motion, semantică și alternative text.',details:'Vezi scorecard-ul complet',change:'Vezi changelog-ul'},
+    en:{search:'Search projects',placeholder:'Name, technology or outcome…',category:'Category',status:'Status',all:'All',live:'Live',caseStudy:'Case study',soon:'Roadmap',recent:'Recent & games',results:n=>n===1?'1 project shown':n+' projects shown',empty:'No projects match these filters.',featured:'Featured Challenges',featuredTitle:'Four recent experiments in one clear collection',featuredText:'Visual and interactive studies kept separate from the CRM products.',open:'Open project',a11y:'Accessibility scorecard',a11yTitle:'Verifiable WCAG checks for key projects',a11yText:'Explicit checks: keyboard, focus, contrast, reduced motion, semantics and text alternatives.',details:'Open the full scorecard',change:'Open changelog'}
   };
   const t=()=>ro()?copy.ro:copy.en;
   const norm=s=>(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -11,18 +11,19 @@
     const first=document.querySelector('#marketing-tech .project-collection');
     if(!first||document.getElementById('portfolio-tools'))return;
     const tools=document.createElement('div'); tools.id='portfolio-tools'; tools.className='portfolio-tools glass';
-    tools.innerHTML=`<div class="portfolio-tools-grid"><label>${t().search}<input id="portfolio-search" type="search" autocomplete="off" placeholder="${t().placeholder}"></label><label>${t().category}<select id="portfolio-category"><option value="">${t().all}</option><option value="crm">CRM</option><option value="marketing">Marketing-Tech</option><option value="challenge">Challenges</option></select></label><label>${t().status}<select id="portfolio-status"><option value="">${t().all}</option><option value="live">${t().live}</option><option value="case-study">${t().caseStudy}</option><option value="soon">${t().soon}</option></select></label></div><p class="portfolio-results" id="portfolio-results" role="status" aria-live="polite"></p>`;
+    tools.innerHTML=`<div class="portfolio-tools-grid"><label>${t().search}<input id="portfolio-search" type="search" autocomplete="off" placeholder="${t().placeholder}"></label><label>${t().category}<select id="portfolio-category"><option value="">${t().all}</option><option value="crm">CRM</option><option value="marketing">Marketing-Tech</option><option value="recent">${t().recent}</option></select></label><label>${t().status}<select id="portfolio-status"><option value="">${t().all}</option><option value="live">${t().live}</option><option value="case-study">${t().caseStudy}</option><option value="soon">${t().soon}</option></select></label></div><p class="portfolio-results" id="portfolio-results" role="status" aria-live="polite"></p>`;
     first.parentElement.insertBefore(tools,first);
-    const cards=[...document.querySelectorAll('#marketing-tech .project-card,#crm-projects .project-card,#key-projects .project-card')];
+    // Recent & games are searchable too; the collection tabs decide which of them are on screen.
+    const cards=[...document.querySelectorAll('#marketing-tech .project-card,#crm-projects .project-card,#key-projects .project-card,#latest-github .project-card')];
     const seen=new Set();
     cards.forEach(card=>{
       const title=norm(card.querySelector('h3')?.textContent);
       const primary=card.querySelector('a[href]')?.href||'';
       const key=title+'|'+primary;
-      if(seen.has(key)){card.remove();return;} seen.add(key);
+      if(seen.has(key)&&!card.closest('#latest-github')){card.remove();return;} seen.add(key);
       const section=card.closest('section')?.id||'';
       card.dataset.search=norm(card.textContent);
-      card.dataset.category=section==='marketing-tech'?'marketing':section==='crm-projects'?'crm':'case-study';
+      card.dataset.category=section==='marketing-tech'?'marketing':section==='crm-projects'?'crm':section==='latest-github'?'recent':'case-study';
       card.dataset.status=card.classList.contains('project-card-soon')?'soon':section==='key-projects'?'case-study':'live';
     });
     const search=tools.querySelector('#portfolio-search'), category=tools.querySelector('#portfolio-category'), status=tools.querySelector('#portfolio-status'), out=tools.querySelector('#portfolio-results');
@@ -30,11 +31,13 @@
       const q=norm(search.value); let visible=0;
       cards.filter(c=>c.isConnected).forEach(card=>{
         const show=(!q||card.dataset.search.includes(q))&&(!category.value||card.dataset.category===category.value)&&(!status.value||card.dataset.status===status.value);
-        card.hidden=!show;if(show)visible++;
+        card.hidden=!show;if(show&&!card.closest('[data-collection-hidden]'))visible++;
       });
       out.textContent=visible?t().results(visible):t().empty;
     }
-    [search,category,status].forEach(el=>el.addEventListener(el===search?'input':'change',apply)); apply();
+    [search,category,status].forEach(el=>el.addEventListener(el===search?'input':'change',apply));
+    // The count follows the collection tab too: only cards on screen are counted.
+    document.querySelectorAll('#ch-colectii .collection-tab').forEach(tab=>tab.addEventListener('click',()=>setTimeout(apply))); apply();
   }
   function addFeatured(){
     const now=document.getElementById('now'); if(!now||document.getElementById('featured-challenges'))return;
