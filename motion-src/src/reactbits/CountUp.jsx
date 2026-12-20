@@ -1,6 +1,6 @@
 'use client';
 
-import { animate, cubicBezier, useInView } from 'motion/react';
+import { animate, cubicBezier, useInView } from './tiny-motion.js';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const CELL = 1.2;
