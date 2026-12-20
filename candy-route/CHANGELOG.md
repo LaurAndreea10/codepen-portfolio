@@ -1,3 +1,9 @@
+# v4.0.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v4.0.0](versions/v4.0.0/)
+
 # v4.0.0 — 2026-10-27
 
 - Ecran de start Joacă/Campanie/Studio, navigare separată, interfață clasică păstrată, tutorial contextual și rezumat.
