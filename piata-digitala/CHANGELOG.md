@@ -1,5 +1,11 @@
 # Changelog — Piața digitală / Digital Market
 
+## 1.0.2 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3) (bara comună Growth).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3) (shared Growth bar).
+- Versiunea anterioară / previous version: [v1.0.1](versions/v1.0.1/)
+
 ## 1.0.1 — 2026-11-21
 
 - RO: Prima copie de rezervă reală, salvată de workflow-ul `piata-digitala-data.yml`: toate cele patru interogări Eurostat au răspuns (2014–2025). Etichetele de la capătul liniilor nu se mai suprapun când două serii se termină aproape una de alta.
