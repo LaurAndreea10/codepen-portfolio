@@ -1,5 +1,15 @@
 # Changelog — Produse digitale
 
+## 1.2.5 — widgeturi care se aud o singură dată
+
+- RO: Rezultatele widgeturilor nu mai sunt regiuni live cu buton înăuntru. Câștigul se anunță într-o singură propoziție („Ai câștigat: … Codul tău: …”), iar „Copiat” nu mai repetă tot rezultatul.
+- RO: Roata anunță „Se învârte…” și „Nu de data asta — …”. Când are o singură încercare, focusul trece pe „Copiază codul” în loc să se piardă pe butonul inactiv.
+- RO: Cardul de răzuit nu mai citește premiul de două ori după dezvăluire.
+- RO: Quiz: întrebarea următoare se aude o singură dată (prin focus), iar recomandarea se citește împreună cu numele ei. Cadrul quiz-ului nu se mai redesenează la fiecare pas, ca anunțurile să ajungă la cititorul de ecran. Numele recomandării are contrast suficient (subliniere cyan, text închis). „Reia” mută focusul pe prima întrebare.
+- RO: Memory anunță câștigul cu tot cu cod și mesajul „Aproape!”; „Reia” mută focusul pe prima carte.
+- RO: `TESTARE.md` notează ce a trecut deja în verificarea automată și ce rămâne pentru telefon. `index.pen.html` e sincronizat.
+- EN: Widgets are heard once: results are announced as one sentence, copy no longer re-reads the result, quiz questions are read only through focus, the scratch prize is not repeated, focus is kept after a single-try spin and after restart; quiz result contrast fixed.
+
 ## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
 
 - RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
