@@ -75,7 +75,7 @@ textarea{font:.85rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;r
 .device{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
 .device .bar{background:var(--soft);font-size:.78rem;color:var(--muted);padding:6px 10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .mail{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:2px;font-size:.9rem}
-.mail.ghost{opacity:.45}
+.mail.ghost{opacity:1;background:color-mix(in srgb,currentColor 4%,transparent)}
 .mail .from{font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .mail .from small{font-weight:400;color:var(--muted)}
 .mail .subj,.mail .pre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -511,7 +511,7 @@ function renderInbox(){
   const from = state.fromName.trim() || t('noFrom'), subj = state.subject.trim() || t('noSubject');
   let pre = state.preheader.trim();
   if (!pre && state.html){ const d = new DOMParser().parseFromString(state.html, 'text/html'); pre = (d.body ? d.body.textContent : '').replace(/\s+/g,' ').trim().slice(0, 140); }
-  const item = (f, s, p, ghost) => `<div class="mail${ghost ? ' ghost' : ''}"><div class="from"><span>${esc(f)}</span><small>${ghost ? '09:12' : esc(t('now'))}</small></div><div class="subj">${esc(s)}</div><div class="pre">${esc(p)}</div></div>`;
+  const item = (f, s, p, ghost) => `<div class="mail${ghost ? ' ghost' : ''}"${ghost ? ' aria-hidden="true"' : ''}><div class="from"><span>${esc(f)}</span><small>${ghost ? '09:12' : esc(t('now'))}</small></div><div class="subj">${esc(s)}</div><div class="pre">${esc(p)}</div></div>`;
   const ghost = item(t('ghostFrom'), t('ghostSubj'), t('ghostPre'), true);
   $('#inboxDesk').innerHTML = `<div class="mail"><div class="from"><span>${esc(from)}</span><small>${esc(t('now'))}</small></div><div class="subj"><b>${esc(subj)}</b> <span style="color:var(--muted)">— ${esc(pre)}</span></div></div>` + ghost.replace('<div class="subj">', '<div class="subj">');
   $('#inboxPhone').innerHTML = item(from, subj, pre, false) + ghost;
@@ -573,7 +573,7 @@ function applyLang(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ta)));
-  const lb = $('#langBtn'); lb.textContent = lang === 'ro' ? 'EN' : 'RO'; lb.setAttribute('lang', lang === 'ro' ? 'en' : 'ro'); lb.setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
+  const lb = $('#langBtn'); lb.textContent = lang === 'ro' ? 'EN' : 'RO'; lb.setAttribute('lang', lang === 'ro' ? 'en' : 'ro'); lb.setAttribute('aria-label', lang === 'ro' ? 'EN, switch to English' : 'RO, schimbă în română');
   themeLabel();
 }
 function themeLabel(){ const d = document.documentElement.dataset.theme === 'dark'; $('#themeBtn').textContent = d ? t('light') : t('dark'); $('#themeBtn').setAttribute('aria-pressed', String(d)); }

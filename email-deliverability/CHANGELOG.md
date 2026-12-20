@@ -1,5 +1,11 @@
 # Email Deliverability Checker — Istoric versiuni / Version History
 
+## 1.0.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3); al doilea e-mail din inbox-ul de previzualizare are contrast complet și e ascuns cititoarelor de ecran (e decor).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3); the second email in the inbox preview has full contrast and is hidden from screen readers (decoration).
+- Versiunea anterioară / previous version: [v1.0.0](versions/v1.0.0/)
+
 ## 2026-12-11 — v1.0.0 · Finalizat / Completed
 
 - RO: Verificator de livrabilitate e-mail care lucrează complet în browser, pe textul lipit: SPF (sintaxă, înregistrări duble, limita de 10 căutări DNS, `+all`/`?all`/`~all`/`-all`, `ptr`, șiruri peste 255 de caractere), DKIM (cheie goală sau revocată, lungimea aproximativă a cheii, mod de test, selector) și DMARC (sintaxă, politică, rapoarte `rua`, `pct`).
