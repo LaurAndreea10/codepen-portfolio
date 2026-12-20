@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3b5c'/%3E%3Cpath d='M14 46h8V30h-8zm14 0h8V20h-8zm14 0h8V12h-8z' fill='%23ffd27a'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--bg:#f3f5f8;--paper:#fff;--ink:#17263a;--muted:#55657a;--line:#d9e0e9;--soft:#eaf0f7;--brand:#1f3b5c;--brand-ink:#fff;--accent:#c2611f;--lead:#7a8699;--mql:#9a6a00;--mql-bg:#fff3d6;--sql:#11734b;--sql-bg:#dcf4e8;--neg:#b3261e;--bar:#2f6fb0;--shadow:0 10px 26px #17263a0d}
+:root{color-scheme:light;--bg:#f3f5f8;--paper:#fff;--ink:#17263a;--muted:#55657a;--line:#d9e0e9;--soft:#eaf0f7;--brand:#1f3b5c;--brand-ink:#fff;--accent:#c2611f;--lead:#5f6b7e;--mql:#865a00;--mql-bg:#fff3d6;--sql:#11734b;--sql-bg:#dcf4e8;--neg:#b3261e;--bar:#2f6fb0;--shadow:0 10px 26px #17263a0d}
 [data-theme=dark]{color-scheme:dark;--bg:#0f1622;--paper:#162131;--ink:#e8eef6;--muted:#a4b2c4;--line:#2a3a50;--soft:#1d2b40;--brand:#8fb8e8;--brand-ink:#0f1622;--accent:#f0a160;--lead:#9aa6b8;--mql:#f2c661;--mql-bg:#3a2f12;--sql:#5fd6a0;--sql-bg:#123527;--neg:#ff8a80;--bar:#7fb2ea;--shadow:0 10px 26px #0006}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -125,7 +125,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
   <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1f3b5c"/><path d="M14 46h8V30h-8zm14 0h8V20h-8zm14 0h8V12h-8z" fill="#ffd27a"/></svg>Lead Scoring Studio</a>
   <div class="navr">
     <a class="ghost" href="../portfolio.html" style="align-self:center;margin-right:6px" data-t="back">← Portofoliu</a>
-    <button id="langBtn" type="button" aria-label="Switch to English">EN</button>
+    <button id="langBtn" type="button" aria-label="EN, switch to English">EN</button>
     <button id="themeBtn" type="button" aria-pressed="false" data-t="dark">Întunecat</button>
   </div>
 </nav></div></header>
@@ -207,7 +207,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
             <button type="button" data-stage="Lead" aria-pressed="false">Lead</button>
           </div>
         </div>
-        <div class="tscroll">
+        <div class="tscroll" tabindex="0">
           <table>
             <caption class="sr" data-t="caption">Lead-uri cu scor și etapă</caption>
             <thead><tr>
@@ -611,7 +611,7 @@ function renderCompare(ev){
   const pp = x => Math.round(x*100) + (lang === 'ro' ? ' pp' : ' pts');
   const n2 = x => x === null ? '—' : num(x);
   const n0 = x => String(x);
-  $('#compareOut').innerHTML = `<div class="tscroll" style="max-height:none"><table><thead><tr><th scope="col">${esc(t('cmpMetric'))}</th><th scope="col">${esc(t('cmpA'))}</th><th scope="col">${esc(t('cmpB'))}</th><th scope="col">${esc(t('cmpDiff'))}</th></tr></thead><tbody>
+  $('#compareOut').innerHTML = `<div class="tscroll" tabindex="0" style="max-height:none"><table><thead><tr><th scope="col">${esc(t('cmpMetric'))}</th><th scope="col">${esc(t('cmpA'))}</th><th scope="col">${esc(t('cmpB'))}</th><th scope="col">${esc(t('cmpDiff'))}</th></tr></thead><tbody>
     ${line('AUC', a.auc, ev.auc, n2, n2)}
     ${line(t('mPrec'), a.prec, ev.prec, pv, pp)}
     ${line(t('mRec'), a.rec, ev.rec, pv, pp)}
@@ -791,7 +791,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
   $('#langBtn').textContent = lang === 'ro' ? 'EN' : 'RO';
-  $('#langBtn').setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
+  $('#langBtn').setAttribute('aria-label', lang === 'ro' ? 'EN, switch to English' : 'RO, schimbă în română');
   $('#langBtn').setAttribute('lang', lang === 'ro' ? 'en' : 'ro');
   document.title = 'Lead Scoring Studio';
   updateThemeLabel();
@@ -844,7 +844,7 @@ function renderFollowup(ev){
   $('#followup-export').disabled=!published;
   $('#followup-publish').disabled=!items.length;
   const labels=[ft('Lead','Lead'),ft('Etapă','Stage'),ft('Scor','Score'),ft('Explicație','Explanation')];
-  $('#followup-rows').innerHTML='<div class="tscroll"><table><thead><tr>'+labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')+
+  $('#followup-rows').innerHTML='<div class="tscroll" tabindex="0"><table><thead><tr>'+labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')+
     '</tr></thead><tbody>'+items.slice(0,30).map(item=>`<tr><th scope="row">${esc(item.name)} · ${esc(item.company)}</th><td>${esc(item.before?item.before+' → ':'')}${esc(item.stage)}</td><td>${item.previousScore!=null?item.previousScore+' → ':''}${item.score}</td><td>${esc(item.explanation)}</td></tr>`).join('')+'</tbody></table></div>';
 }
 $('#followup-publish').onclick=()=>{
