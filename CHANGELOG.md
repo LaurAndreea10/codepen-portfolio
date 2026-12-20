@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-20 — Portofoliu: verificare și corecturi (fără schimbări de structură)
+
+- RO: Căutarea și filtrele din „Colecții” acoperă acum și cele 12 proiecte din „Recente & jocuri” (au și o categorie proprie). Numărul afișat urmează tab-ul ales, deci arată doar proiectele de pe ecran.
+- RO: Am scos opțiunea „Challenges” din filtru: nu avea niciun proiect și dădea mereu „Niciun proiect”. Provocările lunare au în continuare secțiunea lor.
+- RO: „1 proiect afișat” la singular, nu „1 proiecte afișate”.
+- RO: Pagina în engleză: butonul de căutare are numele accesibil aliniat cu textul vizibil (WCAG 2.5.3).
+- EN: Search and filters in "Collections" now also cover the 12 "Recent & games" projects, with their own category. The count follows the selected tab, so it shows only projects on screen.
+- EN: Removed the "Challenges" filter option: it matched no project and always showed "No project". Monthly challenges keep their own section.
+- EN: "1 project shown" in the singular. English page: the search button's accessible name matches its visible text (WCAG 2.5.3).
+
 ## 2026-12-13 — Link Video Editor Studio · Regie creativă
 
 - RO: [Link Video Editor Studio](https://laurandreea10.github.io/Link-Video-Editor-Studio/) primește tabul „Regie creativă”, adăugat la Finalizat (împreună cu Montajul video): sugestii de îmbunătățire din analiza reală a cadrelor și a sunetului (scor, corecții cu un click, comandă FFmpeg), cadre generate (cele mai clare din video, hook, personaj, CTA, thumbnail, storyboard, prompturi pentru imagini), accente pe personaje și situații (8 situații, 7 efecte, punct de focus, `accents.sh`) și muzică originală fără drepturi generată în browser, cu detecție de tempo, aliniere pe beat și biblioteci gratuite. [Implementare](https://github.com/LaurAndreea10/Link-Video-Editor-Studio/pull/25).
