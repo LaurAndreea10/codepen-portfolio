@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head><script>/* archived v1.3.0: keeps its own saves */(function(){try{var P='archive-v1.3.0:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,x){return s.call(this,P+k,x)};S.removeItem=function(k){return r.call(this,P+k)}}catch(e){}})();</script><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farul Epocilor · Era Lighthouse</title>
+<meta name="claude:search" content="Un muzeu 3D interactiv cu patru diorame low-poly (insulă cu far, cabană horror în pădure, ceainărie cozy, oraș neon) construite procedural în Blender și redat în timp real prin șapte epoci de grafică: vector, poligoane plate, PS1, PS2, PS3, PS4 și PS5. Vizitatorul alege exponatul și epoca, compară două epoci cu un separator glisant, comută zi/noapte și filtre CRT sau VHS. Seamănă cu un muzeu al graficii din jocuri video sau cu un demo de shadere retro.">
+<meta name="description" content="Farul Epocilor: un diorama construit din cod în Blender, redat live prin 7 epoci de grafică — de la vectori și PS1 la PBR modern. Compară epoci, zi/noapte, CRT/VHS.">
+<meta name="author" content="Laura Andreea">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/farul-epocilor/">
+<meta property="og:title" content="Farul Epocilor · Era Lighthouse">
+<meta property="og:description" content="Un diorama Blender, șapte generații de grafică, un singur fișier .glb.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/farul-epocilor/assets/render-cycles.jpg">
+<meta name="theme-color" content="#0a1422">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Farul Epocilor · Era Lighthouse","author":{"@type":"Person","name":"Laura Andreea"},"inLanguage":["ro","en"],"genre":"Interactive 3D / real-time graphics","keywords":"Blender, bpy, three.js, WebGL2, PS1 shader, retro graphics, LOD, geometry nodes","isPartOf":{"@type":"CollectionPage","name":"Portofoliu Laura Andreea","url":"https://laurandreea10.github.io/codepen-portfolio/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  muzeu calm al graficii: un exponat luminat noaptea, etichete precise
+   IDEA   un diorama pe soclu, ca într-o vitrină, cu o plăcuță de alamă pentru fiecare epocă
+   PICTURE scena 3D vie, mare, imediat sub titlu — farul e subiectul
+   COLOUR navy de noapte + roșu de far + chihlimbarul lămpii, cyan pentru interacțiune
+   TYPE   Fraunces pentru titluri, Inter pentru text, JetBrains Mono pentru cifre tehnice */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f5,#0a1422);--bg2:light-dark(#ffffff,#0f1c2e);--ink:light-dark(#0f1c2b,#e8eef5);--mute:light-dark(#4b5b6c,#9fb0c3);--line:light-dark(#cdd8df,#1f3149);--red:#c4423a;--amber:#f2b84b;--cyan:light-dark(#0c7f93,#5fd3e6);--stage:#060c16}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#viewer" style="position:absolute" onfocus="this.classList.remove('sr')" onblur="this.classList.add('sr')" data-ro="Sari la viewer" data-en="Skip to viewer">Sari la viewer</a>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:inherit;margin-right:auto}
+.brand svg{flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;text-decoration:none;color:inherit;font-size:14px}
+.pill[aria-pressed=true]{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.lang b{font-weight:600}.lang span{opacity:.5}
+</style>
+<header class="top">
+  <a class="brand" href="https://laurandreea10.github.io/codepen-portfolio/portfolio.html">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M11 25h6l-1-15h-4z" fill="#efe9df"/><path d="M11.5 17.5h5l.3 3.5h-5.6zM12.3 10h3.4l.2 3h-3.8z" fill="#c4423a"/><rect x="11" y="6" width="6" height="4" rx="1" fill="#f2b84b"/><path d="M10.5 6 14 2.5 17.5 6z" fill="#c4423a"/><path d="M17 8l10-3v6zM11 8 1 5v6z" fill="#f2b84b" opacity=".35"/></svg>
+    <span data-ro="Portofoliu · Laura Andreea" data-en="Portfolio · Laura Andreea">Portofoliu · Laura Andreea</span>
+  </a>
+  <button class="pill lang" id="lang" type="button" aria-label="Schimbă limba / Change language"><b>RO</b><span>/</span><span>EN</span></button>
+</header>
+
+<style>
+.hero{padding-bottom:18px}
+.hero h1{font-size:clamp(34px,5.4vw,56px);font-weight:700}
+.hero p{max-width:66ch;color:var(--mute);margin:12px 0 0;font-size:17px}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tag{font-size:13px;padding:4px 10px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
+</style>
+<section class="band hero"><div class="wrap">
+  <h1 data-ro="Farul Epocilor" data-en="Era Lighthouse">Farul Epocilor</h1>
+  <p data-ro="Patru diorame construite din cod în Blender, redate live prin șapte generații de grafică. Același fișier .glb, aceeași cameră — doar epoca se schimbă." data-en="Four dioramas built from code in Blender, rendered live through seven generations of graphics. Same .glb file, same camera — only the era changes.">Patru diorame construite din cod în Blender, redate live prin șapte generații de grafică. Același fișier .glb, aceeași cameră — doar epoca se schimbă.</p>
+  <div class="meta"><span class="tag mono">Blender 5 · bpy</span><span class="tag mono">Geometry Nodes</span><span class="tag mono">three.js · WebGL2</span><span class="tag mono">GLSL</span><span class="tag" data-ro="Status: în dezvoltare" data-en="Status: in development">Status: în dezvoltare</span></div>
+</div></section>
+
+<style>
+.viewer{padding-top:0}
+.stage{position:relative;height:clamp(380px,66vh,760px);background:var(--stage);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px #000a;isolation:isolate;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate{position:absolute;left:16px;bottom:16px;padding:10px 14px 9px;border-radius:8px;background:linear-gradient(160deg,#e6c274,#a8822f);color:#2a1d07;box-shadow:0 2px 0 #fff6 inset,0 8px 20px #0007;pointer-events:none;max-width:calc(50% - 24px)}
+.plate.b{left:auto;right:16px;text-align:right}
+.plate small{display:block;font:600 12px/1.2 "JetBrains Mono",monospace;opacity:.75}
+.plate strong{font:700 clamp(17px,2.2vw,24px)/1.1 Fraunces,serif}
+.hud{position:absolute;right:14px;top:12px;font:12px/1.5 "JetBrains Mono",monospace;color:#cfe7ef;background:#0008;padding:6px 10px;border-radius:6px;pointer-events:none;text-align:right}
+.divider{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;display:none;touch-action:none}
+.divider::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#f2b84b;box-shadow:0 0 0 4px #0006}
+.divider::before{content:"⇆";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);z-index:1;color:#2a1d07;font-weight:700}
+.loading[hidden]{display:none}
+.loading{position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:#cfe7ef;text-align:center;background:var(--stage);z-index:2}
+.bar{width:min(320px,70vw);height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#f2b84b}
+.fallback img{max-width:100%;border-radius:10px}
+</style>
+<section class="band viewer" id="viewer"><div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="gl" role="img" aria-label="Diorama 3D cu un far"></canvas>
+    <div class="plate" id="plateA" aria-hidden="true"><small>1995</small><strong>PS1</strong></div>
+    <div class="plate b" id="plateB" aria-hidden="true" hidden><small></small><strong></strong></div>
+    <div class="hud" id="hud" aria-hidden="true"></div>
+    <div class="divider" id="divider" role="slider" tabindex="0" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" aria-label="Separator comparație"></div>
+    <div class="loading" id="loading"><span data-ro="Se încarcă diorama…" data-en="Loading the diorama…">Se încarcă diorama…</span><div class="bar"><i id="barI"></i></div><span class="mono" id="loadTxt" style="font-size:13px">0 KB</span></div>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+<style>
+.rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 6px;scrollbar-width:thin}
+.exh{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exb{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600;font-size:15px}
+.exb img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.exb[aria-checked=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.era{flex:1 0 140px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:84px}
+.era .y{font:600 13px "JetBrains Mono",monospace;color:var(--mute)}
+.era .n{display:block;font:700 19px/1.15 Fraunces,serif;margin:2px 0}
+.era .d{font-size:13px;color:var(--mute);line-height:1.35}
+.era[aria-checked=true]{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.era.isb{border-style:dashed;border-color:var(--cyan)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.controls .sep{flex:1}
+.controls select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;font-size:16px}
+.keys{font-size:13px;color:var(--mute);margin:10px 0 0}
+kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg2)}
+</style>
+  <div class="exh" id="exh" role="radiogroup" aria-label="Exponat"></div>
+  <div class="rail" id="rail" role="radiogroup" aria-label="Epoca grafică"></div>
+  <div class="controls">
+    <button class="pill" id="tCompare" type="button" aria-pressed="false" data-ro="Compară două epoci" data-en="Compare two eras">Compară două epoci</button>
+    <label class="sr" for="selB" data-ro="Epoca din dreapta" data-en="Right-hand era">Epoca din dreapta</label>
+    <select id="selB" hidden></select>
+    <button class="pill" id="tNight" type="button" aria-pressed="false" data-ro="Noapte" data-en="Night">Noapte</button>
+    <button class="pill" id="tVista" type="button" aria-pressed="false" data-ro="Peisaj (fără soclu)" data-en="Landscape (no plinth)">Peisaj (fără soclu)</button>
+    <button class="pill" id="tCRT" type="button" aria-pressed="true">CRT: auto</button>
+    <button class="pill" id="tVHS" type="button" aria-pressed="false">VHS</button>
+    <span class="sep"></span>
+    <button class="pill" id="tRotate" type="button" aria-pressed="true" data-ro="Rotire automată" data-en="Auto-rotate">Rotire automată</button>
+    <button class="pill" id="tShot" type="button" data-ro="Captură" data-en="Snapshot">Captură</button>
+  </div>
+  <p class="keys" data-ro="Scurtături: <kbd>1</kbd>–<kbd>7</kbd> epoci · <kbd>S</kbd> compară · <kbd>N</kbd> noapte · <kbd>P</kbd> peisaj · <kbd>C</kbd> CRT (auto/mereu/oprit) · <kbd>V</kbd> VHS · trage pentru a roti, rotița pentru zoom." data-en="Shortcuts: <kbd>1</kbd>–<kbd>7</kbd> eras · <kbd>S</kbd> compare · <kbd>N</kbd> night · <kbd>P</kbd> landscape · <kbd>C</kbd> CRT (auto/always/off) · <kbd>V</kbd> VHS · drag to orbit, wheel to zoom." data-html>Scurtături: <kbd>1</kbd>–<kbd>7</kbd> epoci · <kbd>S</kbd> compară · <kbd>N</kbd> noapte · <kbd>P</kbd> peisaj · <kbd>C</kbd> CRT (auto/mereu/oprit) · <kbd>V</kbd> VHS · trage pentru a roti, rotița pentru zoom.</p>
+</div></section>
+
+<style>
+dialog{border:0;border-radius:14px;padding:16px;background:var(--bg2);color:var(--ink);max-width:min(92vw,980px)}
+dialog::backdrop{background:#000a}
+dialog img{display:block;max-width:100%;border-radius:8px}
+.drow{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+</style>
+<dialog id="shotDlg" aria-labelledby="shotT">
+  <h3 id="shotT" style="font-size:20px;margin-bottom:10px" data-ro="Captură din viewer" data-en="Viewer snapshot">Captură din viewer</h3>
+  <img id="shotImg" alt="">
+  <div class="drow"><a class="pill" id="shotDl" download="farul-epocilor.png" data-ro="Descarcă PNG" data-en="Download PNG">Descarcă PNG</a><button class="pill" type="button" id="shotClose" data-ro="Închide" data-en="Close">Închide</button></div>
+</dialog>
+
+<style>
+.sec h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+.sec .lede{color:var(--mute);max-width:68ch;margin:0 0 22px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td:first-child{white-space:nowrap}
+tr.on td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:14px;overflow:hidden;padding:0;cursor:pointer}
+.card img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;height:auto}
+.card div{padding:12px 14px 14px}
+.card h3{font-size:21px;margin:0 0 4px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .chips{margin-top:8px}
+.card[aria-current=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.tri{font:12px "JetBrains Mono",monospace;color:var(--mute);margin-top:8px}
+</style>
+<section class="band sec" id="muzeu" style="padding-top:12px"><div class="wrap">
+  <h2 data-ro="Muzeul: patru exponate" data-en="The museum: four exhibits">Muzeul: patru exponate</h2>
+  <p class="lede" data-ro="Fiecare diorama e construit în Blender cu alte skill-uri de stil din blender-skills, dar cu același pipeline: LOD0 și LOD1, AO copt, export GLB. Alege un exponat și trece-l prin toate cele șapte epoci." data-en="Each diorama is built in Blender with different style skills from blender-skills, but with the same pipeline: LOD0 and LOD1, baked AO, GLB export. Pick an exhibit and run it through all seven eras.">Fiecare diorama e construit în Blender cu alte skill-uri de stil din blender-skills, dar cu același pipeline: LOD0 și LOD1, AO copt, export GLB. Alege un exponat și trece-l prin toate cele șapte epoci.</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band sec" id="epoci"><div class="wrap">
+  <h2 data-ro="Ce schimbă fiecare epocă" data-en="What each era changes">Ce schimbă fiecare epocă</h2>
+  <p class="lede" data-ro="Nicio epocă nu are propriul model. Diferențele vin doar din cum e redată geometria: rezoluția internă, nivelul de detaliu (LOD), modelul de iluminare, filtrarea texturilor și post-procesarea. Rândul evidențiat e epoca activă." data-en="No era has its own model. The differences come only from how the geometry is rendered: internal resolution, level of detail (LOD), lighting model, texture filtering and post-processing. The highlighted row is the active era.">Nicio epocă nu are propriul model. Diferențele vin doar din cum e redată geometria: rezoluția internă, nivelul de detaliu (LOD), modelul de iluminare, filtrarea texturilor și post-procesarea. Rândul evidențiat e epoca activă.</p>
+  <div class="scroll"><table class="stack" id="eraTable"><thead><tr></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.pipe{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.pipe{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 18px 44px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-content:center;font:600 14px "JetBrains Mono",monospace;background:var(--bg2);border:1px solid var(--line)}
+.steps li::after{content:"";position:absolute;left:15px;top:32px;bottom:2px;border-left:1px dashed var(--line)}
+.steps li:last-child::after{display:none}
+.steps h3{font-size:19px;margin:4px 0}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:12px "JetBrains Mono",monospace;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--cyan) 14%,transparent);color:var(--ink)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi b{display:block;font:600 clamp(20px,2.4vw,26px)/1.1 "JetBrains Mono",monospace;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.rows{display:grid;gap:6px;font-size:13px;margin-top:6px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;align-items:center}
+.row .nm{font-family:"JetBrains Mono",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trk{display:grid;gap:2px}
+.trk i{display:block;height:7px;border-radius:2px;background:var(--cyan)}
+.trk i+i{background:var(--red)}
+.trk em{font:11px "JetBrains Mono",monospace;font-style:normal;color:var(--mute)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--cyan)}
+.legend span+span::before{background:var(--red)}
+pre{background:var(--stage);color:#d6e6f0;border-radius:10px;padding:14px 16px;font:13px/1.55 "JetBrains Mono",monospace;margin:14px 0 0}
+</style>
+<section class="band sec" id="pipeline" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <h2 data-ro="Construit în Blender, doar din cod" data-en="Built in Blender, from code only">Construit în Blender, doar din cod</h2>
+  <p class="lede" data-ro="Scena a fost generată headless cu modulul Python al Blender (bpy), urmând skill-urile de technical art din blender-skills: un brief de director, modelare procedurală, Geometry Nodes, un lanț de LOD-uri, bake de ambient occlusion și un export GLB verificat." data-en="The scene was generated headless with Blender's Python module (bpy), following the technical-art skills from blender-skills: a director's brief, procedural modelling, Geometry Nodes, a LOD chain, an ambient-occlusion bake and a verified GLB export.">Scena a fost generată headless cu modulul Python al Blender (bpy), urmând skill-urile de technical art din blender-skills: un brief de director, modelare procedurală, Geometry Nodes, un lanț de LOD-uri, bake de ambient occlusion și un export GLB verificat.</p>
+  <div class="pipe">
+    <ol class="steps" id="steps"></ol>
+    <div>
+      <figure><img src="__RENDER__" width="1200" height="630" loading="lazy" alt="Randare Cycles a dioramei: insulă cu far roșu cu alb, căsuță cu acoperiș albastru, pini, debarcader și barcă, pe un soclu de lemn." data-ro-alt="Randare Cycles a dioramei: insulă cu far roșu cu alb, căsuță cu acoperiș albastru, pini, debarcader și barcă, pe un soclu de lemn." data-en-alt="Cycles render of the diorama: island with a red-and-white lighthouse, blue-roofed cottage, pines, a dock and a boat, on a wooden plinth.">
+        <figcaption data-ro="Referința offline: aceeași scenă randată în Cycles (path tracing), direct din scriptul de build." data-en="The offline reference: the same scene rendered in Cycles (path tracing), straight from the build script.">Referința offline: aceeași scenă randată în Cycles (path tracing), direct din scriptul de build.</figcaption></figure>
+      <div class="kpis" id="kpis"></div>
+      <h3 style="font-size:19px" id="rowsT">Triunghiuri pe obiect</h3>
+      <div class="legend"><span>LOD0 (PS3 → PS5)</span><span data-ro="LOD1 (vector → PS2)" data-en="LOD1 (vector → PS2)">LOD1 (vector → PS2)</span></div>
+      <div class="rows" id="rows"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 style="font-size:19px">Geometry Nodes</h3><button class="pill" type="button" id="copyGN" data-ro="Copiază" data-en="Copy">Copiază</button></div>
+      <pre style="margin-top:8px"><code id="gnCode"># GN_Scatter_Pines_v01 — scatter de pini (geometry-nodes)
+Group Input ─► Distribute Points on Faces (Poisson, min 0.42 m, seed 11)
+           ─► Instance on Points ◄─ Collection Info (COL_Pines_LODn, pick instance)
+                 rotation ◄─ Random Value (0 … 2π pe Z)
+                 scale    ◄─ Random Value (0.70 … 1.35)
+           ─► Realize Instances ─► Group Output</code></pre>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.foot{font-size:14px;color:var(--mute)}
+.foot a{color:var(--cyan)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer class="band foot"><div class="wrap">
+  <p style="margin:0" data-ro="Concept, cod și scenă: Laura Andreea · 2026" data-en="Concept, code and scene: Laura Andreea · 2026">Concept, cod și scenă: Laura Andreea · 2026</p>
+  <p style="margin:0"><span data-ro="Skill-uri de technical art:" data-en="Technical-art skills:">Skill-uri de technical art:</span> <a href="https://github.com/arjun988/blender-skills">arjun988/blender-skills</a> (MIT) · <a href="https://threejs.org/">three.js</a> · <a href="https://www.blender.org/">Blender</a></p>
+</div></footer>
+
+<script type="application/json" id="stats">__STATS__</script>
+<script type="application/json" id="mstats">__MSTATS__</script>
+__GLB_INLINE__
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+/* textul paginii (fără WebGL): limbă, tabel, pași, statistici */
+{
+const STATS = JSON.parse(document.getElementById('stats').textContent);
+STATS.skills = ['blender-director', 'procedural-modeling', 'prop-artist', 'geometry-nodes', 'lod-pipeline', 'texture-workflow', 'export-pipeline'];
+const ALL = Object.assign({farul: STATS}, JSON.parse(document.getElementById('mstats').textContent));
+window.FARUL_STATS = ALL;
+let CUR = 'farul';
+window.FARUL_EXHIBITS = [
+ {id:'farul', file:'farul-epocilor', img:'__IMG_farul__', night:false, ty:1.1, ro:['Farul','Insulă cu far, căsuță, debarcader și Kygo. Pipeline-ul complet.'], en:['The Lighthouse','Island with a lighthouse, cottage, dock and Kygo. The full pipeline.']},
+ {id:'cabana', file:'cabana', img:'__IMG_cabana__', night:true, ty:.9, ro:['Cabana din pădure','Horror în stil PS1: bârne vechi, felinar, fântână, morminte, copaci uscați.'], en:['The Forest Cabin','PS1-style horror: old logs, a lantern, a well, graves, dead trees.']},
+ {id:'ceainaria', file:'ceainaria', img:'__IMG_ceainaria__', night:false, ty:1.0, ro:['Ceainăria','Cozy: casă rotundă, moară de vânt, iaz cu pod, flori și felinare.'], en:['The Tea House','Cozy: a round house, a windmill, a pond with a bridge, flowers and lanterns.']},
+ {id:'neon', file:'neon', img:'__IMG_neon__', night:true, ty:1.4, ro:['Neon 2084','Retrofuturism: turnuri cu neon, hologramă și o mașină zburătoare.'], en:['Neon 2084','Retrofuturism: neon towers, a hologram and a flying car.']},
+];
+let LANG = 'ro';
+try { LANG = localStorage.getItem('farul-lang') || (navigator.language || 'ro').slice(0, 2) === 'en' && 'en' || 'ro'; } catch (e) {}
+if (LANG !== 'en') LANG = 'ro';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB');
+
+window.FARUL_ERAS = [
+ {id:'vec', year:1980, ro:['Vector','Tub vectorial de arcade: doar muchii, fosfor verde care lasă urme.'], en:['Vector','Arcade vector tube: edges only, green phosphor that leaves trails.'],
+  t:{ro:['480p, 4:3, 30 fps','LOD1 · muchii > 28°','fără','fără','fosfor cu persistență, bloom, CRT'], en:['480p, 4:3, 30 fps','LOD1 · edges > 28°','none','none','persistent phosphor, bloom, CRT']}},
+ {id:'flat', year:1993, ro:['Poligoane plate','Cip 3D în cartuș: fețe plate, fără texturi, 15 cadre pe secundă.'], en:['Flat polygons','3D chip in a cartridge: flat faces, no textures, 15 frames per second.'],
+  t:{ro:['256×224, 4:3, 15 fps','LOD1, flat shading','Lambert per față','fără','culoare 15-bit, CRT'], en:['256×224, 4:3, 15 fps','LOD1, flat shading','Lambert per face','none','15-bit colour, CRT']}},
+ {id:'ps1', year:1995, ro:['Era PS1','Vertecși care tremură, texturi afine, dithering, 30 fps.'], en:['PS1 era','Wobbly vertices, affine textures, dithering, 30 fps.'],
+  t:{ro:['320×240, 4:3, 30 fps','LOD1 + snapping de vertecși','Gouraud per vertex + AO copt','64 px, nearest, afine','15-bit + dither Bayer, CRT cu 240 de linii'], en:['320×240, 4:3, 30 fps','LOD1 + vertex snapping','per-vertex Gouraud + baked AO','64 px, nearest, affine','15-bit + Bayer dither, 240-line CRT']}},
+ {id:'ps2', year:2001, ro:['Era PS2','Mai multă rezoluție, ceață, primul bloom, 4:3 pe televizor.'], en:['PS2 era','More resolution, fog, the first bloom, 4:3 on a TV.'],
+  t:{ro:['640×448, 4:3, 60 fps','LOD1','Lambert + AO copt','128 px, mipmaps','ceață exp., bloom, CRT'], en:['640×448, 4:3, 60 fps','LOD1','Lambert + baked AO','128 px, mipmaps','exp. fog, bloom, CRT']}},
+ {id:'ps3', year:2007, ro:['Era PS3','Sub-HD, specular, umbre, normal maps și un filtru maro-auriu.'], en:['PS3 era','Sub-HD, specular, shadows, normal maps and a brown-gold filter.'],
+  t:{ro:['1152×640 (sub-HD), 30 fps','LOD0','Phong + umbre + AO copt','512 px + normal maps','Reinhard, bloom puternic, grading'], en:['1152×640 (sub-HD), 30 fps','LOD0','Phong + shadows + baked AO','512 px + normal maps','Reinhard, strong bloom, grading']}},
+ {id:'ps4', year:2013, ro:['Era PS4','PBR devine standard: rugozitate, metal, cer și AO în timp real.'], en:['PS4 era','PBR goes mainstream: roughness, metal, sky and real-time AO.'],
+  t:{ro:['nativ ×1, MSAA 4×, 30 fps','LOD0','PBR + umbre moi + AO în ecran','512 px + normale, apă animată','ACES, cer atmosferic, bloom fin'], en:['native ×1, MSAA 4×, 30 fps','LOD0','PBR + soft shadows + screen-space AO','512 px + normals, animated water','ACES, atmospheric sky, subtle bloom']}},
+ {id:'ps5', year:2020, ro:['Era PS5','Cer fizic, reflexii de mediu, GTAO, profunzime de câmp, 60 fps.'], en:['PS5 era','Physical sky, environment reflections, GTAO, depth of field, 60 fps.'],
+  t:{ro:['nativ ×2, MSAA 4×, 60 fps','LOD0 (iarbă, pietriș, teșituri)','PBR fizic + IBL din cer + GTAO + umbre 4K','512 px + normale, clearcoat pe apă','AgX, DOF de machetă, ceață atmosferică în peisaj'], en:['native ×2, MSAA 4×, 60 fps','LOD0 (grass, pebbles, bevels)','physical PBR + sky IBL + GTAO + 4K shadows','512 px + normals, water clearcoat','AgX, miniature DOF, atmospheric fog in landscape']}},
+];
+const COLS = {ro:['Epoca','Rezoluție internă','Geometrie','Lumină','Texturi','Post-procesare'], en:['Era','Internal resolution','Geometry','Lighting','Textures','Post-processing']};
+const STEPS = [
+ {sk:['blender-director'], ro:['Brief de producție','Scop, platformă (web), stil low-poly, bugete: LOD0 ≤ 60 000 triunghiuri, export GLB Y-up.'], en:['Production brief','Purpose, platform (web), low-poly style, budgets: LOD0 ≤ 60,000 triangles, GLB export Y-up.']},
+ {sk:['procedural-modeling','environment-artist'], ro:['Teren și roci procedurale','Insula e un disc polar cu zgomot multi-scală; coasta, faleza și plaja vin din aceeași funcție de înălțime. Rocile: icosfere deplasate cu seed.'], en:['Procedural terrain and rocks','The island is a polar disc with multi-scale noise; coast, cliff and beach come from one height function. Rocks: displaced icospheres with a seed.']},
+ {sk:['prop-artist','lowpoly-style'], ro:['Farul, căsuța, debarcaderul','Construite din primitive bmesh, cu nume SM_ / MAT_ după convenții. Siluete citibile, fără micro-detalii.'], en:['Lighthouse, cottage, dock','Built from bmesh primitives, named SM_ / MAT_ by convention. Readable silhouettes, no micro-detail.']},
+ {sk:['geometry-nodes','vegetation-artist'], ro:['Pădure cu Geometry Nodes','GN_Scatter_Pines: puncte Poisson pe o suprafață fixă, instanțe de pini cu rotație și scară aleatoare, apoi Realize.'], en:['Forest with Geometry Nodes','GN_Scatter_Pines: Poisson points on a fixed surface, pine instances with random rotation and scale, then Realize.']},
+ {sk:['lod-pipeline'], ro:['Lanț LOD','LOD0 pentru epocile HD, LOD1 la ~19% pentru epocile retro: segmente mai puține, balustrada și pervazurile șterse, aceeași siluetă.'], en:['LOD chain','LOD0 for the HD eras, LOD1 at ~19% for the retro eras: fewer segments, railing and sills removed, same silhouette.']},
+ {sk:['texture-workflow','uv-workflow'], ro:['UV + bake AO în vertex colors','UV prin proiecție box (pentru texturile afine PS1) și ambient occlusion copt în Cycles direct în culorile vertecșilor.'], en:['UVs + AO bake to vertex colours','Box-projected UVs (for PS1 affine textures) and ambient occlusion baked in Cycles straight into vertex colours.']},
+ {sk:['hard-surface','environment-artist','texture-workflow'], ro:['Detaliu și texturi realiste','Pe LOD0: muchii teșite cu normale ponderate, mii de smocuri de iarbă și pietriș puse cu Geometry Nodes, teren mai fin și texturi care se repetă fără cusături (lemn, piatră, țiglă, iarbă, asfalt), cu hărți normale.'], en:['Detail and realistic textures','On LOD0: bevelled edges with weighted normals, thousands of grass tufts and pebbles placed with Geometry Nodes, a finer terrain and seamless textures (wood, stone, roof tiles, grass, asphalt) with normal maps.']},
+ {sk:['export-pipeline','rendering','lighting'], ro:['Export GLB + randare de referință','Un singur .glb cu ambele LOD-uri, plus o randare Cycles cu lumină de soare caldă și cer rece.'], en:['GLB export + reference render','One .glb with both LODs, plus a Cycles render with warm sun and a cool sky.']},
+];
+
+function renderText() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-ro]')) {
+    const v = el.getAttribute('data-' + LANG);
+    if (el.hasAttribute('data-html')) el.innerHTML = v; else el.textContent = v;
+  }
+  for (const el of document.querySelectorAll('[data-ro-alt]')) el.alt = el.getAttribute('data-' + LANG + '-alt');
+  const lb = document.getElementById('lang');
+  lb.innerHTML = LANG === 'ro' ? '<b>RO</b><span>/</span><span>EN</span>' : '<span>RO</span><span>/</span><b>EN</b>';
+  const tb = document.getElementById('eraTable');
+  tb.tHead.rows[0].innerHTML = COLS[LANG].map(c => `<th scope="col">${esc(c)}</th>`).join('');
+  tb.tBodies[0].innerHTML = FARUL_ERAS.map(e => `<tr data-era="${e.id}"><td data-l="${esc(COLS[LANG][0])}"><b>${e.year}</b> · ${esc(e[LANG][0])}</td>${e.t[LANG].map((c, i) => `<td data-l="${esc(COLS[LANG][i + 1])}">${esc(c)}</td>`).join('')}</tr>`).join('');
+  document.getElementById('steps').innerHTML = STEPS.map(s => `<li><h3>${esc(s[LANG][0])}</h3><p>${esc(s[LANG][1])}</p><div class="chips">${s.sk.map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div></li>`).join('');
+  const S = ALL[CUR] || STATS, L0 = S.lods.LOD0, L1 = S.lods.LOD1;
+  document.getElementById('gal').innerHTML = FARUL_EXHIBITS.map(e => { const st = ALL[e.id]; return `<button type="button" class="card" data-ex="${e.id}" aria-current="${e.id === CUR}"><img src="${e.img}" alt="" loading="lazy" width="1200" height="630"><div><h3>${esc(e[LANG][0])}</h3><p>${esc(e[LANG][1])}</p><div class="chips">${(st.skills || []).slice(0, 4).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div><p class="tri">LOD0 ${fmt(st.lods.LOD0.tris)} · LOD1 ${fmt(st.lods.LOD1.tris)} tris</p></div></button>`; }).join('');
+  const exName = (FARUL_EXHIBITS.find(e => e.id === CUR) || FARUL_EXHIBITS[0])[LANG][0];
+  document.getElementById('rowsT').textContent = (LANG === 'ro' ? 'Triunghiuri pe obiect: ' : 'Triangles per object: ') + exName;
+  const K = LANG === 'ro'
+    ? [[fmt(L0.tris), 'triunghiuri LOD0'], [fmt(L1.tris), 'triunghiuri LOD1'], [Math.round(S.ratio_lod1 * 100) + '%', 'LOD1 din LOD0'], [(S.glb_bytes / 1048576).toFixed(2).replace('.', ',') + ' MB', 'fișier .glb'], [S.materials, 'materiale'], [S.build_seconds.toFixed(1).replace('.', ',') + ' s', 'build + bake + randare']]
+    : [[fmt(L0.tris), 'LOD0 triangles'], [fmt(L1.tris), 'LOD1 triangles'], [Math.round(S.ratio_lod1 * 100) + '%', 'LOD1 of LOD0'], [(S.glb_bytes / 1048576).toFixed(2) + ' MB', '.glb file'], [S.materials, 'materials'], [S.build_seconds.toFixed(1) + ' s', 'build + bake + render']];
+  document.getElementById('kpis').innerHTML = K.map(k => `<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+  const names = Object.keys(L0.breakdown).filter(n => (!n.startsWith('SM_FX_Cloud_0') || n.endsWith('1')) && L0.breakdown[n] > 0);
+  const max = Math.max(...names.map(n => L0.breakdown[n]));
+  document.getElementById('rows').innerHTML = names.sort((a, b) => L0.breakdown[b] - L0.breakdown[a]).map(n => {
+    const a = L0.breakdown[n], b = L1.breakdown[n] || 0;
+    return `<div class="row"><span class="nm" title="${esc(n)}">${esc(n.replace(/^SM_/, '').replace('_01', ''))}</span><span class="trk"><i style="width:${(a / max * 100).toFixed(1)}%"></i><i style="width:${Math.max(.6, b / max * 100).toFixed(1)}%"></i><em>${fmt(a)} → ${fmt(b)}</em></span></div>`;
+  }).join('');
+  window.dispatchEvent(new CustomEvent('farul-lang', {detail: LANG}));
+}
+window.FARUL_LANG = () => LANG;
+document.getElementById('lang').addEventListener('click', () => {
+  LANG = LANG === 'ro' ? 'en' : 'ro';
+  try { localStorage.setItem('farul-lang', LANG); } catch (e) {}
+  renderText();
+});
+document.getElementById('copyGN').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('gnCode').textContent); b.textContent = LANG === 'ro' ? 'Copiat' : 'Copied'; }
+  catch (err) { b.textContent = LANG === 'ro' ? 'Nu s-a putut copia' : 'Copy failed'; }
+  setTimeout(() => b.textContent = b.getAttribute('data-' + LANG), 1600);
+});
+document.getElementById('gal').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) window.dispatchEvent(new CustomEvent('farul-pick', {detail: c.dataset.ex})); });
+window.addEventListener('farul-exhibit', e => { CUR = e.detail; renderText(); });
+renderText();
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltShiftShader.js';
+import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), canvas = $('#gl'), hud = $('#hud'), live = $('#live');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lang = () => window.FARUL_LANG();
+const STATS = window.FARUL_STATS;
+const C = h => new THREE.Color(h);
+
+/* ---------- configurația epocilor (render) ---------- */
+const R = {
+ vec:  {lod:1, h:480, ar:4/3, fps:30, crt:true, pixel:false, tone:THREE.NoToneMapping, bloom:[.75,.3,.12], persist:.86, g:{mono:1, grain:.05}, shadows:false},
+ flat: {lod:1, h:224, ar:4/3, fps:15, crt:true, pixel:true, tone:THREE.NoToneMapping, g:{quant:5, sat:1.12, con:1.05}, shadows:false},
+ ps1:  {lod:1, h:240, ar:4/3, fps:30, crt:true, pixel:true, tone:THREE.NoToneMapping, g:{quant:5, dither:1, sat:1.05}, shadows:false},
+ ps2:  {lod:1, h:448, ar:4/3, fps:60, crt:true, pixel:false, tone:THREE.NoToneMapping, bloom:[.5,.55,.78], g:{quant:6, dither:.6, sat:.96}, shadows:false},
+ ps3:  {lod:0, h:640, fps:30, pixel:false, tone:THREE.ReinhardToneMapping, exp:1.25, bloom:[.6,.6,.82], g:{sat:.74, con:1.12, tint:[1.06,1,.84]}, shadows:true},
+ ps4:  {lod:0, h:'native', dpr:1, msaa:4, fps:30, ao:'sao', sky:true, tone:THREE.ACESFilmicToneMapping, exp:1.0, bloom:[.3,.45,.72], g:{sat:1.02, con:1.02}, shadows:true},
+ ps5:  {lod:0, h:'native', dpr:2, msaa:4, fps:60, ao:'gtao', sky:true, dof:true, tone:THREE.AgXToneMapping, exp:1.0, bloom:[.34,.55,.7], g:{sat:1.08, con:1.04, grain:.012}, shadows:true},
+};
+const ERAS = window.FARUL_ERAS.map(e => Object.assign(e, R[e.id]));
+const state = {ex: 'farul', vista: false, crtMode: 'auto', a: 2, b: 5, split: false, pos: .5, night: false, crt: false, vhs: false, rotate: !reduce, ready: false};
+
+/* ---------- renderer ---------- */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'high-performance'});
+  if (!renderer.capabilities.isWebGL2) throw new Error('webgl2');
+} catch (e) { fallback(); throw e; }
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 200);
+camera.position.set(15, 10, 16);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.1, 0);
+Object.assign(controls, {enableDamping: true, minDistance: 9, maxDistance: 36, maxPolarAngle: 1.42, enablePan: false, autoRotate: state.rotate, autoRotateSpeed: .45});
+
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.position.set(8, 13, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
+Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40});
+sun.shadow.bias = -.0012; sun.shadow.normalBias = .06;
+const hemi = new THREE.HemisphereLight(0xbfdcff, 0x3a4a2a, 1);
+const lamp = new THREE.PointLight(0xffc870, 0, 0, 2);
+scene.add(sun, sun.target, hemi, lamp);
+
+/* ---------- texturi procedurale ---------- */
+function dataTex(n, fn, opts = {}) {
+  const d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = fn(x, y), i = (y * n + x) * 4; d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; d[i + 3] = 255; }
+  const t = new THREE.DataTexture(d, n, n);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  Object.assign(t, opts); t.needsUpdate = true; return t;
+}
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const tex64 = dataTex(64, (x, y) => { const g = (x % 16 === 0 || y % 16 === 0) ? .72 : 1; const v = Math.round(255 * g * (.8 + .2 * hash(x >> 1, y >> 1))); return [v, v, v]; }, {magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false});
+const tex128 = dataTex(128, (x, y) => { const g = (x % 32 === 0 || y % 32 === 0) ? .86 : 1; const v = Math.round(255 * g * (.88 + .12 * hash(x, y))); return [v, v, v]; }, {magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true});
+const waterN = (() => {
+  const n = 128, T = Math.PI * 2 / n, W = [[3, 1, .30, 0], [-2, 5, .24, 1.7], [7, 4, .16, 2.9], [-6, 7, .12, .4], [11, -9, .08, 5.1], [-13, -5, .06, 3.3], [4, -15, .05, 1.1], [17, 8, .04, 4.4]], H = (x, y) => W.reduce((a, [kx, ky, am, ph]) => a + Math.sin(T * (kx * x + ky * y) + ph + Math.sin(T * (ky * x - kx * y) * .5) * .8) * am, 0);
+  const t = dataTex(n, (x, y) => { const dx = H(x + 1, y) - H(x - 1, y), dy = H(x, y + 1) - H(x, y - 1); const v = new THREE.Vector3(-dx * 2.2, -dy * 2.2, 1).normalize(); return [(v.x * .5 + .5) * 255, (v.y * .5 + .5) * 255, (v.z * .5 + .5) * 255]; }, {magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true});
+  t.repeat.set(5, 5); return t;
+})();
+/* texturi realiste (assets/tex): detaliu în gri + hartă normală, 512 px; PS2 primește 128 px, PS1 64 px */
+const TEXBASE = window.MUZEU_TEX || 'assets/tex/';
+const REPEAT = {grass: 4, stone: 3, sand: 3, soil: 3, wood: 4, bark: 5, roof: 3.5, plaster: 2.5, asphalt: 2.5, tile: 4, metal: 3};
+const TEXRULES = [[/Tuft|Glass|Window|Lamp|Neon|Holo|Beam|Cloud|Flame|Lantern|Sail|Petal|Stem|Leaf|Pine|Fur|Kygo|Sea|Water|Pond/, null], [/Grass|Moss/, 'grass'], [/Rock|Stone|Cliff|Well|Grave|Chimney|Pebble/, 'stone'], [/Sand/, 'sand'], [/Mud|Soil/, 'soil'], [/Bark/, 'bark'], [/Roof/, 'roof'], [/Wood|Log|Plank/, 'wood'], [/Wall|Paint|Lime|Cream/, 'plaster'], [/Asphalt/, 'asphalt'], [/Plaza|Tile/, 'tile'], [/Iron|Steel|Brass|Metal|Car_Paint/, 'metal']];
+const texType = name => { for (const [re, t] of TEXRULES) if (re.test(name)) return t; return null; };
+const texLoader = new THREE.TextureLoader(); texLoader.setCrossOrigin('anonymous');
+const TX = {};
+function smallTex(n, filter) {
+  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = '#d1d1d1'; x.fillRect(0, 0, n, n);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = filter; t.minFilter = filter === THREE.NearestFilter ? THREE.NearestFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = filter !== THREE.NearestFilter; return t;
+}
+function tex(type) {
+  if (!type) return null;
+  if (TX[type]) return TX[type];
+  const r = REPEAT[type], T = TX[type] = {d64: smallTex(64, THREE.NearestFilter), d128: smallTex(128, THREE.LinearFilter)};
+  T.d = texLoader.load(TEXBASE + type + '_d.webp', img => {
+    for (const k of ['d64', 'd128']) { const c = T[k].image; c.getContext('2d').drawImage(img.image, 0, 0, c.width, c.height); T[k].needsUpdate = true; }
+  });
+  T.n = texLoader.load(TEXBASE + type + '_n.webp');
+  for (const k of ['d', 'n', 'd64', 'd128']) { T[k].wrapS = T[k].wrapT = THREE.RepeatWrapping; T[k].repeat.set(r, r); }
+  T.d.anisotropy = T.n.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return T;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+function skyEnv(top, hor, bot, sunC) {
+  const sc = new THREE.Scene();
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false,
+    uniforms: {a: {value: C(top)}, b: {value: C(hor)}, c: {value: C(bot)}},
+    vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform vec3 a, b, c; varying vec3 vP; void main(){ float y = vP.y; vec3 col = y > 0. ? mix(b, a, pow(y, .6)) : mix(b, c, pow(-y, .4)); gl_FragColor = vec4(col, 1.); }`})));
+  const s = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8), new THREE.MeshBasicMaterial({color: C(sunC).multiplyScalar(18)}));
+  s.position.set(26, 38, 20); sc.add(s);
+  return pmrem.fromScene(sc, .02).texture;
+}
+const sunDir = new THREE.Vector3(8, 13, 6).normalize();
+function makeSky() {
+  const k = new Sky(); k.scale.setScalar(180);
+  const u = k.material.uniforms; u.turbidity.value = 3.5; u.rayleigh.value = 1.8; u.mieCoefficient.value = .004; u.mieDirectionalG.value = .82; u.sunPosition.value.copy(sunDir);
+  return k;
+}
+const sky = makeSky(); sky.visible = false; sky.renderOrder = -1; sky.material.depthWrite = false; scene.add(sky);
+const envDay = (() => { const sc = new THREE.Scene(), k = makeSky(); k.scale.setScalar(40); sc.add(k); return pmrem.fromScene(sc, 0, .1, 100).texture; })(), envNight = skyEnv('#03070f', '#16253b', '#05080a', '#8fb0ff');
+const envTex = envDay;
+function gradTex(top, bot) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, top); g.addColorStop(1, bot); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const BG = {
+  dayFlat: C('#8fbad6'), nightFlat: C('#0b1626'), black: C('#000000'),
+  dayGrad: gradTex('#6fa6cf', '#d9e8ef'), studio: gradTex('#3d4f63', '#a9b8c4'), nightGrad: gradTex('#050b16', '#1b2e4a'), ps3Day: gradTex('#8a9fa8', '#d8cfb4'), ps3Night: gradTex('#0a0e14', '#2a2a24'),
+};
+const fogs = {ps2: new THREE.FogExp2(0x8fbad6, .016), ps3: new THREE.Fog(0xd8cfb4, 34, 90), air: new THREE.FogExp2(0xbfd3e2, .0075)};
+
+/* ---------- shadere ---------- */
+const PS1U = {
+  uSnap: {value: new THREE.Vector2(160, 120)}, uSunDir: {value: new THREE.Vector3(.5, .8, .4).normalize()},
+  uSunCol: {value: new THREE.Color(1, .95, .85)}, uAmb: {value: new THREE.Color(.45, .5, .6)},
+  uLampPos: {value: new THREE.Vector3()}, uLampCol: {value: new THREE.Color(0, 0, 0)},
+  uFogCol: {value: new THREE.Color()}, uFogNear: {value: 15}, uFogFar: {value: 38}, uTex: {value: tex64},
+};
+const PS1V = `
+uniform vec2 uSnap; uniform vec3 uSunDir, uSunCol, uAmb, uLampPos, uLampCol; uniform float uFogNear, uFogFar;
+varying vec3 vL; varying vec3 vUvw; varying float vFog;
+void main(){
+  vec4 lp0 = vec4(position, 1.); vec3 ln = normal;
+  #ifdef USE_INSTANCING
+  lp0 = instanceMatrix * lp0; ln = mat3(instanceMatrix) * ln;
+  #endif
+  vec4 wp = modelMatrix * lp0;
+  vec3 n = normalize(mat3(modelMatrix) * ln);
+  vec3 L = uAmb + uSunCol * max(dot(n, uSunDir), 0.);
+  vec3 lp = uLampPos - wp.xyz; float ld = length(lp);
+  L += uLampCol * max(dot(n, lp / ld), 0.) / (1. + ld * ld * .12);
+  #ifdef USE_COLOR
+  L *= mix(1., color.r, .85);
+  #endif
+  vL = L;
+  vec4 mv = viewMatrix * wp; vec4 p = projectionMatrix * mv;
+  p.xy = floor(p.xy / p.w * uSnap + .5) / uSnap * p.w;
+  gl_Position = p; vUvw = vec3(uv * 1.6 * p.w, p.w); vFog = smoothstep(uFogNear, uFogFar, -mv.z);
+}`;
+const PS1F = `
+uniform sampler2D uTex; uniform vec3 uBase, uEmis, uFogCol;
+varying vec3 vL; varying vec3 vUvw; varying float vFog;
+void main(){ vec3 c = uBase * texture2D(uTex, vUvw.xy / vUvw.z).rgb * vL + uEmis; gl_FragColor = vec4(mix(c, uFogCol, vFog), 1.); }`;
+const beamMat = new THREE.ShaderMaterial({
+  uniforms: {uCol: {value: new THREE.Color(1, .9, .6)}, uOp: {value: .5}},
+  vertexShader: `varying float vA; void main(){ vA = 1. - clamp(abs(position.x) / 5.4, 0., 1.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `uniform vec3 uCol; uniform float uOp; varying float vA; void main(){ gl_FragColor = vec4(uCol * vA * vA * uOp, 1.); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+});
+const black = new THREE.MeshBasicMaterial({color: 0x000000, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+const lineMat = new THREE.LineBasicMaterial({color: 0x56ff95});
+const Grade = {
+  uniforms: {tDiffuse: {value: null}, uRes: {value: new THREE.Vector2(1, 1)}, uQuant: {value: 0}, uDither: {value: 0}, uMono: {value: 0}, uSat: {value: 1}, uCon: {value: 1}, uTint: {value: new THREE.Vector3(1, 1, 1)}, uGrain: {value: 0}, uTime: {value: 0}},
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `
+uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uQuant, uDither, uMono, uSat, uCon, uGrain, uTime; uniform vec3 uTint; varying vec2 vUv;
+const float B[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+void main(){
+  vec3 c = texture2D(tDiffuse, vUv).rgb;
+  float l = dot(c, vec3(.299, .587, .114));
+  c = mix(vec3(l), c, uSat); c = (c - .5) * uCon + .5; c *= uTint;
+  if (uMono > .5) c = vec3(.25, 1., .5) * pow(l, .85) * 1.25;
+  if (uQuant > 0.) {
+    float lv = exp2(uQuant) - 1.; ivec2 p = ivec2(mod(floor(vUv * uRes), 4.));
+    c += (B[p.x + p.y * 4] / 16. - .47) * uDither / lv; c = floor(c * lv + .5) / lv;
+  }
+  c += (fract(sin(dot(floor(vUv * uRes) + uTime, vec2(12.9898, 78.233))) * 43758.5453) - .5) * uGrain;
+  gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
+}`,
+};
+
+/* ---------- materiale pe epocă ---------- */
+let recs = [];
+const matCache = new Map();
+function getMat(id, rec) {
+  const key = id + '|' + rec.src.uuid + '|' + rec.ao;
+  let m = matCache.get(key);
+  if (m) return m;
+  const s = rec.src, c = s.color.clone(), e = s.emissive.clone(), ei = s.emissiveIntensity, sea = /Sea|Pond|Water_/.test(s.name), ao = rec.ao, tuft = /Tuft/.test(s.name);
+  const T = tex(texType(s.name)), ct = T ? c.clone().multiplyScalar(1 / .82) : c, side = tuft ? THREE.DoubleSide : THREE.FrontSide;
+  const nrm = sea ? waterN : T ? T.n : null;
+  switch (id) {
+    case 'vec': m = black; break;
+    case 'flat': m = new THREE.MeshLambertMaterial({color: c, emissive: e, emissiveIntensity: ei, flatShading: true, side}); break;
+    case 'ps1': m = new THREE.ShaderMaterial({uniforms: {...PS1U, uTex: {value: T ? T.d64 : tex64}, uBase: {value: T ? ct : c}, uEmis: {value: e.clone().multiplyScalar(ei)}}, vertexShader: PS1V, fragmentShader: PS1F, vertexColors: ao, side});
+      m.userData.emis0 = e.clone().multiplyScalar(ei); break;
+    case 'ps2': m = new THREE.MeshLambertMaterial({color: T ? ct : c, emissive: e, emissiveIntensity: ei, map: T ? T.d128 : tex128, vertexColors: ao, side}); break;
+    case 'ps3': m = new THREE.MeshPhongMaterial({color: ct, emissive: e, emissiveIntensity: ei, map: T ? T.d : null, vertexColors: ao, shininess: (1 - s.roughness) * 90 + 6, specular: s.metalness > .5 ? c.clone() : C(0x262626), normalMap: nrm, normalScale: new THREE.Vector2(.6, .6), side}); break;
+    case 'ps4': m = new THREE.MeshStandardMaterial({color: ct, roughness: s.roughness, metalness: s.metalness, emissive: e, emissiveIntensity: ei, map: T ? T.d : null, vertexColors: ao, normalMap: nrm, normalScale: new THREE.Vector2(sea ? .25 : .8, sea ? .25 : .8), side}); break;
+    case 'ps5': m = new THREE.MeshPhysicalMaterial({color: ct, roughness: sea ? .05 : s.roughness, metalness: s.metalness, emissive: e, emissiveIntensity: ei, map: T ? T.d : null, vertexColors: ao, envMap: envTex, envMapIntensity: sea ? .55 : .9, clearcoat: sea ? 1 : 0, clearcoatRoughness: .06, normalMap: nrm, normalScale: new THREE.Vector2(sea ? .22 : 1, sea ? .22 : 1), sheen: tuft ? .6 : 0, sheenColor: C(0xd8f0a0), side}); break;
+  }
+  m.userData.ei0 = ei;
+  m.userData.era = id;
+  if (m !== black) applyTime(m);
+  matCache.set(key, m);
+  return m;
+}
+function applyTime(m) {
+  const k = state.night ? 1.6 : .3;
+  if (m.isShaderMaterial && m.userData.emis0) m.uniforms.uEmis.value.copy(m.userData.emis0).multiplyScalar(k);
+  else if ('emissiveIntensity' in m) m.emissiveIntensity = (m.isMeshStandardMaterial ? Math.min(2.2, m.userData.ei0 * k) : m.userData.ei0 * k);  // PBR: neonul își păstrează culoarea după tone mapping
+  if (m.isMeshPhysicalMaterial) { m.envMap = state.night ? envNight : envDay; m.envMapIntensity = (state.night ? .6 : .9) * (m.clearcoat > 0 ? .6 : 1); }
+}
+
+/* ---------- încărcare exponate (GLB) ---------- */
+const EXH = window.FARUL_EXHIBITS;
+let pivots = [], spinX = [], spinY = [], lightNode = null, anims = [], clouds = new THREE.Group(), cur = null, loadingId = null;
+scene.add(clouds);
+const cache = {};
+const lodOf = o => { for (let p = o; p; p = p.parent) { if (p.name === 'LOD0') return 0; if (p.name === 'LOD1') return 1; } return -1; };
+const topNode = (o, pre) => { for (let p = o; p; p = p.parent) if (p.name.startsWith(pre)) return p; return null; };
+function prepare(id, g) {
+  const root = g.scene, X = {id, root, recs: [], pivots: [], spinX: [], spinY: [], light: null, anims: [], clouds: new THREE.Group()};
+  root.updateMatrixWorld(true);
+  const cloudNodes = new Set();
+  root.traverse(o => {
+    if (o.name.startsWith('PIV_Lamp')) X.pivots.push(o);
+    if (o.name.startsWith('PIV_SpinX')) X.spinX.push(o);
+    if (o.name.startsWith('PIV_SpinY')) X.spinY.push(o);
+    if ((o.name.startsWith('PIV_Light') || o.name.startsWith('PIV_Lamp')) && !X.light) X.light = o;
+    if (!o.isMesh) return;
+    const lod = lodOf(o), src = o.material, beam = src.name === 'MAT_FX_Beam', cloud = src.name === 'MAT_Cloud';
+    const rec = {mesh: o, lod, src, beam, cloud, ao: !!o.geometry.attributes.color && !/Pond|Sea|Water/.test(src.name), plinth: (topNode(o, 'SM_Env_Plinth') || topNode(o, 'SM_Env_Sea')) && id !== 'farul' ? true : !!topNode(o, 'SM_Env_Plinth')};
+    if (beam) o.material = beamMat;
+    if (cloud) cloudNodes.add(topNode(o, 'SM_FX_Cloud'));
+    if (lod === 1 && !beam) { rec.lines = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), lineMat); rec.lines.visible = false; o.add(rec.lines); }
+    X.recs.push(rec);
+  });
+  for (const n of cloudNodes) if (n) X.clouds.attach(n);
+  for (const pre of ['SM_Vehicle_Boat', 'SM_Char_Kygo']) for (const l of ['_LOD0', '_LOD1']) { const n = root.getObjectByName(pre + l); if (n) X.anims.push({n, y: n.position.y, kind: pre}); }
+  return X;
+}
+function show(X) {
+  dirtyAll();
+  if (cur) { scene.remove(cur.root); scene.remove(cur.clouds); }
+  cur = X; scene.add(X.root); scene.add(X.clouds);
+  recs = X.recs; pivots = X.pivots; spinX = X.spinX; spinY = X.spinY; lightNode = X.light; anims = X.anims; clouds = X.clouds;
+  const E = EXH.find(e => e.id === X.id);
+  controls.target.set(0, E.ty || 1.1, 0);
+  state.ready = true;
+  $('#loading').hidden = true;
+  resize(); syncUI(); window.dispatchEvent(new CustomEvent('farul-exhibit', {detail: X.id}));
+}
+/* ---------- Peisaj: scena continuă până la orizont, fără soclu ---------- */
+function vmat(name, hex, rough = .9, metal = 0, emis = null) { const m = new THREE.MeshStandardMaterial({color: hex, roughness: rough, metalness: metal}); m.name = name; if (emis) { m.emissive.set(emis); m.emissiveIntensity = 4; } return m; }
+function ring(n, rMin, rMax, seed, fn) { let a = seed; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647; const out = []; for (let i = 0; i < n; i++) { const th = rnd() * Math.PI * 2, r = rMin + (rMax - rMin) * Math.sqrt(rnd()); out.push(fn(Math.cos(th) * r, Math.sin(th) * r, rnd)); } return out; }
+function instanced(geo, src, mats) { const im = new THREE.InstancedMesh(geo, src, mats.length); mats.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; return im; }
+const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+const M4 = (x, y, z, sx, sy, sz, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sx, sy, sz));
+function ensureVista(X) {
+  if (X.vista) return;
+  const G = new THREE.Group(); X.vista = G; X.root.add(G);
+  const disc = (r, y, src) => { const g = new THREE.CircleGeometry(r, 96).rotateX(-Math.PI / 2), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - .5) * r * .5, (uv.getY(i) - .5) * r * .5); const m = new THREE.Mesh(g, src); m.position.y = y; return m; };
+  const pick = (re, fb) => (X.recs.find(r => re.test(r.src.name) && r.lod === 0) || {src: fb}).src;
+  const add = (mesh, extra = {}) => { G.add(mesh); X.recs.push(Object.assign({mesh, lod: -2, src: mesh.material, vista: true, ao: false}, extra)); };
+  if (X.id === 'farul') {
+    add(disc(150, -.03, pick(/^MAT_Sea$/, vmat('MAT_Sea', 0x2f7f9e, .15))));
+    for (const [x, z, s] of [[-38, -55, 9], [52, -30, 6], [20, 70, 12], [-70, 25, 7]]) {
+      add(at(new THREE.Mesh(new THREE.ConeGeometry(s, s * .55, 24, 1), vmat('MAT_Grass_Far', 0x5c8445)), x, s * .2, z));
+      add(at(new THREE.Mesh(new THREE.CylinderGeometry(s * 1.05, s * 1.12, s * .25, 24), vmat('MAT_Rock_Far', 0x8a8378)), x, -.05, z));
+    }
+  } else if (X.id === 'neon') {
+    add(disc(140, .0, pick(/^MAT_Asphalt$/, vmat('MAT_Asphalt_Far', 0x20212b, .6, .2))));
+    const tw = ring(170, 27, 90, 7, (x, z, r) => M4(x, 0, z, 1.5 + r() * 3, 5 + r() * 22, 1.5 + r() * 3));
+    add(instanced(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), vmat('MAT_Tower_Glass_Far', 0x1d2a4a, .15, .7), tw));
+    add(instanced(new THREE.BoxGeometry(1.02, .04, 1.02), vmat('MAT_Neon_Far', 0x5ad1ff, .3, 0, 0x3fd2ff), tw.map(m => m.clone().multiply(new THREE.Matrix4().makeTranslation(0, .55, 0)))));
+  } else {
+    const coz = X.id === 'ceainaria';
+    add(disc(140, .0, pick(coz ? /^MAT_Grass_Soft$/ : /^MAT_Moss_Dark$/, vmat(coz ? 'MAT_Grass_Far' : 'MAT_Moss_Far', coz ? 0x84b552 : 0x3d4a2c))));
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .3, r = 55 + (i % 3) * 15, s = 14 + (i % 4) * 5; add(at(new THREE.Mesh(new THREE.SphereGeometry(s, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), vmat(coz ? 'MAT_Grass_Hill' : 'MAT_Moss_Hill', coz ? 0x6fa04a : 0x34402a)), Math.cos(a) * r, -s * .6, Math.sin(a) * r)); }
+    const trees = ring(coz ? 160 : 260, 25, 70, coz ? 3 : 9, (x, z, r) => M4(x, -.1, z, 1.6 + r() * 1.2, 1.8 + r() * 1.8, 1.6 + r() * 1.2, r() * 6));
+    add(instanced(new THREE.CylinderGeometry(.06, .1, 1.6, 6).translate(0, .8, 0), vmat(coz ? 'MAT_Bark_Far' : 'MAT_Bark_Dead_Far', coz ? 0x7a5236 : 0x2e2620), trees));
+    if (coz) add(instanced(new THREE.IcosahedronGeometry(.75, 1).translate(0, 1.9, 0), vmat('MAT_Leaf_Far', 0x5aa354, .85), trees));
+    else add(instanced(new THREE.ConeGeometry(.5, 1.4, 5, 1, true).translate(0, 2.1, 0), vmat('MAT_Bark_Branches_Far', 0x2e2620), trees));
+  }
+  dirtyAll();
+}
+const loader = new GLTFLoader();
+function loadingUI(on) {
+  const l = $('#loading'); l.hidden = !on;
+  if (on) { $('#barI').style.width = '0'; $('#loadTxt').textContent = '…'; }
+}
+const onProg = e => { const kb = Math.round(e.loaded / 1024); $('#loadTxt').textContent = e.total ? `${kb} / ${Math.round(e.total / 1024)} KB` : `${kb} KB`; if (e.total) $('#barI').style.width = (e.loaded / e.total * 100) + '%'; };
+const onErr = err => { console.error(err); loadingId = null; $('#loading').hidden = false; $('#loadTxt').textContent = lang() === 'ro' ? 'Exponatul nu s-a putut încărca.' : 'The exhibit could not be loaded.'; };
+function parseB64(b64, cb) {
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  loader.parse(buf.buffer, '', cb, onErr);
+}
+function loadExhibit(id) {
+  const E = EXH.find(e => e.id === id) || EXH[0];
+  state.ex = E.id;
+  if (cache[E.id]) { show(cache[E.id]); return; }
+  if (loadingId === E.id) return;
+  loadingId = E.id; loadingUI(true);
+  const done = g => { if (loadingId !== E.id) return; loadingId = null; cache[E.id] = prepare(E.id, g); if (state.ex === E.id) show(cache[E.id]); };
+  const B = window.MUZEU_B64 || {};
+  if (B[E.file]) return parseB64(B[E.file], done);
+  if (window.MUZEU_MODE === 'artifact') {
+    const sc = document.createElement('script'); sc.src = `assets/${E.file}.glb.js`;
+    sc.onload = () => parseB64((window.MUZEU_B64 || {})[E.file], done); sc.onerror = onErr; document.head.appendChild(sc); return;
+  }
+  loader.load((window.MUZEU_BASE || 'assets/') + E.file + '.glb', done, onProg, onErr);
+}
+
+/* ---------- compositoare pe epocă ---------- */
+class GTAOClean extends GTAOPass {  // fasciculul farului e transparent: nu intră în ocluzie
+  overrideVisibility() { super.overrideVisibility(); this.scene.traverse(o => { if (o.isMesh && o.material === beamMat) o.visible = false; }); }
+}
+function eraAspect(E) { return E.ar || Math.max(.2, stage.clientWidth / Math.max(1, stage.clientHeight)); }
+function setCam(ar) { camera.aspect = ar; camera.fov = Math.min(62, 32 * Math.pow(Math.max(1, 1.35 / ar), .85)); camera.updateProjectionMatrix(); }
+function sizeOf(E) {
+  const W = Math.max(2, stage.clientWidth), H = Math.max(2, stage.clientHeight);
+  if (E.h === 'native') { const pr = Math.min(devicePixelRatio || 1, E.dpr); let w = Math.round(W * pr), h = Math.round(H * pr); if (w > 2560) { h = Math.round(h * 2560 / w); w = 2560; } return [w, h]; }
+  return [Math.max(2, Math.round(E.h * (E.ar || W / H))), E.h];
+}
+function ensure(E) {
+  if (!E.composer) {
+    const rt = new THREE.WebGLRenderTarget(2, 2, {type: THREE.HalfFloatType, samples: E.msaa || 0});
+    const comp = new EffectComposer(renderer, rt);
+    comp.renderToScreen = false; comp.setPixelRatio(1);
+    comp.addPass(new RenderPass(scene, camera));
+    if (E.ao) { E.aoPass = new GTAOClean(scene, camera, 256, 256); E.aoPass.blendIntensity = E.ao === 'gtao' ? 1 : .7; E.aoPass.updateGtaoMaterial({radius: E.ao === 'gtao' ? .5 : .35, distanceExponent: 1, thickness: 1, scale: 1, samples: E.ao === 'gtao' ? 16 : 8}); comp.addPass(E.aoPass); }
+    if (E.bloom && !E.sky) comp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), ...E.bloom));
+    if (E.persist) comp.addPass(new AfterimagePass(E.persist));
+    comp.addPass(new OutputPass());
+    if (E.bloom && E.sky) comp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), ...E.bloom));  // după tone mapping: cerul fizic nu mai „înflorește”
+    if (E.dof) { E.dofH = new ShaderPass(HorizontalTiltShiftShader); E.dofV = new ShaderPass(VerticalTiltShiftShader); comp.addPass(E.dofH); comp.addPass(E.dofV); }  // tilt-shift după tone mapping: aspectul fotografiilor de machetă
+    E.grade = new ShaderPass(Grade);
+    const g = E.g || {}, u = E.grade.uniforms;
+    u.uQuant.value = g.quant || 0; u.uDither.value = g.dither || 0; u.uMono.value = g.mono || 0; u.uSat.value = g.sat ?? 1; u.uCon.value = g.con ?? 1; u.uGrain.value = g.grain || 0;
+    if (g.tint) u.uTint.value.set(...g.tint);
+    comp.addPass(E.grade);
+    const f = E.pixel ? THREE.NearestFilter : THREE.LinearFilter;
+    for (const t of [comp.renderTarget1, comp.renderTarget2]) { t.texture.magFilter = f; t.texture.minFilter = f; }
+    E.composer = comp; E.sz = '';
+  }
+  const [w, h] = sizeOf(E), k = w + 'x' + h;
+  if (E.sz !== k) { E.composer.setSize(w, h); E.grade.uniforms.uRes.value.set(w, h); E.sz = k; E.w = w; E.h2 = h; }
+}
+
+function applyEra(E) {
+  const n = state.night;
+  for (const r of recs) {
+    r.mesh.visible = (r.lod === E.lod || r.lod === -2) && !(r.plinth && state.vista) && !(r.vista && !state.vista);
+    if (r.beam) continue;
+    r.mesh.material = getMat(E.id, r);
+    r.mesh.receiveShadow = E.shadows; r.mesh.castShadow = E.shadows && !r.cloud;
+    if (r.lines) r.lines.visible = E.id === 'vec';
+  }
+  const pbr = E.lod === 0 && E.id !== 'ps3';
+  sun.color.set(n ? 0x8fb0ff : 0xfff1dc);
+  sun.intensity = n ? (pbr ? .9 : .35) : (pbr ? 3.2 : 2.3);
+  hemi.color.set(n ? 0x1c2a48 : 0xbfdcff); hemi.groundColor.set(n ? 0x0a0f0a : 0x3a4a2a);
+  hemi.intensity = n ? (pbr ? .9 : .5) : (pbr ? .6 : 1.15);
+  lamp.intensity = n ? 26 : 2;
+  sky.visible = !!E.sky && !n && state.vista;
+  scene.background = sky.visible ? null : E.id === 'vec' ? BG.black : E.id === 'ps3' ? (n ? BG.ps3Night : BG.ps3Day) : E.sky ? (n ? BG.nightGrad : BG.studio) : E.lod === 0 ? (n ? BG.nightGrad : BG.dayGrad) : (n ? BG.nightFlat : BG.dayFlat);
+  const fogC = n ? BG.nightFlat : E.id === 'ps3' ? C('#d8cfb4') : BG.dayFlat;
+  scene.fog = (state.vista && E.sky) ? fogs.air : (fogs[E.id] || null);
+  if (scene.fog === fogs.air) fogs.air.color.set(n ? 0x0e1a2c : 0xbfd3e2);
+  else if (scene.fog) scene.fog.color.copy(n ? (E.id === 'ps3' ? C('#2a2a24') : BG.nightFlat) : fogC);
+  if (E.dofH) { E.dofH.enabled = E.dofV.enabled = !state.vista; E.dofH.uniforms.h.value = 1.6 / E.w; E.dofV.uniforms.v.value = 1.6 / E.h2; E.dofH.uniforms.r.value = E.dofV.uniforms.r.value = .48; }
+  renderer.toneMapping = E.tone; renderer.toneMappingExposure = E.exp || 1;
+  if (E.shadows) renderer.shadowMap.needsUpdate = true;
+  if (E.id === 'ps1') {
+    PS1U.uSnap.value.set(E.w / 2, E.h2 / 2);
+    PS1U.uSunCol.value.setRGB(...(n ? [.12, .16, .3] : [1, .95, .85]));
+    PS1U.uAmb.value.setRGB(...(n ? [.11, .13, .22] : [.45, .5, .6]));
+    PS1U.uLampCol.value.setRGB(...(n ? [2.6, 1.9, 1] : [.3, .22, .1]));
+    PS1U.uFogCol.value.copy(n ? BG.nightFlat : BG.dayFlat);
+  }
+  beamMat.uniforms.uCol.value.set(E.id === 'vec' ? 0x56ff95 : 0xffe2a0);
+  beamMat.uniforms.uOp.value = E.id === 'vec' ? .3 : n ? .85 : .22;
+}
+
+/* ---------- compoziția finală + CRT/VHS ---------- */
+const fsMat = new THREE.ShaderMaterial({
+  uniforms: {tA: {value: null}, tB: {value: null}, uSplit: {value: .5}, uHasB: {value: 0}, uVHS: {value: 0}, uTime: {value: 0}, uScreen: {value: new THREE.Vector2(1, 1)},
+    uArA: {value: 1}, uArB: {value: 1}, uCrtA: {value: 0}, uCrtB: {value: 0}, uLinesA: {value: 480}, uLinesB: {value: 480}},
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `
+uniform sampler2D tA, tB; uniform float uSplit, uHasB, uVHS, uTime, uArA, uArB, uCrtA, uCrtB, uLinesA, uLinesB; uniform vec2 uScreen; varying vec2 vUv;
+float h1(float x){ return fract(sin(x * 91.17) * 43758.5453); }
+vec2 toEra(vec2 uv, float ar){ float sa = uScreen.x / uScreen.y; if (ar < sa) uv.x = (uv.x - .5) * sa / ar + .5; else uv.y = (uv.y - .5) * ar / sa + .5; return uv; }
+vec3 T(bool b, vec2 r){ return b ? texture2D(tB, r).rgb : texture2D(tA, r).rgb; }
+void main(){
+  bool b = uHasB > .5 && vUv.x > uSplit;
+  float ar = b ? uArB : uArA, crt = b ? uCrtB : uCrtA, lines = b ? uLinesB : uLinesA;
+  vec2 r = toEra(vUv, ar);
+  if (crt > .5) { vec2 q = r * 2. - 1.; vec2 o = abs(q.yx) / vec2(5.5, 4.5); q += q * o * o; r = q * .5 + .5; }
+  if (r.x < 0. || r.x > 1. || r.y < 0. || r.y > 1.) { gl_FragColor = vec4(0., 0., 0., 1.); if (uHasB > .5 && abs(vUv.x - uSplit) * uScreen.x < 1.5) gl_FragColor = vec4(.95, .72, .29, 1.); return; }
+  vec3 c;
+  if (uVHS > .5) {
+    float row = floor(r.y * 240.), tb = fract(uTime * .06);
+    float band = 1. - smoothstep(0., .035, abs(r.y - tb));
+    float j = (h1(row + floor(uTime * 24.)) - .5) * (.0025 + band * .03);
+    float ca = .0028 + band * .006;
+    c = vec3(T(b, r + vec2(j + ca, 0.)).r, T(b, r + vec2(j, 0.)).g, T(b, r + vec2(j - ca, 0.)).b);
+    c = mix(c, vec3(h1(row * 3.1 + uTime * 60.)), band * .35);
+    c *= .94 + .06 * sin(r.y * 3. + uTime * 2.);
+    c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, .82) + vec3(.02, .0, .03);
+  } else c = T(b, r);
+  if (crt > .5) {
+    float sl = .5 + .5 * cos(r.y * lines * 6.2831853);      // o linie de baleiaj pe fiecare linie internă
+    c *= mix(1., .62 + .38 * sl, .8);
+    float m = mod(gl_FragCoord.x, 3.);
+    c *= m < 1. ? vec3(1.08, .94, .94) : m < 2. ? vec3(.94, 1.08, .94) : vec3(.94, .94, 1.08);
+    vec2 v = r * (1. - r.yx); c *= pow(v.x * v.y * 18., .28); c *= 1.18;
+  }
+  if (uHasB > .5 && abs(vUv.x - uSplit) * uScreen.x < 1.5) c = vec3(.95, .72, .29);
+  gl_FragColor = vec4(c, 1.);
+}`,
+  depthTest: false, depthWrite: false,
+});
+const fsScene = new THREE.Scene(), fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+fsScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fsMat));
+
+/* ---------- buclă ---------- */
+const clock = new THREE.Clock();
+let t = 0, frames = 0, fpsT = 0, fps = 0, onScreen = true, needShot = null;
+new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }).observe(stage);
+function animate(dt) {
+  t += dt;
+  if (state.vista && cur && !cur.vista) ensureVista(cur);
+  for (const p of pivots) p.rotation.y = t * .85;
+  for (const p of spinX) p.rotation.x = t * 1.1;
+  for (const p of spinY) p.rotation.y = -t * .35;
+  if (lightNode) { lightNode.getWorldPosition(lamp.position); PS1U.uLampPos.value.copy(lamp.position); }
+  waterN.offset.set(t * .012, t * .007);
+  clouds.rotation.y = t * .015;
+  for (const a of anims) a.n.position.y = a.kind === 'SM_Vehicle_Boat' ? a.y + Math.sin(t * 1.4) * .025 : a.y + Math.pow(Math.max(0, Math.sin(t * 2.2)), 12) * .09;
+}
+function renderEra(E) {
+  ensure(E);
+  if (E.tex && !E.dirty && t - (E.last || 0) < 1 / E.fps - .004) return E.tex;  // cadre pe secundă tipice epocii
+  E.last = t; E.dirty = false;
+  setCam(eraAspect(E)); applyEra(E);
+  E.grade.uniforms.uTime.value = t;
+  E.composer.render();
+  E.tex = E.composer.readBuffer.texture;
+  return E.tex;
+}
+function dirtyAll() { for (const E of ERAS) E.dirty = true; }
+function frame() {
+  const dt = Math.min(clock.getDelta(), .1);
+  if (!state.ready || (!onScreen && !needShot)) return;
+  controls.update(dt);
+  animate(dt);
+  fsMat.uniforms.tA.value = renderEra(ERAS[state.a]);
+  fsMat.uniforms.uHasB.value = state.split ? 1 : 0;
+  if (state.split) fsMat.uniforms.tB.value = renderEra(ERAS[state.b]);
+  Object.assign(fsMat.uniforms.uSplit, {value: state.pos});
+  const crtOn = E => state.crtMode === 'on' || (state.crtMode === 'auto' && !!E.crt);
+  const EA = ERAS[state.a], EB = ERAS[state.b], U = fsMat.uniforms;
+  U.uArA.value = eraAspect(EA); U.uArB.value = eraAspect(EB); U.uCrtA.value = crtOn(EA) ? 1 : 0; U.uCrtB.value = crtOn(EB) ? 1 : 0;
+  U.uLinesA.value = EA.h2 || 480; U.uLinesB.value = EB.h2 || 480;
+  U.uVHS.value = state.vhs ? 1 : 0; U.uTime.value = t;
+  renderer.setRenderTarget(null); renderer.toneMapping = THREE.NoToneMapping;
+  renderer.render(fsScene, fsCam);
+  if (needShot) { needShot(canvas.toDataURL('image/png')); needShot = null; }
+  frames++; fpsT += dt;
+  if (fpsT > .5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; updateHud(); }
+}
+renderer.setAnimationLoop(frame);
+
+function resize() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(W, H, false);
+  setCam(W / H); dirtyAll();
+  fsMat.uniforms.uScreen.value.set(W, H);
+  placeDivider();
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+/* ---------- interfață ---------- */
+const rail = $('#rail'), selB = $('#selB');
+function eraLabel(E) { return `${E.year} · ${E[lang()][0]}`; }
+const exh = $('#exh');
+function exName(id) { return (EXH.find(e => e.id === (id || state.ex)) || EXH[0])[lang()][0]; }
+function buildExh() {
+  exh.innerHTML = EXH.map(E => `<button type="button" class="exb" role="radio" data-ex="${E.id}" aria-checked="${E.id === state.ex}" tabindex="${E.id === state.ex ? 0 : -1}"><img src="${E.img}" alt=""><span></span></button>`).join('');
+  [...exh.children].forEach((b, i) => b.querySelector('span').textContent = EXH[i][lang()][0]);
+}
+function selectExhibit(id, quiet) {
+  const E = EXH.find(e => e.id === id) || EXH[0];
+  state.night = !!E.night;
+  for (const m of matCache.values()) if (m !== black) applyTime(m);
+  loadExhibit(E.id); syncUI();
+  try { history.replaceState(null, '', hashFor()); } catch (e) {}
+  if (!quiet) live.textContent = (lang() === 'ro' ? 'Exponat: ' : 'Exhibit: ') + E[lang()][0];
+}
+exh.addEventListener('click', e => { const b = e.target.closest('.exb'); if (b) { selectExhibit(b.dataset.ex); b.focus(); } });
+exh.addEventListener('keydown', e => {
+  const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!d) return;
+  e.preventDefault(); const i = (EXH.findIndex(x => x.id === state.ex) + d + EXH.length) % EXH.length; selectExhibit(EXH[i].id); exh.children[i].focus();
+});
+addEventListener('farul-pick', e => { selectExhibit(e.detail); stage.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'}); });
+function hashFor() { const e = ERAS[state.a].id; return '#' + (state.ex === 'farul' ? e : state.ex + '-' + e); }
+function buildRail() {
+  buildExh();
+  rail.innerHTML = ERAS.map((E, i) => `<button type="button" class="era" role="radio" data-i="${i}" aria-checked="${i === state.a}" tabindex="${i === state.a ? 0 : -1}"><span class="y">${E.year} · ${i + 1}</span><span class="n"></span><span class="d"></span></button>`).join('');
+  [...rail.children].forEach((b, i) => { b.querySelector('.n').textContent = ERAS[i][lang()][0]; b.querySelector('.d').textContent = ERAS[i][lang()][1]; });
+  selB.innerHTML = ERAS.map((E, i) => `<option value="${i}"></option>`).join('');
+  [...selB.options].forEach((o, i) => o.textContent = eraLabel(ERAS[i]));
+  selB.value = state.b;
+  syncUI();
+}
+function syncUI() {
+  [...rail.children].forEach((b, i) => { b.setAttribute('aria-checked', i === state.a); b.tabIndex = i === state.a ? 0 : -1; b.classList.toggle('isb', state.split && i === state.b); });
+  const A = ERAS[state.a], B = ERAS[state.b];
+  $('#plateA small').textContent = A.year + ' · ' + exName(); $('#plateA strong').textContent = A[lang()][0];
+  if (exh.children.length) [...exh.children].forEach(b => { const on = b.dataset.ex === state.ex; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  $('#plateB').hidden = !state.split; $('#plateB small').textContent = B.year; $('#plateB strong').textContent = B[lang()][0];
+  selB.hidden = !state.split; $('#divider').style.display = state.split ? 'block' : 'none';
+  for (const [id, v] of [['tCompare', state.split], ['tNight', state.night], ['tCRT', state.crtMode !== 'off'], ['tVHS', state.vhs], ['tRotate', state.rotate], ['tVista', state.vista]]) $('#' + id).setAttribute('aria-pressed', v);
+  $('#tCRT').textContent = 'CRT: ' + ({ro: {auto: 'auto', on: 'mereu', off: 'oprit'}, en: {auto: 'auto', on: 'always', off: 'off'}}[lang()][state.crtMode]);
+  for (const tr of document.querySelectorAll('#eraTable tbody tr')) tr.classList.toggle('on', tr.dataset.era === A.id || (state.split && tr.dataset.era === B.id));
+  canvas.setAttribute('aria-label', (lang() === 'ro' ? 'Diorama 3D „' + exName() + '”, redată în stilul: ' : '3D diorama “' + exName() + '” rendered in the style of: ') + eraLabel(A) + ' — ' + A[lang()][1] + (state.split ? ' | ' + eraLabel(B) : ''));
+  updateHud();
+}
+function updateHud() {
+  const A = ERAS[state.a];
+  const tri = (STATS[state.ex] || STATS.farul).lods['LOD' + A.lod].tris.toLocaleString(lang() === 'ro' ? 'ro-RO' : 'en-GB');
+  hud.textContent = `${A.w || '–'}×${A.h2 || '–'} · ${tri} tris · ${A.fps} fps ${lang() === 'ro' ? 'țintă' : 'target'} · ${fps} ${lang() === 'ro' ? 'afișate' : 'shown'}` + (state.split ? `\n${ERAS[state.b].w || '–'}×${ERAS[state.b].h2 || '–'}` : '');
+  hud.style.whiteSpace = 'pre';
+}
+function setEra(i, quiet) {
+  dirtyAll();
+  state.a = (i + ERAS.length) % ERAS.length;
+  if (state.split && state.b === state.a) { state.b = (state.a + 3) % ERAS.length; selB.value = state.b; }
+  syncUI();
+  try { history.replaceState(null, '', hashFor()); } catch (e) {}
+  if (!quiet) live.textContent = (lang() === 'ro' ? 'Epoca: ' : 'Era: ') + eraLabel(ERAS[state.a]);
+}
+rail.addEventListener('click', e => { const b = e.target.closest('.era'); if (b) { setEra(+b.dataset.i); b.focus(); } });
+rail.addEventListener('keydown', e => {
+  const d = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+  if (!d) return;
+  e.preventDefault(); setEra(state.a + d); const b = rail.children[state.a]; b.focus(); b.scrollIntoView({block: 'nearest', inline: 'nearest'});
+});
+selB.addEventListener('change', () => { state.b = +selB.value; if (state.b === state.a) setEra(state.a + 1, true); syncUI(); live.textContent = (lang() === 'ro' ? 'Dreapta: ' : 'Right: ') + eraLabel(ERAS[state.b]); });
+const toggles = {
+  tCompare: () => { state.split = !state.split; if (state.b === state.a) state.b = (state.a + 3) % ERAS.length; selB.value = state.b; },
+  tNight: () => { state.night = !state.night; for (const m of matCache.values()) if (m !== black) applyTime(m); },
+  tCRT: () => { state.crtMode = {auto: 'on', on: 'off', off: 'auto'}[state.crtMode]; }, tVHS: () => { state.vhs = !state.vhs; },
+  tVista: () => { state.vista = !state.vista; if (state.vista && cur) ensureVista(cur); },
+  tRotate: () => { state.rotate = !state.rotate; controls.autoRotate = state.rotate; },
+};
+for (const id in toggles) $('#' + id).addEventListener('click', () => { toggles[id](); dirtyAll(); syncUI(); });
+const dlg = $('#shotDlg');
+$('#tShot').addEventListener('click', () => { needShot = url => { $('#shotImg').src = url; $('#shotImg').alt = eraLabel(ERAS[state.a]); $('#shotDl').href = url; try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }; });
+$('#shotClose').addEventListener('click', () => dlg.close());
+addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea,dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k >= '1' && k <= String(ERAS.length)) setEra(+k - 1);
+  else if ({s: 'tCompare', n: 'tNight', c: 'tCRT', v: 'tVHS', r: 'tRotate', p: 'tVista'}[k]) $('#' + {s: 'tCompare', n: 'tNight', c: 'tCRT', v: 'tVHS', r: 'tRotate', p: 'tVista'}[k]).click();
+});
+/* separator glisant */
+const div = $('#divider');
+function placeDivider() { div.style.left = (state.pos * 100) + '%'; div.setAttribute('aria-valuenow', Math.round(state.pos * 100)); }
+div.addEventListener('pointerdown', e => { e.stopPropagation(); div.setPointerCapture(e.pointerId); controls.enabled = false; });
+div.addEventListener('pointermove', e => { if (!div.hasPointerCapture(e.pointerId)) return; const r = stage.getBoundingClientRect(); state.pos = Math.min(.95, Math.max(.05, (e.clientX - r.left) / r.width)); placeDivider(); });
+div.addEventListener('pointerup', e => { div.releasePointerCapture(e.pointerId); controls.enabled = true; });
+div.addEventListener('keydown', e => { const d = {ArrowLeft: -.05, ArrowRight: .05}[e.key]; if (d) { e.preventDefault(); state.pos = Math.min(.95, Math.max(.05, state.pos + d)); placeDivider(); } });
+/* hash: #ps1, #ps5 … */
+function fromHash() {
+  const h = location.hash.slice(1); if (!h) return null;
+  let [a, b] = h.split('-'), ex = 'farul', era = a;
+  if (EXH.some(x => x.id === a)) { ex = a; era = b; }
+  const i = ERAS.findIndex(E => E.id === era); if (i >= 0) { state.a = i; syncUI(); }
+  return ex;
+}
+addEventListener('hashchange', () => { const ex = fromHash(); if (ex && ex !== state.ex) selectExhibit(ex, true); });
+addEventListener('farul-lang', () => { buildRail(); });
+buildRail(); const ex0 = fromHash() || 'farul'; placeDivider(); selectExhibit(ex0, true);
+
+function fallback() {
+  const l = document.getElementById('loading');
+  l.classList.add('fallback');
+  l.innerHTML = `<p>${window.FARUL_LANG() === 'ro' ? 'Browserul tău nu are WebGL2. Iată randarea Cycles a dioramei:' : 'Your browser has no WebGL2. Here is the Cycles render of the diorama:'}</p><img src="${document.querySelector('figure img').src}" alt="">`;
+}
+}
+</script>
+<div role="note" style="position:fixed;z-index:2147483647;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 12px;border-radius:10px;background:#0b1220;color:#e8eefc;border:1px solid #3b4a6b;font:500 13px/1.35 system-ui,sans-serif">Versiunea arhivată v1.3.0 · Archived version v1.3.0 — <a href="../../src/" style="color:#8fb5ff">versiunea curentă / current version</a></div></body>
+</html>
