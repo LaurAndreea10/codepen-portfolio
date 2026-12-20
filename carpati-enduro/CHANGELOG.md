@@ -1,5 +1,11 @@
 # EnduRo — istoric / changelog
 
+## 2.1.3 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v2.1.2](versions/v2.1.2/)
+
 ## 2.1.2 — 2026-12-09 · Forge3D
 
 - Brazii (inclusiv cei cu zăpadă), bolovanii și pietrele de pe traseu sunt sculptate procedural, cu gradient de culoare; fiecare tip rămâne un singur InstancedMesh. Mediu de lumină PBR, contur rece, umbre mai fine pe desktop și rezoluție adaptivă după FPS. Kitul e precache-uit de service worker (cache v2.1.2). Copia de dinainte rămâne jucabilă în `arhiva-3d-carpati-enduro/`, iar ramura git `claude/pre-3d-2026-12-09` (commit `4060e3f`) marchează punctul exact de revenire.
