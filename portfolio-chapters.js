@@ -185,6 +185,17 @@
       if (!n) return;
       const total = t.dataset.collection === 'all' ? ids.reduce((s, id) => s + countIn(id), 0) : countIn(t.dataset.collection);
       if (total) n.textContent = `· ${total}`;
+      if (t.dataset.collection === 'all') {
+        const sum = document.getElementById('collection-total');
+        if (sum && total) sum.textContent = String(total);
+        return;
+      }
+      // Section headers repeat the count ("· 12", "12 proiecte"): keep them in step with the tab.
+      const sec = document.getElementById(t.dataset.collection);
+      if (!sec || !total) return;
+      const pad = String(total).padStart(2, '0');
+      sec.querySelectorAll('.bento-label').forEach(el => { el.textContent = el.textContent.replace(/·\s*\d+\s*$/, `· ${/· 0\d/.test(el.textContent) ? pad : total}`); });
+      sec.querySelectorAll('.bento-count').forEach(el => { el.textContent = el.textContent.replace(/^\d+(?=\s)/, pad); });
     });
 
     function select(tab, focus) {
