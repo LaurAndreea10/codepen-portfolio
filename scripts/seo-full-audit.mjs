@@ -26,7 +26,13 @@ const readList = (file) =>
   existsSync(file)
     ? readFileSync(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
     : [];
-const allow = new Set(readList("seo-noindex-allowlist.txt"));
+const allowLines = readList("seo-noindex-allowlist.txt");
+const allow = new Set(allowLines.filter((l) => !l.includes("*")));
+// Modele: * = orice în afară de „/”, ** = orice, inclusiv subfoldere.
+const allowPatterns = allowLines
+  .filter((l) => l.includes("*"))
+  .map((l) => new RegExp(`^${l.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*+/g, (m) => (m.length > 1 ? ".*" : "[^/]*"))}$`));
+const isAllowed = (f) => allow.has(f) || allowPatterns.some((r) => r.test(f));
 const falsePositives = new Set(
   readList("seo-link-false-positives.txt").map((l) => {
     const [f, v] = l.split("|").map((x) => x.trim());
@@ -92,8 +98,8 @@ for (const f of files) {
   const t = h.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = t ? t[1].replace(/\s+/g, " ").trim() : "";
 
-  if (noindex) allow.has(f) ? noindexIntent++ : add("noindex neintenționat", f);
-  else if (allow.has(f)) add("în allowlist dar fără noindex", f);
+  if (noindex) isAllowed(f) ? noindexIntent++ : add("noindex neintenționat", f);
+  else if (isAllowed(f)) add("în allowlist dar fără noindex", f);
   if (canon.length > 1) add("canonical multiplu", f);
   for (const c of canon) {
     if (!c || !/^https?:\/\//.test(c)) add("canonical relativ/gol", `${f}: ${c}`);

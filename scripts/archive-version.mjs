@@ -8,7 +8,8 @@
 // Run `snapshot` before editing, then edit, then `log`.
 // The archive copies the project's text files (HTML, CSS, JS, JSON, SVG, MD...). Images, audio, fonts and 3D models
 // are not copied: archived files point to the live ones, which a code fix does not change.
-// Archived pages keep their localStorage under their own prefix, so an old version never overwrites current saves.
+// Archived pages keep localStorage, IndexedDB and BroadcastChannel under their own prefix, so an old version never
+// overwrites current saves. They are noindex, have no canonical, and never register a service worker.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { join, relative, dirname, posix, extname } from 'node:path';
 
@@ -25,7 +26,7 @@ const SKIP_FILE = /(^|\/)(sw\.js|service-worker[^/]*|build[^/]*\.m?js|[^/]*\.tes
 const MAX_COPY = 400 * 1024;
 // A quoted or url() relative path: "./x.png", "../assets/a.css", "media/clip.mp4?v=2", "../".
 const PATH_IN_TEXT =
-  /(["'(=]\s?)((?:\.{1,2}\/)+(?:[\w%@.~+-]+\/)*[\w%@.~+-]*|(?:[\w%@~+-]+\/)*[\w%@~+-]+\.(?:png|jpe?g|webp|avif|gif|svg|ico|mp3|ogg|wav|m4a|mp4|webm|glb|gltf|bin|hdr|ktx2|woff2?|ttf|otf|json|css|m?js|html|webmanifest|pdf|zip|csv))(\?[^"')\s]*)?(?=["')])/g;
+  /(["'(=]\s?)((?:\.{1,2}\/)+(?:[\w%@.~+-]+\/)*[\w%@.~+-]*|(?:[\w%@~+-]+\/)*[\w%@~+-]+\.(?:png|jpe?g|webp|avif|gif|svg|ico|mp3|ogg|wav|m4a|mp4|webm|glb|gltf|bin|hdr|ktx2|woff2?|ttf|otf|json|css|m?js|html|webmanifest|pdf|zip|csv))([?#][^"')\s]*)?(?=["')])/g;
 const SKIP_DIRS = new Set(['versions', 'releases', 'node_modules', 'tests', 'test', 'qa', '.git']);
 const changelogPath = join(project, 'CHANGELOG.md');
 
@@ -63,8 +64,9 @@ function walk(dir, out = []) {
   return out;
 }
 
-// Prefix every localStorage/sessionStorage key used by the archived page.
-const storageShim = v => `<script>/* archived v${v}: keeps its own saves */(function(){try{var P='archive-v${v}:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,x){return s.call(this,P+k,x)};S.removeItem=function(k){return r.call(this,P+k)}}catch(e){}})();</script>`;
+// Keeps an archived page apart from the live one: its localStorage/sessionStorage keys, IndexedDB databases and
+// BroadcastChannels get their own prefix, and no script of the page (inline or external) can register a service worker.
+const storageShim = v => `<script>/* archived v${v}: keeps its own saves */(function(){try{var P='archive-v${v}:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,x){return s.call(this,P+k,x)};S.removeItem=function(k){return r.call(this,P+k)}}catch(e){}try{var I=IDBFactory.prototype,o=I.open,d=I.deleteDatabase;I.open=function(n){var a=[].slice.call(arguments);a[0]=P+n;return o.apply(this,a)};I.deleteDatabase=function(n){return d.call(this,P+n)}}catch(e){}try{var B=window.BroadcastChannel;if(B)window.BroadcastChannel=class extends B{constructor(n){super(P+n)}}}catch(e){}try{ServiceWorkerContainer.prototype.register=function(){return new Promise(function(){})}}catch(e){}})();</script>`;
 const banner = (v, live) =>
   `<div role="note" style="position:fixed;z-index:2147483647;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 12px;border-radius:10px;background:#0b1220;color:#e8eefc;border:1px solid #3b4a6b;font:500 13px/1.35 system-ui,sans-serif">Versiunea arhivată v${v} · Archived version v${v} — <a href="${live}" style="color:#8fb5ff">versiunea curentă / current version</a></div>`;
 
@@ -109,13 +111,23 @@ function snapshot() {
       return `${open}../../${path.replace(/^\.\//, '')}${query || ''}`;
     });
     if (extname(file).toLowerCase() === '.html') {
+      // Notes (.md) are not archived: links to them open the live ones.
+      text = text.replace(/(\shref=["'])(?!\.\.?\/|\/|[a-z]+:)([\w./-]+\.md)(?=[#"'])/gi, (whole, open, path) =>
+        existsSync(join(project, posix.join(posix.dirname(rel), path))) ? `${open}../../${path}` : whole
+      );
+      // noindex must not be combined with a canonical (or hreflang) that points to the live page.
+      const bodyAt = text.search(/<body[\s>]/i);
+      const headEnd = bodyAt < 0 ? text.length : bodyAt;
+      text =
+        text.slice(0, headEnd).replace(/<link\b(?=[^>]*\s(?:rel=["']?canonical\b|hreflang=))[^>]*>[ \t]*\n?/gi, '') + text.slice(headEnd);
       const head = `${storageShim(v)}<meta name="robots" content="noindex">`;
       text = /<head(\s[^>]*)?>/i.test(text) ? text.replace(/<head(\s[^>]*)?>/i, m => m + head) : text.replace(/^(\s*<!doctype[^>]*>)?/i, m => m + head);
       // The page's own </body> is the last one; earlier ones can sit inside templates (emails, exports).
-      const note = banner(v, `${'../'.repeat(2)}${posix.dirname(rel) === '.' ? '' : posix.dirname(rel) + '/'}`);
+      // From versions/vX/<dirs>/ back up to the project, then down to the live counterpart of this page.
+      const up = '../'.repeat(2 + rel.split('/').length - 1);
+      const note = banner(v, up + rel.replace(/(^|\/)index\.html$/i, '$1'));
       const end = text.toLowerCase().lastIndexOf('</body>');
       text = end >= 0 ? text.slice(0, end) + note + text.slice(end) : text + note;
-      text = text.replace(/navigator\.serviceWorker\.register\(/g, 'Promise.reject||navigator.serviceWorker.register(');
     }
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, text);
