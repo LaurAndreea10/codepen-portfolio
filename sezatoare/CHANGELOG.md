@@ -1,5 +1,12 @@
 # Șezătoare · Winter Crafts
 
+## v1.7.0 · 21 decembrie 2026
+
+- reparată randarea dinamică a fularului când animația este pe pauză sau când se schimbă opțiunile;
+- schimbarea designului și a materialului redesenează imediat fularul;
+- adăugat butonul „Lucrează un rând” pentru progres manual, pe lângă tricotarea automată;
+- fularul reacționează vizibil la ritm, material, text, design și culori.
+
 ## v1.6.0 · 21 decembrie 2026
 
 - fularul are acum opțiuni separate pentru design, material și culori;
