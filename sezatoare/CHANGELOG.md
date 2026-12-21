@@ -1,5 +1,12 @@
 # Șezătoare · Winter Crafts
 
+## v1.3.0 · 21 decembrie 2026
+
+- transformat atelierul într-un joc tactil Winter Craft Quest;
+- adăugat șase activități: croșetat, tăiat fulgi, ghirlandă, decorat casă, glob cu shake și felicitare desenată;
+- adăugate gesturi pointer/touch, XP, nivel, progres, insigne și salvare locală;
+- mecanica este mobile-first și funcționează și cu mouse/tastatură prin butonul acțiunii.
+
 ## v1.2.0 · 21 decembrie 2026
 
 - publicat în portofoliul Laura Andreea ca experiență interactivă de winter crafts;
