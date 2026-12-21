@@ -396,6 +396,12 @@ function resize(){
 function rebuildFabric(){
   if(!W||!H)return;fx.clearRect(0,0,fab.width,fab.height);const n=Math.ceil(H/rh)+1,v=rows.slice(-n);v.forEach((r,i)=>drawRow(fx,r,2,rh+(v.length-1-i)*rh,sw,rh));
 }
+function restartScarf(){
+  rows=[];queue=[];rush=0;prog=0;tick=0;spin=0;fx.clearRect(0,0,fab.width,fab.height);
+  band(parse(MOTIFS[4].g));addWord('Șezătoare');band(chart);
+  while(rows.length<12&&queue.length){const r=nextRow();r.f=[...r.c];rows.push(r)}
+  live=nextRow();rebuildFabric();marks();status();draw();
+}
 function commit(){
   live.f=[...live.c]; rows.push(live); if(rows.length>700) rows.shift();
   fx.globalCompositeOperation='copy'; fx.drawImage(fab,0,rh); fx.globalCompositeOperation='source-over';
@@ -487,9 +493,9 @@ const radio=(box,make,n,get,set)=>{box.innerHTML='';for(let i=0;i<n;i++){const b
   b.onkeydown=e=>{const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(s){e.preventDefault();const j=(i+s+n)%n;set(j);box.children[j].focus()}};box.append(b)}
   box.sync=()=>[...box.children].forEach((b,i)=>{b.setAttribute('aria-checked',i===get());b.tabIndex=i===get()?0:-1});box.sync()};
 function pressed(){[...$('motifs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===motif))}
-function setYarn(i){yarn=i;const y=YARNS[i],s=document.documentElement.style;s.setProperty('--bg',y.bg);y.c.forEach((c,k)=>s.setProperty('--y'+k,c));$('yarns').sync?.();[...$('motifs').querySelectorAll('canvas')].forEach((k,j)=>thumb(k,parse(MOTIFS[j].g)));keep();after.yarn()}
+function setYarn(i){yarn=i;const y=YARNS[i],s=document.documentElement.style;s.setProperty('--bg',y.bg);y.c.forEach((c,k)=>s.setProperty('--y'+k,c));rows.forEach(r=>r.y=yarn);if(live)live.y=yarn;sprites={};rebuildFabric();$('yarns').sync?.();[...$('motifs').querySelectorAll('canvas')].forEach((k,j)=>thumb(k,parse(MOTIFS[j].g)));draw();keep();after.yarn()}
 function setMaterial(v){if(!MATERIALS.some(m=>m.v===v))return;material=v;sprites={};rebuildFabric();$('scarf-material').sync?.();dirty=true;draw();store()}
-function setScarfDesign(v){const d=SCARF_DESIGNS.find(x=>x.v===v);if(!d)return;scarfDesign=v;use(parse(MOTIFS[d.motif].g),d.motif);$('scarf-design').sync?.();dirty=true;draw();store()}
+function setScarfDesign(v){const d=SCARF_DESIGNS.find(x=>x.v===v);if(!d)return;scarfDesign=v;chart=parse(MOTIFS[d.motif].g);motif=d.motif;paintGrid();pressed();restartScarf();$('scarf-design').sync?.();dirty=true;store()}
 function status(){
   const n=rows.length.toLocaleString(lang);
   $('status').textContent=rush?L(`Urmează în ${rush} rânduri. Andrelele se grăbesc.`,`Coming up in ${rush} rows. The needles are hurrying.`):L(`${n} rânduri pe andrele`,`${n} rows so far`);
@@ -539,13 +545,13 @@ $('done').onclick=()=>{
   x.toBlob(b=>picture(b,L('Fularul tău e gata','Your scarf is off the needles'),L(`${nf(rows.length)} rânduri, ${nf(rows.length*N)} de ochiuri · ${des[lang]} · ${mat[lang]}. În lână adevărată ar avea cam ${nf(cm)} cm, la 28 de rânduri pe 10 cm.`,`${nf(rows.length)} rows, ${nf(rows.length*N)} stitches · ${des[lang]} · ${mat[lang]}. In real wool that is about ${nf(cm)} cm, at 28 rows to 10 cm.`),'sezatoare-fular.png',true));
 };
 $('more').onclick=()=>$('dlg').close();
-$('fresh').onclick=()=>{$('dlg').close();rows=[];queue=[];rush=0;prog=0;fx.clearRect(0,0,fab.width,fab.height);band(chart);live=nextRow();playing=true;playText();marks();status();draw()};
+$('fresh').onclick=()=>{$('dlg').close();restartScarf();playing=true;playText();draw()};
 
 /* ---------- Cast on: start mid-scarf, with the title already knitted in ---------- */
 document.querySelector('.snowfall').innerHTML=Array.from({length:14},(_,i)=>`<span class="snowflake" style="--left:${(i*37+5)%98}%;--size:${.8+i*7%10/10}rem;--duration:${13+i*5%9}s;--delay:-${i*3.7}s;--rest:${(i*23+8)%92}%">❄&#xFE0E;</span>`).join('');
 for(const i of [4,3,1]) band(parse(MOTIFS[i].g));
 addWord('Șezătoare'); band(parse(MOTIFS[2].g)); band(chart);
-while(queue.length>6){const r=nextRow();r.f=[...r.c];rows.push(r)}
+while(rows.length<12&&queue.length){const r=nextRow();r.f=[...r.c];rows.push(r)}
 live=nextRow(); prog=.45;
 setYarn(yarn); setLang(lang); marks(); resize();
 const seen=new ResizeObserver(resize); seen.observe(cv);
