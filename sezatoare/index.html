@@ -990,6 +990,107 @@ requestAnimationFrame(loop);
 }
 }
 </script>
+
+<script>
+(function(){
+  const q=id=>document.getElementById(id);
+  const canvas=q('pro-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const patterns=[
+    {id:'snow',ro:'Fulg',ideal:7,make:r=>Array.from({length:16},(_,i)=>i===7||i===8||i===r%8||i===15-r%8?1:0)},
+    {id:'cable',ro:'Împletit',ideal:6,make:r=>Array.from({length:16},(_,i)=>(i+r)%6===1||(i+r)%6===2?1:0)},
+    {id:'heart',ro:'Inimi',ideal:8,make:r=>Array.from({length:16},(_,i)=>(i%8===2||i%8===5)&&r%6<4?1:0)}
+  ];
+  const yarns=[
+    {id:'berry',name:'Fructe de pădure',color:'#b92e4b',dark:'#54182c'},
+    {id:'pine',name:'Brad',color:'#2d8061',dark:'#123b35'},
+    {id:'ice',name:'Gheață',color:'#5599c9',dark:'#193b67'},
+    {id:'gold',name:'Auriu',color:'#d99b43',dark:'#633b22'}
+  ];
+  const materials=[
+    {id:'wool',name:'Lână',usage:1},
+    {id:'cotton',name:'Bumbac',usage:.8},
+    {id:'alpaca',name:'Alpaca',usage:1.15}
+  ];
+  let pattern=patterns[0],yarn=yarns[0],material=materials[0],needle=4,tension=7,target=24,rows=[],active=new Set(),width=0,height=0,dpr=1;
+  const level=()=>{const d=Math.abs(tension-pattern.ideal);return d<=1?'Ușor':d<=2?'Normal':'Greu'};
+  function sync(){
+    const mistakes=rows.reduce((n,r)=>n+r.mistakes.length,0);
+    q('pro-level').textContent=level();
+    q('pro-rows').textContent=rows.length+'/'+target;
+    q('pro-yarn').textContent=Math.max(0,100-Math.round(rows.length*100/(target*1.35)*material.usage))+'%';
+    q('pro-accuracy').textContent=Math.max(0,100-Math.round(mistakes*100/Math.max(1,rows.length*2)))+'%';
+    q('pro-needle-out').textContent=needle+' mm';
+    q('pro-tension-out').textContent=tension+' / 10';
+    q('pro-target-out').textContent=target+' rânduri';
+    q('pro-message').textContent=rows.length>=target?'Fularul este gata. Îl poți continua sau începe un proiect nou.':active.size===16?'Rândul este complet. Apasă „Finalizează rândul”.':('Rândul '+(rows.length+1)+' · '+pattern.ro+'. Atinge ochiurile aurii.');
+    q('pro-canvas-label').textContent=active.size===16?'Rând complet — finalizează-l':'Atinge ochiurile aurii';
+  }
+  function reset(announce){
+    rows=[];active=new Set();sync();draw();
+    if(announce)q('pro-message').textContent='Proiect nou: alege primul ochi.';
+  }
+  function buttons(id,list,current,setter){
+    const box=q(id);box.innerHTML='';
+    list.forEach(item=>{
+      const b=document.createElement('button');b.type='button';b.className='pro-choice';
+      b.textContent=item.name||item.ro;b.setAttribute('aria-pressed',item===current);
+      if(item.color){b.classList.add('swatch');b.innerHTML='<i style="background:'+item.color+'"></i>'+item.name}
+      b.onclick=()=>{setter(item);[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b));reset(false)};
+      box.append(b);
+    });
+  }
+  function drawStitch(x,y,s,color,activeCell){
+    ctx.save();ctx.translate(x,y);ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.2,s*.08);
+    ctx.beginPath();ctx.moveTo(-s*.42,-s*.42);ctx.quadraticCurveTo(0,s*.12,s*.42,-s*.42);ctx.quadraticCurveTo(0,s*.8,-s*.42,-s*.42);ctx.stroke();
+    if(activeCell){ctx.strokeStyle='#e5b85c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,s*.48,0,Math.PI*2);ctx.stroke()}
+    ctx.restore();
+  }
+  function draw(){
+    if(!width)return;
+    ctx.clearRect(0,0,width,height);ctx.fillStyle='#071126';ctx.fillRect(0,0,width,height);
+    const cols=16,size=Math.min(width/(cols+1),Math.max(22,Math.min(42,height/10))),left=(width-size*cols)/2,rowH=size*.82;
+    for(let i=0;i<Math.min(rows.length,10);i++){
+      const row=rows[rows.length-1-i],y=34+i*rowH;
+      for(let c=0;c<cols;c++)drawStitch(left+c*size+size/2,y,size*.72,row.mistakes.includes(c)?'#d64d5f':row.bits[c]?yarn.color:yarn.dark,false);
+    }
+    const y=height-48;
+    ctx.strokeStyle='#e5b85c66';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(left-8,y-size*.72);ctx.lineTo(left+size*cols+8,y-size*.72);ctx.stroke();ctx.setLineDash([]);
+    for(let c=0;c<cols;c++)drawStitch(left+c*size+size/2,y,size*.78,active.has(c)?'#e5b85c':yarn.dark,active.has(c));
+    ctx.fillStyle='#f6f1e6';ctx.font='12px Inter, sans-serif';ctx.fillText('rând activ · '+active.size+'/16',left,y+34);
+  }
+  function resize(){
+    const r=canvas.getBoundingClientRect();if(!r.width)return;
+    dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(w===width&&h===height)return;width=canvas.width=w;height=canvas.height=h;draw();
+  }
+  function toggle(col){if(rows.length>=target)return;if(active.has(col))active.delete(col);else active.add(col);sync();draw()}
+  function commit(){
+    if(active.size<16){q('pro-message').textContent='Mai sunt '+(16-active.size)+' ochiuri de atins.';return}
+    const delta=Math.abs(tension-pattern.ideal),mistakes=(delta>2?2:delta>1?1:0)+(level()==='Greu'&&Math.random()<.25?1:0);
+    rows.push({bits:pattern.make(rows.length),mistakes:Array.from({length:mistakes},(_,i)=>(i*5+rows.length*3)%16),needle,tension});
+    active=new Set();sync();draw();
+    if(rows.length===target)q('pro-message').textContent='Felicitări! Ai terminat fularul '+pattern.ro+' cu '+rows.length+' rânduri.';
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,size=Math.min(r.width/17,Math.max(22,Math.min(42,r.height/10))),left=(r.width-size*16)/2,base=r.height-48;
+    if(Math.abs(y-base)<size&&x>=left&&x<=left+size*16)toggle(Math.max(0,Math.min(15,Math.floor((x-left)/size))));
+  });
+  q('pro-complete').onclick=commit;
+  q('pro-undo').onclick=()=>{if(rows.length){rows.pop();sync();draw();q('pro-message').textContent='Ultimul rând a fost desfăcut.'}else q('pro-message').textContent='Nu există încă un rând de desfăcut.'};
+  q('pro-fix').onclick=()=>{const row=rows[rows.length-1];if(!row||!row.mistakes.length){q('pro-message').textContent='Nu există greșeli de corectat.';return}row.mistakes.pop();sync();draw();q('pro-message').textContent='Ai corectat o greșeală.'};
+  q('pro-reset').onclick=()=>reset(true);
+  q('pro-needle').oninput=e=>{needle=+e.target.value;sync()};
+  q('pro-tension').oninput=e=>{tension=+e.target.value;sync()};
+  q('pro-target').oninput=e=>{target=+e.target.value;if(rows.length>target)rows=rows.slice(0,target);sync();draw()};
+  buttons('pro-patterns',patterns,pattern,x=>pattern=x);
+  buttons('pro-yarns',yarns,yarn,x=>yarn=x);
+  buttons('pro-materials',materials,material,x=>material=x);
+  new ResizeObserver(resize).observe(canvas);resize();sync();draw();
+})();
+</script>
+
 <script src="./sezatoare-game.js" defer></script>
 </body>
 </html>
