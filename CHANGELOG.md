@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-20 — Portofoliu: cifre aliniate, fără duplicate, texte mai scurte
+
+- RO: „Colecții” are acum tab și pentru Studio (produse digitale), iar tab-urile, contorul „proiecte afișate”, antetele secțiunilor și textul introductiv dau aceeași cifră (30), actualizată automat din carduri. Textul explică faptul că cele 30 sunt o selecție din cele 104 de pe CodePen și GitHub. Top 3 nu mai intră în contorul colecțiilor.
+- RO: Atelier de Text apare o singură dată (în Studio). Cardul „ClientFlow SaaS CRM”, care ducea la același repo ca ClientFlow PRO, se numește acum ClientFlow PRO și duce la demo-ul, studiul de caz și repo-ul lui.
+- RO: Descrieri scurtate la LIVADA, PentArena, Kygo: Pe Urme, Carpați Enduro, Puck & Pool Arena și la introducerea Studio.
+- RO: Etichete traduse în versiunea română: Demo live, NOU, Studiu de caz, Ecosistem CRM, Rezumat executiv, scorecard-ul de accesibilitate, filtrul de status și punctele din bara „Acum”.
+- RO: Pe telefon, navigarea stă pe un singur rând (linkurile se derulează lateral); s-a scos paragraful gol de pe cardul Lead Magnet Landing.
+- EN: "Collections" gets a Studio tab; tabs, the "projects shown" counter, section headers and the intro now all give the same number, computed from the cards, and the intro says it is a selection of the 104 public projects. Removed the duplicate Atelier de Text card and merged the "ClientFlow SaaS CRM" card into ClientFlow PRO (same repo). Shorter game descriptions, Romanian labels on the Romanian page, one-row navigation on phones, and no empty paragraph on Lead Magnet Landing.
+
+## 2026-12-20 — Portofoliu: animațiile React Bits, de 4,7 ori mai ușoare
+
+- RO: Chunk-ul cu insulele React Bits (particule, cifre, banda de text, luciu, scântei) a scăzut de la 333 KB la 71 KB (de la 112 KB la 27 KB comprimat). Insulele rulează pe Preact în loc de React, iar CountUp și ScrollVelocity nu mai depind de biblioteca `motion`. Arată și se comportă la fel, inclusiv cu „reduce motion”.
+- EN: The React Bits islands chunk (particles, counters, text band, shine, sparks) went from 333 KB to 71 KB (112 KB to 27 KB gzipped). The islands run on Preact instead of React, and CountUp and ScrollVelocity no longer depend on `motion`. Same look and behaviour, including with reduced motion.
+
+## 2026-12-20 — Portofoliu: verificare și corecturi (fără schimbări de structură)
+
+- RO: Căutarea și filtrele din „Colecții” acoperă acum și cele 12 proiecte din „Recente & jocuri” (au și o categorie proprie). Numărul afișat urmează tab-ul ales, deci arată doar proiectele de pe ecran.
+- RO: Am scos opțiunea „Challenges” din filtru: nu avea niciun proiect și dădea mereu „Niciun proiect”. Provocările lunare au în continuare secțiunea lor.
+- RO: „1 proiect afișat” la singular, nu „1 proiecte afișate”.
+- RO: Pagina în engleză: butonul de căutare are numele accesibil aliniat cu textul vizibil (WCAG 2.5.3).
+- EN: Search and filters in "Collections" now also cover the 12 "Recent & games" projects, with their own category. The count follows the selected tab, so it shows only projects on screen.
+- EN: Removed the "Challenges" filter option: it matched no project and always showed "No project". Monthly challenges keep their own section.
+- EN: "1 project shown" in the singular. English page: the search button's accessible name matches its visible text (WCAG 2.5.3).
+
 ## 2026-12-13 — Link Video Editor Studio · Regie creativă
 
 - RO: [Link Video Editor Studio](https://laurandreea10.github.io/Link-Video-Editor-Studio/) primește tabul „Regie creativă”, adăugat la Finalizat (împreună cu Montajul video): sugestii de îmbunătățire din analiza reală a cadrelor și a sunetului (scor, corecții cu un click, comandă FFmpeg), cadre generate (cele mai clare din video, hook, personaj, CTA, thumbnail, storyboard, prompturi pentru imagini), accente pe personaje și situații (8 situații, 7 efecte, punct de focus, `accents.sh`) și muzică originală fără drepturi generată în browser, cu detecție de tempo, aliniere pe beat și biblioteci gratuite. [Implementare](https://github.com/LaurAndreea10/Link-Video-Editor-Studio/pull/25).

@@ -11,6 +11,15 @@
 - RO: Pagina principală: cardurile din „Cum sunt construite” au un romb în loc de numerotare.
 - EN: Winter edition: automatic seasonal decor in December with an off switch, a holiday section on the studio page, a Christmas card template, a Christmas widget preset and gift quiz, two Christmas printables and a winter skin for Star Catch. The "How they are built" cards no longer show numbers.
 
+## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
+
+- RO: Roata și cardul de răzuit au acum regiunea lor de anunțuri, ca „Copiat” să fie citit la fel ca în quiz și memory; bifa din „Copiat” nu mai e citită cu voce.
+- RO: Codul e anunțat „Codul tău: …”. Dacă browserul nu permite copierea, codul rămâne selectat și se anunță că trebuie copiat manual, în loc să spună „Copiat”.
+- RO: Memory anunță prima carte întoarsă, spune ce carte a fost a doua când nu se potrivesc, iar perechile găsite se citesc „…, Pereche găsită”. Contoarele vizuale de mutări și perechi nu mai sunt citite fără conținut.
+- RO: Pagina Widgets: jurnalul de evenimente nu mai afișează ora (fără cifre pe ecran) și nu mai e regiune live, ca să nu vorbească peste rezultatul widgetului.
+- RO: Listă nouă de pași pentru testul de mână pe telefon: `TESTARE.md`. `index.pen.html` e sincronizat.
+- EN: Widgets ready for the VoiceOver/TalkBack hand test: copy is announced in every widget, failed copies are honest, Memory announces turned and matched cards, the event log shows no time and no longer speaks over the widget; new `TESTARE.md` checklist.
+
 ## 1.2.3 — exemple de cod fără cifre pe ecran
 
 - RO: Dashboard Kit: culorile de temă au nume — `--lwd-brand`, `--lwd-accent`, `--lwd-tint-a`, `--lwd-tint-b`, `--lwd-tint-c`. Vechile variabile numerotate funcționează în continuare, ca rezervă.

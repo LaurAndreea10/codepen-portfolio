@@ -22,7 +22,7 @@ npm run build      # sau: npm run watch
 | **React Bits · ScrollVelocity** | bandă între hero și Capitolul 01 | viteza reacționează la scroll; `aria-hidden` (decorativ). |
 | **React Bits · ClickSpark** | butoane, pile, tab-uri | scântei la click, inclusiv la activare din tastatură. |
 
-Insulele React se încarcă separat: pe dispozitive cu mouse, în timpul liber al browserului (`requestIdleCallback`); pe telefoane și tablete (doar touch), la prima atingere, derulare sau tastă, ca un telefon lent să nu plătească ~300 ms de procesor cât încă se încarcă pagina.
+Insulele React rulează pe Preact (`preact/compat`, alias în `build.mjs`), iar CountUp și ScrollVelocity nu mai folosesc `motion`: `src/reactbits/tiny-motion.js` (animate, cubicBezier, useInView) și o buclă `requestAnimationFrame` în ScrollVelocity îi țin locul. Chunk-ul insulelor a scăzut de la 333 KB la 71 KB (112 KB → 27 KB gzip). Se încarcă separat: pe dispozitive cu mouse, în timpul liber al browserului (`requestIdleCallback`); pe telefoane și tablete (doar touch), la prima atingere, derulare sau tastă, ca un telefon lent să nu plătească ~300 ms de procesor cât încă se încarcă pagina.
 
 ## Accesibilitate
 
@@ -33,5 +33,5 @@ Insulele React se încarcă separat: pe dispozitive cu mouse, în timpul liber a
 
 ## Licențe
 
-- Componentele din `src/reactbits/` sunt din [React Bits](https://reactbits.dev) de David Haz (commit `701a8ac`), MIT + Commons Clause, vezi `src/reactbits/LICENSE-react-bits.md`. Folosite ca parte a acestui site, nu redistribuite separat. Singura modificare: clasele din `ScrollVelocity.css` au prefixul `rb-`.
+- Componentele din `src/reactbits/` sunt din [React Bits](https://reactbits.dev) de David Haz (commit `701a8ac`), MIT + Commons Clause, vezi `src/reactbits/LICENSE-react-bits.md`. Folosite ca parte a acestui site, nu redistribuite separat. Modificări: clasele din `ScrollVelocity.css` au prefixul `rb-`; CountUp și ScrollVelocity folosesc `tiny-motion.js` și o buclă proprie în loc de `motion/react`, cu același comportament.
 - GSAP (inclusiv SplitText) e gratuit din 3.13 · Lenis e MIT.

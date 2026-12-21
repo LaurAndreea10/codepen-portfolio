@@ -620,7 +620,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
 
 </script>
 <script>
-/*! Gamified Marketing Widgets v1.1.0 · Laura Andreea · MIT
+/*! Gamified Marketing Widgets v1.2.0 · Laura Andreea · MIT
  *  Web Components fără dependențe: <lw-spin-wheel>, <lw-scratch-card>, <lw-quiz>, <lw-memory>.
  *  Fiecare widget emite evenimentul `lw-win` cu { widget, prize, code } — îl poți lega de analytics.
  *  Atribute comune: lang="ro|en", primary, accent, code, once (o singură încercare per vizitator).
@@ -630,8 +630,8 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
   if (window.customElements?.get("lw-spin-wheel")) return;
 
   const TXT = {
-    ro: { spin: "Învârte roata", spinning: "Se învârte…", won: "Ai câștigat", code: "Codul tău", copy: "Copiază codul", copied: "Copiat ✓", again: "Mai încearcă", used: "Ai folosit deja încercarea.", reveal: "Dezvăluie", scratch: "Răzuiește cu degetul sau mouse-ul", next: "Următoarea", result: "Recomandarea noastră", restart: "Reia", moves: "Mutări", pairs: "Perechi", memWin: "Bravo! Ai găsit toate perechile.", memLose: "Aproape! Încearcă din nou în mai puține mutări.", noPrize: "Nu de data asta", match: "Pereche găsită", noMatch: "Nu se potrivesc", hidden: "Carte ascunsă", covered: "Card acoperit. Folosește butonul Dezvăluie.", question: "Întrebarea următoare" },
-    en: { spin: "Spin the wheel", spinning: "Spinning…", won: "You won", code: "Your code", copy: "Copy code", copied: "Copied ✓", again: "Try again", used: "You have already used your try.", reveal: "Reveal", scratch: "Scratch with your finger or mouse", next: "Next", result: "Our recommendation", restart: "Restart", moves: "Moves", pairs: "Pairs", memWin: "Well done! You found every pair.", memLose: "So close! Try again in fewer moves.", noPrize: "Not this time", match: "Pair found", noMatch: "Not a match", hidden: "Hidden card", covered: "Covered card. Use the Reveal button.", question: "Next question" }
+    ro: { spin: "Învârte roata", spinning: "Se învârte…", won: "Ai câștigat", code: "Codul tău", copy: "Copiază codul", copied: "Copiat", copyFail: "Nu am putut copia. Codul e selectat, copiază-l manual.", turned: "Carte întoarsă", again: "Mai încearcă", used: "Ai folosit deja încercarea.", reveal: "Dezvăluie", scratch: "Răzuiește cu degetul sau mouse-ul", next: "Următoarea", result: "Recomandarea noastră", restart: "Reia", moves: "Mutări", pairs: "Perechi", memWin: "Bravo! Ai găsit toate perechile.", memLose: "Aproape! Încearcă din nou în mai puține mutări.", noPrize: "Nu de data asta", match: "Pereche găsită", noMatch: "Nu se potrivesc", hidden: "Carte ascunsă", covered: "Card acoperit. Folosește butonul Dezvăluie.", question: "Întrebarea următoare" },
+    en: { spin: "Spin the wheel", spinning: "Spinning…", won: "You won", code: "Your code", copy: "Copy code", copied: "Copied", copyFail: "Could not copy. The code is selected, copy it by hand.", turned: "Card turned", again: "Try again", used: "You have already used your try.", reveal: "Reveal", scratch: "Scratch with your finger or mouse", next: "Next", result: "Our recommendation", restart: "Restart", moves: "Moves", pairs: "Pairs", memWin: "Well done! You found every pair.", memLose: "So close! Try again in fewer moves.", noPrize: "Not this time", match: "Pair found", noMatch: "Not a match", hidden: "Hidden card", covered: "Covered card. Use the Reveal button.", question: "Next question" }
   };
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -673,11 +673,15 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
     get storeKey() { return "lw-" + this.localName + "-" + (this.id || this.attr("code", "x")); }
     used() { try { return this.hasAttribute("once") && localStorage.getItem(this.storeKey) === "1"; } catch (e) { return false; } }
     markUsed() { try { if (this.hasAttribute("once")) localStorage.setItem(this.storeKey, "1"); } catch (e) {} }
-    codeHTML(code) { return `<div class="code"><span>${esc(code)}</span><button type="button" data-copy="${esc(code)}">${this.L.copy}</button></div>`; }
+    codeHTML(code) { return `<div class="code"><span class="sr">${this.L.code}: </span><span class="cv">${esc(code)}</span><button type="button" data-copy="${esc(code)}">${this.L.copy}</button></div>`; }
     bindCopy() {
       this.root.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
-        try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) {}
-        b.textContent = this.L.copied; this.say(this.L.copied);
+        let ok = false;
+        try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch (e) {}
+        if (ok) { b.innerHTML = `${this.L.copied} <span aria-hidden="true">✓</span>`; this.say(this.L.copied); return; }
+        // fără clipboard (pagini fără HTTPS, permisiuni refuzate): selectăm codul ca să poată fi copiat manual
+        try { const v = b.parentNode.querySelector(".cv"); const sel = getSelection(); sel.removeAllRanges(); const r = document.createRange(); r.selectNodeContents(v); sel.addRange(r); } catch (e) {}
+        this.say(this.L.copyFail);
       });
     }
     say(msg) {
@@ -711,7 +715,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="box" part="box"><h3>${esc(this.attr("title", L.spin))}</h3>
         <div class="wheel-wrap"><div class="pin"></div><div class="wheel" role="img" aria-label="${esc(prizes.join(", "))}">${labels}</div><div class="hub" aria-hidden="true">🎁</div></div>
         <button type="button" class="go">${L.spin}</button>
-        <div class="result" role="status" aria-live="polite"></div></div>`;
+        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
       this.rot = 0;
       const go = this.root.querySelector(".go");
       if (this.used()) { go.disabled = true; this.root.querySelector(".result").textContent = L.used; }
@@ -754,7 +758,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Scratch & win" : "Răzuiește și câștigă"))}</h3><p>${L.scratch}</p>
         <div class="card" role="img" aria-label="${esc(L.covered)}"><div class="prize" aria-hidden="true">${esc(prize)}</div><canvas aria-hidden="true"></canvas></div>
         <button type="button" class="ghost rv">${L.reveal}</button>
-        <div class="result" role="status" aria-live="polite"></div></div>`;
+        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
       const canvas = this.root.querySelector("canvas"), card = this.root.querySelector(".card");
       const out = this.root.querySelector(".result"), rv = this.root.querySelector(".rv");
       let done = false;
@@ -867,7 +871,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
         .stats{display:flex;justify-content:center;gap:18px;font:600 .9rem "JetBrains Mono",monospace;opacity:.85;align-items:center;flex-wrap:wrap}.bar{display:inline-block;width:80px;height:9px;border-radius:6px;background:#0d1a2d1f;overflow:hidden;vertical-align:middle}.bar b{display:block;height:100%;width:100%;background:var(--a);border-radius:6px;transition:width .2s}
       </style>
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Match the pairs" : "Găsește perechile"))}</h3>
-        <div class="stats"><span>${L.moves}: <i class="bar" aria-hidden="true"><b class="mv"></b></i></span><span>${L.pairs}: <b class="pr" aria-hidden="true">${"○".repeat(set.length)}</b></span></div>
+        <div class="stats" aria-hidden="true"><span>${L.moves}: <i class="bar" aria-hidden="true"><b class="mv"></b></i></span><span>${L.pairs}: <b class="pr" aria-hidden="true">${"○".repeat(set.length)}</b></span></div>
         <div class="grid">${deck.map((c, i) => `<button type="button" class="c" data-i="${i}" aria-pressed="false" aria-label="${L.hidden}"><span>${c.v}</span></button>`).join("")}</div>
         <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
       const out = this.root.querySelector(".result");
@@ -876,12 +880,12 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
         if (lock || b.classList.contains("ok") || b.getAttribute("aria-pressed") === "true") return;
         b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", deck[+b.dataset.i].v);
         open.push(b);
-        if (open.length < 2) return;
+        if (open.length < 2) { this.say(L.turned + ": " + deck[+b.dataset.i].v); return; }
         moves++; this.root.querySelector(".mv").style.width = Math.max(0, (max - moves) / max * 100) + "%";
         const [x, y] = open; open = [];
         if (deck[+x.dataset.i].v === deck[+y.dataset.i].v) {
           x.classList.add("ok"); y.classList.add("ok"); found++;
-          [x, y].forEach(c => c.setAttribute("aria-disabled", "true"));
+          [x, y].forEach(c => { c.setAttribute("aria-disabled", "true"); c.setAttribute("aria-label", deck[+c.dataset.i].v + ", " + L.match); });
           if (found < set.length) this.say(L.match + ": " + deck[+x.dataset.i].v);
           this.root.querySelector(".pr").textContent = "●".repeat(found) + "○".repeat(set.length - found);
           if (found === set.length) {
@@ -894,7 +898,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
             }
           }
         } else {
-          lock = true; this.say(L.noMatch);
+          lock = true; this.say(deck[+y.dataset.i].v + ". " + L.noMatch);
           setTimeout(() => { [x, y].forEach(c => { c.setAttribute("aria-pressed", "false"); c.setAttribute("aria-label", L.hidden); }); lock = false; }, reduced() ? 500 : 800);
         }
       });

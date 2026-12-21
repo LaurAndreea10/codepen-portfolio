@@ -177,3 +177,24 @@ body.high-contrast .bento-card.feat .project-desc{color:#fff}
 /* Capitolele din afara ecranului nu se randează până nu se apropie de viewport (mai puțin layout la încărcare → TBT mai mic). */
 .chapter{content-visibility:auto;contain-intrinsic-size:auto 900px}
 @media print{.chapter{content-visibility:visible}}
+
+/* Phone navigation in one row (2026-12-20): the LA badge stays, the section
+   links scroll sideways instead of wrapping onto three rows; the half-visible
+   last pill shows there is more. No mask here: a mask would also hide the
+   "Mai mult" panel, which is positioned against .nav. */
+@media (max-width: 640px) {
+  .topbar .nav { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+  .topbar .brand { flex: 0 0 auto; }
+  .topbar .brand #brandText {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .topbar .nav-links {
+    flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 6px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 3px; scroll-padding-inline: 3px;
+  }
+  .topbar .nav-links::-webkit-scrollbar { display: none; }
+  .topbar .nav-links > * { flex: 0 0 auto; white-space: nowrap; }
+  .topbar .nav-links kbd { display: none; }
+}

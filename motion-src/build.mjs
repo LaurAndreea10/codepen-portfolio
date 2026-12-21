@@ -18,6 +18,13 @@ const options = {
   chunkNames: 'chunks/[name]-[hash]',
   legalComments: 'linked',
   define: { 'process.env.NODE_ENV': '"production"' },
+  // The islands are written against React's API but run on Preact (about 20 KB instead of about 140 KB).
+  alias: {
+    react: 'preact/compat',
+    'react-dom': 'preact/compat',
+    'react-dom/client': 'preact/compat/client',
+    'react/jsx-runtime': 'preact/jsx-runtime'
+  },
   logLevel: 'info'
 };
 

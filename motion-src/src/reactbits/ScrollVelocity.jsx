@@ -1,16 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity
-} from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './ScrollVelocity.css';
 
 const smootherstep = t => t * t * t * (t * (t * 6 - 15) + 10);
@@ -82,77 +72,112 @@ function VelocityText({
   color,
   draggable
 }) {
-  const baseX = useMotionValue(0);
-  const skewX = useMotionValue(0);
-  const scaleY = useMotionValue(1);
-  const scrollOptions = scrollContainerRef ? { container: scrollContainerRef } : {};
-  const { scrollY } = useScroll(scrollOptions);
-  const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, { damping, stiffness });
-  const velocityFactor = useTransform(
-    smoothVelocity,
-    velocityMapping?.input || [0, 1000],
-    velocityMapping?.output || [0, 5],
-    { clamp: false }
-  );
-  const reduceMotion = useReducedMotion();
-
+  // One requestAnimationFrame loop replaces motion's useScroll / useVelocity / useSpring / useTransform:
+  // read the scroll speed, smooth it with a spring, move the row and write one transform.
+  const scrollerRef = useRef(null);
   const copyRef = useRef(null);
   const copyWidth = useElementWidth(copyRef);
-
-  const x = useTransform(baseX, v => {
-    if (copyWidth === 0) return '0px';
-    return `${wrap(-copyWidth, 0, v)}px`;
-  });
+  const sim = useRef({ x: 0, skew: 0, scale: 1, lastScroll: null, spring: 0, springV: 0 });
+  const live = useRef(null);
+  live.current = {
+    baseVelocity,
+    damping,
+    stiffness,
+    velocityMapping,
+    pauseOnHover,
+    hoveredRef,
+    skewWithVelocity,
+    scaleWithVelocity,
+    scrollContainerRef,
+    copyWidth
+  };
 
   const directionFactor = useRef(1);
   const pace = useRef(1);
   const fling = useRef(0);
   const drag = useRef({ active: false, pointerId: -1, lastX: 0, lastTime: 0, velocity: 0, travel: 0 });
 
-  useAnimationFrame((t, delta) => {
-    if (reduceMotion) return;
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const s = sim.current;
+    let raf = 0;
+    let last = 0;
 
-    const grab = drag.current;
-    const seconds = Math.min(delta, 64) / 1000;
-    const targetPace = grab.active || (pauseOnHover && hoveredRef.current) ? 0 : 1;
-    pace.current += (targetPace - pace.current) * (1 - Math.exp(-delta / 150));
+    const paint = () => {
+      const el = scrollerRef.current;
+      if (!el) return;
+      const w = live.current.copyWidth;
+      const x = w ? wrap(-w, 0, s.x) : 0;
+      el.style.transform = `translateX(${x.toFixed(2)}px) skewX(${s.skew.toFixed(3)}deg) scaleY(${s.scale.toFixed(4)})`;
+    };
 
-    let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
+    const frame = now => {
+      raf = requestAnimationFrame(frame);
+      const delta = last ? Math.min(now - last, 100) : 1000 / 60;
+      last = now;
+      if (reduce?.matches) {
+        paint();
+        return;
+      }
+      const p = live.current;
+      const seconds = delta / 1000;
 
-    if (velocityFactor.get() < 0) {
-      directionFactor.current = -1;
-    } else if (velocityFactor.get() > 0) {
-      directionFactor.current = 1;
-    }
+      // Scroll speed in px/s, smoothed by a spring (motion's useSpring defaults: mass 1).
+      const container = p.scrollContainerRef?.current;
+      const y = container ? container.scrollTop : window.scrollY;
+      if (s.lastScroll === null) s.lastScroll = y;
+      const scrollSpeed = (y - s.lastScroll) / Math.max(seconds, 0.001);
+      s.lastScroll = y;
+      const steps = Math.max(1, Math.ceil(seconds * 240));
+      const h = seconds / steps;
+      for (let i = 0; i < steps; i++) {
+        const accel = -p.stiffness * (s.spring - scrollSpeed) - p.damping * s.springV;
+        s.springV += accel * h;
+        s.spring += s.springV * h;
+      }
+      const input = p.velocityMapping?.input || [0, 1000];
+      const output = p.velocityMapping?.output || [0, 5];
+      const velocityFactor = output[0] + ((s.spring - input[0]) * (output[1] - output[0])) / (input[1] - input[0]);
 
-    moveBy += directionFactor.current * moveBy * velocityFactor.get();
-    let travel = moveBy * pace.current;
+      const grab = drag.current;
+      const capped = Math.min(delta, 64) / 1000;
+      const targetPace = grab.active || (p.pauseOnHover && p.hoveredRef.current) ? 0 : 1;
+      pace.current += (targetPace - pace.current) * (1 - Math.exp(-delta / 150));
 
-    if (!grab.active && fling.current !== 0) {
-      travel += fling.current * seconds;
-      fling.current *= Math.exp(-delta / 420);
-      if (Math.abs(fling.current) < 4) fling.current = 0;
-    }
+      let moveBy = directionFactor.current * p.baseVelocity * seconds;
+      if (velocityFactor < 0) directionFactor.current = -1;
+      else if (velocityFactor > 0) directionFactor.current = 1;
+      moveBy += directionFactor.current * moveBy * velocityFactor;
+      let travel = moveBy * pace.current;
 
-    baseX.set(baseX.get() + travel);
+      if (!grab.active && fling.current !== 0) {
+        travel += fling.current * capped;
+        fling.current *= Math.exp(-delta / 420);
+        if (Math.abs(fling.current) < 4) fling.current = 0;
+      }
+      s.x += travel;
 
-    if (!skewWithVelocity && !scaleWithVelocity && skewX.get() === 0 && scaleY.get() === 1) return;
+      if (p.skewWithVelocity || p.scaleWithVelocity || s.skew !== 0 || s.scale !== 1) {
+        const thrown = grab.active ? grab.velocity : fling.current;
+        const scrollSurge = Math.tanh(Math.abs(s.spring) / 1600) * pace.current;
+        const throwSurge = Math.tanh(Math.abs(thrown) / 2000);
+        const surge = Math.max(scrollSurge, throwSurge);
+        const heading =
+          throwSurge > scrollSurge
+            ? Math.sign(thrown)
+            : Math.sign(travel) || directionFactor.current * Math.sign(p.baseVelocity);
+        const ease = 1 - Math.exp(-delta / 110);
+        const nextSkew = s.skew + (-heading * p.skewWithVelocity * surge - s.skew) * ease;
+        const nextScale = s.scale + (1 + p.scaleWithVelocity * surge - s.scale) * ease;
+        s.skew = Math.abs(nextSkew) < 0.01 && !p.skewWithVelocity ? 0 : nextSkew;
+        s.scale = Math.abs(nextScale - 1) < 0.0005 && !p.scaleWithVelocity ? 1 : nextScale;
+      }
+      paint();
+    };
 
-    const thrown = grab.active ? grab.velocity : fling.current;
-    const scrollSurge = Math.tanh(Math.abs(smoothVelocity.get()) / 1600) * pace.current;
-    const throwSurge = Math.tanh(Math.abs(thrown) / 2000);
-    const surge = Math.max(scrollSurge, throwSurge);
-    const heading =
-      throwSurge > scrollSurge
-        ? Math.sign(thrown)
-        : Math.sign(travel) || directionFactor.current * Math.sign(baseVelocity);
-    const ease = 1 - Math.exp(-delta / 110);
-    const nextSkew = skewX.get() + (-heading * skewWithVelocity * surge - skewX.get()) * ease;
-    const nextScale = scaleY.get() + (1 + scaleWithVelocity * surge - scaleY.get()) * ease;
-    skewX.set(Math.abs(nextSkew) < 0.01 && !skewWithVelocity ? 0 : nextSkew);
-    scaleY.set(Math.abs(nextScale - 1) < 0.0005 && !scaleWithVelocity ? 1 : nextScale);
-  });
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const handlePointerDown = event => {
     if (!draggable || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -176,7 +201,7 @@ function VelocityText({
     grab.lastX = event.clientX;
     grab.lastTime = event.timeStamp;
     grab.travel += Math.abs(dx);
-    baseX.set(baseX.get() + dx);
+    sim.current.x += dx;
     grab.velocity += ((dx / dt) * 1000 - grab.velocity) * (1 - Math.exp(-dt / 50));
   };
 
@@ -242,9 +267,9 @@ function VelocityText({
       onPointerCancel={draggable ? handlePointerUp : undefined}
       onClickCapture={draggable ? handleClickCapture : undefined}
     >
-      <motion.div className={scrollerClassName} style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle }}>
+      <div ref={scrollerRef} className={scrollerClassName} style={{ ...typeStyle, ...scrollerStyle }}>
         {spans}
-      </motion.div>
+      </div>
     </div>
   );
 }
