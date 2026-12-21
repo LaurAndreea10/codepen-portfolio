@@ -1,5 +1,11 @@
 # Random Constellation — Version History
 
+## 1.1.3 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v1.1.2](versions/v1.1.2/)
+
 ## 2026-11-03 — v1.1.2 · Space games
 
 - RO: Butonul din header duce acum la VOID HUNTER original. Secțiune nouă „Jocuri spațiale” cu trei carduri: VOID HUNTER, VOID HUNTER · random() și VOID ORACLE (ultimele două primesc limba aleasă).

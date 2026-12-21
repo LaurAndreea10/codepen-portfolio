@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v2.4.0](versions/v2.4.0/)
+
 ## v2.4.0 — 2026-10-02
 
 RO — Muzică adaptivă: o temă procedurală pe capitol (tonalitate și tempo proprii), cu straturi care cresc pe traseu și în arenă; volum separat. Vreme care schimbă jocul, aleasă din „Vreme”: Ceață (vezi obiectele doar de aproape; energia +5) și Vânt (rafale la 6 s, anunțate cu 1,5 s înainte prin săgeți, text și sunet; te mută pe banda vecină, iar săritura sau asistența de direcție te țin pe loc, cu +5). Implicit, regulile nu se schimbă. Cameră adaptivă: scena își păstrează proporțiile pe orice ecran, cu cer extins pe ecrane înalte și cer tăiat ușor pe cele late, fără întindere. Porțiuni noi de tobogan, diferite pe niveluri: tub transparent, spirală, pod suspendat, coborâre în pereche cu o minge rivală; ramificația de la 320 este acum marcată pe traseu (⏩ scurtătură, ☆ comoară). Fotografie de final din momentul golului, cu scor, nivel, sport și ora din joc, descărcabilă sau distribuibilă. Studiu de caz nou (`case-study.html`). Cache offline actualizat.

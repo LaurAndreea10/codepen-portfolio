@@ -36,7 +36,7 @@
       document.title = lang === "en" ? document.body.dataset.titleEn : document.body.dataset.titleRo;
     }
     const lb = document.getElementById("langBtn");
-    if (lb) { lb.textContent = lang === "en" ? "RO" : "EN"; lb.setAttribute("aria-label", lang === "en" ? "Schimbă în română" : "Switch to English"); }
+    if (lb) { lb.textContent = lang === "en" ? "RO" : "EN"; lb.setAttribute("aria-label", lang === "en" ? "RO, schimbă în română" : "EN, switch to English"); }
     document.dispatchEvent(new CustomEvent("pd:lang", { detail: lang }));
   }
 

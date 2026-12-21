@@ -1,5 +1,11 @@
 # Changelog — Snowfall · Cabana dintre fulgi
 
+## 1.0.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v1.0.0](versions/v1.0.0/)
+
 ## 1.0.0 — 2026-12-07 · Finalizat / Completed
 
 - RO: Intrare la CodePen Challenge (Winter Wonderland): cabană de iarnă în care dezgheți geamul cu degetul, aprinzi focul, pregătești o băutură caldă și pornești artificiile. Plus: prinderea fulgilor (4 moduri, 3 dificultăți, fulgi aurii), atelier de zăpadă (bulgări, oameni de zăpadă, îngerași), curtea de iarnă cu 3 salvări, sanie și patinaj cu Cupa de iarnă, laborator de cristale cu export SVG/PNG, mini-jocuri și calendar Advent.

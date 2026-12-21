@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head><script>/* archived v1.3.0: keeps its own saves */(function(){try{var P='archive-v1.3.0:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,x){return s.call(this,P+k,x)};S.removeItem=function(k){return r.call(this,P+k)}}catch(e){}try{var I=IDBFactory.prototype,o=I.open,d=I.deleteDatabase;I.open=function(n){var a=[].slice.call(arguments);a[0]=P+n;return o.apply(this,a)};I.deleteDatabase=function(n){return d.call(this,P+n)}}catch(e){}try{var B=window.BroadcastChannel;if(B)window.BroadcastChannel=class extends B{constructor(n){super(P+n)}}}catch(e){}try{ServiceWorkerContainer.prototype.register=function(){return new Promise(function(){})}}catch(e){}})();</script><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farul Epocilor — studiu de caz</title>
+<meta name="description" content="Cum am construit în Blender, doar din cod, patru diorame și un viewer care le redă prin șapte epoci de grafică, de la vector și PS1 la PS5. Studiu de caz de Laura Andreea.">
+<meta name="author" content="Laura Andreea">
+<meta property="og:title" content="Farul Epocilor — studiu de caz">
+<meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/farul-epocilor/assets/render-cycles.jpg">
+<link href="../../../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--bg:#0a1422;--panel:#0f1c2e;--line:#1f3149;--text:#e8eef5;--muted:#9fb0c3;--cyan:#5fd3e6;--amber:#f2b84b;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#eef3f5;--panel:#fff;--line:#cdd8df;--text:#0f1c2b;--muted:#4b5b6c;--cyan:#0c7f93;--amber:#9a5a00;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 "Inter",system-ui,sans-serif}
+main{max-width:70ch;margin:0 auto;padding:32px 18px 64px}
+h1,h2{font-family:"Fraunces",Georgia,serif;line-height:1.15;text-wrap:balance}h1{font-size:clamp(30px,6vw,44px);margin:.2em 0 .3em}h2{font-size:24px;margin:1.8em 0 .4em}
+.eyebrow{font:500 13px "JetBrains Mono",monospace;color:var(--cyan)}
+a{color:var(--cyan)}:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.cta{display:inline-block;background:var(--amber);color:#1a1202;font-weight:600;padding:10px 18px;border-radius:10px;text-decoration:none;margin:6px 8px 6px 0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font:500 12px "JetBrains Mono",monospace;color:var(--muted)}td:nth-child(2),td:nth-child(3),td:nth-child(4){white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:13px}
+img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--panel);padding:1px 5px;border-radius:5px}
+hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+.note{border-left:3px solid var(--amber);padding:10px 14px;background:var(--panel);border-radius:0 10px 10px 0}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Studiu de caz · decembrie 2026</p>
+<h1>Farul Epocilor — un muzeu al graficii, construit din cod în Blender</h1>
+<p>Am vrut să folosesc pachetul de skill-uri <a href="https://github.com/arjun988/blender-skills">blender-skills</a> pe bune, nu doar ca inspirație. Așa că am instalat Blender 5 ca modul Python și am generat totul din scripturi: patru diorame, un Kygo cu blană creață și randările de referință. Apoi am construit un viewer care redă fiecare diorama prin șapte epoci de grafică, din același fișier .glb.</p>
+<p><a class="cta" href="../../">Deschide muzeul</a> <a href="../../CHANGELOG.md">Istoricul versiunilor</a> · <a href="../../../insights/blender-din-cod-sapte-epoci.html">Articolul tehnic</a></p>
+<img src="../../assets/render-cycles.webp" alt="Randare Cycles: insulă cu far roșu cu alb, căsuță, pini, debarcader și barcă pe un soclu de lemn" width="1200" height="630">
+
+<h2>Pipeline-ul, pas cu pas</h2>
+<div class="tw"><table>
+<tr><th>Pas</th><th>Skill</th><th>Ce iese</th></tr>
+<tr><td>Brief</td><td>blender-director</td><td>scop, platformă (web), stil, bugete de triunghiuri, format de export</td></tr>
+<tr><td>Teren, roci, clădiri</td><td>procedural-modeling, prop-artist, lowpoly-style</td><td>bmesh din primitive, cu nume <code>SM_</code>, <code>MAT_</code>, <code>PIV_</code></td></tr>
+<tr><td>Vegetație</td><td>geometry-nodes, vegetation-artist</td><td>arbori de noduri GN_Scatter: puncte Poisson, instanțe, rotație și scară aleatoare</td></tr>
+<tr><td>Niveluri de detaliu</td><td>lod-pipeline</td><td>LOD0 pentru epocile HD, LOD1 la 12–31% pentru cele retro</td></tr>
+<tr><td>Umbre de contact</td><td>texture-workflow</td><td>ambient occlusion copt în Cycles direct în culorile vârfurilor</td></tr>
+<tr><td>Detaliu (v1.2)</td><td>hard-surface, environment-artist, texture-workflow</td><td>teșituri, iarbă și pietriș cu GN, texturi fără cusături cu hărți normale</td></tr>
+<tr><td>Livrare</td><td>export-pipeline, rendering</td><td>GLB Y-up cu ambele LOD-uri, plus o randare Cycles de referință</td></tr>
+</table></div>
+
+<h2>Patru exponate, același pipeline</h2>
+<div class="grid">
+<img src="../../assets/render-cabana.webp" alt="Cabană din bârne noaptea, cu felinar, fântână, morminte și copaci uscați" width="1200" height="630" loading="lazy">
+<img src="../../assets/render-ceainaria.webp" alt="Ceainărie rotundă cu acoperiș cărămiziu, moară de vânt, iaz cu pod roșu, copaci și flori" width="1200" height="630" loading="lazy">
+<img src="../../assets/render-neon.webp" alt="Oraș noaptea cu turnuri cu benzi de neon, drumuri luminoase și o hologramă în centru" width="1200" height="630" loading="lazy">
+</div>
+<div class="tw"><table><tr><th>Exponat</th><th>LOD0</th><th>LOD1</th><th>.glb</th><th>Skill-uri de stil</th></tr><tr><td>Farul</td><td>69 442</td><td>4 298</td><td>1.81 MB</td><td>blender-director, procedural-modeling, geometry-nodes, lod-pipeline</td></tr><tr><td>Cabana din pădure</td><td>58 996</td><td>1 952</td><td>2.11 MB</td><td>psx-horror-style, folk-horror-style, lighting</td></tr><tr><td>Ceainăria</td><td>51 672</td><td>4 196</td><td>2.23 MB</td><td>cozy-wholesome-mood, stylized-style, vegetation-artist</td></tr><tr><td>Neon 2084</td><td>49 292</td><td>1 792</td><td>1.32 MB</td><td>neon-retrofuturism, sci-fi-punk-worlds, hard-surface</td></tr></table></div>
+
+<h2>Trei decizii în viewer</h2>
+<p><strong>1. Un pipeline de randare pentru fiecare epocă.</strong> Fiecare epocă are propriul EffectComposer, cu rezoluția ei internă (de la 224 de linii la nativ ×2), bloom, ton și o etapă de grading pentru culoare pe 15 biți, dithering sau fosfor verde. Pentru comparația cu separator randez două epoci în texturi separate și le compun într-un singur pas final, unde se adaugă și CRT sau VHS.</p>
+<p><strong>2. Un shader PS1 scris de mână.</strong> Vârfurile sunt rotunjite la grila de pixeli a ecranului, iar texturile se interpolează afin, fără corecție de perspectivă. Lumina se calculează pe vârf, ca la Gouraud, și e înmulțită cu AO-ul copt în Blender. Detaliile sunt în articol.</p>
+<p><strong>3. Un set de materiale pentru fiecare epocă, creat o singură dată.</strong> Schimbarea epocii înlocuiește doar materialele, iar setările care ar forța recompilarea shaderelor rămân fixe. Așa merge comparația a două epoci în fiecare cadru fără sacadări.</p>
+
+<h2>Versiunea 1.2: mai realist</h2>
+<p>„Retro” nu înseamnă un filtru peste o imagine modernă, iar „realist” nu înseamnă doar mai multe triunghiuri. Așa că am lucrat pe trei planuri.</p>
+<p><strong>Modelele.</strong> Un pas de detaliu comun tuturor exponatelor teșește muchiile clădirilor (cu normale ponderate, ca să prindă lumina), presară mii de smocuri de iarbă și pietriș cu Geometry Nodes și exclude cu raycast zonele acoperite de obiecte. Texturile se repetă fără cusături pentru că sunt generate direct în domeniul frecvenței.</p>
+<p><strong>Epocile.</strong> Epocile SD rulează în 4:3, cu benzi negre și CRT automat, cu câte o linie de baleiaj pe fiecare linie internă (240 la PS1). Fiecare epocă are cadrele pe secundă tipice: 15 pentru cipul 3D din cartuș, 30 pentru PS1, PS3 și PS4, 60 pentru PS2 și PS5. Vectorul lasă urme de fosfor, iar PS3 randează sub-HD, la 1152×640.</p>
+<p><strong>PS5.</strong> Cer fizic, lumină de mediu calculată din același cer, GTAO, umbre 4K și ceață atmosferică în modul Peisaj. Pe soclu, un tilt-shift imită fotografiile de machetă. Bloom-ul vine după tone mapping, altfel cerul fizic „înflorea” peste toată scena.</p>
+
+<h2>Kygo, modelat în Blender</h2>
+<p>Același pipeline a produs și un Kygo nou pentru jocuri: metaball pentru forme, bucle teddy sculptate pe normală, decimat la circa 10 800 de triunghiuri, AO copt. Blana e exportată pe părți, în aceleași pivoturi ca modelul procedural din <a href="../../../assets/forge3d/README.md">Forge3D</a>, așa că animațiile din <a href="../../../kygo-arhipelagul/">Kygo: Arhipelagul</a> merg neschimbate. Modelul vechi rămâne rezerva dacă fișierul nu se încarcă.</p>
+
+<h2>Kygo animat</h2>
+<figure style="margin:1.2em 0">
+<video controls muted loop playsinline preload="metadata" poster="../../assets/kygo-film-poster.jpg" width="960" height="540" style="width:100%;height:auto;border-radius:12px;background:#1b1410" aria-describedby="kygo-film-desc">
+<source src="../../assets/kygo-film.webm" type="video/webm">
+<source src="../../assets/kygo-film.mp4" type="video/mp4">
+</video>
+<figcaption id="kygo-film-desc">„Kygo în toamnă”, randat în Cycles, cu blană din fire de păr: stă, merge, aleargă, sare, țopăie de bucurie și se așază lângă un dovleac. Fără sunet, 10,5 s.</figcaption>
+</figure>
+<p>Pe același Kygo am pus un schelet cu exact articulațiile din jocuri: corp, cap, două urechi, coadă și patru picioare. Fiecare parte a blănii urmează o singură articulație, deci forma buclelor nu se deformează. Am animat șapte acțiuni în Blender: repaus, mers, alergare, săritură, adulmecat, șezut și bucurie. Exportul citește poza din Blender la fiecare cadru și o scrie ca rotații relative la repaus, într-un fișier de 28 KB.</p>
+<p>În browser, <a href="../../../assets/forge3d/README.md">Forge3D</a> redă clipurile cu tranziții line, iar dacă fișierul nu se încarcă rămâne animația scrisă în cod. Le folosesc <a href="../../../kygo-world/pe-urme/">Pe Urme</a> și <a href="../../../kygo-arhipelagul/">Kygo: Arhipelagul</a>: Kygo aleargă, adulmecă lângă urmă și țopăie la victorie. În <a href="../../../kygo-world/">Kygo World</a> rămâne deocamdată imaginea realistă, iar Kygo 3D se poate încerca cu <code>?kygo=3d</code>.</p>
+<figure style="margin:1.2em 0;max-width:420px"><img src="../../assets/kygo-portret.jpg" width="800" height="800" loading="lazy" alt="Portret Cycles al lui Kygo, toy poodle caisă-roșcat cu blană creață din fire de păr, ochi negri lucioși și limba scoasă" style="width:100%;height:auto;border-radius:12px"><figcaption>Portret randat în Cycles, cu blana din <code>kygo_fur.py</code>.</figcaption></figure>
+<p><strong>Blana.</strong> În clip, blana e din fire de păr adevărate: particule hair cu bucle și aglomerare, mai scurte pe bot și absente în jurul ochilor, cu un shader de păr caisă-roșcat. Culoarea caldă apare doar dacă lumina se poate reflecta de mai multe ori prin păr. Cu o singură reflexie, blana ieșea maro-cenușie. În jocuri, aceeași idee e făcută în timp real: 10 straturi de blană (6 pe telefon), din care fiecare păstrează doar buclele, tot mai subțiri spre vârf.</p>
+
+<h2>Accesibilitate</h2>
+<p>Exponatele, epocile și separatorul se controlează din tastatură, cu tastele <code>1</code>–<code>7</code>, săgeți și scurtături. Pânza 3D are o descriere actualizată la fiecare schimbare, iar schimbările sunt anunțate pentru cititoarele de ecran. Rotirea automată se oprește la mișcare redusă. Pagina are RO/EN și temă light/dark.</p>
+
+<h2>Ce n-am verificat</h2>
+<p class="note">Testele au rulat în Chromium cu randare software, la 1280 și 390 px. Performanța pe plăci video reale, telefoanele fizice, Safari și cititorul de ecran rămân de verificat. LOD1 e mai agresiv decât 40–60% recomandat de lod-pipeline pentru LOD1: e la nivelul „siluetă”, ales intenționat pentru bugetul PS1.</p>
+
+<hr>
+<div lang="en">
+<p class="eyebrow">Case study · December 2026</p>
+<h2 style="margin-top:.2em">Era Lighthouse — a graphics museum built from code in Blender</h2>
+<p>I used the blender-skills pack for real: Blender 5 as a Python module, everything generated from scripts — four dioramas, a curly-coated Kygo and the reference renders. A viewer then renders each diorama through seven graphics eras from the same .glb.</p>
+<p><strong>Pipeline.</strong> A director's brief, bmesh modelling with naming conventions, Geometry Nodes scatter, LOD0/LOD1, ambient occlusion baked into vertex colours, GLB export and a Cycles reference render.</p>
+<p><strong>Viewer.</strong> One EffectComposer per era (internal resolution, bloom, tone mapping, grading); a split comparison composites two eras in one final pass with optional CRT or VHS; a hand-written PS1 shader snaps vertices to the screen grid and interpolates textures affinely; per-era materials are created once so comparing two eras every frame causes no shader recompiles.</p>
+<p><strong>Kygo.</strong> The same pipeline made a new Kygo for the games, exported per part in Forge3D's pivots, with the procedural model as a fallback.</p>
+<p><strong>Animated Kygo.</strong> A rig on the same joints the games use and seven Blender actions (idle, walk, run, jump, sniff, sit, happy), exported as rest-relative rotations in a 28 KB file. Forge3D 1.2 plays them with crossfades in Kygo World, Pe Urme and Kygo: Arhipelagul, with the coded animation as a fallback. The film above is the same actions rendered in Cycles with real hair strands (curly particle hair, Principled Hair BSDF); in the games, 10 shell layers of curls (6 on phones) give the same idea in real time. Kygo World keeps its realistic sprite for now (<code>?kygo=3d</code> to try the 3D Kygo).</p>
+<p><strong>1.2.</strong> More detailed models (bevels, GN grass and pebbles, seamless textures with normal maps), more faithful eras (4:3, auto CRT, per-era frame rates, phosphor trails, sub-HD PS3), a photoreal PS5 (physical sky and sky IBL, GTAO, 4K shadows, tilt-shift, atmospheric fog) and a Landscape mode.</p>
+<p class="note">Tested in Chromium with software rendering at 1280 and 390 px. Real GPUs, physical phones, Safari and screen readers remain unverified.</p>
+<p>Made by Laura Andreea.</p>
+</div>
+</main>
+<div role="note" style="position:fixed;z-index:2147483647;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 12px;border-radius:10px;background:#0b1220;color:#e8eefc;border:1px solid #3b4a6b;font:500 13px/1.35 system-ui,sans-serif">Versiunea arhivată v1.3.0 · Archived version v1.3.0 — <a href="../../case-study.html" style="color:#8fb5ff">versiunea curentă / current version</a></div></body>
+</html>

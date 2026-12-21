@@ -1,5 +1,11 @@
 # PentArena — Changelog
 
+## 2.4.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v2.4.0](versions/v2.4.0/)
+
 ## 2.4.0 — 2026-10-13
 
 **RO.** Probă bonus nouă, **Carambol**: fuziune între air hockey și biliard. Crose pe jumătăți ca la hochei, o masă cu șase buzunare, șase bile colorate (trei ale tale, trei ale adversarului) și un puc care valorează triplu.

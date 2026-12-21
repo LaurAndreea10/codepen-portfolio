@@ -134,10 +134,10 @@ const App = (() => {
     const trail = nav.stack.slice(Math.max(0, nav.idx - 2), nav.idx + 1).map((id, i, a) => i === a.length - 1 ? `<b>${esc(T(byId[id].title))}</b>` : esc(T(byId[id].title)));
     $('#crumb').innerHTML = trail.join(' › ');
     $('#langBtn').textContent = state.lang === 'ro' ? 'EN' : 'RO';
-    $('#langBtn').setAttribute('aria-label', L('Switch to English', 'Comută în română'));
+    $('#langBtn').setAttribute('aria-label', L('EN, switch to English', 'RO, comută în română'));
     $('#themeBtn').textContent = state.theme === 'dark' ? '☀' : '☾';
     $('#themeBtn').setAttribute('aria-label', L('Schimbă tema', 'Toggle theme'));
-    $('#histBtn').setAttribute('aria-label', L('Istoric de navigare', 'Navigation history'));
+    $('#histBtn').setAttribute('aria-label', `${log.length} ${L('Istoric de navigare', 'Navigation history')}`);
     $('#histCount').textContent = log.length;
     renderDrawer();
   }

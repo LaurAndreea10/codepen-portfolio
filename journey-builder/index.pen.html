@@ -183,7 +183,7 @@ dialog textarea{width:100%;height:150px;background:var(--panel2);color:var(--tex
     <button class="btn danger" id="clear" data-i18n="clear">Golește</button>
     <button class="btn icon" id="help" aria-label="Ajutor" data-i18n-aria="help">?</button>
     <button class="btn icon" id="theme" aria-label="Temă" data-i18n-aria="theme">◐</button>
-    <button class="btn icon" id="lang" aria-label="Switch to English">EN</button>
+    <button class="btn icon" id="lang" aria-label="EN, switch to English">EN</button>
   </div>
 </header>
 
@@ -414,7 +414,7 @@ function render(){
   nodesEl.innerHTML = flow.nodes.map(n => {
     const outs = TYPES[n.type].outs;
     const ports = outs.map((p, i) => `<span class="port out" data-port="${p}" style="top:${outs.length === 1 ? 50 : i ? 70 : 30}%">${p === 'out' ? '' : `<i>${portName(p)}</i>`}</span>`).join('');
-    return `<div class="node t-${n.type}${sel && sel.kind === 'node' && sel.id === n.id ? ' sel' : ''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(t(n.type) + ': ' + n.label + '. ' + summary(n))}" style="left:${n.x}px;top:${n.y}px">
+    return `<div class="node t-${n.type}${sel && sel.kind === 'node' && sel.id === n.id ? ' sel' : ''}" data-id="${n.id}" tabindex="0" role="button" style="left:${n.x}px;top:${n.y}px">
       <div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n.type]}</svg><b>${esc(n.label)}</b></div><div class="sub">${esc(summary(n))}</div>
       <span class="cnt" data-cnt="${n.id}"></span>${n.type === 'trigger' ? '' : '<span class="port in"></span>'}${ports}</div>`;
   }).join('');
@@ -722,7 +722,7 @@ function applyLang(){
   document.documentElement.lang = lang;
   $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
-  $('#lang').textContent = lang === 'ro' ? 'EN' : 'RO'; $('#lang').setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română');
+  $('#lang').textContent = lang === 'ro' ? 'EN' : 'RO'; $('#lang').setAttribute('aria-label', lang === 'ro' ? 'EN, switch to English' : 'RO, schimbă în română');
   $('#tpl').innerHTML = `<option value="">${t('tplPick')}</option><option value="welcome">${t('tplWelcome')}</option><option value="cart">${t('tplCart')}</option><option value="win">${t('tplWin')}</option>`;
   document.title = lang === 'ro' ? 'Journey Builder — editor vizual de automatizări de marketing | Laura Andreea' : 'Journey Builder — visual marketing automation editor | Laura Andreea';
   renderPalette(); render(); renderInspector(); renderResults(); renderCh();

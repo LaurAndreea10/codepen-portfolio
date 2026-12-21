@@ -93,3 +93,9 @@ Pachet de validare și lansare fără costuri:
 - Adăugate linkuri către subiectele și baremele oficial publicate pentru ediția 2025–2026, matematică și limba română, ambele etape.
 - Arhiva COMPER completă rămâne sursa pentru edițiile anterioare și pentru materialele publicate ulterior; documentele nu sunt copiate sau găzduite de Gimnaziu Space.
 - Adăugată distincția clară dintre documentele COMPER și exercițiile proprii din quiz; actualizat cache-ul PWA.
+
+## 2.8.1 — 2026-12-20
+
+- RO: Accesibilitate: Pe telefoane de 320–440 px bara de sus nu mai iese din ecran: numele se ascunde, iar starea online rămâne pentru cititoarele de ecran.
+- EN: Accessibility: On 320–440 px phones the top bar no longer overflows: the name hides and the online status stays for screen readers.
+- Versiunea anterioară / previous version: [v2.8.0](versions/v2.8.0/)

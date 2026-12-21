@@ -24,7 +24,7 @@
   function applyLang() {
     root.lang = lang;
     var b = document.getElementById('g-lang');
-    if (b) { b.textContent = lang === 'ro' ? 'EN' : 'RO'; b.setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română'); }
+    if (b) { b.textContent = lang === 'ro' ? 'EN' : 'RO'; b.setAttribute('aria-label', lang === 'ro' ? 'EN, switch to English' : 'RO, schimbă în română'); }
     document.querySelectorAll('[data-ro][data-en]').forEach(function (el) {
       var attr = el.dataset.attr;
       var v = lang === 'ro' ? el.dataset.ro : el.dataset.en;

@@ -1,0 +1,98 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101822;--panel:#17222e;--ink:#f7ecdb;--muted:#c0cbd5;--line:#3a4958;--gold:#ffda99;--button:#253341}
+:root[data-theme=light]{color-scheme:light;--bg:#eae5dc;--panel:#f8f3ea;--ink:#202935;--muted:#485765;--line:#83919f;--gold:#84400f;--button:#e7ded0}
+:root[data-contrast=true]{--ink:#fff;--muted:#fff;--line:#fff;--bg:#000;--panel:#080808;--gold:#ffdf72;--button:#171717;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:1450px;margin:auto;padding:clamp(16px,4vw,60px)}
+header{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+h1,h2,p{margin:0}
+h1{font:500 clamp(2.5rem,6.1vw,6.1rem)/.98 Georgia,serif;letter-spacing:-.045em}
+h2{font:500 1.65rem Georgia,serif}
+header p{margin-top:14px;color:var(--muted)}
+button{font:inherit;font-weight:650;cursor:pointer;background:var(--button);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+button:disabled{opacity:.64;cursor:default}
+button:hover:not(:disabled){border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.controls{display:flex;gap:6px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:minmax(0, 1fr) minmax(255px, 310px);gap:16px;align-items:start}
+.scene{position:relative;background:#1f2937;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/2}
+#scratch{position:absolute;left:25.5%;top:9.75%;width:43.9%;height:44%;touch-action:none;cursor:grab}
+#scratch:active{cursor:grabbing}
+#counter{position:absolute;inset:30% auto auto 50%;transform:translate(-50%,-50%);background:#101822;color:#ffda99;border:1px solid currentColor;border-radius:20px;text-align:center;padding:8px 22px;font:clamp(1.7rem,6vw,4rem) Georgia,serif;white-space:nowrap;pointer-events:none}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+section p{color:var(--muted);font-size:.92rem;margin:5px 0 9px}
+section .controls button{flex:1}
+#launch{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+#status{color:var(--gold);min-height:3em;margin-top:12px}
+progress{width:100%;height:8px;accent-color:var(--gold);display:block;margin:10px 0 3px}
+footer{padding-top:16px;color:var(--muted);font-size:.88rem}
+[hidden]{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+
+.chapters{margin:0 0 5px}#chapterGoal{margin:0 0 16px;color:var(--muted)}.chapters [aria-current]{border-color:var(--gold);color:var(--gold)}
+#workshop{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;align-items:start}
+details{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:9px 0}
+details label{display:block;color:var(--muted);margin:7px 0 3px}
+select,input:not([type=checkbox]){width:100%;min-height:36px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--button);font:inherit;padding:5px}
+input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;vertical-align:middle}
+details .controls{margin-top:10px}
+#gameGrid,#advent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}
+#gameGrid button,#advent button{padding:4px;font-size:.83rem}
+#gameGrid button.marked,#advent [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#gameStatus,#achievements,#gift,#relaxTime{font-size:.87rem;color:var(--muted);margin:8px 0}
+#snowYard{aspect-ratio:20/11;touch-action:none;border-radius:8px;cursor:grab;margin-top:8px}#snowYard:active{cursor:grabbing}#snowHint,#snowStock{margin:6px 0;font-size:.86rem}#snowModes [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#yardCells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px;background:#90a9c4;border-radius:8px}#yardCells button{padding:0}#yardCells .marked{color:var(--gold);border:2px solid var(--gold)}
+#winterRide{grid-column:1/-1;width:min(100%,760px)}.ride-scene{position:relative;overflow:hidden;border-radius:8px}.ride-scene canvas{aspect-ratio:10/7}.ride-stick{position:absolute;left:8px;bottom:8px;width:clamp(48px,12vw,62px);height:clamp(48px,12vw,62px);border-radius:50%;border:2px solid #eef6ff;background:#152845d4;padding:0;display:grid;place-items:center;touch-action:none}.ride-stick span{width:24px;height:24px;border-radius:50%;background:#c9e6ef}.ride-options label{margin-top:5px}#rideStatus,#rideStats,#rideHelp{font-size:.87rem;margin:6px 0}
+.scene:fullscreen{display:grid;place-items:center;background:#101822}.scene:fullscreen canvas{width:min(100vw,150vh)}
+.scene:fullscreen #scratch{display:none}
+.snow-feature{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.snow-feature p{color:var(--muted);margin:7px 0}
+.snow-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:12px 0}
+.snow-fields label{min-width:0}.snow-fields label span{display:block}
+.snow-quick{margin-bottom:13px}
+#snowField{position:relative;overflow:hidden;height:240px;border-radius:12px;background:linear-gradient(#1b3353,#5d81a2 76%,#c2dbe9 77%);isolation:isolate}
+#snowField::before{content:"";position:absolute;inset:30px 0 17%;background:linear-gradient(#c9e3f2,#27506b);clip-path:polygon(0 76%,17% 30%,31% 57%,48% 5%,65% 59%,81% 20%,100% 72%,100% 100%,0 100%)}
+#snowDecor,#snowTargets{position:absolute;inset:0;pointer-events:none}
+#snowDecor i,.snow-target{position:absolute;left:var(--left);top:0;animation:snowfallSweep var(--speed) var(--delay,0s) linear infinite}
+#snowDecor i{width:var(--size);height:var(--size);background:#fff;border-radius:50%;opacity:.8}
+@supports (left:random(0%,100%)){#snowDecor i{left:random(0%,98%);animation-delay:random(-9s,0s)}}
+@keyframes snowfallSweep{from{transform:translate(0,-50px)}to{transform:translate(var(--wind),260px)}}
+.snow-target{pointer-events:auto;background:#254765ef;color:#eefaff;padding:0;width:46px;height:46px;border-radius:50%;font-size:1.35rem}
+.snow-target[data-rare=true]{color:#ffdc94;border-color:#ffdc94}
+#fixedFlake{position:absolute;bottom:8px;left:8px;background:#1a3352;color:#fff}
+#snowField[data-still=true] :is(#snowDecor i,.snow-target){animation:none;top:var(--rest)}
+#snowField[data-stop=true] :is(#snowDecor i,.snow-target){animation-play-state:paused}
+.snow-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.snow-compare>div{height:165px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:radial-gradient(circle,#82c8e935,transparent 71%);color:var(--ink);display:grid;place-items:center}
+.snow-compare svg{width:153px;max-width:100%;height:auto;transform:scale(var(--zoom,1))}
+.css-snow-core{position:relative;width:2px;height:2px;transform:scale(var(--zoom,1))}
+.css-snow-arm{position:absolute;width:var(--thickness);height:var(--radius);background:currentColor;transform-origin:top center;transform:rotate(var(--angle));border-radius:5px}
+@supports (transform:rotate(calc(1turn * sibling-index() / sibling-count()))){.use-native .css-snow-arm{transform:rotate(calc(1turn * (sibling-index() - 1) / sibling-count()))}}
+.css-snow-twig{position:absolute;left:50%;transform-origin:left center;height:var(--thickness);width:var(--twig);background:currentColor;border-radius:5px;transform:rotate(var(--slope))}
+.css-snow-twig:nth-child(even){transform:scaleX(-1) rotate(var(--slope))}
+.snow-feature:fullscreen{overflow:auto;background:var(--panel)}
+@media(prefers-reduced-motion:reduce){#snowField :is(#snowDecor i,.snow-target){animation:none;top:var(--rest)}}
+
+.crystal-plate::before{content:"";position:absolute;width:91px;height:95px;background:currentColor;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%,50% 0,50% 3%,8% 27%,8% 73%,50% 97%,92% 73%,92% 27%,50% 3%);transform:scale(var(--zoom,1))}
+
+#snowField[data-offscreen=true] :is(#snowDecor i,.snow-target){animation-play-state:paused}
+footer a{color:var(--gold)} footer .controls{margin-bottom:8px}
+
+/* Căsuța din câmpul de ninsoare */
+.snow-house{position:absolute;left:63%;bottom:16%;width:20%;height:28%;border:2px solid #543d43;background:repeating-linear-gradient(#8e6661 0 7px,#69494d 7px 10px);pointer-events:none}
+.snow-roof{position:absolute;z-index:2;inset:-65% -15% auto;height:70%;background:#e5f1fb;clip-path:polygon(50% 0,100% 88%,100% 100%,0 100%,0 88%)}
+.snow-chimney{position:absolute;z-index:1;right:13%;top:-60%;width:15%;height:46%;background:#6e4b4d}
+.snow-window{position:absolute;inset:23% 29% 26%;border:3px solid #5e4045;background:#88a1b6}
+#snowField[data-warm=true] .snow-window{background:#ffcf80;box-shadow:0 0 21px #ffae62}
+.snow-chimney i{display:none;position:absolute;bottom:100%;left:0;width:10px;height:10px;border-radius:50%;background:#eef6ff}
+#snowField[data-warm=true] .snow-chimney i{display:block;animation:snowSmoke 3.6s ease-out infinite}
+.snow-chimney i:nth-child(2){animation-delay:-1.2s!important}
+.snow-chimney i:nth-child(3){animation-delay:-2.4s!important}
+@keyframes snowSmoke{from{transform:translate(0,0) scale(.6);opacity:.7}to{transform:translate(20px,-54px) scale(2);opacity:0}}
+#snowField[data-still=true] .snow-chimney i{display:none}
+#snowField[data-offscreen=true] .snow-chimney i{animation-play-state:paused}
+#fixedFlake.golden{color:#fff3d6;background:#6c450f;border-color:#ffd77a}
+@media(prefers-reduced-motion:reduce){.snow-chimney i{animation:none!important}}

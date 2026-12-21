@@ -1,5 +1,11 @@
 # Serpent Prism — Changelog
 
+## 2.0.2 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v2.0.1](versions/v2.0.1/)
+
 ## 2.0.1 — 2026-11-22
 
 **RO.** Butonul „Instalează jocul” apare după prima interacțiune, nu în timpul încărcării: apariția lui făcea bara de sus să treacă pe două rânduri și pagina să sară (CLS 0,15 în Lighthouse). Cache-ul offline trece la `r5`.

@@ -1,5 +1,11 @@
 # VOID ORACLE — Version History
 
+## 1.1.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v1.1.0](versions/v1.1.0/)
+
 ## 2026-11-03 — v1.1.0 · VOID HUNTER look
 
 - RO: Stil ca VOID HUNTER: titlu alb cu strălucire cyan, butoane conturate cu majuscule, colțuri drepte, eticheta CSS RANDOM() EDITION și alegere EASY / NORMAL / HARD (vieți, viteză, ritm de tragere, viață boss), salvată local.

@@ -207,14 +207,14 @@ function code(pre, text){ pre.textContent = text; let b = pre.parentNode.querySe
 /* ---------- render ---------- */
 function render(){
   document.documentElement.lang = lang; $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
-  $('#lang').textContent = lang === 'ro' ? 'EN' : 'RO'; $('#lang').setAttribute('aria-label', lang === 'ro' ? 'Switch to English' : 'Schimbă în română'); $('#theme').setAttribute('aria-label', L('Schimbă tema', 'Toggle theme'));
+  $('#lang').textContent = lang === 'ro' ? 'EN' : 'RO'; $('#lang').setAttribute('aria-label', lang === 'ro' ? 'EN, switch to English' : 'RO, schimbă în română'); $('#theme').setAttribute('aria-label', L('Schimbă tema', 'Toggle theme'));
   document.title = L('Tei UI — design system cu Web Components, fără dependențe | Laura Andreea', 'Tei UI — a Web Components design system with no dependencies | Laura Andreea');
   const comps = COMPS();
   $('#nav').setAttribute('aria-label', L('Secțiuni', 'Sections'));
   $('#nav').innerHTML = `<b>${t('nStart')}</b><a href="#intro">${t('nIntro')}</a><a href="#tokens">${t('nTokens')}</a><a href="#theme-editor">${t('nEditor')}</a><b>${t('nComp')}</b>${comps.map(c => `<a href="#c-${c.id}">${c.tag.replace('tei-', '')}</a>`).join('')}<b>${t('pH')}</b><a href="#playground">${t('nPlay')}</a>`;
   code($('#install'), '<script src="tei-ui.js"><\/script>\n\n<tei-button variant="primary">' + L('Salvează', 'Save') + '</tei-button>');
   $('#heroDemo').innerHTML = `<tei-avatar name="Laura Andreea"></tei-avatar><tei-button variant="primary">${L('Salvează', 'Save')}</tei-button><tei-switch checked>${L('Notificări', 'Notifications')}</tei-switch><tei-badge tone="success" dot>${L('Activ', 'Active')}</tei-badge><tei-progress style="flex:1;min-width:160px" label="${L('Progres', 'Progress')}" value="68"></tei-progress>`;
-  $('#comps').innerHTML = comps.map(c => `<section id="c-${c.id}"><h3>${c.tag.replace('tei-', '').replace(/^./, m => m.toUpperCase())}<code>&lt;${c.tag}&gt;</code></h3><p class="lede">${esc(c.intro)}</p><div class="demo${c.col ? ' col' : ''}">${c.html}</div><div class="codew"><pre data-code="${c.id}"></pre></div>
+  $('#comps').innerHTML = comps.map(c => `<section id="c-${c.id}"><h3>${c.tag.replace('tei-', '').replace(/^./, m => m.toUpperCase())}<code>&lt;${c.tag}&gt;</code></h3><p class="lede">${esc(c.intro)}</p><div class="demo${c.col ? ' col' : ''}">${c.html}</div><div class="codew"><pre data-code="${c.id}" tabindex="0"></pre></div>
     <table class="api"><thead><tr><th scope="col">${t('attr')}</th><th scope="col">${t('type')}</th><th scope="col">${t('desc')}</th></tr></thead><tbody>${c.attrs.map(a => `<tr><td><code>${esc(a[0])}</code></td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join('')}${(c.events || []).map(e => `<tr><td><code>${esc(e[0])}</code></td><td>${t('evt')}</td><td><code>${esc(e[1])}</code></td></tr>`).join('')}</tbody></table>
     <p class="a11y"><b>${t('a11y')}:</b> ${esc(c.a11y)}</p></section>`).join('');
   comps.forEach(c => code($(`[data-code="${c.id}"]`), c.code ? c.html + '\n\n<script>\n  ' + c.code + '\n<\/script>' : c.html));

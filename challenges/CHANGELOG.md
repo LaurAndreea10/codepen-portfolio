@@ -1,5 +1,11 @@
 # Changelog — CodePen Challenges
 
+## 1.1.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3) (bara comună Growth).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3) (shared Growth bar).
+- Versiunea anterioară / previous version: [v1.1.0](versions/v1.1.0/)
+
 ## 1.1.0 — 2026-12-07
 
 - RO: Adăugat decembrie 2026: Snowfall · Cabana dintre fulgi (Winter Wonderland), Finalizat.

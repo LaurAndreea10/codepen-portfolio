@@ -1,5 +1,11 @@
 # Marketing Lab — Istoric versiuni / Version History
 
+## 1.0.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3); butonul de istoric include numărul afișat.
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3); the history button includes the count it shows.
+- Versiunea anterioară / previous version: [v1.0.0](versions/v1.0.0/)
+
 ## 2026-11-07 — v1.0.0 · Finalizat / Completed
 
 - RO: 15 instrumente funcționale de marketing, date și front-end într-o singură aplicație: UTM Builder & Campaign Tracker, calculator A/B testing (test z, intervale de încredere, mărimea eșantionului), Email Template Builder (tabele, CSS inline, buton VML pentru Outlook), Customer Journey Mapper, Lead Scoring Simulator, Cohort Retention Heatmap, Marketing Mix Dashboard (optimizare de buget), Design System & Component Library, mini-CRM în TypeScript strict (13 teste Vitest), Web Components (`<kpi-card>`, `<month-range-picker>`), PWA offline-first (IndexedDB + BroadcastChannel), SEO Inspector ca extensie Chrome Manifest V3, Performance Lab cu studiu de caz, audit de accesibilitate WCAG AA și „De la Canva la cod” (suprapunere, diferență, swipe, extragerea paletei).

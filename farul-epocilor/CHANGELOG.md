@@ -1,5 +1,11 @@
 # Changelog · Farul Epocilor
 
+## 1.3.1 — 2026-12-20
+
+- RO: Accesibilitate: Butonul RO / EN are numele accesibil cu textul afișat; linkurile și limba inactivă au contrast suficient; codul Geometry Nodes se poate derula din tastatură.
+- EN: Accessibility: The RO / EN button has an accessible name with its visible text; links and the inactive language have enough contrast; the Geometry Nodes code scrolls from the keyboard.
+- Versiunea anterioară / previous version: [v1.3.0](versions/v1.3.0/)
+
 ## 1.3.0 — 2026-12-09 · Kygo animat
 
 - RO: `blender/build_kygo_anim.py`: schelet pe articulațiile lui Kygo, skinning rigid pe părți, 7 acțiuni (idle, walk, run, jump, sniff, sit, happy), export în `assets/forge3d/kygo-anim.json` pentru Forge3D 1.2 și în `assets/kygo-animat.glb` / `.blend`.

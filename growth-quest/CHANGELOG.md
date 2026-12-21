@@ -1,5 +1,11 @@
 # Growth Quest — version history
 
+## 2.0.2 — 2026-12-20
+
+- RO: Accesibilitate: Butonul de limbă are numele accesibil care începe cu codul afișat (EN/RO), ca la comanda vocală (WCAG 2.5.3).
+- EN: Accessibility: The language button's accessible name starts with the code it shows (EN/RO), so voice control works (WCAG 2.5.3).
+- Versiunea anterioară / previous version: [v2.0.1](versions/v2.0.1/)
+
 ## 2.0.1 — 2026-10-08; portfolio integration 2026-10-09
 
 - RO: dosar Luna Bakery, studiu de caz RO/EN, export demonstrativ și verificarea sezon → CRM → Studio → backup. Integrare publică în GitHub Pages, Finalizat recent RO/EN, catalog, sitemap și dovezi; versiunea privată păstrată separat.
