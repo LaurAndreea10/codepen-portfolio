@@ -151,7 +151,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
   <section data-for="flake">
     <h2 data-en="Scissors">Foarfeca</h2>
     <p class="hint" data-en="Fold the paper twice, then drag along the guide lines to cut the origami snowflake. Unfold it when you are done.">Pliază hârtia de două ori, apoi glisează pe liniile ghidate ca să tai fulgul origami. Desfă-l la final.</p>
-    <div class="row"><button id="fcut" data-en="Cut one for me">Taie tu unul</button><button id="fundo" data-en="Undo">Înapoi</button><button id="fnew" data-en="Fresh sheet">Foaie nouă</button><button id="fsvg" data-en="Copy SVG">Copiază SVG</button></div>
+    <div class="row"><button id="ffold" data-en="Fold paper">Pliază hârtia</button><button id="fcut" data-en="Cut one for me">Taie tu unul</button><button id="funfold" data-en="Unfold snowflake">Desfă fulgul</button><button id="fundo" data-en="Undo">Înapoi</button><button id="fnew" data-en="Fresh sheet">Foaie nouă</button><button id="fsvg" data-en="Copy SVG">Copiază SVG</button></div>
   </section>
   <section data-for="garland">
     <h2 data-en="Felt pieces">Figuri din pâslă</h2>
@@ -585,7 +585,7 @@ function room(c,w,h,floor){
 }
 
 /* ---------- 1. Paper snowflake: every snip is repeated twelve times ---------- */
-const flake={cuts:[],bits:[],line:null,v:0,cache:{}};
+const flake={cuts:[],bits:[],line:null,phase:'fold1',v:0,cache:{}};
 function randomCuts(){
   const out=[];let r=R(.1,.17);
   while(r<.88){const len=R(.06,.13),ax=Math.random()<.5?0:Math.PI/6,wd=Math.min(.13,(r+len/2)*R(.13,.24)),c=Math.cos(ax),s=Math.sin(ax),q=(a,b)=>[a*c-b*s,a*s+b*c],m=r+len*R(.35,.65);
@@ -611,6 +611,12 @@ function drawFlake(c,x,y,r,col,shadow=true){
   if(shadow){c.save();c.globalAlpha*=.32;c.drawImage(paper(s,'#000000'),x-r+r*.035,y-r+r*.06,r*2,r*2);c.restore()}
   c.drawImage(paper(s,col),x-r,y-r,r*2,r*2);
 }
+function drawOrigamiStage(c,x,y,r){
+  c.save();c.shadowColor='#0007';c.shadowBlur=18;c.fillStyle='#fff8e9';
+  if(flake.phase==='fold1'){c.fillRect(x-r*.68,y-r*.68,r*1.36,r*1.36);c.restore();c.strokeStyle='#5d9dcc';c.lineWidth=4;c.setLineDash([12,10]);c.beginPath();c.moveTo(x,y-r*.6);c.lineTo(x,y+r*.6);c.stroke();c.setLineDash([]);c.strokeStyle='#e9b85d';c.lineWidth=7;c.beginPath();c.moveTo(x+r*.48,y);c.lineTo(x+r*.08,y);c.stroke()}
+  else {c.beginPath();if(flake.phase==='fold2'){c.moveTo(x,y-r*.7);c.lineTo(x+r*.7,y);c.lineTo(x,y+r*.7);c.lineTo(x-r*.7,y);c.closePath()}else{c.moveTo(x,y-r*.58);c.lineTo(x+r*.58,y);c.lineTo(x,y+r*.58);c.lineTo(x-r*.58,y);c.closePath()}c.fill();c.restore();c.strokeStyle='#5d9dcc';c.lineWidth=4;c.setLineDash([12,10]);c.beginPath();c.moveTo(x,y-r*.54);c.lineTo(x,y+r*.54);c.stroke();c.setLineDash([]);if(flake.phase==='cut'){for(let i=0;i<Math.max(3,flake.cuts.length+2);i++){const a=-Math.PI/2+i*Math.PI/Math.max(3,flake.cuts.length+2);c.strokeStyle=i<flake.cuts.length?'#d8675d':'#5d9dcc';c.lineWidth=i<flake.cuts.length?7:3;c.setLineDash(i<flake.cuts.length?[]:[8,8]);c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*r*.48,y+Math.sin(a)*r*.48);c.stroke()}c.setLineDash([])}}
+  c.fillStyle='#f6f1e6';c.font='700 18px Fraunces,Georgia,serif';c.textAlign='center';c.fillText(({fold1:'1 · pliază hârtia',fold2:'2 · pliază încă o dată',cut:`3 · taie liniile (${flake.cuts.length})`}[flake.phase]||''),x,Math.min(SH-30,y+r*.9));c.textAlign='start';
+}
 const fr=()=>Math.min(SW*.45,SH*.45);
 function cutLine(pts){
   let area=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];area+=p[0]*q[1]-q[0]*p[1]});
@@ -621,17 +627,20 @@ function cutLine(pts){
   if(flake.bits.length>60)flake.bits.splice(0,flake.bits.length-60);tone(2600,.03);
 }
 const FLAKE={
-  draw(c,w,h){room(c,w,h);const r=Math.min(w*.45,h*.45),x=w/2,y=h/2;drawFlake(c,x,y,r,tint(P()[0],.3));
+  draw(c,w,h){room(c,w,h);const r=Math.min(w*.45,h*.45),x=w/2,y=h/2;if(flake.phase==='open')drawFlake(c,x,y,r,tint(P()[0],.3));else drawOrigamiStage(c,x,y,r);
     for(const b of flake.bits){c.save();c.translate(x+(b.o[0]+b.x*b.y)*r,y+(b.o[1]+b.y)*r);c.rotate(b.a);path(c,b.p.map(q=>[q[0]*r,q[1]*r]));c.fillStyle=tint(P()[0],.1);c.fill();c.restore()}
     if(flake.line){c.lineCap='round';for(let i=0;i<12;i++){c.save();c.translate(x,y);c.rotate((i>>1)*TAU/6);c.scale(1,i%2?-1:1);c.beginPath();flake.line.forEach(p=>c.lineTo(p[0]*r,p[1]*r));c.strokeStyle=i?'#0000003d':P()[1];c.lineWidth=i?1.5:3;c.stroke();c.restore()}}},
   step(dt){flake.bits=flake.bits.filter(b=>{b.v+=dt*1.6;b.y+=b.v*dt;b.a+=b.w*dt;return b.o[1]+b.y<1.6});return flake.bits.length>0},
-  down(x,y){flake.line=[[(x-SW/2)/fr(),(y-SH/2)/fr()]]},
+  down(x,y){if(flake.phase==='open')return;flake.line=[[(x-SW/2)/fr(),(y-SH/2)/fr()]]},
   move(x,y){if(!flake.line)return;const p=[(x-SW/2)/fr(),(y-SH/2)/fr()],q=flake.line[flake.line.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>.015)flake.line.push(p)},
-  up(){if(flake.line&&flake.line.length>1)cutLine(flake.line);flake.line=null},
-  key(k){if(k==='Enter'||k===' '){flake.cuts=randomCuts();flake.v++;return true}},
-  get:()=>({cuts:flake.cuts}),
-  set(s){if(Array.isArray(s?.cuts))flake.cuts=s.cuts.filter(p=>Array.isArray(p)&&p.length>2&&p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]))).slice(0,80);flake.v++}
+  up(){if(flake.line&&flake.line.length>1){if(flake.phase==='fold1'||flake.phase==='fold2')advanceFlakeFold();else if(flake.phase==='cut')cutLine(flake.line)}flake.line=null},
+  key(k){if(k==='Enter'||k===' '){if(flake.phase==='fold1'||flake.phase==='fold2')advanceFlakeFold();else if(flake.phase==='cut')cutOne();else unfoldFlake();return true}},
+  get:()=>({cuts:flake.cuts,phase:flake.phase}),
+  set(s){if(Array.isArray(s?.cuts))flake.cuts=s.cuts.filter(p=>Array.isArray(p)&&p.length>2&&p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]))).slice(0,80);if(['fold1','fold2','cut','open'].includes(s?.phase))flake.phase=s.phase;flake.v++}
 };
+function advanceFlakeFold(){if(flake.phase==='fold1')flake.phase='fold2';else if(flake.phase==='fold2')flake.phase='cut';else return;flake.line=null;flake.v++;say(flake.phase==='cut'?'Hârtia este pliată. Taie liniile ghidate.':'Prima pliere este gata. Pliază încă o dată.','The fold is ready. Continue with the next step.');dirty=true;store()}
+function cutOne(){if(flake.phase!=='cut'){say('Pliază hârtia înainte de tăiere.','Fold the paper before cutting.');return}const cuts=randomCuts(),p=cuts[flake.cuts.length%cuts.length];flake.cuts.push(p);flake.v++;tone(2200,.05);dirty=true;store()}
+function unfoldFlake(){if(flake.phase!=='cut'||!flake.cuts.length){say('Fă cel puțin o tăietură înainte să desfaci fulgul.','Make at least one cut before unfolding.');return}flake.phase='open';flake.v++;say('Fulgul origami s-a deschis!','The origami snowflake is open!');dirty=true;store()}
 function flakeSVG(){
   const cuts=flake.cuts.map(p=>`<path d="M${p.map(q=>q.join(' ')).join('L')}Z"/>`).join(''), all=[0,1,2,3,4,5].map(i=>`<use href="#c" transform="rotate(${i*60})"/><use href="#c" transform="rotate(${i*60}) scale(1 -1)"/>`).join('');
   const rim=Array.from({length:12},(_,i)=>{const q=i%2?.9:1;return[(Math.cos(i*TAU/12)*q).toFixed(3),(Math.sin(i*TAU/12)*q).toFixed(3)].join(' ')}).join('L');
@@ -857,7 +866,7 @@ const act=(id,f)=>$(id).onclick=()=>{f();dirty=true;store()};
 const setGarlandDecoration=v=>{gar.decoration=v;gar.lamps=v==='lights';$('garland-decoration').sync?.();$('glamp').setAttribute('aria-pressed',gar.lamps);dirty=true;store()};
 const setHousePhase=v=>{hs.phase=v;if(v==='prepare')hs.prep=0;if(v==='build')hs.build=0;dirty=true;store();fields()};
 const advanceHouse=()=>{if(hs.phase==='prepare'){hs.prep=3;hs.phase='build';say('Ingredientele sunt gata. Construiește căsuța.','Ingredients are ready. Build the house.')}else if(hs.phase==='build'){hs.build=3;hs.phase='decorate';say('Căsuța este construită. Acum decoreaz-o.','The house is built. Now decorate it.')}else say('Alege o decorațiune și atinge căsuța.','Choose a decoration and tap the house.');dirty=true;store();fields()};
-act('fcut',()=>{flake.cuts=randomCuts();flake.v++;tone(2200,.05)});act('fundo',()=>{flake.cuts.pop();flake.v++});act('fnew',()=>{flake.cuts=[];flake.v++});
+act('ffold',advanceFlakeFold);act('fcut',cutOne);act('funfold',unfoldFlake);act('fundo',()=>{if(flake.phase==='open')flake.phase='cut';flake.cuts.pop();flake.v++});act('fnew',()=>{flake.cuts=[];flake.phase='fold1';flake.v++});
 $('fsvg').onclick=()=>navigator.clipboard.writeText(flakeSVG()).then(()=>say('SVG copiat.','SVG copied.'),()=>say('Browserul nu a permis copierea.','The browser did not allow copying.'));
 act('gmix',()=>{gar.s=gar.s.map(()=>pick(KINDS));gar.v=gar.v.map(()=>R(-3,3))});act('gnone',()=>gar.s.fill(null));
 $('glamp').onclick=e=>{gar.lamps=!gar.lamps;e.currentTarget.setAttribute('aria-pressed',gar.lamps);dirty=true;store()};
