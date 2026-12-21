@@ -1,5 +1,14 @@
 # Șezătoare · Winter Crafts
 
+## v2.0.0 · 21 decembrie 2026
+
+- adăugat Atelierul Avansat pentru fular, cu mod tactil rând cu rând;
+- fiecare rând are 16 ochiuri care trebuie atinse înainte de finalizare;
+- adăugate trei modele de lucru: Fulg, Împletit și Inimi;
+- adăugate patru fire, trei materiale și reglaje pentru andrele, tensiune și obiectiv;
+- nivelul se adaptează după tensiune, iar greșelile pot apărea și pot fi corectate;
+- adăugate statistici pentru rânduri, consum de fir și precizie, plus desfacerea ultimului rând.
+
 ## v1.9.0 · 21 decembrie 2026
 
 - fularul nu mai pornește cu un panou aproape terminat, ci începe scurt și crește vizibil rând cu rând;
