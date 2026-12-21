@@ -244,7 +244,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 #advanced-scarf .pro-badge small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 #advanced-scarf .pro-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px}
 #advanced-scarf .pro-board{border:1px solid #ffffff24;border-radius:16px;background:#09152a;overflow:hidden;min-height:360px;position:relative}
-#advanced-scarf #pro-canvas{display:block;width:100%;height:100%;min-height:360px;touch-action:none;cursor:crosshair}
+#advanced-scarf #pro-canvas{display:block;width:100%;height:100%;min-height:360px;touch-action:none;cursor:crosshair}#advanced-scarf .pro-needle-note{color:var(--soft);font-size:12px}
 #advanced-scarf .pro-canvas-label{position:absolute;left:14px;top:12px;padding:6px 10px;border-radius:999px;background:#071126b8;color:#f6f1e6;font-size:12px;pointer-events:none}
 #advanced-scarf .pro-panel{display:grid;gap:14px}
 #advanced-scarf .pro-card{border:1px solid #ffffff1f;border-radius:14px;padding:14px;background:#ffffff08}
@@ -274,7 +274,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
     <div class="pro-badge" aria-live="polite"><b id="pro-level">Ușor</b><small>nivel</small></div>
   </div>
   <div class="pro-layout">
-    <div class="pro-board"><canvas id="pro-canvas" aria-label="Rând tactil pentru tricotarea fularului"></canvas><span class="pro-canvas-label" id="pro-canvas-label">Atinge ochiurile aurii</span></div>
+    <div class="pro-board"><canvas id="pro-canvas" aria-label="Rând tactil între două andrele pentru reproducerea modelului ales"></canvas><span class="pro-canvas-label" id="pro-canvas-label">Atinge ochiurile aurii</span></div>
     <div class="pro-panel">
       <div class="pro-card"><h3>1. Alege proiectul</h3><div class="pro-grid" id="pro-patterns" role="group" aria-label="Modele"></div></div>
       <div class="pro-card"><h3>2. Alege firul</h3><div class="pro-grid" id="pro-yarns" role="group" aria-label="Fire"></div><div class="pro-grid" id="pro-materials" role="group" aria-label="Materiale"></div></div>
@@ -1056,9 +1056,18 @@ requestAnimationFrame(loop);
       for(let c=0;c<cols;c++)drawStitch(left+c*size+size/2,y,size*.72,row.mistakes.includes(c)?'#d64d5f':row.bits[c]?yarn.color:yarn.dark,false);
     }
     const y=height-48;
+    const needleY=y-size*.84,needleLeft=left-28,needleRight=left+size*cols+28;
+    ctx.save();ctx.lineCap='round';ctx.strokeStyle='#d7a45d';ctx.lineWidth=Math.max(2,needle*.45);
+    ctx.beginPath();ctx.moveTo(needleLeft,needleY-size*.32);ctx.lineTo(needleRight,needleY-size*.32);ctx.stroke();
+    ctx.strokeStyle='#f4d28d';ctx.lineWidth=Math.max(1.2,needle*.18);
+    ctx.beginPath();ctx.moveTo(needleLeft+10,needleY-size*.32-2);ctx.lineTo(needleRight-4,needleY-size*.32-2);ctx.stroke();
+    ctx.strokeStyle='#b8733d';ctx.lineWidth=Math.max(2,needle*.45);
+    ctx.beginPath();ctx.moveTo(needleLeft,needleY+size*.22);ctx.lineTo(needleRight,needleY+size*.22);ctx.stroke();
+    ctx.fillStyle='#e5b85c';ctx.beginPath();ctx.arc(needleLeft,needleY-size*.32,Math.max(3,needle*.7),0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(needleLeft,needleY+size*.22,Math.max(3,needle*.7),0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.strokeStyle='#e5b85c66';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(left-8,y-size*.72);ctx.lineTo(left+size*cols+8,y-size*.72);ctx.stroke();ctx.setLineDash([]);
     for(let c=0;c<cols;c++)drawStitch(left+c*size+size/2,y,size*.78,active.has(c)?'#e5b85c':yarn.dark,active.has(c));
-    ctx.fillStyle='#f6f1e6';ctx.font='12px Inter, sans-serif';ctx.fillText('rând activ · '+active.size+'/16',left,y+34);
+    ctx.fillStyle='#f6f1e6';ctx.font='12px Inter, sans-serif';ctx.fillText('model '+pattern.ro+' · andrele '+needle+' mm · '+active.size+'/16',left,y+34);
   }
   function resize(){
     const r=canvas.getBoundingClientRect();if(!r.width)return;
@@ -1071,7 +1080,7 @@ requestAnimationFrame(loop);
     const delta=Math.abs(tension-pattern.ideal),mistakes=(delta>2?2:delta>1?1:0)+(level()==='Greu'&&Math.random()<.25?1:0);
     rows.push({bits:pattern.make(rows.length),mistakes:Array.from({length:mistakes},(_,i)=>(i*5+rows.length*3)%16),needle,tension});
     active=new Set();sync();draw();
-    if(rows.length===target)q('pro-message').textContent='Felicitări! Ai terminat fularul '+pattern.ro+' cu '+rows.length+' rânduri.';
+    q('pro-message').textContent=rows.length===target?'Felicitări! Ai terminat fularul '+pattern.ro+' cu '+rows.length+' rânduri.':'Modelul '+pattern.ro+' a fost reprodus pe rândul '+rows.length+'.';
   }
   canvas.addEventListener('pointerdown',e=>{
     const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,size=Math.min(r.width/17,Math.max(22,Math.min(42,r.height/10))),left=(r.width-size*16)/2,base=r.height-48;
