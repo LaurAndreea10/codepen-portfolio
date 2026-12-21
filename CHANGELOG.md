@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21 — Șezătoare v1.3.0 · CodePen Challenge, Finalizat
+
+- RO: Proiect nou în `sezatoare/`: intrarea mea Winter Crafts (săptămâna 3). Cincisprezece meșteșuguri de iarnă într-o singură cameră, cu motivul tău pe fular, cadou și omul de zăpadă; coduri de motiv, provocarea zilei, joc contra cronometru, schemă PDF și filme de 10 secunde. Versiunea CodePen e în `sezatoare/index.pen.html`.
+- RO: Apare în Challenges, în sezoanele de challenge, la „Finalizat recent”, în „Istoric” și în rezumatul de 30 de secunde. Numărul de proiecte live: 105.
+- EN: New project in `sezatoare/`: my Winter Crafts entry (week 3). Fifteen winter crafts in one room, with your motif on the scarf, the gift and the snowman; motif codes, a daily challenge, a timed game, a PDF chart and ten-second films. CodePen version in `sezatoare/index.pen.html`.
+- EN: Listed in Challenges, the challenge seasons, "Recently completed", "History" and the 30-second summary. Live project count: 105.
+
 ## 2026-12-20 — Portofoliu: cifre aliniate, fără duplicate, texte mai scurte
 
 - RO: „Colecții” are acum tab și pentru Studio (produse digitale), iar tab-urile, contorul „proiecte afișate”, antetele secțiunilor și textul introductiv dau aceeași cifră (30), actualizată automat din carduri. Textul explică faptul că cele 30 sunt o selecție din cele 104 de pe CodePen și GitHub. Top 3 nu mai intră în contorul colecțiilor.
