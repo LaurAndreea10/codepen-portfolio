@@ -23,6 +23,8 @@
   const totals = { crochet: [6, 10, 14, 20], flake: [3, 5, 7, 10], garland: [3, 5, 7, 10], house: [3, 5, 7, 10], globe: [1, 3, 4, 6], card: [1, 1, 1, 1] };
   const state = { game: 'crochet', difficulty: 'normal', progress: {}, completed: {}, xp: 0, path: [], pointer: null, dragging: false, swipes: 0 };
   try { Object.assign(state, JSON.parse(localStorage.getItem('sezatoare-quest') || '{}')); } catch { /* use a fresh game */ }
+  if (!difficultyLevels[state.difficulty]) state.difficulty = 'normal';
+  if (!games[state.game]) state.game = 'crochet';
 
   let width = 0, height = 0, dpr = 1;
   const save = () => localStorage.setItem('sezatoare-quest', JSON.stringify({ progress: state.progress, completed: state.completed, xp: state.xp, difficulty: state.difficulty, game: state.game }));
@@ -31,6 +33,7 @@
   const current = () => ({ ...games[state.game], total: totals[state.game][level().index], multiplier: level().multiplier });
   const score = () => Number(state.xp) || 0;
   const currentProgress = () => Number(state.progress[progressKey()] ?? (state.difficulty === 'normal' ? state.progress[state.game] : 0)) || 0;
+  const isCompleted = () => Boolean(state.completed[progressKey()] ?? (state.difficulty === 'normal' && state.completed[state.game]));
   const message = text => { $('quest-message').textContent = text; };
   const point = event => { const r = canvas.getBoundingClientRect(); return { x: (event.clientX - r.left) * width / r.width, y: (event.clientY - r.top) * height / r.height }; };
   const fit = () => { const r = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); width = Math.max(280, r.width); height = Math.max(280, r.height); canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render(); };
@@ -45,7 +48,7 @@
     updateHud(); render(); save();
   }
   function complete() {
-    if (state.completed[progressKey()]) return;
+    if (isCompleted()) return;
     state.completed[progressKey()] = true;
     state.xp = score() + Math.round(30 * current().multiplier);
     message(current().done);
@@ -68,12 +71,12 @@
   }
   function selectGame(game) {
     if (!games[game]) return;
-    state.game = game; state.path = []; state.pointer = null; state.swipes = 0;
+    state.game = game; state.path = []; state.pointer = null; state.swipes = game === 'globe' ? currentProgress() : 0;
     activityButtons.forEach(btn => { const active = btn.dataset.game === game; btn.classList.toggle('is-active', active); btn.setAttribute('aria-selected', active); });
     message(game === 'crochet' ? 'Atinge cercul auriu ca să începi.' : 'Folosește degetul pe suprafața de joc.');
     updateHud(); render();
   }
-  function resetGame() { state.progress[progressKey()] = 0; state.completed[progressKey()] = false; state.path = []; state.pointer = null; state.dragging = false; state.swipes = 0; message('Ai o suprafață curată. Încearcă din nou.'); updateHud(); render(); save(); }
+  function resetGame() { state.progress[progressKey()] = 0; state.completed[progressKey()] = false; if (state.difficulty === 'normal') { state.progress[state.game] = 0; state.completed[state.game] = false; } state.path = []; state.pointer = null; state.dragging = false; state.swipes = 0; message('Ai o suprafață curată. Încearcă din nou.'); updateHud(); render(); save(); }
 
   function background(a = '#17334b', b = '#1a233c') { const g = ctx.createLinearGradient(0, 0, width, height); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(0, 0, width, height); ctx.globalAlpha = .12; for (let x = 0; x < width; x += 24) line(x, 0, x + height * .35, height, '#fff', 1); ctx.globalAlpha = 1; }
   function crochetTargets() { const total = current().total; const twoRows = total > 12; const columns = twoRows ? Math.ceil(total / 2) : total; return Array.from({ length: total }, (_, i) => { const row = twoRows ? Math.floor(i / columns) : 0; const column = twoRows ? i % columns : i; return { x: 45 + column * (width - 90) / Math.max(1, columns - 1), y: height / 2 + Math.sin(column * .9) * Math.min(42, height * .11) + (twoRows ? (row ? 66 : -66) : 0) }; }); }
@@ -81,7 +84,7 @@
     background(); const targets = crochetTargets();
     line(35, height / 2 + 72, width - 35, height / 2 + 72, '#5d3d37', 18);
     ctx.save(); ctx.strokeStyle = colors.coral; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); targets.slice(0, currentProgress() + 1).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore();
-    targets.forEach((p, i) => { const done = i < currentProgress(); const active = i === currentProgress() && !state.completed[progressKey()]; circle(p.x, p.y, active ? Math.max(9, 21 * level().radius) : Math.max(8, 15 * level().radius), done ? colors.coral : active ? colors.gold : '#304e67', done ? '#f6f1e6' : active ? '#fff1b7' : '#7090a6'); if (done) ctx.fillText('✓', p.x - 6, p.y + 6); });
+    targets.forEach((p, i) => { const done = i < currentProgress(); const active = i === currentProgress() && !isCompleted(); circle(p.x, p.y, active ? Math.max(9, 21 * level().radius) : Math.max(8, 15 * level().radius), done ? colors.coral : active ? colors.gold : '#304e67', done ? '#f6f1e6' : active ? '#fff1b7' : '#7090a6'); if (done) ctx.fillText('✓', p.x - 6, p.y + 6); });
     ctx.fillStyle = colors.paper; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText('atinge ochiul următor', 20, 28);
   }
   function drawFlake() {
@@ -121,7 +124,7 @@
   const difficultyButtons = [...document.querySelectorAll('[data-difficulty]')];
   function selectDifficulty(value) {
     if (!difficultyLevels[value]) return;
-    state.difficulty = value; state.path = []; state.pointer = null; state.dragging = false; state.swipes = 0;
+    state.difficulty = value; state.path = []; state.pointer = null; state.dragging = false; state.swipes = state.game === 'globe' ? currentProgress() : 0;
     difficultyButtons.forEach(btn => { const active = btn.dataset.difficulty === value; btn.classList.toggle('is-active', active); btn.setAttribute('aria-pressed', active); });
     message(`Dificultatea: ${difficultyLevels[value].label}. Încearcă din nou.`);
     updateHud(); render(); save();
