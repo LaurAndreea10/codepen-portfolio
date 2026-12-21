@@ -1,5 +1,12 @@
 # Șezătoare · Winter Crafts
 
+## v1.4.0 · 21 decembrie 2026
+
+- adăugate gradele de dificultate Ușor, Normal, Greu și Expert;
+- dificultatea schimbă numărul de pași, dimensiunea țintelor, precizia gesturilor și multiplicatorul de XP;
+- croșetatul folosește acum drag tactil prin ochiuri, cu buton de accesibilitate păstrat ca alternativă;
+- activitățile au progres separat pentru fiecare dificultate, iar insignele se deblochează după finalizarea meșteșugului.
+
 ## v1.3.0 · 21 decembrie 2026
 
 - transformat atelierul într-un joc tactil Winter Craft Quest;
