@@ -1,5 +1,12 @@
 # Șezătoare · Winter Crafts
 
+## v2.1.0 · 21 decembrie 2026
+
+- atelierul avansat are acum două croșete vizibile, un ghem de fir și fir conectat la ochiul activ;
+- fiecare atingere reproduce o împunsătură și o tragere a firului prin ochi;
+- modelul selectat este afișat pe rândurile finalizate, nu doar în statistici;
+- eticheta canvasului arată modelul, cele două croșete, ghemul și progresul ochiurilor.
+
 ## v2.0.0 · 21 decembrie 2026
 
 - adăugat Atelierul Avansat pentru fular, cu mod tactil rând cu rând;
