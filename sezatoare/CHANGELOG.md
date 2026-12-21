@@ -1,5 +1,12 @@
 # Șezătoare · Winter Crafts
 
+## v1.9.0 · 21 decembrie 2026
+
+- fularul nu mai pornește cu un panou aproape terminat, ci începe scurt și crește vizibil rând cu rând;
+- schimbarea culorilor recolorează imediat fularul afișat;
+- schimbarea designului reconstruiește fularul cu motivul ales;
+- păstrate animația automată, ritmul reglabil și butonul pentru lucrat manual un rând.
+
 ## v1.8.0 · 21 decembrie 2026
 
 - fulgul principal de hârtie are acum randare pe etape: pliere 1, pliere 2, tăiere pe ghidaje și desfacere;
