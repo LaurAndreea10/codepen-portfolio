@@ -21,10 +21,11 @@
     expert: { label: 'Expert', index: 3, multiplier: 2.2, radius: .62, precision: 1.18 }
   };
   const totals = { crochet: [6, 10, 14, 20], flake: [3, 5, 7, 10], garland: [3, 5, 7, 10], house: [3, 5, 7, 10], globe: [1, 3, 4, 6], card: [1, 1, 1, 1] };
-  const state = { game: 'crochet', difficulty: 'normal', progress: {}, completed: {}, xp: 0, path: [], pointer: null, dragging: false, swipes: 0, flakePhase: 'fold1' };
+  const state = { game: 'crochet', difficulty: 'normal', progress: {}, completed: {}, xp: 0, path: [], pointer: null, dragging: false, swipes: 0, flakePhase: null };
   try { Object.assign(state, JSON.parse(localStorage.getItem('sezatoare-quest') || '{}')); } catch { /* use a fresh game */ }
   if (!difficultyLevels[state.difficulty]) state.difficulty = 'normal';
   if (!games[state.game]) state.game = 'crochet';
+  if (!['fold1', 'fold2', 'cut', 'open'].includes(state.flakePhase)) { state.flakePhase = 'fold1'; if (state.game === 'flake') { state.progress[`${state.game}:${state.difficulty}`] = 0; state.completed[`${state.game}:${state.difficulty}`] = false; if (state.difficulty === 'normal') { state.progress.flake = 0; state.completed.flake = false; } } }
 
   let width = 0, height = 0, dpr = 1;
   const save = () => localStorage.setItem('sezatoare-quest', JSON.stringify({ progress: state.progress, completed: state.completed, xp: state.xp, difficulty: state.difficulty, game: state.game, flakePhase: state.flakePhase }));
