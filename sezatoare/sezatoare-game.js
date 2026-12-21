@@ -89,7 +89,7 @@
   }
   function drawHouse() {
     background('#6b3f3d', '#2d2333'); const x = width / 2, base = height * .73, w = Math.min(width * .55, 250); ctx.fillStyle = '#b96b4a'; ctx.fillRect(x - w / 2, base - w * .55, w, w * .55); ctx.fillStyle = '#884a43'; ctx.beginPath(); ctx.moveTo(x - w * .62, base - w * .52); ctx.lineTo(x, base - w * 1.08); ctx.lineTo(x + w * .62, base - w * .52); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#7b403b'; ctx.fillRect(x - 20, base - 75, 40, 75); ctx.strokeStyle = '#fff1d2'; ctx.lineWidth = 5; ctx.strokeRect(x - w / 2 + 22, base - w * .42, 34, 34); ctx.strokeRect(x + w / 2 - 56, base - w * .42, 34, 34);
-    const spots = [{x:x - w*.42,y:base-w*.58},{x:x-w*.18,y:base-w*.93},{x:x+w*.02,y:base-w*.67},{x:x+w*.25,y:base-w*.9},{x:x+w*.43,y:base-w*.57}]; spots.forEach((p,i)=>{const done=i<currentProgress();circle(p.x,p.y,done?16:13,done?colors.gold:'#503946',done?colors.paper:colors.accent);if(done){ctx.fillStyle='#70413b';ctx.font='bold 14px sans-serif';ctx.fillText('✦',p.x-7,p.y+5)}});
+    const spots = [{x:x - w*.42,y:base-w*.58},{x:x-w*.18,y:base-w*.93},{x:x+w*.02,y:base-w*.67},{x:x+w*.25,y:base-w*.9},{x:x+w*.43,y:base-w*.57}]; spots.forEach((p,i)=>{const done=i<currentProgress();circle(p.x,p.y,done?16:13,done?colors.gold:'#503946',done?colors.paper:colors.gold);if(done){ctx.fillStyle='#70413b';ctx.font='bold 14px sans-serif';ctx.fillText('✦',p.x-7,p.y+5)}});
     ctx.fillStyle = colors.paper; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText('atinge un loc de decorat', 20, 28);
   }
   function drawGlobe() {
