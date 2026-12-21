@@ -233,6 +233,60 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
     <h2 data-en="Comfort">Pe placul tău</h2>
     <div class="row"><button id="sound" aria-pressed="false" data-en="Sound">Sunet</button><button id="motion" aria-pressed="true" data-en="Motion">Mișcare</button><button id="strong" aria-pressed="false" data-en="High contrast">Contrast mare</button></div>
   </section>
+
+<style>
+#advanced-scarf{border:1px solid #ffffff2a;border-radius:20px;padding:20px;background:linear-gradient(145deg,#ffffff0d,#00000014);gap:16px}
+#advanced-scarf .pro-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+#advanced-scarf .pro-kicker{color:#e5b85c;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:700}
+#advanced-scarf .pro-sub{color:var(--soft);max-width:62ch}
+#advanced-scarf .pro-badge{display:grid;place-items:center;min-width:76px;min-height:64px;border:1px solid #ffffff30;border-radius:14px;background:#0002}
+#advanced-scarf .pro-badge b{font-size:23px;color:#e5b85c}
+#advanced-scarf .pro-badge small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+#advanced-scarf .pro-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px}
+#advanced-scarf .pro-board{border:1px solid #ffffff24;border-radius:16px;background:#09152a;overflow:hidden;min-height:360px;position:relative}
+#advanced-scarf #pro-canvas{display:block;width:100%;height:100%;min-height:360px;touch-action:none;cursor:crosshair}
+#advanced-scarf .pro-canvas-label{position:absolute;left:14px;top:12px;padding:6px 10px;border-radius:999px;background:#071126b8;color:#f6f1e6;font-size:12px;pointer-events:none}
+#advanced-scarf .pro-panel{display:grid;gap:14px}
+#advanced-scarf .pro-card{border:1px solid #ffffff1f;border-radius:14px;padding:14px;background:#ffffff08}
+#advanced-scarf .pro-card h3{margin:0 0 10px;font-size:15px}
+#advanced-scarf .pro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#advanced-scarf .pro-choice{min-height:44px;padding:7px 8px;border-radius:10px;font-size:12px}
+#advanced-scarf .pro-choice[aria-pressed=true]{background:#e5b85c;color:#17213a;border-color:#e5b85c}
+#advanced-scarf .pro-choice.swatch{display:flex;align-items:center;gap:7px}
+#advanced-scarf .pro-choice.swatch i{width:18px;height:18px;border-radius:50%;border:2px solid #fff8;display:block}
+#advanced-scarf .pro-range{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+#advanced-scarf .pro-range input{grid-column:1/-1;width:100%;accent-color:#e5b85c}
+#advanced-scarf .pro-range output{color:#e5b85c;font-weight:700}
+#advanced-scarf .pro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#advanced-scarf .pro-stat{border-radius:11px;background:#0003;padding:10px;text-align:center}
+#advanced-scarf .pro-stat b{display:block;font-size:20px;color:#e5b85c}
+#advanced-scarf .pro-stat small{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+#advanced-scarf .pro-actions{display:flex;flex-wrap:wrap;gap:8px}
+#advanced-scarf .pro-message{min-height:1.5em;color:var(--soft);font-size:14px}
+#advanced-scarf .pro-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:12px}
+#advanced-scarf .pro-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px}
+#advanced-scarf .pro-dot.active{background:#e5b85c}.pro-dot.done{background:#f6f1e6}.pro-dot.error{background:#d64d5f}
+@media(max-width:850px){#advanced-scarf .pro-layout{grid-template-columns:1fr}#advanced-scarf .pro-board{min-height:310px}#advanced-scarf #pro-canvas{min-height:310px}}
+</style>
+<section id="advanced-scarf" aria-labelledby="advanced-scarf-title">
+  <div class="pro-head">
+    <div><p class="pro-kicker">ATELIER AVANSAT · MOD TACTIL</p><h2 id="advanced-scarf-title">Construiește fularul rând cu rând</h2><p class="pro-sub">Alege modelul, firul și tensiunea. Apoi atinge fiecare ochi din rândul activ sau folosește butonul pentru a-l finaliza. Greșelile pot fi corectate înainte să continui.</p></div>
+    <div class="pro-badge" aria-live="polite"><b id="pro-level">Ușor</b><small>nivel</small></div>
+  </div>
+  <div class="pro-layout">
+    <div class="pro-board"><canvas id="pro-canvas" aria-label="Rând tactil pentru tricotarea fularului"></canvas><span class="pro-canvas-label" id="pro-canvas-label">Atinge ochiurile aurii</span></div>
+    <div class="pro-panel">
+      <div class="pro-card"><h3>1. Alege proiectul</h3><div class="pro-grid" id="pro-patterns" role="group" aria-label="Modele"></div></div>
+      <div class="pro-card"><h3>2. Alege firul</h3><div class="pro-grid" id="pro-yarns" role="group" aria-label="Fire"></div><div class="pro-grid" id="pro-materials" role="group" aria-label="Materiale"></div></div>
+      <div class="pro-card"><h3>3. Reglează tehnica</h3><label class="pro-range"><span>Dimensiunea andrelelor</span><output id="pro-needle-out">4 mm</output><input id="pro-needle" type="range" min="2" max="8" value="4"></label><label class="pro-range"><span>Tensiunea mâinii</span><output id="pro-tension-out">7 / 10</output><input id="pro-tension" type="range" min="1" max="10" value="7"></label><label class="pro-range"><span>Obiectivul proiectului</span><output id="pro-target-out">24 rânduri</output><input id="pro-target" type="range" min="12" max="48" step="4" value="24"></label></div>
+      <div class="pro-stats"><div class="pro-stat"><b id="pro-rows">0/24</b><small>rânduri</small></div><div class="pro-stat"><b id="pro-yarn">100%</b><small>fir</small></div><div class="pro-stat"><b id="pro-accuracy">100%</b><small>precizie</small></div></div>
+      <div class="pro-actions"><button class="main" id="pro-complete">Finalizează rândul</button><button id="pro-undo">Desfă rândul</button><button id="pro-fix">Corectează</button><button id="pro-reset">Proiect nou</button></div>
+      <p class="pro-message" id="pro-message" role="status" aria-live="polite">Atinge cele 16 ochiuri aurii ca să începi.</p>
+      <div class="pro-legend"><span><i class="pro-dot active"></i>ochi activ</span><span><i class="pro-dot done"></i>rând lucrat</span><span><i class="pro-dot error"></i>greșeală</span></div>
+    </div>
+  </div>
+</section>
+
 </div>
 </main>
 
