@@ -245,7 +245,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 #advanced-scarf .pro-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px}
 #advanced-scarf .pro-board{border:1px solid #ffffff24;border-radius:16px;background:#09152a;overflow:hidden;min-height:360px;position:relative}
 #advanced-scarf #pro-canvas{display:block;width:100%;height:100%;min-height:360px;touch-action:none;cursor:crosshair}#advanced-scarf .pro-needle-note{color:var(--soft);font-size:12px}
-#advanced-scarf .pro-canvas-label{position:absolute;left:14px;top:12px;padding:6px 10px;border-radius:999px;background:#071126b8;color:#f6f1e6;font-size:12px;pointer-events:none}
+#advanced-scarf .pro-canvas-label{position:absolute;left:14px;top:12px;padding:6px 10px;border-radius:999px;background:#071126b8;color:#f6f1e6;font-size:12px;pointer-events:none}#advanced-scarf .pro-crochet-note{position:absolute;right:14px;top:12px;padding:6px 10px;border-radius:999px;background:#071126b8;color:#e5b85c;font-size:11px;pointer-events:none}
 #advanced-scarf .pro-panel{display:grid;gap:14px}
 #advanced-scarf .pro-card{border:1px solid #ffffff1f;border-radius:14px;padding:14px;background:#ffffff08}
 #advanced-scarf .pro-card h3{margin:0 0 10px;font-size:15px}
@@ -270,15 +270,15 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 </style>
 <section id="advanced-scarf" aria-labelledby="advanced-scarf-title">
   <div class="pro-head">
-    <div><p class="pro-kicker">ATELIER AVANSAT · MOD TACTIL</p><h2 id="advanced-scarf-title">Construiește fularul rând cu rând</h2><p class="pro-sub">Alege modelul, firul și tensiunea. Apoi atinge fiecare ochi din rândul activ sau folosește butonul pentru a-l finaliza. Greșelile pot fi corectate înainte să continui.</p></div>
+    <div><p class="pro-kicker">ATELIER AVANSAT · MOD TACTIL</p><h2 id="advanced-scarf-title">Construiește fularul rând cu rând</h2><p class="pro-sub">Alege modelul, firul și tensiunea. Apoi folosește cele două croșete: atinge fiecare ochi din rândul activ pentru împunsătură și tragerea firului, sau folosește butonul pentru a finaliza rândul. Greșelile pot fi corectate înainte să continui.</p></div>
     <div class="pro-badge" aria-live="polite"><b id="pro-level">Ușor</b><small>nivel</small></div>
   </div>
   <div class="pro-layout">
-    <div class="pro-board"><canvas id="pro-canvas" aria-label="Rând tactil între două andrele pentru reproducerea modelului ales"></canvas><span class="pro-canvas-label" id="pro-canvas-label">Atinge ochiurile aurii</span></div>
+    <div class="pro-board"><canvas id="pro-canvas" aria-label="Rând tactil între două croșete, cu ghem de fir, pentru reproducerea modelului ales"></canvas><span class="pro-canvas-label" id="pro-canvas-label">Atinge ochiurile aurii</span><span class="pro-crochet-note">2 croșete · ghem · împunsătură + tragere</span></div>
     <div class="pro-panel">
       <div class="pro-card"><h3>1. Alege proiectul</h3><div class="pro-grid" id="pro-patterns" role="group" aria-label="Modele"></div></div>
       <div class="pro-card"><h3>2. Alege firul</h3><div class="pro-grid" id="pro-yarns" role="group" aria-label="Fire"></div><div class="pro-grid" id="pro-materials" role="group" aria-label="Materiale"></div></div>
-      <div class="pro-card"><h3>3. Reglează tehnica</h3><label class="pro-range"><span>Dimensiunea andrelelor</span><output id="pro-needle-out">4 mm</output><input id="pro-needle" type="range" min="2" max="8" value="4"></label><label class="pro-range"><span>Tensiunea mâinii</span><output id="pro-tension-out">7 / 10</output><input id="pro-tension" type="range" min="1" max="10" value="7"></label><label class="pro-range"><span>Obiectivul proiectului</span><output id="pro-target-out">24 rânduri</output><input id="pro-target" type="range" min="12" max="48" step="4" value="24"></label></div>
+      <div class="pro-card"><h3>3. Reglează tehnica</h3><label class="pro-range"><span>Grosimea croșetelor</span><output id="pro-needle-out">4 mm</output><input id="pro-needle" type="range" min="2" max="8" value="4"></label><label class="pro-range"><span>Tensiunea mâinii</span><output id="pro-tension-out">7 / 10</output><input id="pro-tension" type="range" min="1" max="10" value="7"></label><label class="pro-range"><span>Obiectivul proiectului</span><output id="pro-target-out">24 rânduri</output><input id="pro-target" type="range" min="12" max="48" step="4" value="24"></label></div>
       <div class="pro-stats"><div class="pro-stat"><b id="pro-rows">0/24</b><small>rânduri</small></div><div class="pro-stat"><b id="pro-yarn">100%</b><small>fir</small></div><div class="pro-stat"><b id="pro-accuracy">100%</b><small>precizie</small></div></div>
       <div class="pro-actions"><button class="main" id="pro-complete">Finalizează rândul</button><button id="pro-undo">Desfă rândul</button><button id="pro-fix">Corectează</button><button id="pro-reset">Proiect nou</button></div>
       <p class="pro-message" id="pro-message" role="status" aria-live="polite">Atinge cele 16 ochiuri aurii ca să începi.</p>
@@ -1013,7 +1013,7 @@ requestAnimationFrame(loop);
     {id:'cotton',name:'Bumbac',usage:.8},
     {id:'alpaca',name:'Alpaca',usage:1.15}
   ];
-  let pattern=patterns[0],yarn=yarns[0],material=materials[0],needle=4,tension=7,target=24,rows=[],active=new Set(),width=0,height=0,dpr=1;
+  let pattern=patterns[0],yarn=yarns[0],material=materials[0],needle=4,tension=7,target=24,rows=[],active=new Set(),width=0,height=0,dpr=1,hookAnim=0,hookStarted=0,hookCol=0,yarnBallPhase=0;
   const level=()=>{const d=Math.abs(tension-pattern.ideal);return d<=1?'Ușor':d<=2?'Normal':'Greu'};
   function sync(){
     const mistakes=rows.reduce((n,r)=>n+r.mistakes.length,0);
@@ -1024,8 +1024,8 @@ requestAnimationFrame(loop);
     q('pro-needle-out').textContent=needle+' mm';
     q('pro-tension-out').textContent=tension+' / 10';
     q('pro-target-out').textContent=target+' rânduri';
-    q('pro-message').textContent=rows.length>=target?'Fularul este gata. Îl poți continua sau începe un proiect nou.':active.size===16?'Rândul este complet. Apasă „Finalizează rândul”.':('Rândul '+(rows.length+1)+' · '+pattern.ro+'. Atinge ochiurile aurii.');
-    q('pro-canvas-label').textContent=active.size===16?'Rând complet — finalizează-l':'Atinge ochiurile aurii';
+    q('pro-message').textContent=rows.length>=target?'Fularul este gata. Îl poți continua sau începe un proiect nou.':active.size===16?'Rândul este complet. Apasă „Finalizează rândul”.':('Rândul '+(rows.length+1)+' · '+pattern.ro+'. Folosește cele două croșete.');
+    q('pro-canvas-label').textContent=active.size===16?'Rând complet — finalizează-l':'Împunge și trage firul · '+active.size+'/16';
   }
   function reset(announce){
     rows=[];active=new Set();sync();draw();
@@ -1040,6 +1040,17 @@ requestAnimationFrame(loop);
       b.onclick=()=>{setter(item);[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b));reset(false)};
       box.append(b);
     });
+  }
+  function drawCrochet(x,y,angle,s,color){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.lineCap='round';
+    ctx.strokeStyle='#c98545';ctx.lineWidth=Math.max(2,s*.10);ctx.beginPath();ctx.moveTo(-s*1.12,0);ctx.lineTo(s*.72,0);ctx.stroke();
+    ctx.strokeStyle='#f0c477';ctx.lineWidth=Math.max(1,s*.035);ctx.beginPath();ctx.moveTo(-s*1.04,-s*.05);ctx.lineTo(s*.62,-s*.05);ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,s*.11);ctx.beginPath();ctx.moveTo(s*.72,0);ctx.quadraticCurveTo(s*1.08,s*.08,s*.78,s*.43);ctx.quadraticCurveTo(s*.62,s*.58,s*.53,s*.38);ctx.stroke();
+    ctx.restore();
+  }
+  function drawYarnBall(x,y,s){
+    ctx.save();ctx.translate(x,y);ctx.fillStyle=yarn.color;ctx.shadowColor='#0008';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,0,s,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff88';ctx.lineWidth=Math.max(1.2,s*.07);
+    for(let i=0;i<4;i++){const wobble=Math.sin(yarnBallPhase+i)*s*.08;ctx.beginPath();ctx.arc(wobble,i*2-s*.18,s*(.42+i*.08),.25+i*.3,Math.PI*1.55+i*.25);ctx.stroke()}ctx.restore();
   }
   function drawStitch(x,y,s,color,activeCell){
     ctx.save();ctx.translate(x,y);ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.2,s*.08);
@@ -1067,14 +1078,19 @@ requestAnimationFrame(loop);
     ctx.beginPath();ctx.arc(needleLeft,needleY+size*.22,Math.max(3,needle*.7),0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.strokeStyle='#e5b85c66';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(left-8,y-size*.72);ctx.lineTo(left+size*cols+8,y-size*.72);ctx.stroke();ctx.setLineDash([]);
     for(let c=0;c<cols;c++)drawStitch(left+c*size+size/2,y,size*.78,active.has(c)?'#e5b85c':yarn.dark,active.has(c));
-    ctx.fillStyle='#f6f1e6';ctx.font='12px Inter, sans-serif';ctx.fillText('model '+pattern.ro+' · andrele '+needle+' mm · '+active.size+'/16',left,y+34);
+    const poke=hookAnim?Math.sin((1-hookAnim)*Math.PI):0,hookY=y-size*1.72+poke*size*.72;
+    drawCrochet(left+size*4.3+poke*size*.48,hookY,.16,size*.82,'#e5b85c');
+    drawCrochet(left+size*12.3-poke*size*.48,hookY,Math.PI-.16,size*.82,'#e5b85c');
+    const ballX=Math.min(width-28,left+size*cols+30),ballY=height-38;ctx.strokeStyle=yarn.color;ctx.lineWidth=Math.max(1.5,size*.08);ctx.beginPath();ctx.moveTo(ballX-size*.7,ballY-size*.35);ctx.quadraticCurveTo(left+size*12,y-size*.82,left+size*8,y-size*.28);ctx.stroke();drawYarnBall(ballX,ballY,size*.72);
+    ctx.fillStyle='#f6f1e6';ctx.font='12px Inter, sans-serif';ctx.fillText('model '+pattern.ro+' · 2 croșete · ghem · '+active.size+'/16',left,y+34);
   }
   function resize(){
     const r=canvas.getBoundingClientRect();if(!r.width)return;
     dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
     if(w===width&&h===height)return;width=canvas.width=w;height=canvas.height=h;draw();
   }
-  function toggle(col){if(rows.length>=target)return;if(active.has(col))active.delete(col);else active.add(col);sync();draw()}
+  function animateHooks(ts){hookAnim=Math.max(0,1-(ts-hookStarted)/520);yarnBallPhase+=.08;draw();if(hookAnim)requestAnimationFrame(animateHooks)}
+  function toggle(col){if(rows.length>=target)return;if(active.has(col))active.delete(col);else active.add(col);hookCol=col;hookStarted=performance.now();hookAnim=1;requestAnimationFrame(animateHooks);sync();draw()}
   function commit(){
     if(active.size<16){q('pro-message').textContent='Mai sunt '+(16-active.size)+' ochiuri de atins.';return}
     const delta=Math.abs(tension-pattern.ideal),mistakes=(delta>2?2:delta>1?1:0)+(level()==='Greu'&&Math.random()<.25?1:0);
