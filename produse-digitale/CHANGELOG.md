@@ -1,5 +1,12 @@
 # Changelog — Produse digitale
 
+## 1.3.1 — roata păstrează focusul, paletele au nume
+
+- RO: Roata nu mai pierde focusul cât se învârte: butonul rămâne focalizat și anunțat ca inactiv, iar o a doua apăsare nu o repornește.
+- RO: Pagina Widgets are un titlu pentru zona de configurare, vizibil doar pentru cititoarele de ecran, ca ordinea titlurilor să fie corectă.
+- RO: Template Hub: paletele au nume de culori („Cyan și amber”, „Violet și roz”) în loc de numere, în RO și EN.
+- EN: The wheel keeps focus while spinning, the Widgets configurator has a screen-reader heading, and Template Hub palettes are named by colour instead of numbered.
+
 ## 1.3.0 — ediția de iarnă
 
 - RO: Decor de iarnă pe toate paginile: ghirlandă de beculețe sub antet și ninsoare discretă. Pornește singur în decembrie și se oprește după Bobotează; butonul ❄ din antet îl oprește (alegerea rămâne salvată). Ninsoarea nu apare la mișcare redusă, la contrast ridicat și la printare. Pentru test: `?iarna=1` sau `?iarna=0`.
@@ -10,6 +17,16 @@
 - RO: Game Jam Kit: Star Catch de iarnă — prinzi cadouri cu sania, eviți cărbunii, ninge (fulgii stau pe loc la mișcare redusă). Proiectul de pornire rămâne varianta clasică.
 - RO: Pagina principală: cardurile din „Cum sunt construite” au un romb în loc de numerotare.
 - EN: Winter edition: automatic seasonal decor in December with an off switch, a holiday section on the studio page, a Christmas card template, a Christmas widget preset and gift quiz, two Christmas printables and a winter skin for Star Catch. The "How they are built" cards no longer show numbers.
+
+## 1.2.5 — widgeturi care se aud o singură dată
+
+- RO: Rezultatele widgeturilor nu mai sunt regiuni live cu buton înăuntru. Câștigul se anunță într-o singură propoziție („Ai câștigat: … Codul tău: …”), iar „Copiat” nu mai repetă tot rezultatul.
+- RO: Roata anunță „Se învârte…” și „Nu de data asta — …”. Când are o singură încercare, focusul trece pe „Copiază codul” în loc să se piardă pe butonul inactiv.
+- RO: Cardul de răzuit nu mai citește premiul de două ori după dezvăluire.
+- RO: Quiz: întrebarea următoare se aude o singură dată (prin focus), iar recomandarea se citește împreună cu numele ei. Cadrul quiz-ului nu se mai redesenează la fiecare pas, ca anunțurile să ajungă la cititorul de ecran. Numele recomandării are contrast suficient (subliniere cyan, text închis). „Reia” mută focusul pe prima întrebare.
+- RO: Memory anunță câștigul cu tot cu cod și mesajul „Aproape!”; „Reia” mută focusul pe prima carte.
+- RO: `TESTARE.md` notează ce a trecut deja în verificarea automată și ce rămâne pentru telefon. `index.pen.html` e sincronizat.
+- EN: Widgets are heard once: results are announced as one sentence, copy no longer re-reads the result, quiz questions are read only through focus, the scratch prize is not repeated, focus is kept after a single-try spin and after restart; quiz result contrast fixed.
 
 ## 1.2.4 — widgeturi pregătite pentru testul cu VoiceOver și TalkBack
 

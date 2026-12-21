@@ -116,10 +116,15 @@
 (() => {
   "use strict";
   const { t, esc, download, copy, toast } = window.PD;
+  // culoare principală, accent, numele citit de cititoarele de ecran (RO, EN)
   const PALETTES = [
-    ["#4fd1e8", "#ffb547"], ["#7c5cff", "#ff7aa8"], ["#10b981", "#facc15"],
-    ["#ef4444", "#111827"], ["#0ea5e9", "#f97316"], ["#e11d48", "#fde68a"],
-    ["#2fa36b", "#ffb547"]
+    ["#4fd1e8", "#ffb547", "Cyan și amber", "Cyan and amber"],
+    ["#7c5cff", "#ff7aa8", "Violet și roz", "Violet and pink"],
+    ["#10b981", "#facc15", "Smarald și galben", "Emerald and yellow"],
+    ["#ef4444", "#111827", "Roșu și negru", "Red and black"],
+    ["#0ea5e9", "#f97316", "Albastru și portocaliu", "Blue and orange"],
+    ["#e11d48", "#fde68a", "Zmeuriu și crem", "Raspberry and cream"],
+    ["#2fa36b", "#ffb547", "Verde brad și amber", "Pine green and amber"]
   ];
   const FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
   const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
@@ -235,7 +240,7 @@
     $("fTitle").value = d.title; $("fSub").value = d.sub; $("fCta").value = d.cta; $("fBrand").value = d.brand;
     $("fC1").value = d.c1; $("fC2").value = d.c2; $("fLight").checked = d.light;
     $("fSub").previousElementSibling.textContent = current.id === "carousel" ? t("Sfaturi (separate prin |)", "Tips (separated by |)") : current.id === "story" ? t("Elemente (separate prin virgulă)", "Items (comma-separated)") : t("Subtitlu", "Subtitle");
-    $("swatches").innerHTML = PALETTES.map((p, i) => `<button type="button" class="swatch" data-i="${i}" aria-pressed="${p[0] === d.c1 && p[1] === d.c2}" aria-label="${t("Paleta", "Palette")} ${i + 1}" style="background:linear-gradient(135deg,${p[0]} 50%,${p[1]} 50%)"></button>`).join("");
+    $("swatches").innerHTML = PALETTES.map((p, i) => `<button type="button" class="swatch" data-i="${i}" aria-pressed="${p[0] === d.c1 && p[1] === d.c2}" aria-label="${t(p[2], p[3])}" title="${t(p[2], p[3])}" style="background:linear-gradient(135deg,${p[0]} 50%,${p[1]} 50%)"></button>`).join("");
   }
   function html() { return current.render(data(), slide); }
   function renderPreview() {
