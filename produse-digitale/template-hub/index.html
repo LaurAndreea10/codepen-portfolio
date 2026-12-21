@@ -48,7 +48,7 @@
     <span class="eyebrow">Canva × HTML</span>
     <h1>Template Hub</h1>
     <p class="lead" data-en="Same design, two formats. Every template from my Canva collection also exists as editable HTML/CSS: change the text and colours here, see the result live, then export it as an HTML file or a PNG image.">Același design, în două formate. Fiecare șablon din colecția mea Canva există și ca HTML/CSS editabil: schimbi textul și culorile aici, vezi rezultatul live, apoi îl exporți ca fișier HTML sau imagine PNG.</p>
-    <div class="row"><a class="btn" href="../../canva-collection.html" data-en="See the Canva collection ↗">Vezi colecția Canva ↗</a><span class="tag">Social · SaaS · <span data-en="Reports">Rapoarte</span></span><span class="tag">HTML · PNG</span></div>
+    <div class="row"><a class="btn" href="../../canva-collection.html" data-en="See the Canva collection ↗">Vezi colecția Canva ↗</a><span class="tag">Social · SaaS · <span data-en="Reports">Rapoarte</span> · <span data-en="Holidays">Sărbători</span></span><span class="tag">HTML · PNG</span></div>
   </section>
 
   <section class="th-layout" aria-label="Editor șabloane" data-en-label="Template editor">
@@ -58,6 +58,7 @@
         <button class="chip-btn btn-sm" type="button" data-niche="social" aria-pressed="false">Social</button>
         <button class="chip-btn btn-sm" type="button" data-niche="saas" aria-pressed="false">SaaS</button>
         <button class="chip-btn btn-sm" type="button" data-niche="report" aria-pressed="false" data-en="Reports">Rapoarte</button>
+        <button class="chip-btn btn-sm" type="button" data-niche="season" aria-pressed="false" data-en="Holidays">Sărbători</button>
       </div>
       <div class="th-list" id="tplList"></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
@@ -115,9 +116,15 @@
 (() => {
   "use strict";
   const { t, esc, download, copy, toast } = window.PD;
+  // culoare principală, accent, numele citit de cititoarele de ecran (RO, EN)
   const PALETTES = [
-    ["#4fd1e8", "#ffb547"], ["#7c5cff", "#ff7aa8"], ["#10b981", "#facc15"],
-    ["#ef4444", "#111827"], ["#0ea5e9", "#f97316"], ["#e11d48", "#fde68a"]
+    ["#4fd1e8", "#ffb547", "Cyan și amber", "Cyan and amber"],
+    ["#7c5cff", "#ff7aa8", "Violet și roz", "Violet and pink"],
+    ["#10b981", "#facc15", "Smarald și galben", "Emerald and yellow"],
+    ["#ef4444", "#111827", "Roșu și negru", "Red and black"],
+    ["#0ea5e9", "#f97316", "Albastru și portocaliu", "Blue and orange"],
+    ["#e11d48", "#fde68a", "Zmeuriu și crem", "Raspberry and cream"],
+    ["#2fa36b", "#ffb547", "Verde brad și amber", "Pine green and amber"]
   ];
   const FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
   const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
@@ -130,6 +137,27 @@
   const blob = (c, x, y, s, o = .35) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;border-radius:50%;background:${c};opacity:${o};filter:blur(${Math.round(s / 5)}px)"></div>`;
 
   const TEMPLATES = [
+    { id: "craciun", niche: "season", pal: 6, name: ["Felicitare de Crăciun", "Christmas card"], w: 1080, h: 1080,
+      def: { title: ["Crăciun fericit!", "Merry Christmas!"], sub: ["Îți mulțumim că ai fost alături de noi. Sărbători liniștite și un an nou cu bucurii!", "Thank you for being with us. Peaceful holidays and a joyful new year!"], cta: ["Trimite urarea mai departe", "Pass the wishes on"] },
+      render: d => shell(1080, 1080, d, fg => {
+        const flakes = Array.from({ length: 46 }, (_, i) => { const x = (i * 197) % 1060 + 10, y = (i * 131) % 1040 + 10, r = 3 + (i * 7) % 7; return `<div style="position:absolute;left:${x}px;top:${y}px;width:${r}px;height:${r}px;border-radius:50%;background:${fg};opacity:${(.12 + (i % 5) * .05).toFixed(2)}"></div>`; }).join("");
+        const balls = [[86, 98], [136, 94], [70, 152], [150, 158], [112, 138], [52, 222], [170, 216], [112, 206], [84, 188], [140, 194]];
+        const tree = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" width="440" height="600" style="position:absolute;right:60px;bottom:90px">
+          <polygon points="110,40 162,112 58,112" fill="${d.c1}"/><polygon points="110,78 184,172 36,172" fill="${d.c1}"/><polygon points="110,126 204,244 16,244" fill="${d.c1}"/>
+          <path d="M70 104 Q110 124 150 100 M52 166 Q110 192 168 162 M34 236 Q110 266 186 232" fill="none" stroke="${fg}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+          <rect x="97" y="244" width="26" height="34" rx="4" fill="#8a5a36"/>
+          ${balls.map((b, i) => `<circle cx="${b[0]}" cy="${b[1]}" r="${i % 3 ? 7 : 9}" fill="${i % 2 ? d.c2 : fg}"/>`).join("")}
+          <polygon points="110.0,6.0 114.4,17.9 127.1,18.4 117.1,26.3 120.6,38.6 110.0,31.5 99.4,38.6 102.9,26.3 92.9,18.4 105.6,17.9" fill="${d.c2}"/>
+        </svg>`;
+        return `${blob(d.c1, -200, -160, 620, .25)}${blob(d.c2, 700, 760, 460, .22)}${flakes}${tree}
+        <div style="position:absolute;left:90px;top:90px;right:90px;display:flex;justify-content:space-between;font:600 30px ${FONT};letter-spacing:.14em;text-transform:uppercase;color:${d.c2}"><span>${esc(d.brand)}</span><span>❄</span></div>
+        <div style="position:absolute;left:90px;top:300px;width:560px">
+          <h2 style="font:700 112px/1 ${SERIF};margin:0 0 36px;letter-spacing:-2px">${esc(d.title)}</h2>
+          <p style="font:400 36px/1.45 ${FONT};margin:0 0 50px;opacity:.82">${esc(d.sub)}</p>
+          <div style="display:inline-flex;background:${d.c2};color:#111;font:700 32px ${FONT};padding:22px 40px;border-radius:999px">${esc(d.cta)} →</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:${fg};opacity:.08"></div>`;
+      }) },
     { id: "post", niche: "social", name: ["Post pătrat", "Square post"], w: 1080, h: 1080,
       def: { title: ["Lansăm noul dashboard CRM", "Our new CRM dashboard is live"], sub: ["Toate datele clienților tăi, într-un singur ecran clar.", "All your customer data on one clear screen."], cta: ["Încearcă gratuit", "Try it free"] },
       render: d => shell(1080, 1080, d, fg => `${blob(d.c1, 640, -120, 600)}${blob(d.c2, -160, 700, 520, .3)}
@@ -200,7 +228,7 @@
   const $ = id => document.getElementById(id);
   let current = TEMPLATES[0], slide = 0, niche = "all";
   const state = {};
-  const defaults = tpl => ({ title: tpl.def.title[PD.lang === "en" ? 1 : 0], sub: tpl.def.sub[PD.lang === "en" ? 1 : 0], cta: tpl.def.cta[PD.lang === "en" ? 1 : 0], brand: "@laura.andreea", c1: PALETTES[0][0], c2: PALETTES[0][1], light: false });
+  const defaults = tpl => ({ title: tpl.def.title[PD.lang === "en" ? 1 : 0], sub: tpl.def.sub[PD.lang === "en" ? 1 : 0], cta: tpl.def.cta[PD.lang === "en" ? 1 : 0], brand: "@laura.andreea", c1: PALETTES[tpl.pal || 0][0], c2: PALETTES[tpl.pal || 0][1], light: false });
   const data = () => state[current.id] || (state[current.id] = defaults(current));
 
   function renderList() {
@@ -212,7 +240,7 @@
     $("fTitle").value = d.title; $("fSub").value = d.sub; $("fCta").value = d.cta; $("fBrand").value = d.brand;
     $("fC1").value = d.c1; $("fC2").value = d.c2; $("fLight").checked = d.light;
     $("fSub").previousElementSibling.textContent = current.id === "carousel" ? t("Sfaturi (separate prin |)", "Tips (separated by |)") : current.id === "story" ? t("Elemente (separate prin virgulă)", "Items (comma-separated)") : t("Subtitlu", "Subtitle");
-    $("swatches").innerHTML = PALETTES.map((p, i) => `<button type="button" class="swatch" data-i="${i}" aria-pressed="${p[0] === d.c1 && p[1] === d.c2}" aria-label="${t("Paleta", "Palette")} ${i + 1}" style="background:linear-gradient(135deg,${p[0]} 50%,${p[1]} 50%)"></button>`).join("");
+    $("swatches").innerHTML = PALETTES.map((p, i) => `<button type="button" class="swatch" data-i="${i}" aria-pressed="${p[0] === d.c1 && p[1] === d.c2}" aria-label="${t(p[2], p[3])}" title="${t(p[2], p[3])}" style="background:linear-gradient(135deg,${p[0]} 50%,${p[1]} 50%)"></button>`).join("");
   }
   function html() { return current.render(data(), slide); }
   function renderPreview() {
@@ -276,7 +304,7 @@
   document.addEventListener("pd:lang", () => { Object.keys(state).forEach(k => delete state[k]); renderList(); fillForm(); renderPreview(); });
   let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(renderPreview, 120); });
   const start = new URLSearchParams(location.search).get("t");
-  select(TEMPLATES.some(x => x.id === start) ? start : "post");
+  select(TEMPLATES.some(x => x.id === start) ? start : PD.holiday ? "craciun" : "post");
 })();
 </script>
 </body>

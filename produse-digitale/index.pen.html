@@ -158,6 +158,29 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
   body { background: #fff; color: #000; }
 }
 
+/* ---------- decor de iarnă: activ automat în sezon, se oprește din butonul ❄ ---------- */
+#seasonBtn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+[data-season="winter"] .pd-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 12px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 75%, var(--amber) 0 3px, transparent 3.6px) 0 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 75%, var(--cyan) 0 3px, transparent 3.6px) 24px 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 75%, var(--pink) 0 3px, transparent 3.6px) 48px 0 / 72px 12px repeat-x,
+    linear-gradient(var(--line), var(--line)) 0 4px / 100% 1px no-repeat;
+  animation: pd-twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes pd-twinkle { to { opacity: .55; } }
+[data-season="winter"] .hero .eyebrow::before { content: "❄ "; content: "❄ " / ""; }
+.pd-snow { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+.pd-snow i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: pd-fall var(--d) linear var(--dl) infinite; will-change: transform; }
+[data-theme="light"] .pd-snow i { background: var(--cyan); opacity: calc(var(--o) * .6); }
+@keyframes pd-fall { to { transform: translate3d(var(--sw), 105vh, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-snow { display: none; }
+  [data-season="winter"] .pd-head::after { animation: none; }
+}
+[data-contrast="high"] .pd-snow { display: none; }
+@media print { .pd-snow { display: none !important; } }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CollectionPage","name":"Produse digitale","url":"https://laurandreea10.github.io/codepen-portfolio/produse-digitale/","author":{"@type":"Person","name":"Laura Andreea","url":"https://laurandreea10.github.io/codepen-portfolio/"},"inLanguage":["ro","en"],"hasPart":[
@@ -210,8 +233,14 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
   .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
   .faq summary { cursor: pointer; font-weight: 700; }
   .faq p { color: var(--muted); margin: 10px 0 0; }
-  .how { counter-reset: s; }
-  .how .card::before { counter-increment: s; content: "0" counter(s); font: 700 .8rem var(--mono); color: var(--amber); display: block; margin-bottom: 6px; }
+  .xmas { border: 1px solid color-mix(in srgb, var(--cyan) 45%, transparent); border-radius: 24px; padding: 26px; margin-top: 6px; background: radial-gradient(600px 220px at 90% 0%, color-mix(in srgb, var(--amber) 14%, transparent), transparent 70%), var(--surface); }
+  .xmas h2 { margin-top: 6px; }
+  .xmas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+  .xmas-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s; }
+  .xmas-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+  .xmas-card .muted { font-size: .85rem; }
+  .xmas-ico { font-size: 1.8rem; line-height: 1; }
+  .how .card::before { content: "◆"; font: 700 .8rem var(--mono); color: var(--amber); display: block; margin-bottom: 6px; }
 </style>
 </head>
 <body data-title-en="Digital products — Laura Andreea">
@@ -233,6 +262,19 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="stat"><b>Web Components</b><span data-en="paste into any site">se lipesc pe orice site</span></div>
       <div class="stat"><b>ZIP</b><span data-en="built in the browser">generat în browser</span></div>
       <div class="stat"><b data-en="No backend">Fără backend</b><span data-en="no dependencies, free hosting">fără dependențe, hosting gratuit</span></div>
+    </div>
+  </section>
+
+  <section class="xmas" data-season-only hidden aria-labelledby="xmasT">
+    <div class="xmas-head"><span class="eyebrow" data-en="Winter edition">Ediția de iarnă</span>
+    <h2 id="xmasT" data-en="Ready for the holidays">Gata de sărbători</h2>
+    <p class="muted" data-en="Holiday versions of the products, free like everything else. They switch on by themselves in December and step aside after the holidays.">Variante de sărbători ale produselor, gratuite ca toate celelalte. Pornesc singure în decembrie și se retrag după sărbători.</p></div>
+    <div class="xmas-grid">
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/template-hub/?t=craciun"><span class="xmas-ico" aria-hidden="true">🎄</span><b data-en="Christmas card">Felicitare de Crăciun</b><span class="muted" data-en="Template Hub · HTML and PNG">Template Hub · HTML și PNG</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/widgets/?w=lw-spin-wheel&amp;preset=craciun"><span class="xmas-ico" aria-hidden="true">🎁</span><b data-en="Christmas wheel and gift quiz">Roata de Crăciun și quiz de cadouri</b><span class="muted" data-en="Gamified Widgets">Gamified Widgets</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/printables/?type=xletter"><span class="xmas-ico" aria-hidden="true">✉️</span><b data-en="Letter to Santa">Scrisoare către Moș Crăciun</b><span class="muted" data-en="Printable sheet for kids">Fișă printabilă pentru copii</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/printables/?type=xcount"><span class="xmas-ico" aria-hidden="true">🔔</span><b data-en="Count the ornaments">Numără podoabele</b><span class="muted" data-en="Printable sheet with answer key">Fișă printabilă cu răspunsuri</span></a>
+      <a class="xmas-card" href="https://laurandreea10.github.io/codepen-portfolio/produse-digitale/game-jam-kit/"><span class="xmas-ico" aria-hidden="true">🛷</span><b data-en="Winter Star Catch">Star Catch de iarnă</b><span class="muted" data-en="Catch the gifts, dodge the coal">Prinzi cadourile, eviți cărbunii</span></a>
     </div>
   </section>
 
@@ -488,6 +530,59 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
   }
 
+  /* ---------- sezon de iarnă: pornește singur în decembrie și se oprește după Bobotează ---------- */
+  const today = new Date();
+  const inSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+  const seasonQ = new URLSearchParams(location.search).get("iarna");
+  const seasonOn = seasonQ === "1" ? true : seasonQ === "0" ? false : inSeason;
+  if (seasonOn) {
+    root.dataset.holiday = "winter";
+    if (seasonQ === "1" || store.get("season") !== "off") root.dataset.season = "winter";
+  }
+  function snow(on) {
+    let layer = document.querySelector(".pd-snow");
+    if (!on) { layer?.remove(); return; }
+    if (layer || !document.body) return;
+    layer = document.createElement("div");
+    layer.className = "pd-snow";
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement("i");
+      f.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}vw;--s:${(3 + Math.random() * 5).toFixed(1)}px;--d:${(10 + Math.random() * 12).toFixed(1)}s;--dl:${(-Math.random() * 22).toFixed(1)}s;--o:${(.3 + Math.random() * .5).toFixed(2)};--sw:${(Math.random() * 8 - 4).toFixed(1)}vw`;
+      layer.appendChild(f);
+    }
+    document.body.appendChild(layer);
+  }
+  function syncSeason() {
+    const on = root.dataset.season === "winter";
+    const b = document.getElementById("seasonBtn");
+    if (b) {
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", t("Decor de iarnă", "Winter decor"));
+      b.title = t("Decor de iarnă", "Winter decor");
+    }
+    document.querySelectorAll("[data-season-only]").forEach(el => { el.hidden = !seasonOn; });
+    snow(on);
+  }
+  function setupSeason() {
+    if (!seasonOn) { syncSeason(); return; }
+    const tools = document.querySelector(".pd-tools");
+    if (tools && !document.getElementById("seasonBtn")) {
+      const b = document.createElement("button");
+      b.id = "seasonBtn"; b.type = "button"; b.className = "btn btn-sm"; b.textContent = "❄";
+      tools.prepend(b);
+      b.addEventListener("click", () => {
+        const on = root.dataset.season !== "winter";
+        if (on) root.dataset.season = "winter"; else delete root.dataset.season;
+        store.set("season", on ? "on" : "off");
+        syncSeason();
+        toast(on ? t("Decor de iarnă pornit", "Winter decor on") : t("Decor de iarnă oprit", "Winter decor off"));
+        document.dispatchEvent(new CustomEvent("pd:season", { detail: on ? "winter" : "" }));
+      });
+    }
+    syncSeason();
+  }
+
   /* ---------- pornire ---------- */
   function init() {
     document.getElementById("themeBtn")?.addEventListener("click", () => {
@@ -499,7 +594,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
     document.getElementById("langBtn")?.addEventListener("click", () => {
       lang = lang === "en" ? "ro" : "en";
       store.set("lang", lang);
-      applyLang(); syncThemeBtn();
+      applyLang(); syncThemeBtn(); syncSeason();
     });
     const cb = document.getElementById("contrastBtn");
     if (cb) {
@@ -516,16 +611,16 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       if (el) copy(el.value ?? el.textContent);
     }));
     document.querySelectorAll(".pd-year").forEach(el => { el.textContent = new Date().getFullYear(); });
-    applyLang(); syncThemeBtn();
+    applyLang(); syncThemeBtn(); setupSeason();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
-  window.PD = { t, get lang() { return lang; }, toast, copy, download, zip, crc32, esc, store };
+  window.PD = { t, get lang() { return lang; }, get holiday() { return seasonOn; }, get decor() { return root.dataset.season === "winter"; }, toast, copy, download, zip, crc32, esc, store };
 })();
 
 </script>
 <script>
-/*! Gamified Marketing Widgets v1.2.0 · Laura Andreea · MIT
+/*! Gamified Marketing Widgets v1.2.1 · Laura Andreea · MIT
  *  Web Components fără dependențe: <lw-spin-wheel>, <lw-scratch-card>, <lw-quiz>, <lw-memory>.
  *  Fiecare widget emite evenimentul `lw-win` cu { widget, prize, code } — îl poți lega de analytics.
  *  Atribute comune: lang="ro|en", primary, accent, code, once (o singură încercare per vizitator).
@@ -554,7 +649,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
     p{margin:0 0 12px;opacity:.8}
     button{font:700 1rem Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--p);color:var(--on-p,#111);min-height:44px}
     button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
-    button:disabled{opacity:.55;cursor:not-allowed}
+    button:disabled,button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
     .ghost{background:transparent;color:inherit;border:2px solid currentColor}
     .result{margin-top:14px;min-height:1.5em;font-weight:600}
     .code{display:inline-flex;gap:8px;align-items:center;margin-top:8px;padding:8px 8px 8px 16px;border:2px dashed var(--a);border-radius:12px;font:700 1.05rem "JetBrains Mono",ui-monospace,monospace}
@@ -593,6 +688,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       const s = this.root.querySelector(".sr[role=status]"); if (!s) return;
       s.textContent = ""; setTimeout(() => { s.textContent = msg; }, 60);
     }
+    sayWin(prize, code) { this.say(`${this.L.won}: ${prize}. ${this.L.code}: ${code}`); }
     get srHTML() { return `<div class="sr" role="status" aria-live="polite"></div>`; }
     win(prize, code) {
       this.markUsed();
@@ -620,17 +716,18 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="box" part="box"><h3>${esc(this.attr("title", L.spin))}</h3>
         <div class="wheel-wrap"><div class="pin"></div><div class="wheel" role="img" aria-label="${esc(prizes.join(", "))}">${labels}</div><div class="hub" aria-hidden="true">🎁</div></div>
         <button type="button" class="go">${L.spin}</button>
-        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
+        <div class="result"></div>${this.srHTML}</div>`;
       this.rot = 0;
       const go = this.root.querySelector(".go");
       if (this.used()) { go.disabled = true; this.root.querySelector(".result").textContent = L.used; }
-      go.onclick = () => this.spin();
+      go.onclick = () => { if (go.getAttribute("aria-disabled") !== "true") this.spin(); };
     }
     spin() {
       const L = this.L, go = this.root.querySelector(".go"), wheel = this.root.querySelector(".wheel"), out = this.root.querySelector(".result");
       const n = this.prizes.length, seg = 360 / n;
       const idx = crypto.getRandomValues(new Uint32Array(1))[0] % n;
-      go.disabled = true; go.textContent = L.spinning; out.textContent = "";
+      // aria-disabled, nu disabled: focusul rămâne pe buton cât se învârte roata
+      go.setAttribute("aria-disabled", "true"); go.textContent = L.spinning; out.textContent = ""; this.say(L.spinning);
       // segmentul idx trebuie să ajungă sub indicatorul de sus (0deg)
       const target = 360 - (idx * seg + seg / 2) + (Math.random() - .5) * seg * .6;
       this.rot += 360 * (reduced() ? 1 : 6) + ((target - (this.rot % 360)) + 360) % 360;
@@ -638,10 +735,14 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       const done = () => {
         const prize = this.prizes[idx];
         const lose = /încearcă|try again|nimic|nothing/i.test(prize);
-        if (lose) { out.textContent = L.noPrize + " — " + prize; go.disabled = this.hasAttribute("once"); go.textContent = L.again; if (this.hasAttribute("once")) this.markUsed(); return; }
+        const once = this.hasAttribute("once"), hadFocus = this.root.activeElement === go;
+        go.setAttribute("aria-disabled", String(once));
+        if (lose) { out.textContent = L.noPrize + " — " + prize; this.say(out.textContent); go.textContent = L.again; if (once) this.markUsed(); return; }
         const code = this.attr("code", "ROATA") + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), v => "ABCDEFGHJKLMNPQRSTUVWXYZ"[v % 24]).join("");
         out.innerHTML = `${L.won}: <strong>${esc(prize)}</strong><br>${this.codeHTML(code)}`;
-        this.bindCopy(); go.textContent = L.spin; go.disabled = this.hasAttribute("once");
+        this.bindCopy(); go.textContent = L.spin;
+        this.sayWin(prize, code);
+        if (once && hadFocus) out.querySelector("[data-copy]")?.focus();
         this.win(prize, code);
       };
       setTimeout(done, reduced() ? 300 : 4300);
@@ -663,7 +764,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Scratch & win" : "Răzuiește și câștigă"))}</h3><p>${L.scratch}</p>
         <div class="card" role="img" aria-label="${esc(L.covered)}"><div class="prize" aria-hidden="true">${esc(prize)}</div><canvas aria-hidden="true"></canvas></div>
         <button type="button" class="ghost rv">${L.reveal}</button>
-        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
+        <div class="result"></div>${this.srHTML}</div>`;
       const canvas = this.root.querySelector("canvas"), card = this.root.querySelector(".card");
       const out = this.root.querySelector(".result"), rv = this.root.querySelector(".rv");
       let done = false;
@@ -671,11 +772,12 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
         if (done) return; done = true;
         canvas.style.transition = "opacity .4s"; canvas.style.opacity = "0";
         setTimeout(() => canvas.remove(), 420);
-        card.removeAttribute("role"); card.removeAttribute("aria-label"); card.querySelector(".prize").removeAttribute("aria-hidden");
+        // premiul de pe card rămâne ascuns cititoarelor: îl spune deja rezultatul, altfel s-ar auzi de două ori
+        card.removeAttribute("role"); card.removeAttribute("aria-label");
         const hadFocus = this.root.activeElement === rv;
         rv.hidden = true;
         out.innerHTML = `${L.won}: <strong>${esc(prize)}</strong><br>${this.codeHTML(code)}`;
-        this.bindCopy(); this.win(prize, code);
+        this.bindCopy(); this.sayWin(prize, code); this.win(prize, code);
         if (hadFocus) out.querySelector("[data-copy]")?.focus();
       };
       if (this.used()) { canvas.remove(); card.removeAttribute("role"); card.removeAttribute("aria-label"); card.querySelector(".prize").removeAttribute("aria-hidden"); rv.hidden = true; out.textContent = L.used; return; }
@@ -730,26 +832,36 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       if (s) { try { return JSON.parse(s.textContent); } catch (e) {} }
       return QUIZ_DEFAULT[this.L === TXT.en ? "en" : "ro"];
     }
-    render() { this.step = 0; this.scores = []; this.draw(); }
-    draw() {
-      const L = this.L, c = this.config, qs = c.questions;
-      const prog = `<div aria-hidden="true" style="height:6px;border-radius:6px;background:#0d1a2d14;margin:10px 0 18px"><div style="height:100%;width:${(this.step / qs.length) * 100}%;background:var(--p);border-radius:6px;transition:width .3s"></div></div>`;
-      let body;
+    render() {
+      // cadrul (titlu, bară, regiunea de anunțuri) se desenează o singură dată; la fiecare pas se schimbă doar întrebarea,
+      // ca regiunea de anunțuri să existe deja când cititorul de ecran trebuie să audă „Copiat”
+      this.step = 0; this.scores = [];
+      this.root.innerHTML = `<style>${BASE_CSS}.opts{display:grid;gap:10px}.opt{border-radius:14px;text-align:left}.opt:hover{background:var(--p);color:var(--on-p);border-color:transparent}
+        .bar{height:6px;border-radius:6px;background:#0d1a2d14;margin:10px 0 18px}.bar i{display:block;height:100%;width:0;background:var(--p);border-radius:6px;transition:width .3s}
+        .qt{outline:none}.qt:focus-visible{outline:3px solid var(--a);outline-offset:4px;border-radius:8px}
+        .rname{display:block;font:700 2rem Fraunces,Georgia,serif;margin-top:4px;text-decoration:underline;text-decoration-color:var(--p);text-decoration-thickness:4px;text-underline-offset:6px}</style>
+        <div class="box"><h3>${esc(this.config.title)}</h3><div class="bar" aria-hidden="true"><i></i></div><div class="q"></div>${this.srHTML}</div>`;
+      this.draw();
+    }
+    draw(focus) {
+      const L = this.L, c = this.config, qs = c.questions, q = this.root.querySelector(".q");
+      this.root.querySelector(".bar i").style.width = (this.step / qs.length) * 100 + "%";
       if (this.step < qs.length) {
-        const q = qs[this.step];
-        body = `<p class="qt" tabindex="-1" style="font-weight:700;opacity:1;outline:none">${esc(q.q)}</p><div class="opts" role="group" aria-label="${esc(q.q)}">${q.a.map((o, i) => `<button type="button" class="ghost opt" data-i="${i}">${esc(o[0])}</button>`).join("")}</div>`;
+        const cur = qs[this.step];
+        q.innerHTML = `<p class="qt" tabindex="-1" style="font-weight:700;opacity:1">${esc(cur.q)}</p><div class="opts" role="group" aria-label="${esc(cur.q)}">${cur.a.map((o, i) => `<button type="button" class="ghost opt" data-i="${i}">${esc(o[0])}</button>`).join("")}</div>`;
       } else {
         const tally = {}; this.scores.forEach(s => tally[s] = (tally[s] || 0) + 1);
         const best = +Object.keys(tally).sort((x, y) => tally[y] - tally[x] || y - x)[0];
         const r = c.results[best] || c.results[0];
         const code = this.attr("code", "QUIZ") + "-" + r[0].toUpperCase().replace(/\W/g, "").slice(0, 6);
-        body = `<p style="opacity:.7">${L.result}</p><div class="qt" tabindex="-1" style="font:700 2rem Fraunces,Georgia,serif;color:var(--p);outline:none">${esc(r[0])}</div><p>${esc(r[1])}</p>${this.codeHTML(code)}<div style="margin-top:14px"><button type="button" class="ghost rs">${L.restart}</button></div>`;
+        // recomandarea și numele ei sunt în același element focalizabil: se aud o singură dată, împreună
+        q.innerHTML = `<div class="qt" tabindex="-1"><span style="opacity:.7">${L.result}</span><span class="sr">: </span><span class="rname">${esc(r[0])}</span></div><p style="margin-top:12px">${esc(r[1])}</p>${this.codeHTML(code)}<div style="margin-top:14px"><button type="button" class="ghost rs">${L.restart}</button></div>`;
         queueMicrotask(() => this.win(r[0], code));
       }
-      this.root.innerHTML = `<style>${BASE_CSS}.opts{display:grid;gap:10px}.opt{border-radius:14px;text-align:left}.opt:hover{background:var(--p);color:var(--on-p);border-color:transparent}</style>
-        <div class="box"><h3>${esc(c.title)}</h3>${prog}<div class="q">${body}</div>${this.srHTML}</div>`;
-      this.root.querySelectorAll(".opt").forEach(b => b.onclick = () => { this.scores.push(qs[this.step].a[+b.dataset.i][1]); this.step++; this.draw(); this.root.querySelector(".qt")?.focus(); this.say(this.step < qs.length ? L.question + ": " + qs[this.step].q : L.result + ": " + this.root.querySelector(".qt").textContent); });
-      const rs = this.root.querySelector(".rs"); if (rs) rs.onclick = () => this.render();
+      // focusul pe întrebare o citește; nu o mai anunțăm și prin regiunea live, ca să nu se audă de două ori
+      if (focus) q.querySelector(".qt")?.focus();
+      q.querySelectorAll(".opt").forEach(b => b.onclick = () => { this.scores.push(qs[this.step].a[+b.dataset.i][1]); this.step++; this.draw(true); });
+      const rs = q.querySelector(".rs"); if (rs) rs.onclick = () => { this.render(); this.root.querySelector(".qt")?.focus(); };
       this.bindCopy();
     }
   }
@@ -778,7 +890,7 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Match the pairs" : "Găsește perechile"))}</h3>
         <div class="stats" aria-hidden="true"><span>${L.moves}: <i class="bar" aria-hidden="true"><b class="mv"></b></i></span><span>${L.pairs}: <b class="pr" aria-hidden="true">${"○".repeat(set.length)}</b></span></div>
         <div class="grid">${deck.map((c, i) => `<button type="button" class="c" data-i="${i}" aria-pressed="false" aria-label="${L.hidden}"><span>${c.v}</span></button>`).join("")}</div>
-        <div class="result" role="status" aria-live="polite"></div>${this.srHTML}</div>`;
+        <div class="result"></div>${this.srHTML}</div>`;
       const out = this.root.querySelector(".result");
       if (this.used()) { this.root.querySelectorAll(".c").forEach(b => b.disabled = true); out.textContent = L.used; return; }
       this.root.querySelectorAll(".c").forEach(b => b.onclick = () => {
@@ -796,10 +908,12 @@ pre.code { font: 13px/1.55 var(--mono); background: var(--bg-2); border: 1px sol
           if (found === set.length) {
             if (moves <= max) {
               const code = this.attr("code", "MEMORIE");
-              out.innerHTML = `${L.memWin}<br>${this.codeHTML(code)}`; this.bindCopy(); this.win("memory", code);
+              out.innerHTML = `${L.memWin}<br>${this.codeHTML(code)}`; this.bindCopy();
+              this.say(`${L.memWin} ${L.code}: ${code}`); this.win("memory", code);
             } else {
               out.innerHTML = `${L.memLose} <button type="button" class="ghost rs">${L.restart}</button>`;
-              this.root.querySelector(".rs").onclick = () => this.render();
+              this.say(L.memLose);
+              this.root.querySelector(".rs").onclick = () => { this.render(); this.root.querySelector(".c")?.focus(); };
             }
           }
         } else {

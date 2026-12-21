@@ -39,6 +39,11 @@
   .count .r i { display: block; height: 13mm; border: 1.5pt solid #111; border-radius: 2mm; }
   .trace svg { display: block; width: 100%; height: auto; margin-bottom: 3mm; }
   .key { font-size: 10pt; columns: 4; }
+  .letter { display: grid; gap: 5mm; font-size: 13pt; }
+  .letter .ln { border-bottom: 1pt solid #bbb; min-height: 9mm; display: flex; align-items: flex-end; padding-bottom: 1mm; }
+  .letter .ln span { color: #555; padding-right: 3mm; white-space: nowrap; }
+  .letter .draw { border: 1.5pt dashed var(--sheet-c, #0a7d93); border-radius: 4mm; height: 70mm; display: flex; align-items: flex-start; justify-content: center; padding-top: 3mm; color: #888; font-size: 10pt; }
+  .xdeco { position: absolute; top: 14mm; right: 15mm; font-size: 20pt; letter-spacing: 2mm; }
   .sheet-wrap { width: 100%; overflow: hidden; display: grid; justify-items: center; }
   @media print {
     @page { size: A4; margin: 0; }
@@ -81,6 +86,10 @@
             <option value="drill" data-en="Addition & subtraction">Adunări și scăderi</option>
             <option value="count" data-en="Count and write">Numără și scrie</option>
             <option value="trace" data-en="Trace the letters">Scrie literele</option>
+          </optgroup>
+          <optgroup label="Crăciun" id="ogX">
+            <option value="xletter" data-en="Letter to Santa">Scrisoare către Moș Crăciun</option>
+            <option value="xcount" data-en="Count the ornaments">Numără podoabele</option>
           </optgroup>
         </select>
         <div id="kidOpts">
@@ -155,6 +164,7 @@
     ] }
   };
   const OBJ = ["🍎", "⭐", "🐟", "🌼", "🎈", "🐞", "🍓", "🚗", "🦋", "🍪"];
+  const OBJ_X = ["🎄", "🎁", "⛄", "🔔", "⭐", "🦌", "🍪", "🧦", "🕯️", "❄️"];
   let seed = Date.now() % 100000 + 1;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -180,11 +190,27 @@
     if ($("key").checked) pages.push(page(t("Răspunsuri", "Answer key"), `<ol class="key">${items.map(x => `<li>${x[3]}</li>`).join("")}</ol>`));
     return pages.join("");
   }
-  function count() {
-    const rows = Array.from({ length: 10 }, () => { const o = OBJ[ri(0, OBJ.length - 1)], n = ri(1, +$("lvl").value >= 20 ? 12 : 10); return [o, n]; });
-    const pages = [page(t("Numără și scrie", "Count and write"), `<div class="count">${rows.map(r => `<div class="r"><span aria-label="${r[1]}">${r[0].repeat(r[1])}</span><i aria-hidden="true"></i></div>`).join("")}</div>`, t("Scrie numărul în căsuță", "Write the number in the box"))];
+  function count(xmas) {
+    const set = xmas ? OBJ_X : OBJ;
+    const rows = Array.from({ length: 10 }, () => { const o = set[ri(0, set.length - 1)], n = ri(1, +$("lvl").value >= 20 ? 12 : 10); return [o, n]; });
+    const pages = [page(xmas ? t("Numără podoabele", "Count the ornaments") : t("Numără și scrie", "Count and write"), `<div class="count">${rows.map(r => `<div class="r"><span aria-label="${r[1]}">${r[0].repeat(r[1])}</span><i aria-hidden="true"></i></div>`).join("")}</div>`, t("Scrie numărul în căsuță", "Write the number in the box"))];
     if ($("key").checked) pages.push(page(t("Răspunsuri", "Answer key"), `<ol class="key">${rows.map(r => `<li>${r[1]}</li>`).join("")}</ol>`));
     return pages.join("");
+  }
+  function letter() {
+    const L = (ro, en) => `<div class="ln"><span>${esc(t(ro, en))}</span></div>`;
+    const blank = `<div class="ln"></div>`;
+    const body = `<div class="xdeco" aria-hidden="true">🎄⭐🎁</div><div class="letter">
+      ${L("Dragă Moș Crăciun,", "Dear Santa,")}
+      ${L("Mă numesc", "My name is")}
+      ${L("Anul acesta m-am bucurat când", "This year I was happy when")}${blank}
+      ${L("Am fost cuminte pentru că", "I was good because")}${blank}
+      ${L("Îmi doresc", "I wish for")}${blank}
+      ${L("Pentru cei dragi îmi doresc", "For the people I love I wish")}${blank}
+      ${L("Cu drag,", "Love,")}
+      <div class="draw">${esc(t("Desenează aici bradul tău", "Draw your tree here"))}</div>
+    </div>`;
+    return page(t("Scrisoare către Moș Crăciun", "Letter to Santa"), body, t("Scrie și desenează", "Write and draw"));
   }
   function trace() {
     const w = ($("word").value || "KYGO").toUpperCase().replace(/[^A-ZĂÂÎȘȚ ]/g, "").slice(0, 10) || "KYGO";
@@ -197,12 +223,12 @@
     document.querySelectorAll(".sheet-wrap").forEach(w => { w.style.zoom = Math.min(1, avail / px).toFixed(3); });
   }
   function render() {
-    const k = $("type").value, kid = ["drill", "count", "trace"].includes(k);
+    const k = $("type").value, kid = ["drill", "count", "trace", "xcount"].includes(k);
     $("kidOpts").hidden = !kid;
     $("lvl").parentElement && ($("lvl").previousElementSibling.hidden = $("lvl").hidden = k === "trace");
     $("word").hidden = $("word").previousElementSibling.hidden = k !== "trace";
-    $("key").parentElement.hidden = !(k === "drill" || k === "count");
-    $("sheets").innerHTML = FORM[k] ? formulas(k) : k === "drill" ? drill() : k === "count" ? count() : trace();
+    $("key").parentElement.hidden = !(k === "drill" || k === "count" || k === "xcount");
+    $("sheets").innerHTML = FORM[k] ? formulas(k) : k === "drill" ? drill() : k === "count" ? count() : k === "xcount" ? count(true) : k === "xletter" ? letter() : trace();
     zoomSheets();
   }
   $("f").addEventListener("input", render);
@@ -211,8 +237,8 @@
   addEventListener("beforeprint", () => document.querySelectorAll(".sheet-wrap").forEach(w => w.style.zoom = 1));
   addEventListener("afterprint", zoomSheets);
   addEventListener("resize", zoomSheets);
-  document.addEventListener("pd:lang", e => { $("ogG").label = e.detail === "en" ? "Middle school (V–VIII)" : "Gimnaziu (V–VIII)"; $("ogK").label = e.detail === "en" ? "Kids" : "Copii"; render(); });
-  const q = new URLSearchParams(location.search).get("type"); if (q && [...$("type").options].some(o => o.value === q)) $("type").value = q;
+  document.addEventListener("pd:lang", e => { $("ogG").label = e.detail === "en" ? "Middle school (V–VIII)" : "Gimnaziu (V–VIII)"; $("ogK").label = e.detail === "en" ? "Kids" : "Copii"; $("ogX").label = e.detail === "en" ? "Christmas" : "Crăciun"; render(); });
+  const q = new URLSearchParams(location.search).get("type"); if (q && [...$("type").options].some(o => o.value === q)) $("type").value = q; else if (PD.holiday) $("type").value = "xletter";
   render();
 })();
 </script>
