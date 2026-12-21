@@ -1,5 +1,12 @@
 # Șezătoare · Winter Crafts
 
+## v1.8.0 · 21 decembrie 2026
+
+- fulgul principal de hârtie are acum randare pe etape: pliere 1, pliere 2, tăiere pe ghidaje și desfacere;
+- adăugate controale explicite pentru pliere, tăiere și desfacere, plus feedback vizual pe canvas;
+- îmbunătățită afișarea turtei dulci pentru etapele pregătire, construire și decorare;
+- fiecare rezultat este randat direct în atelier, nu afișat doar ca stare statică.
+
 ## v1.7.0 · 21 decembrie 2026
 
 - reparată randarea dinamică a fularului când animația este pe pauză sau când se schimbă opțiunile;
