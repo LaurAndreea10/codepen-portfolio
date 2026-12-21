@@ -76,7 +76,7 @@
   function resetGame() { state.progress[progressKey()] = 0; state.completed[progressKey()] = false; state.path = []; state.pointer = null; state.dragging = false; state.swipes = 0; message('Ai o suprafață curată. Încearcă din nou.'); updateHud(); render(); save(); }
 
   function background(a = '#17334b', b = '#1a233c') { const g = ctx.createLinearGradient(0, 0, width, height); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(0, 0, width, height); ctx.globalAlpha = .12; for (let x = 0; x < width; x += 24) line(x, 0, x + height * .35, height, '#fff', 1); ctx.globalAlpha = 1; }
-  function crochetTargets() { const total = current().total; return Array.from({ length: total }, (_, i) => ({ x: 55 + i * (width - 110) / Math.max(1, total - 1), y: height / 2 + Math.sin(i * .9) * Math.min(42, height * .11) })); }
+  function crochetTargets() { const total = current().total; const twoRows = total > 12; const columns = twoRows ? Math.ceil(total / 2) : total; return Array.from({ length: total }, (_, i) => { const row = twoRows ? Math.floor(i / columns) : 0; const column = twoRows ? i % columns : i; return { x: 45 + column * (width - 90) / Math.max(1, columns - 1), y: height / 2 + Math.sin(column * .9) * Math.min(42, height * .11) + (twoRows ? (row ? 66 : -66) : 0) }; }); }
   function drawCrochet() {
     background(); const targets = crochetTargets();
     line(35, height / 2 + 72, width - 35, height / 2 + 72, '#5d3d37', 18);
