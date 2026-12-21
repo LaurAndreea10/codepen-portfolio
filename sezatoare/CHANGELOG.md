@@ -1,5 +1,18 @@
 # Șezătoare · Winter Crafts
 
+## v1.6.0 · 21 decembrie 2026
+
+- fularul are acum opțiuni separate pentru design, material și culori;
+- ghirlanda are moduri de decorare: luminițe, zăpadă, panglici și bomboane;
+- turta dulce are flux complet în trei etape: pregătirea ingredientelor, construirea căsuței și decorarea;
+- progresul și instrucțiunile fiecărui meșteșug sunt afișate separat în interfață.
+
+## v1.5.0 · 21 decembrie 2026
+
+- separat mecanicile: croșetatul rămâne exclusiv despre ochiuri și fir;
+- refăcut fulgul ca proces origami în patru etape: prima pliere, a doua pliere, tăierea liniilor ghidate și desfacerea hârtiei;
+- adăugat feedback vizual pentru fiecare etapă, iar fulgul se finalizează numai după desfacerea lui.
+
 ## v1.4.0 · 21 decembrie 2026
 
 - adăugate gradele de dificultate Ușor, Normal, Greu și Expert;
