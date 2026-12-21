@@ -139,6 +139,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
   <section>
     <div class="row">
       <button id="play" class="main" data-for="knit"></button>
+      <button id="knit-step" data-for="knit" data-en="Work one row">Lucrează un rând</button>
       <button id="done" data-for="knit" data-en="Finish scarf">Termină fularul</button>
       <button id="photo" class="main" data-for="flake garland house globe card" data-en="Save picture">Salvează poza</button>
       <button id="keepit" data-en="Put on shelf">Pune pe raft</button>
@@ -390,8 +391,10 @@ function resize(){
   if(w===W&&h===H) return; W=cv.width=w; H=cv.height=h; sprites={};
   sw=Math.max(4,Math.floor(Math.min((W-32*d)/N,13.5*d))); rh=Math.max(3,Math.round(sw*.8));
   x0=Math.round((W-sw*N)/2); y0=Math.round(Math.min(80*d,H*.13));
-  fab.width=sw*N+4; fab.height=H+rh*2; const n=Math.ceil(H/rh)+1;
-  const v=rows.slice(-n); v.forEach((r,i)=>drawRow(fx,r,2,rh+(v.length-1-i)*rh,sw,rh)); draw();
+  fab.width=sw*N+4; fab.height=H+rh*2; rebuildFabric(); draw();
+}
+function rebuildFabric(){
+  if(!W||!H)return;fx.clearRect(0,0,fab.width,fab.height);const n=Math.ceil(H/rh)+1,v=rows.slice(-n);v.forEach((r,i)=>drawRow(fx,r,2,rh+(v.length-1-i)*rh,sw,rh));
 }
 function commit(){
   live.f=[...live.c]; rows.push(live); if(rows.length>700) rows.shift();
@@ -444,10 +447,9 @@ function draw(){
 let t0=0, tick=0;
 function frame(t){
   const dt=Math.min(.05,(t-t0)/1000||0); t0=t;
-  if(playing&&live&&craft==='knit'&&!$('dlg').open){
-    const v=+$('speed').value; prog+=dt*(.12*v**1.55)*(rush?4:1); spin+=dt*(.3+v*.12);
-    const st=Math.floor(prog*N/6); if(st!==tick){tick=st;click()}
-    if(prog>=1){prog=0;commit();status()} draw();
+  if(live&&craft==='knit'&&!$('dlg').open){
+    if(playing){const v=+$('speed').value;prog+=dt*(.12*v**1.55)*(rush?4:1);spin+=dt*(.3+v*.12);const st=Math.floor(prog*N/6);if(st!==tick){tick=st;click()}if(prog>=1){prog=0;commit();status()}}
+    draw();
   }
   requestAnimationFrame(frame);
 }
@@ -486,8 +488,8 @@ const radio=(box,make,n,get,set)=>{box.innerHTML='';for(let i=0;i<n;i++){const b
   box.sync=()=>[...box.children].forEach((b,i)=>{b.setAttribute('aria-checked',i===get());b.tabIndex=i===get()?0:-1});box.sync()};
 function pressed(){[...$('motifs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===motif))}
 function setYarn(i){yarn=i;const y=YARNS[i],s=document.documentElement.style;s.setProperty('--bg',y.bg);y.c.forEach((c,k)=>s.setProperty('--y'+k,c));$('yarns').sync?.();[...$('motifs').querySelectorAll('canvas')].forEach((k,j)=>thumb(k,parse(MOTIFS[j].g)));keep();after.yarn()}
-function setMaterial(v){if(!MATERIALS.some(m=>m.v===v))return;material=v;sprites={};$('scarf-material').sync?.();dirty=true;store()}
-function setScarfDesign(v){const d=SCARF_DESIGNS.find(x=>x.v===v);if(!d)return;scarfDesign=v;use(parse(MOTIFS[d.motif].g),d.motif);$('scarf-design').sync?.();dirty=true;store()}
+function setMaterial(v){if(!MATERIALS.some(m=>m.v===v))return;material=v;sprites={};rebuildFabric();$('scarf-material').sync?.();dirty=true;draw();store()}
+function setScarfDesign(v){const d=SCARF_DESIGNS.find(x=>x.v===v);if(!d)return;scarfDesign=v;use(parse(MOTIFS[d.motif].g),d.motif);$('scarf-design').sync?.();dirty=true;draw();store()}
 function status(){
   const n=rows.length.toLocaleString(lang);
   $('status').textContent=rush?L(`Urmează în ${rush} rânduri. Andrelele se grăbesc.`,`Coming up in ${rush} rows. The needles are hurrying.`):L(`${n} rânduri pe andrele`,`${n} rows so far`);
@@ -506,6 +508,8 @@ function setLang(l){
 }
 $('lang').onclick=()=>setLang(lang==='ro'?'en':'ro');
 $('play').onclick=()=>{playing=!playing;playText()};
+function knitOneRow(){if(!live||craft!=='knit')return;prog=1;commit();prog=0;status();draw();say('Ai lucrat un rând nou.','You worked one new row.');}
+$('knit-step').onclick=knitOneRow;
 $('sound').onclick=e=>{on=!on;try{ac??=new AudioContext();ac.resume()}catch{on=false}e.currentTarget.setAttribute('aria-pressed',on)};
 $('mirror').onclick=e=>{mirror=!mirror;e.currentTarget.setAttribute('aria-pressed',mirror)};
 $('undo').onclick=()=>{const p=past.pop();if(!p)return;p.forEach((r,i)=>r.forEach((v,j)=>chart[i][j]=v));motif=MOTIFS.findIndex(m=>m.g.join('')===p.map(r=>r.map(v=>v||'.').join('')).join(''));paintGrid();pressed();keep()};
