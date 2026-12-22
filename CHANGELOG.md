@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — Portofoliu: pagina EN reparată, HTML sub 150 KB
+
+- RO: Pe pagina în engleză, un `<table>` scris ca text în cardul Tei UI deschidea un tabel real și înghesuia toate secțiunile următoare într-o coloană. Textul e acum protejat, iar blocul „More side projects” se închide corect.
+- RO: Două blocuri de stil din `portfolio.html` au trecut în `portfolio-chapters.css`, fără schimbări vizuale; pagina revine sub limita de 150 KB.
+- EN: On the English page, a literal `<table>` in the Tei UI card opened a real table and squeezed every later section into one column. It is now escaped, and the "More side projects" block closes properly.
+- EN: Two style blocks moved from `portfolio.html` to `portfolio-chapters.css` with no visual change; the page is back under the 150 KB limit.
+
 ## 2026-12-22 — Portofoliu: certificări HubSpot
 
 - RO: Secțiunea „Certificări” include HubSpot Academy Revenue Operations și Marketing Hub Software. Actualizate și cifrele (6+), datele structurate și pagina Uses.
