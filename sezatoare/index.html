@@ -66,7 +66,7 @@ header p{color:var(--soft);max-width:46ch}
 @media(min-width:860px){header{padding:36px 32px 12px 16px}.stage{position:sticky;top:0;height:100vh;height:100svh}}
 </style>
 <header>
-  <div class="row title-row"><div><p class="version-label">WINTER CRAFTS STUDIO · V2.5.0</p><h1><span class="title-flake" aria-hidden="true">✦</span>Șezătoare</h1></div><button id="lang" aria-label="Switch to English">EN</button></div>
+  <div class="row title-row"><div><p class="version-label">WINTER CRAFTS STUDIO · V2.6.0</p><h1><span class="title-flake" aria-hidden="true">✦</span>Șezătoare</h1></div><button id="lang" aria-label="Switch to English">EN</button></div>
   <p data-en="On winter evenings, villagers spun, knitted and sewed together. Pull up a chair and choose what to make.">În serile de iarnă, satul torcea, tricota și cosea împreună. Trage-ți un scaun și alege ce lucrezi.</p>
   <div id="tabs" role="radiogroup"></div>
 </header>
@@ -75,7 +75,7 @@ header p{color:var(--soft);max-width:46ch}
 
 <section class="quest" id="quest" aria-labelledby="quest-title">
   <div class="quest-heading">
-    <div><p class="quest-kicker">WINTER CRAFT QUEST · TOUCH MODE · V2.5.0</p><h2 id="quest-title">Joacă-te cu iarna.</h2><p class="quest-lede">Alege dificultatea și construiește fiecare meșteșug cu gestul lui: croșetează ochiuri, pliază și taie un fulg origami, agață ghirlanda și decorează obiectele.</p></div>
+    <div><p class="quest-kicker">WINTER CRAFT QUEST · TOUCH MODE · V2.6.0</p><h2 id="quest-title">Joacă-te cu iarna.</h2><p class="quest-lede">Alege dificultatea și construiește fiecare meșteșug cu gestul lui: croșetează ochiuri, pliază și taie un fulg origami, agață ghirlanda și decorează obiectele.</p></div>
     <div class="quest-stats" aria-label="Progresul jocului"><span><b id="quest-xp">0</b><small>XP</small></span><span><b id="quest-level">1</b><small>LEVEL</small></span><span><b id="quest-badges">0</b><small>BADGES</small></span></div>
   </div>
   <div class="quest-difficulty" role="group" aria-label="Alege gradul de dificultate"><span>Grad de dificultate</span><button type="button" data-difficulty="easy">Ușor</button><button class="is-active" type="button" data-difficulty="normal">Normal</button><button type="button" data-difficulty="hard">Greu</button><button type="button" data-difficulty="expert">Expert</button><b id="quest-multiplier">×1 XP</b></div>
@@ -742,7 +742,7 @@ const GAR={
 };
 
 /* ---------- 3. Gingerbread house, drawn in a 400 x 400 box ---------- */
-const hs={it:[],kind:'drop',phase:'prepare',prep:0,build:0,mir:true,line:null,g:0,col:0,cur:[200,235]};
+const hs={it:[],kind:'drop',phase:'prepare',prep:0,prepItems:[],build:0,mir:true,line:null,g:0,col:0,cur:[200,235]};
 const HB=[[72,196],[328,196],[328,362],[72,362]], HR=[[200,46],[372,206],[28,206]];
 const inside=(x,y)=>(x>72&&x<328&&y>196&&y<362)||(y>46&&y<206&&Math.abs(x-200)<(y-46)*1.075);
 function candy(c,k,x,y,col){
@@ -753,7 +753,7 @@ function candy(c,k,x,y,col){
   c.restore();
 }
 function icing(c,pts,wd=7){const p=()=>{c.beginPath();if(pts.length<2)c.arc(pts[0][0],pts[0][1],.5,0,TAU);else pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]))};c.lineCap=c.lineJoin='round';c.save();c.translate(1.5,3);p();c.lineWidth=wd;c.strokeStyle='#0004';c.stroke();c.restore();p();c.lineWidth=wd;c.strokeStyle='#e9dfcf';c.stroke();p();c.lineWidth=wd*.6;c.strokeStyle='#fffaf0';c.stroke()}
-function drawHouse(c){
+function drawHouse(c,showDecor=true){
   const p=P();
   c.fillStyle='#7d4a26';c.fillRect(268,62,38,80);c.fillStyle='#96592f';c.fillRect(268,62,26,80);icing(c,[[264,62],[310,62]],13);
   c.fillStyle='#b26a38';path(c,HB);c.fill();c.fillStyle='#9a5729';c.fillRect(294,196,34,166);
@@ -767,17 +767,29 @@ function drawHouse(c){
   c.beginPath();c.moveTo(172,362);c.lineTo(172,300);c.arc(200,300,28,Math.PI,0);c.lineTo(228,362);c.closePath();c.fillStyle=tint(p[1],-.12);c.fill();
   icing(c,[[172,360],[172,300],...Array.from({length:9},(_,i)=>[200-28*Math.cos(i*Math.PI/8),300-28*Math.sin(i*Math.PI/8)]),[228,360]],6);c.beginPath();c.arc(219,326,4,0,TAU);c.fillStyle='#ffd070';c.fill();
   icing(c,[[72,222],[72,360]],7);icing(c,[[328,222],[328,360]],7);
-  for(const i of hs.it) i.p?icing(c,i.p):candy(c,i.k,i.x,i.y,p[i.c]===p[0]&&i.c===0?tint(p[0],.2):p[i.c]);
+  if(showDecor)for(const i of hs.it) i.p?icing(c,i.p):candy(c,i.k,i.x,i.y,p[i.c]===p[0]&&i.c===0?tint(p[0],.2):p[i.c]);
 }
 function drawPrep(c,w,h){
   room(c,w,h,.82);const x=w/2,y=h*.5,r=Math.min(w,h)*.16;
-  c.fillStyle='#fff8e9';c.beginPath();c.ellipse(x,y+r*.7,r*1.35,r*.35,0,0,TAU);c.fill();c.fillStyle='#d9a24a';c.beginPath();c.ellipse(x,y,r*1.25,r*.35,0,0,TAU);c.fill();c.fillStyle='#b96b4a';c.fillRect(x-r*.9,y-r*.05,r*1.8,r*.16);
-  c.fillStyle='#fff8e9';c.beginPath();c.arc(x-r*1.7,y-r*.2,r*.33,0,TAU);c.fill();c.fillStyle='#e9b85d';c.beginPath();c.arc(x+r*1.7,y-r*.1,r*.28,0,TAU);c.fill();
-  c.fillStyle='#f6f1e6';c.font='700 18px Fraunces,Georgia,serif';c.textAlign='center';c.fillText('ingrediente + aluat + glazură',x,h*.82);
-  c.fillStyle='#f6f1e6';c.font='600 13px Inter,sans-serif';c.fillText(`pregătite: ${hs.prep}/3`,x,28);c.textAlign='start';
+  const items=[
+    {id:'faina',x:x-r*1.7,y:y-r*.2,fill:'#fff8e9',stroke:'#d9dfe8',label:'făină'},
+    {id:'ou',x:x+r*1.7,y:y-r*.1,fill:'#e9b85d',stroke:'#fff8e9',label:'ou'},
+    {id:'aluat',x,y:y+r*.55,fill:'#d9a24a',stroke:'#fff8e9',label:'aluat'}
+  ];
+  c.fillStyle='#fff8e9';c.beginPath();c.ellipse(x,y+r*.7,r*1.35,r*.35,0,0,TAU);c.fill();
+  for(const item of items){
+    const ready=hs.prepItems.includes(item.id);
+    c.save();c.globalAlpha=ready?1:.72;c.fillStyle=item.fill;c.strokeStyle=item.stroke;c.lineWidth=ready?5:2;
+    c.beginPath();c.arc(item.x,item.y,item.id==='aluat'?r*.42:r*.33,0,TAU);c.fill();c.stroke();
+    if(ready){c.fillStyle='#14213d';c.font='800 16px Inter,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✓',item.x,item.y)}
+    c.restore();
+    c.fillStyle='#f6f1e6';c.font='600 12px Inter,sans-serif';c.textAlign='center';c.fillText(item.label,item.x,item.y+r*.62);
+  }
+  c.fillStyle='#f6f1e6';c.font='700 18px Fraunces,Georgia,serif';c.textAlign='center';c.fillText('Atinge fiecare ingredient',x,h*.82);
+  c.font='600 13px Inter,sans-serif';c.fillText(`pregătite: ${hs.prep}/3`,x,28);c.textAlign='start';c.textBaseline='alphabetic';
 }
 function drawBuild(c,w,h){
-  room(c,w,h,.82);const [s,a,b]=hbox(w,h);c.save();c.translate(a,b);c.scale(s,s);drawHouse(c);c.fillStyle='#14213dcc';c.fillRect(44,40,312,34);c.fillStyle='#fff8e9';c.font='700 18px Fraunces,Georgia,serif';c.textAlign='center';c.fillText(`construcție: ${hs.build}/3`,200,64);c.restore();
+  room(c,w,h,.82);const [s,a,b]=hbox(w,h);c.save();c.translate(a,b);c.scale(s,s);drawHouse(c,false);c.fillStyle='#14213dcc';c.fillRect(44,40,312,34);c.fillStyle='#fff8e9';c.font='700 18px Fraunces,Georgia,serif';c.textAlign='center';c.fillText(`construcție: ${hs.build}/3`,200,64);c.restore();
 }
 const hbox=(w,h)=>{const s=Math.min(w/410,h/440);return[s,w/2-200*s,h*.86-362*s]};
 const hpt=(x,y)=>{const [s,a,b]=hbox(SW,SH);return[+((x-a)/s).toFixed(1),+((y-b)/s).toFixed(1)]};
@@ -800,13 +812,13 @@ const HOUSE={
     if(hs.line){icing(c,hs.line);if(hs.mir)icing(c,hs.line.map(q=>[400-q[0],q[1]]))}
     if(keyOn&&c===sx){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(...hs.cur,16,0,TAU);c.stroke()}
     c.restore()},
-  down(x,y){const p=hpt(x,y);if(hs.phase==='prepare'){hs.prep=Math.min(3,hs.prep+1);if(hs.prep===3){hs.phase='build';say('Ingredientele sunt gata. Construiește căsuța.','Ingredients are ready. Build the house.')}tone(540+hs.prep*90,.06);return}if(hs.phase==='build'){hs.build=Math.min(3,hs.build+1);if(hs.build===3){hs.phase='decorate';say('Căsuța este construită. Acum decoreaz-o.','The house is built. Now decorate it.')}tone(680+hs.build*90,.06);return}if(hs.kind==='ice'){if(inside(...p))hs.line=[p]}else sweet(...p)},
+  down(x,y){if(hs.phase==='prepare'){const w=SW,h=SH,r=Math.min(w,h)*.16,cx=w/2,cy=h*.5,targets=[['faina',cx-r*1.7,cy-r*.2],['ou',cx+r*1.7,cy-r*.1],['aluat',cx,cy+r*.55]];let hit=null;for(const t of targets)if(Math.hypot(x-t[1],y-t[2])<r*.62)hit=t[0];if(hit&&!hs.prepItems.includes(hit)){hs.prepItems.push(hit);hs.prep=hs.prepItems.length;tone(540+hs.prep*90,.06);if(hs.prep===3){hs.phase='build';hs.build=0;say('Ingredientele sunt gata. Construiește căsuța.','Ingredients are ready. Build the house.')}fields()}return}const p=hpt(x,y);if(hs.phase==='build'){hs.build=Math.min(3,hs.build+1);if(hs.build===3){hs.phase='decorate';say('Căsuța este construită. Acum decoreaz-o.','The house is built. Now decorate it.')}tone(680+hs.build*90,.06);fields();return}if(hs.kind==='ice'){if(inside(...p))hs.line=[p]}else sweet(...p)},
   move(x,y){if(!hs.line)return;const p=hpt(x,y),q=hs.line[hs.line.length-1];if(inside(...p)&&Math.hypot(p[0]-q[0],p[1]-q[1])>4)hs.line.push(p)},
   up(){if(!hs.line)return;hs.g++;const l=hs.line;hs.it.push({p:l,g:hs.g});if(hs.mir)hs.it.push({p:l.map(q=>[+(400-q[0]).toFixed(1),q[1]]),g:hs.g});hs.line=null},
   key(k){if(hs.phase==='prepare'||hs.phase==='build'){if(k==='Enter'||k===' '){HOUSE.down(200,235);return true}return false}const m={ArrowRight:[12,0],ArrowLeft:[-12,0],ArrowDown:[0,12],ArrowUp:[0,-12]}[k];if(m){const q=[hs.cur[0]+m[0],hs.cur[1]+m[1]];if(inside(...q))hs.cur=q;return true}
     if(k==='Enter'||k===' '){if(hs.kind==='ice'){hs.g++;hs.it.push({p:[[...hs.cur]],g:hs.g})}else sweet(...hs.cur);return true}},
   get:()=>({it:hs.it,phase:hs.phase,prep:hs.prep,build:hs.build}),
-  set(s){if(Array.isArray(s?.it)){hs.it=s.it.filter(i=>i&&(Array.isArray(i.p)&&i.p.length?i.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])):['drop','star','heart','cane','fir'].includes(i.k)&&isFinite(i.x)&&isFinite(i.y)&&[0,1,2].includes(i.c))).slice(0,240);hs.g=Math.max(0,...hs.it.map(i=>+i.g||0))}if(['prepare','build','decorate'].includes(s?.phase))hs.phase=s.phase;if(Number.isFinite(s?.prep))hs.prep=Math.min(3,Math.max(0,s.prep));if(Number.isFinite(s?.build))hs.build=Math.min(3,Math.max(0,s.build))}
+  set(s){if(Array.isArray(s?.it)){hs.it=s.it.filter(i=>i&&(Array.isArray(i.p)&&i.p.length?i.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])):['drop','star','heart','cane','fir'].includes(i.k)&&isFinite(i.x)&&isFinite(i.y)&&[0,1,2].includes(i.c))).slice(0,240);hs.g=Math.max(0,...hs.it.map(i=>+i.g||0))}if(['prepare','build','decorate'].includes(s?.phase))hs.phase=s.phase;if(Array.isArray(s?.prepItems))hs.prepItems=s.prepItems.filter(x=>['faina','ou','aluat'].includes(x));if(Number.isFinite(s?.prep))hs.prep=Math.min(3,Math.max(0,s.prep));if(Number.isFinite(s?.build))hs.build=Math.min(3,Math.max(0,s.build));if(hs.phase==='prepare'){hs.prep=hs.prepItems.length;hs.it=[]}if(hs.phase==='build')hs.it=[]}
 };
 
 /* ---------- 4. Snow globe: drag it, let go, watch it settle ---------- */
@@ -930,7 +942,7 @@ const SCENES=[{v:'house',ro:'Căsuța ta',en:'Your house'},{v:'fir',ro:'Brazi',e
 const ARTS=[{v:'flake',ro:'Fulgul tău',en:'Your flake'},{v:'motif',ro:'Motivul tău',en:'Your motif'},{v:'house',ro:'Căsuța ta',en:'Your house'},{v:'view',ro:'Pădure',en:'Forest'}];
 const act=(id,f)=>$(id).onclick=()=>{f();dirty=true;store()};
 const setGarlandDecoration=v=>{gar.decoration=v;gar.lamps=v==='lights';$('garland-decoration').sync?.();$('glamp').setAttribute('aria-pressed',gar.lamps);dirty=true;store()};
-const setHousePhase=v=>{hs.phase=v;if(v==='prepare')hs.prep=0;if(v==='build')hs.build=0;dirty=true;store();fields()};
+const setHousePhase=v=>{hs.phase=v;if(v==='prepare'){hs.prep=0;hs.prepItems=[];hs.build=0;hs.it=[]}if(v==='build'){hs.prep=3;hs.prepItems=['faina','ou','aluat'];hs.build=0;hs.it=[]}if(v==='decorate'){hs.prep=3;hs.build=3}dirty=true;store();fields();}
 const advanceHouse=()=>{if(hs.phase==='prepare'){hs.prep=3;hs.phase='build';say('Ingredientele sunt gata. Construiește căsuța.','Ingredients are ready. Build the house.')}else if(hs.phase==='build'){hs.build=3;hs.phase='decorate';say('Căsuța este construită. Acum decoreaz-o.','The house is built. Now decorate it.')}else say('Alege o decorațiune și atinge căsuța.','Choose a decoration and tap the house.');dirty=true;store();fields()};
 act('ffold',advanceFlakeFold);act('fcut',cutOne);act('funfold',unfoldFlake);act('fundo',()=>{if(flake.phase==='open')flake.phase='cut';flake.cuts.pop();flake.v++});act('fnew',()=>{flake.cuts=[];flake.phase='fold1';flake.v++});
 $('fsvg').onclick=()=>navigator.clipboard.writeText(flakeSVG()).then(()=>say('SVG copiat.','SVG copied.'),()=>say('Browserul nu a permis copierea.','The browser did not allow copying.'));
@@ -983,7 +995,6 @@ after.lang=()=>{
 };
 /* first evening, or pick up where you left off */
 flake.cuts=[[[.12,0],[.2,.045],[.29,0],[.2,-.045]],[[.3,.173],[.36,.13],[.47,.27],[.4,.29]],[[.4,0],[.52,.09],[.6,.04],[.56,0],[.6,-.04],[.52,-.09]],[[.68,0],[.74,.06],[.82,0],[.74,-.06]],[[.6,.346],[.87,.62],[1.05,.5]],[[.66,.16],[.72,.24],[.77,.17]],[[.88,.03],[1.1,.09],[1.1,-.09],[.88,-.03]]];
-decorate();
 const c0=saved.crafts||{};CRAFTS.slice(1).forEach(c=>{try{c.o.set(c0[c.k])}catch{}});
 if(Array.isArray(saved.shelf))shelf=saved.shelf.filter(s=>s&&OF(s.k)&&typeof s.th==='string'&&s.th.startsWith('data:image/')).slice(0,12);
 if(OF(saved.craft))craft=saved.craft;
