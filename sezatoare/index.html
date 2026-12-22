@@ -1092,13 +1092,17 @@ requestAnimationFrame(loop);
     const phase=Math.sin(Math.min(1,Math.max(0,progress))*Math.PI);
     const leftReach=targetX-size*(1.55-.48*phase),rightReach=targetX+size*(1.55-.48*phase);
     const hookY=rowY-size*(1.52-.26*phase);
-    drawCrochet(leftReach,hookY,.24,size*1.08,'#f1bd69',phase>.25);
-    drawCrochet(rightReach,hookY,Math.PI-.24,size*1.08,'#d58d4e',phase>.52);
+    const safeLeft=Math.max(size*1.18,leftReach),safeRight=Math.min(width-size*1.18,rightReach);
+    drawCrochet(safeLeft,hookY,.24,size*1.08,'#f1bd69',phase>.25);
+    drawCrochet(safeRight,hookY,Math.PI-.24,size*1.08,'#d58d4e',phase>.52);
     ctx.strokeStyle=yarn.color;ctx.lineWidth=Math.max(2,size*.08);ctx.beginPath();ctx.moveTo(targetX,rowY-size*.05);ctx.quadraticCurveTo(targetX+size*1.25, rowY-size*.18, width-54,height-57);ctx.stroke();
-    ctx.fillStyle='#f0c66f';ctx.beginPath();ctx.arc(targetX,rowY,size*.62,0,Math.PI*2);ctx.strokeStyle='#ffe6a0';ctx.lineWidth=2;ctx.stroke();ctx.restore?.();
+    ctx.fillStyle='#f0c66f';ctx.beginPath();ctx.arc(targetX,rowY,size*.62,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffe6a0';ctx.lineWidth=2;ctx.stroke();
+    ctx.font='700 10px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#f1bd69';ctx.beginPath();ctx.arc(safeLeft-size*.38,hookY-size*.75,size*.28,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17213a';ctx.fillText('1',safeLeft-size*.38,hookY-size*.75);
+    ctx.fillStyle='#d58d4e';ctx.beginPath();ctx.arc(safeRight+size*.38,hookY-size*.75,size*.28,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17213a';ctx.fillText('2',safeRight+size*.38,hookY-size*.75);ctx.textAlign='start';ctx.textBaseline='alphabetic';
     const ballX=width-42,ballY=height-50;drawYarnBall(ballX,ballY,Math.max(22,size*1.18));
     ctx.fillStyle='#f6f1e6';ctx.font='600 12px Inter,sans-serif';ctx.fillText('ochiul '+(nextCol+1)+'/16 · împunge → agață → trage',16,height-18);
-    ctx.fillStyle='#e5b85c';ctx.font='700 11px Inter,sans-serif';ctx.fillText('ghemul alimentează firul',Math.max(16,width-164),height-18);
+    ctx.fillStyle='#e5b85c';ctx.font='700 11px Inter,sans-serif';ctx.fillText('ghem → fir activ',Math.max(16,width-116),height-82);
   }
   function resize(){
     const r=canvas.getBoundingClientRect();if(!r.width)return;
