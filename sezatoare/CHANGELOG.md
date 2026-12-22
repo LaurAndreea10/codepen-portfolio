@@ -1,5 +1,13 @@
 # Șezătoare · Winter Crafts
 
+## v2.2.0 · 22 decembrie 2026
+
+- refăcut cadrul de lucru pentru fular ca scenă compactă, clară și adaptată ecranelor cu densitate mare;
+- cele două croșete rămân vizibile și sunt marcate 1 și 2, inclusiv la primul și ultimul ochi;
+- atingerea unui ochi mută animația exact pe ochiul ales și reproduce secvența împunge, agață firul, trage bucla;
+- ghemul este mai vizibil, etichetat și conectat prin fir la ochiul activ;
+- corectate coordonatele tactile între canvasul redimensionat și suprafața reală de atingere.
+
 ## v2.1.0 · 21 decembrie 2026
 
 - atelierul avansat are acum două croșete vizibile, un ghem de fir și fir conectat la ochiul activ;
