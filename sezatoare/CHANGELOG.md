@@ -1,5 +1,14 @@
 # Șezătoare · Winter Crafts
 
+## v2.6.0 · 22 decembrie 2026
+
+- corectată etapa de pregătire: utilizatorul trebuie să atingă separat făina, oul și aluatul;
+- construcția începe cu o căsuță simplă, fără decorații afișate înainte de termen;
+- decorarea se activează numai după cele trei atingeri de construire;
+- butonul „Continuă” completează coerent etapa curentă și păstrează progresul;
+- etapele și progresul rămân sincronizate între atingere, buton și reluarea proiectului.
+
+
 ## v2.5.0 · 22 decembrie 2026
 
 - extinsă zona de siguranță pentru croșete și etichetele lor;
