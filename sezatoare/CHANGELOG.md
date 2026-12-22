@@ -1,5 +1,14 @@
 # Șezătoare · Winter Crafts
 
+## v2.3.0 · 22 decembrie 2026
+
+- refăcută vizualizarea croșetelor cu mâner, vârf curbat și marcaje clare 1 și 2;
+- prima croșetă coboară vizibil în ochiul ales, a doua intră după ea și agață firul;
+- animația are trei faze distincte: împunge, agață firul și trage bucla;
+- firul dintre ochiul activ și ghem urmărește tragerea, iar animația este mai lentă pentru a putea fi urmărită pe telefon;
+- actualizate etichetele și contrastul pentru a separa clar instrumentele de ochiurile fularului.
+
+
 ## v2.2.0 · 22 decembrie 2026
 
 - refăcut cadrul de lucru pentru fular ca scenă compactă, clară și adaptată ecranelor cu densitate mare;
