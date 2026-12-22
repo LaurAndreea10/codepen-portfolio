@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Portofoliu: certificări HubSpot în curs
+
+- RO: Secțiunea „Certificări” are acum grupul „Ce învăț acum”: HubSpot Academy Revenue Operations (în curs) și Marketing Hub Software (urmează). Numărul certificărilor obținute și datele structurate rămân neschimbate până la obținere.
+- EN: The "Certifications" section gets a "What I am learning now" group: HubSpot Academy Revenue Operations (in progress) and Marketing Hub Software (up next). The earned count and structured data stay unchanged until they are earned.
+
 ## 2026-12-20 — Portofoliu: cifre aliniate, fără duplicate, texte mai scurte
 
 - RO: „Colecții” are acum tab și pentru Studio (produse digitale), iar tab-urile, contorul „proiecte afișate”, antetele secțiunilor și textul introductiv dau aceeași cifră (30), actualizată automat din carduri. Textul explică faptul că cele 30 sunt o selecție din cele 104 de pe CodePen și GitHub. Top 3 nu mai intră în contorul colecțiilor.
