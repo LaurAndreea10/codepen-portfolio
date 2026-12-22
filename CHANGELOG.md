@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Portofoliu: „La ce lucrez acum” la zi
+
+- RO: Lista „În curs” are acum Șezătoare (CodePen Challenge, decembrie) și îmbunătățirea pe etape a tuturor proiectelor, pe lângă Universul Kygo, QA-ul Grădinii Curioase și ARCADE WORLD; data e 22 decembrie. Elementele în curs au punctul de status chihlimbar, ca în bara „Acum”, iar textul pentru modul EN din `main-core.js` urmează aceeași listă.
+- EN: The "In progress" list now includes Șezătoare (CodePen Challenge, December) and the staged improvement of every project, alongside Kygo Universe, Curious Garden QA and ARCADE WORLD; dated 22 December. In-progress items get the amber status dot used in the "Now" bar, and the EN copy in `main-core.js` follows the same list.
+
 ## 2026-12-22 — Portofoliu: pagina EN reparată, HTML sub 150 KB
 
 - RO: Pe pagina în engleză, un `<table>` scris ca text în cardul Tei UI deschidea un tabel real și înghesuia toate secțiunile următoare într-o coloană. Textul e acum protejat, iar blocul „More side projects” se închide corect.

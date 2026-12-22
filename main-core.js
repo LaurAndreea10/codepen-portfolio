@@ -143,10 +143,11 @@
       get label() { return getNowLabel('ro'); },
       tabs: { active: 'În curs', done: 'Finalizat recent', history: 'Istoric' },
       active: [
-        { title: 'Capturi și comparații înainte/după în studiile de caz', body: 'adaug capturi, comparații înainte/după și mici explicații vizuale pentru proiectele principale, ca studiile de caz să fie mai ușor de scanat.', tag: 'În lucru' },
-        { title: 'Metrici și note de validare pe proiecte', body: 'completez proiectele-cheie cu dovezi simple: problema rezolvată, fluxul simplificat, decizia UX și cum se verifică live.', tag: 'Dovezi UX' },
-        { title: 'Curățarea textelor RO/EN', body: 'rafinez textele bilingve, titlurile, microcopy-ul și butoanele, pentru un portofoliu mai coerent și mai profesional.', tag: 'Conținut' },
-        { title: 'Traseu rapid pentru recrutori și evaluatori', body: 'construiesc un traseu rapid pentru vizitatori: top 3 proiecte, dovezi de lucru, GitHub, demo-uri live și contact, vizibile în 30–60 de secunde.', tag: 'UX portofoliu' }
+        { title: 'Șezătoare — CodePen Challenge, decembrie', body: 'atelierul Winter Crafts: croșetat pe mai multe rânduri, origami și turtă dulce, cu niveluri de dificultate.', tag: 'Challenge' },
+        { title: 'Îmbunătățirea tuturor proiectelor, pe etape', body: 'etapa 1 (accesibilitate în 38 de proiecte) e în review; fiecare proiect își păstrează versiunea anterioară în versions/. Urmează performanța pe mobil.', tag: 'Calitate' },
+        { title: 'Universul Kygo', body: 'extinderi 3D și servicii online.', tag: 'Jocuri' },
+        { title: 'Grădina Curioasă — verificare continuă QA', body: 'mențin verzi suitele Workshops, Birthday, Festivals, Privacy și Toys și verific regresiile fără schimbarea jocului.', tag: 'QA' },
+        { title: 'ARCADE WORLD — extinderea catalogului', body: 'verific integrarea proiectelor noi, progresul comun și comportamentul pe mobil.', tag: 'Jocuri' }
       ],
       done: shippedRo,
       history: [
@@ -162,10 +163,11 @@
       get label() { return getNowLabel('en'); },
       tabs: { active: 'In progress', done: 'Recently shipped', history: 'History' },
       active: [
-        { title: 'Case study screenshots & before/after visuals', body: 'I am adding screenshots, before/after comparisons and short visual explanations for the main projects, so the case studies are easier to scan.', tag: 'In progress' },
-        { title: 'Project metrics & validation notes', body: 'I am completing key projects with simple proof: solved problem, simplified flow, UX decision and live verification path.', tag: 'UX proof' },
-        { title: 'Portfolio content cleanup RO/EN', body: 'I am refining bilingual text, titles, microcopy and CTAs for a more coherent and professional portfolio.', tag: 'Content' },
-        { title: 'Recruiter / reviewer quick path', body: 'I am building a faster path for visitors: top 3 projects, proof-of-work, GitHub, live demos and contact visible in 30–60 seconds.', tag: 'Portfolio UX' }
+        { title: 'Șezătoare — CodePen Challenge, December', body: 'the Winter Crafts workshop: multi-row crochet, origami and gingerbread, with difficulty levels.', tag: 'Challenge' },
+        { title: 'Improving every project, in stages', body: 'stage 1 (accessibility across 38 projects) is in review; every project keeps its previous version in versions/. Mobile performance comes next.', tag: 'Quality' },
+        { title: 'Kygo Universe', body: '3D extensions and online services.', tag: 'Games' },
+        { title: 'Curious Garden — ongoing QA', body: 'I keep the Workshops, Birthday, Festivals, Privacy and Toys suites green and check for regressions without changing the game.', tag: 'QA' },
+        { title: 'ARCADE WORLD — growing the catalogue', body: 'I check how new projects fit in, shared progress and mobile behaviour.', tag: 'Games' }
       ],
       done: [
 {"title": "SlideStorm Arena v2.4.0", "body": "100 levels, eight sports, eleven modes, route builder and validated local progress; graphics across 10 themes, sound and music, day–night, fog and wind (v2.4.0). Real-device mobile validation remains unverified.", "tag": "Oct 2026", "link": {"href": "slidestorm-arena/?lang=en", "label": "Play"}},
