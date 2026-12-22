@@ -1,9 +1,9 @@
 # Changelog
 
-## 2026-12-22 — Portofoliu: certificări HubSpot în curs
+## 2026-12-22 — Portofoliu: certificări HubSpot
 
-- RO: Secțiunea „Certificări” are acum grupul „Ce învăț acum”: HubSpot Academy Revenue Operations (în curs) și Marketing Hub Software (urmează). Numărul certificărilor obținute și datele structurate rămân neschimbate până la obținere.
-- EN: The "Certifications" section gets a "What I am learning now" group: HubSpot Academy Revenue Operations (in progress) and Marketing Hub Software (up next). The earned count and structured data stay unchanged until they are earned.
+- RO: Secțiunea „Certificări” include HubSpot Academy Revenue Operations și Marketing Hub Software. Actualizate și cifrele (6+), datele structurate și pagina Uses.
+- EN: The "Certifications" section now includes HubSpot Academy Revenue Operations and Marketing Hub Software. Counts (6+), structured data and the Uses page are updated too.
 
 ## 2026-12-20 — Portofoliu: cifre aliniate, fără duplicate, texte mai scurte
 
