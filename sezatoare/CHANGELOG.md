@@ -1,5 +1,13 @@
 # Șezătoare · Winter Crafts
 
+## v2.5.0 · 22 decembrie 2026
+
+- extinsă zona de siguranță pentru croșete și etichetele lor;
+- mânerul și marcajul croșetei 1 nu mai ies din canvas la primul ochi;
+- croșeta 2 rămâne complet vizibilă la ultimul ochi;
+- păstrată poziționarea ghemului în interiorul scenei, pentru o citire clară pe mobil.
+
+
 ## v2.3.0 · 22 decembrie 2026
 
 - refăcută vizualizarea croșetelor cu mâner, vârf curbat și marcaje clare 1 și 2;
