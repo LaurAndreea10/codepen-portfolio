@@ -2,8 +2,8 @@
 
 ## 2026-12-22 — Portofoliu: „La ce lucrez acum” la zi
 
-- RO: Lista „În curs” are acum Șezătoare (CodePen Challenge, decembrie) și îmbunătățirea pe etape a tuturor proiectelor, pe lângă Universul Kygo, QA-ul Grădinii Curioase și ARCADE WORLD; data e 22 decembrie. Elementele în curs au punctul de status chihlimbar, ca în bara „Acum”, iar textul pentru modul EN din `main-core.js` urmează aceeași listă.
-- EN: The "In progress" list now includes Șezătoare (CodePen Challenge, December) and the staged improvement of every project, alongside Kygo Universe, Curious Garden QA and ARCADE WORLD; dated 22 December. In-progress items get the amber status dot used in the "Now" bar, and the EN copy in `main-core.js` follows the same list.
+- RO: Lista „În curs” are acum Șezătoare (CodePen Challenge, decembrie) și îmbunătățirea pe etape a tuturor proiectelor, pe lângă Universul Kygo, QA-ul Grădinii Curioase și ARCADE WORLD; data e 22 decembrie. Elementele în curs au punctul de status chihlimbar, ca în bara „Acum”, iar textul pentru modul EN din `main-core.js` urmează aceeași listă. Pagina în engleză (`en/`), secțiunea „Now”, are aceleași cinci proiecte și data de 22 decembrie (avea două, din 11 decembrie).
+- EN: The "In progress" list now includes Șezătoare (CodePen Challenge, December) and the staged improvement of every project, alongside Kygo Universe, Curious Garden QA and ARCADE WORLD; dated 22 December. In-progress items get the amber status dot used in the "Now" bar, and the EN copy in `main-core.js` follows the same list. The English page (`en/`) "Now" section lists the same five projects, dated 22 December (it had two, from 11 December).
 
 ## 2026-12-22 — Portofoliu: pagina EN reparată, HTML sub 150 KB
 
