@@ -5,8 +5,8 @@
 - RO: Toate cele 31 de carduri din „Colecții” au acum o captură din demo-ul live (WebP 640×400, încărcare leneșă, 0,5 MB în total, în `assets/cards/`).
 - RO: Cardul Șezătoare era în afara grilei „Recente & jocuri”, deci nu intra în numărătoare; acum e primul în grilă, iar totalul e 31.
 - RO: Jurnal: „Finalizat recent” arată ultimele 5 intrări, „Istoric” ultimele 3 perioade; restul apar la „Vezi tot”. Nu s-a scos nimic.
-- RO: Rezumatul din hero: „60 s” e marcat ca recomandat, iar butonul dublu „Rezumat 60 sec” (același link) a fost scos. 30 s, tur ghidat, Growth Suite și BUGFLOW rămân.
-- EN: Screenshots on all 31 Collections cards; the Șezătoare card moved inside the grid so it is counted; Journal lists show the newest entries with a "Show all" button; the hero marks the 60-second summary as recommended and drops its duplicate button.
+- RO: Rezumatul din hero: „60 s” e marcat ca recomandat; butoanele Rezumat 60 sec, Growth Suite și BUGFLOW stau acum sub „Mai mult”. Nu s-a scos niciun link.
+- EN: Screenshots on all 31 Collections cards; the Șezătoare card moved inside the grid so it is counted; Journal lists show the newest entries with a "Show all" button; the hero marks the 60-second summary as recommended and groups its other buttons under "Mai mult" (nothing removed).
 
 ## 2026-12-22 — Portofoliu: pagina EN reparată, HTML sub 150 KB
 
