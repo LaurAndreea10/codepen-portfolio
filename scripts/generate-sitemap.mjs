@@ -170,6 +170,7 @@ const pages = [
   ["kygo-world/", "monthly", "0.8", "2026-11-12"],
   ["kygo-world/pe-urme/", "monthly", "0.8", "2026-11-12"],
   ["kygo-world/colind/", "monthly", "0.8", "2026-12-23"],
+  ["winter-arcade-world/", "monthly", "0.7", "2026-12-23"],
   ["kygo-world/urme-in-zapada/", "monthly", "0.7", "2026-12-07"],
   ["snowfall/", "monthly", "0.7", "2026-12-08"],
   ["snowfall/concert/", "monthly", "0.7", "2026-12-09"],
