@@ -3,7 +3,7 @@
 var main=document.querySelector('#main');
 if(!main)return;
 var storageKey='winter-arcade-v3-state';
-var saved=JSON.parse(localStorage.getItem(storageKey)||'null')||{advent:{},theme:'cozy',duo:[0,0],creator:[],finale:false};
+var saved=JSON.parse(localStorage.getItem(storageKey)||'null')||{advent:{},theme:'cozy',duo:[0,0],creator:[],finale:false};saved.advent=saved.advent||{};saved.duo=Array.isArray(saved.duo)?saved.duo:[0,0];saved.creator=Array.isArray(saved.creator)?saved.creator:[];
 var tr=function(ro,en){return document.documentElement.lang==='en'?en:ro};
 function persist(){localStorage.setItem(storageKey,JSON.stringify(saved))}
 function trigger(id){var b=document.querySelector('[data-id="'+id+'"]')||document.querySelector('[data-hub="'+id+'"]');if(b){b.click();document.querySelector('.screen')?.scrollIntoView({behavior:document.documentElement.classList.contains('reduced')?'auto':'smooth',block:'start'})}}
