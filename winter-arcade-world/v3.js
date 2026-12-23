@@ -55,4 +55,13 @@ function bindGreetingEntryPoint(){
 }
 bindGreetingEntryPoint();
 
+// 3.0.3: delegated capture handler for touch devices and partially restored pages.
+document.addEventListener('click',function(event){
+  var target=event.target&&event.target.closest?event.target.closest('#greetingQuick'):null;
+  if(!target)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  trigger('greeting');
+},true);
+
 })();
