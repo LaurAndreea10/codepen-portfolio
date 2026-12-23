@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.4] - 2026-12-23
+
+### Fixed
+
+- Replaced the hero greeting button with a native link to a standalone greeting page.
+- Added `greeting.html` with independent generation, copy, share, download and print actions.
+- Added the standalone page to the PWA cache.
+
 ## [3.0.3] - 2026-12-23
 
 ### Fixed
