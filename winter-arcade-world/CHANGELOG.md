@@ -1,6 +1,28 @@
 # Changelog
 
-Toate modificările noi se adaugă aici; istoricul versiunii 1.x rămâne păstrat prin repository și commiturile Git.
+Toate modificările noi se adaugă aici; istoricul versiunilor rămâne păstrat prin repository și commiturile Git.
+
+## [3.0.0] - 2026-12-23
+
+### Added
+
+- Advent Quest cu 24 de zile, misiuni și recompense.
+- Hartă 3D stilizată cu acces rapid către zonele proiectului.
+- Teme vizuale Cozy, Elegant, Arcade și Magic.
+- Creator Lab pentru creații personalizate.
+- Duo local pentru doi jucători.
+- Final cinematic „Crăciun fericit!”.
+- Export SVG al felicitării.
+- Copierea linkului proiectului.
+- Case study integrat.
+- Service worker extins pentru toate fișierele versiunii 3.0.
+
+### Preserved
+
+- Toate funcțiile din versiunea 2.0.
+- Cele 15 module și fluxul de pornire.
+- XP, nivel, combo, fulgi, insigne, provocarea zilnică și PWA.
+- Istoricul anterior al proiectului.
 
 ## [2.0.0] - 2026-12-23
 
