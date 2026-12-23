@@ -2,6 +2,14 @@
 
 Toate modificările noi se adaugă aici; istoricul versiunilor rămâne păstrat prin repository și commiturile Git.
 
+## [3.0.1] - 2026-12-23
+
+### Fixed
+
+- Reparat butonul „✨ Creează urarea” printr-un punct de intrare robust după încărcarea catalogului.
+- Adăugat fallback vizibil dacă pagina reia o versiune cache-uită înainte ca experiența Urarea magică să fie pictată.
+- Păstrat fluxul existent pentru formular, generare, copiere, distribuire, descărcare și printare.
+
 ## [3.0.0] - 2026-12-23
 
 ### Added
