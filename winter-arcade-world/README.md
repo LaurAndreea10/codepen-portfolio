@@ -1,8 +1,8 @@
-# Winter Arcade World
+# Winter Arcade World 2.0
 
-Un proiect single-file de Crăciun în stilul Laurei Andreea: urare interactivă, hub de mini-jocuri, experiențe cozy și progres local.
+Proiect single-file de Crăciun în stilul Laurei Andreea: urare interactivă, hub de mini-jocuri, quest-uri, progres, audio, PWA și accesibilitate.
 
-## Module
+## Include
 
 - Snowfall · Crăciun fericit
 - Prinde fulgul
@@ -19,11 +19,17 @@ Un proiect single-file de Crăciun în stilul Laurei Andreea: urare interactivă
 - Winter Piano
 - Christmas Planet
 - Winter Arcade All-in-One
+- Provocarea zilei
+- Tutorial și reluare progres
+- XP, niveluri, fulgi, combo-uri și insigne
+- Share, download și print pentru felicitare
+- PWA și funcționare offline
+- RO/EN, responsive, contrast ridicat, mișcare redusă și sunete
 
-## Caracteristici
+## Changelog
 
-RO/EN, responsive, accesibilitate, contrast ridicat, mișcare redusă, sunete Web Audio, progres salvat local și fără dependențe externe.
+Vezi [CHANGELOG.md](CHANGELOG.md).
 
-URL după publicarea GitHub Pages:
+## URL
 
 https://laurandreea10.github.io/codepen-portfolio/winter-arcade-world/
