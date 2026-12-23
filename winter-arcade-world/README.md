@@ -1,34 +1,28 @@
-# Winter Arcade World 2.0
+# Winter Arcade World 3.0
 
-Proiect single-file de Crăciun în stilul Laurei Andreea: urare interactivă, hub de mini-jocuri, quest-uri, progres, audio, PWA și accesibilitate.
+Proiect single-file de Crăciun în stilul Laurei Andreea: urare interactivă, hub de mini-jocuri, Advent Quest, progres, audio, PWA și accesibilitate.
 
 ## Include
 
-- Snowfall · Crăciun fericit
-- Prinde fulgul
-- Winter Quest
-- Atelierul lui Moș Crăciun
-- Christmas Memory
-- Decorează bradul
-- Christmas Match Masters
-- Snow Globe
-- Cursa saniei
-- Winter Escape Room
-- Urarea magică
-- Christmas Quiz
-- Winter Piano
-- Christmas Planet
-- Winter Arcade All-in-One
-- Provocarea zilei
-- Tutorial și reluare progres
+- 15 mini-jocuri și Winter Arcade All-in-One
+- flux de pornire cu tutorial, Snowfall, Quest, resume și random
+- Advent Quest cu 24 de zile
+- hartă 3D stilizată
+- teme Cozy, Elegant, Arcade și Magic
+- Creator Lab
+- Duo local
+- finale cinematic
 - XP, niveluri, fulgi, combo-uri și insigne
-- Share, download și print pentru felicitare
-- PWA și funcționare offline
-- RO/EN, responsive, contrast ridicat, mișcare redusă și sunete
+- share, print, download text și export SVG
+- PWA, iconiță, service worker și offline
+- RO/EN, responsive, contrast ridicat și reduced motion
 
-## Changelog
+## Documentație
 
-Vezi [CHANGELOG.md](CHANGELOG.md).
+- [CHANGELOG.md](CHANGELOG.md)
+- [case-study.md](case-study.md)
+- [QA.md](QA.md)
+- [video-storyboard.md](video-storyboard.md)
 
 ## URL
 
