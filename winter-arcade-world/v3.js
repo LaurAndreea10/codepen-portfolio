@@ -59,6 +59,7 @@ bindGreetingEntryPoint();
 document.addEventListener('click',function(event){
   var target=event.target&&event.target.closest?event.target.closest('#greetingQuick'):null;
   if(!target)return;
+  if(target.tagName==='A')return;
   event.preventDefault();
   event.stopImmediatePropagation();
   trigger('greeting');
