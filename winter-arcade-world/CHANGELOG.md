@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2] - 2026-12-23
+
+### Fixed
+
+- Bumped the PWA Service Worker cache so deployed devices stop serving the stale greeting-button bundle.
+- Kept the greeting entry point and the 3.0.1 fix available after activation of the new cache.
+
 Toate modificările noi se adaugă aici; istoricul versiunilor rămâne păstrat prin repository și commiturile Git.
 
 ## [3.0.1] - 2026-12-23
