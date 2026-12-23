@@ -34,4 +34,25 @@ document.querySelector('#v3Finale').onclick=function(){showModal('✨ <span clas
 document.querySelector('#v3Svg').onclick=function(){var title='Crăciun fericit!',text=tr('Sărbători liniștite și pline de magie!','Peaceful and magical holidays!'),svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#19385c"/><stop offset="1" stop-color="#633453"/></linearGradient></defs><rect width="1200" height="700" rx="40" fill="url(#g)"/><text x="600" y="280" text-anchor="middle" fill="#ffe49b" font-size="82" font-family="system-ui">'+title+'</text><text x="600" y="370" text-anchor="middle" fill="#fff" font-size="34" font-family="system-ui">'+text+'</text><text x="600" y="600" text-anchor="middle" fill="#d9f5ff" font-size="22" font-family="system-ui">Winter Arcade World</text></svg>',a=document.createElement('a');a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);a.download='winter-arcade-felicitare.svg';a.click()};
 document.querySelector('#v3CopyLink').onclick=function(){navigator.clipboard?.writeText(location.href);this.textContent=tr('Link copiat!','Link copied!')};
 document.querySelector('#v3CaseStudy').onclick=function(){showModal('📘 Case study','<p>'+tr('Winter Arcade World combină urare, joc, quest, progres, accesibilitate și PWA într-un singur produs digital de Crăciun.','Winter Arcade World combines greeting, games, quest, progress, accessibility and PWA into one Christmas digital product.')+'</p><p><strong>Design:</strong> '+tr('cozy, arcade și cinematic','cozy, arcade and cinematic')+'</p><p><strong>Proof:</strong> 15 module, Advent Quest, Duo local, Creator Lab, offline mode.</p>')};
+// 3.0.1: keep the hero greeting entry point reliable even when the catalog is
+// still being painted after a cached deployment has restored the page.
+function bindGreetingEntryPoint(){
+  var quick=document.querySelector('#greetingQuick');
+  if(!quick)return;
+  quick.onclick=function(event){
+    if(event)event.preventDefault();
+    var card=document.querySelector('[data-id="greeting"]');
+    if(card){card.click();return}
+    var map=document.querySelector('[data-map="greeting"]');
+    if(map){map.click();return}
+    var screen=document.querySelector('#screen');
+    var title=document.querySelector('#screenTitle');
+    if(!screen)return;
+    if(title)title.textContent=tr('Urarea magică','Magic Greeting');
+    screen.innerHTML='<div class="notice" role="status">'+tr('Urarea se pregătește. Reîncarcă pagina dacă această experiență nu apare.','The greeting is loading. Reload the page if this experience does not appear.')+'</div>';
+    screen.scrollIntoView({behavior:document.documentElement.classList.contains('reduced')?'auto':'smooth',block:'start'});
+  };
+}
+bindGreetingEntryPoint();
+
 })();
