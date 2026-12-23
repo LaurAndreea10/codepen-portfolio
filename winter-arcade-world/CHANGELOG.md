@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.3] - 2026-12-23
+
+### Fixed
+
+- Added a delegated capture handler for the hero greeting button so taps still open „Urarea magică” when a cached or partially restored page misses the direct handler.
+
 ## [3.0.2] - 2026-12-23
 
 ### Fixed
