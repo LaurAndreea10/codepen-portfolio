@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 — Home Air Hockey v2.0.0
+
+- RO: v2 cu mod Versus AI (alegi unul dintre cei cinci adversari, cu scor direct păstrat), ligă cu clasament, joc în doi pe același ecran, RO/EN, control din tastatură și asistat, masă verticală pe telefon. Reparate portalurile invizibile, magazinul care nu se afișa și Dash-ul fără efect. Verificat în Chrome; testarea pe telefoane reale rămâne de confirmat.
+- EN: v2 adds a Versus AI mode (pick one of five opponents, with a saved head-to-head score), a league with standings, two players on one screen, RO/EN, keyboard and assisted control, and a vertical table on phones. Fixed the invisible portals, the shop that never rendered and the Dash that did nothing. Checked in Chrome; real-phone testing remains unverified.
+
 ## 2026-12-22 — Portofoliu: „La ce lucrez acum” la zi
 
 - RO: Lista „În curs” are acum Șezătoare (CodePen Challenge, decembrie) și îmbunătățirea pe etape a tuturor proiectelor, pe lângă Universul Kygo, QA-ul Grădinii Curioase și ARCADE WORLD; data e 22 decembrie. Elementele în curs au punctul de status chihlimbar, ca în bara „Acum”, iar textul pentru modul EN din `main-core.js` urmează aceeași listă.
