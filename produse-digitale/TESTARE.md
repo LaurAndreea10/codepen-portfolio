@@ -45,4 +45,23 @@ Notează lângă fiecare punct: ✅ merge, ⚠️ merge, dar sună ciudat, ❌ b
 - [ ] Jurnalul de evenimente nu mai vorbește singur după un câștig; îl poți citi când ajungi la el.
 - [ ] Butoanele EN, temă și contrast ridicat se pot folosi; widgetul trece pe limba aleasă.
 
+## Varianta Crăciun (în sezon, decembrie – Bobotează)
+
+Deschide `widgets/?preset=craciun` (sau apasă „🎄 Crăciun” în configurator) și reia pe scurt fiecare widget.
+
+- [ ] Butoanele Standard / Crăciun se anunță ca apăsat / neapăsat, iar trecerea pe Crăciun schimbă titlul widgetului ales.
+- [ ] Roata: premiile de sărbători se aud în lista roții, iar rezultatul se aude o singură dată.
+- [ ] Card de răzuit: „Cadoul de sub brad” se anunță ca acoperit; premiul („Ambalare cadou gratuită…”) se aude abia după „Dezvăluie”.
+- [ ] Quiz „Ce cadou i se potrivește?”: întrebările și recomandarea finală se aud corect.
+- [ ] Memory de iarnă: iconițele (brad, cadou, om de zăpadă, fulg, clopoțel, ren) au nume clare în română, nu se citesc ca „simbol” sau tăcere.
+- [ ] Codul CRACIUN e citit ca un cuvânt, nu literă cu literă în mod ciudat, și se lipește corect în Notițe.
+- [ ] Cu limba pe EN, titlurile și premiile trec în engleză.
+
+## Decorul de iarnă (orice pagină)
+
+- [ ] Butonul ❄ din antet se citește „Decor de iarnă” și se anunță apăsat / neapăsat.
+- [ ] După apăsare se aude „Decor de iarnă oprit” / „pornit”, o singură dată.
+- [ ] Ninsoarea și ghirlanda nu sunt citite deloc (sunt doar decor).
+- [ ] Cu „Reducere mișcare” pornit în telefon, ninsoarea nu apare.
+
 Ce găsești cu ⚠️ sau ❌ trece într-un issue sau într-un mesaj, cu widgetul, telefonul și ce s-a auzit.

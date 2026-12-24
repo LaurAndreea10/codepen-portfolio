@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.3.2 — fără „Istoric” în subsol, listă de test pentru Crăciun
+
+- RO: Subsolul studioului nu mai trimite la CHANGELOG.md: fișierul se deschidea ca text brut, cu numere de versiune pe ecran. Istoricul rămâne în repo, la legătura GitHub din subsol. Același lucru și în index.pen.html.
+- RO: TESTARE.md are o secțiune nouă pentru varianta Crăciun a widgeturilor și pentru butonul ❄ (decorul de iarnă), de verificat cu VoiceOver și TalkBack.
+- EN: The studio footer no longer links to the raw CHANGELOG.md (version numbers on screen); TESTARE.md gains a Christmas-preset and winter-decor section for the manual screen-reader test.
+
 ## 1.3.1 — roata păstrează focusul, paletele au nume
 
 - RO: Roata nu mai pierde focusul cât se învârte: butonul rămâne focalizat și anunțat ca inactiv, iar o a doua apăsare nu o repornește.
