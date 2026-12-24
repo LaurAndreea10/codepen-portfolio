@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.1.0] - 2026-12-24
+
+### Added
+
+- Ninsoare animată, gheață crăpată și viscol pentru Urarea magică.
+- Șase șabloane: clasic, Snowfall, Cozy, Magic Ice, Winter Arcade și Quest de Crăciun.
+- Mesaje extinse care includ jocurile Winter Arcade.
+- Preview de șablon și etichetă pentru efectul activ.
+
 ## [3.0.4] - 2026-12-23
 
 ### Fixed
