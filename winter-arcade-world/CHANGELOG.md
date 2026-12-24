@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1] - 2026-12-24
+
+### Fixed
+
+- Lăsat câmpul „Pentru cine?” liber în pagina standalone și în hub.
+- Dacă destinatarul rămâne gol, urarea afișează „Crăciun fericit!” fără nume implicit.
+
 ## [3.1.0] - 2026-12-24
 
 ### Added
