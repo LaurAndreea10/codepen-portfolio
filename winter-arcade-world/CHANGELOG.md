@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.3] - 2026-12-24
+
+### Fixed
+
+- Removed the remaining implicit `Kygo` fallback from the standalone greeting generator.
+- An empty recipient now generates only „Crăciun fericit!”.
+
 ## [3.1.2] - 2026-12-24
 
 ### Fixed
