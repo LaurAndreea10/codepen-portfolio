@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.2] - 2026-12-24
+
+### Fixed
+
+- Added a fresh `/urare.html` URL so devices with the old Service Worker cache receive the blank recipient field immediately.
+- Routed the main „Creează urarea” link to the fresh URL.
+
 ## [3.1.1] - 2026-12-24
 
 ### Fixed
