@@ -41,7 +41,7 @@
 </select></label>
 </div>
 <label for="toName">Pentru cine?
-<input id="toName" value="Kygo" autocomplete="name"></label>
+<input id="toName" value="" autocomplete="name"></label>
 <label for="extra">Mesaj suplimentar
 <textarea id="extra" rows="3" placeholder="Adaugă un mesaj personal"></textarea></label>
 <div class="preview" id="templatePreview">Un Crăciun clasic, cu lumină, căldură și bucurie.</div>
@@ -79,7 +79,7 @@ function updatePreview(){var key=document.querySelector('#template').value;previ
 function createFlakes(){effectLayer.innerHTML='';var count=document.querySelector('#effect').value==='blizzard'?42:26;for(var i=0;i<count;i++){var f=document.createElement('span');f.className='flake';f.textContent=i%7===0?'✦':'❄';f.style.left=(Math.random()*100)+'%';f.style.setProperty('--size',(0.55+Math.random()*1.25)+'rem');f.style.setProperty('--time',(5+Math.random()*8)+'s');f.style.setProperty('--delay',(-Math.random()*10)+'s');f.style.setProperty('--drift',(-12+Math.random()*24)+'vw');effectLayer.appendChild(f)}}
 function applyEffect(){var key=document.querySelector('#effect').value;document.body.classList.remove('effect-snow','effect-ice','effect-blizzard','effect-cozy');document.body.classList.add('effect-'+key);effectLabel.textContent=key==='ice'?'🧊 Gheață crăpată activă':key==='blizzard'?'🌨️ Viscol activ':key==='cozy'?'🔥 Atmosferă cozy activă':'❄️ Ninsoare activă';createFlakes()}
 document.querySelector('#template').addEventListener('change',updatePreview);document.querySelector('#effect').addEventListener('change',applyEffect);
-form.addEventListener('submit',function(event){event.preventDefault();var name=document.querySelector('#toName').value.trim()||'Kygo',key=document.querySelector('#template').value,extra=document.querySelector('#extra').value.trim(),message=templates[key].message;if(extra)message+=' '+extra;title.textContent='Crăciun fericit, '+name+'!';text.textContent=message;games.textContent='🎮 În Winter Arcade te așteaptă: '+gameText+'.';card.hidden=false;card.scrollIntoView({behavior:'smooth',block:'center'})});
+form.addEventListener('submit',function(event){event.preventDefault();var name=document.querySelector('#toName').value.trim()||'Kygo',key=document.querySelector('#template').value,extra=document.querySelector('#extra').value.trim(),message=templates[key].message;if(extra)message+=' '+extra;title.textContent=name?'Crăciun fericit, '+name+'!':'Crăciun fericit!';text.textContent=message;games.textContent='🎮 În Winter Arcade te așteaptă: '+gameText+'.';card.hidden=false;card.scrollIntoView({behavior:'smooth',block:'center'})});
 copy.addEventListener('click',function(){navigator.clipboard?.writeText(title.textContent+' '+text.textContent+' '+games.textContent);copy.textContent='Copiat!'});
 document.querySelector('#shareGreeting').addEventListener('click',function(){var value=title.textContent+' '+text.textContent+' '+games.textContent;if(navigator.share)navigator.share({title:'Urarea magică · Winter Arcade World',text:value}).catch(function(){});else navigator.clipboard?.writeText(value)});
 document.querySelector('#downloadGreeting').addEventListener('click',function(){var blob=new Blob([title.textContent+'\n\n'+text.textContent+'\n\n'+games.textContent],{type:'text/plain;charset=utf-8'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='craciun-fericit-winter-arcade.txt';link.click();URL.revokeObjectURL(link.href)});
