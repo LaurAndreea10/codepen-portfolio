@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.4] - 2026-12-24
+
+### Fixed
+
+- Added `urare-libera.html`, a fresh greeting URL with no implicit recipient name.
+- Routed the main greeting link to the final blank-recipient page.
+
 ## [3.1.3] - 2026-12-24
 
 ### Fixed
