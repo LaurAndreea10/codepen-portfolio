@@ -53,7 +53,7 @@ Deschide `widgets/?preset=craciun` (sau apasă „🎄 Crăciun” în configura
 - [ ] Roata: premiile de sărbători se aud în lista roții, iar rezultatul se aude o singură dată.
 - [ ] Card de răzuit: „Cadoul de sub brad” se anunță ca acoperit; premiul („Ambalare cadou gratuită…”) se aude abia după „Dezvăluie”.
 - [ ] Quiz „Ce cadou i se potrivește?”: întrebările și recomandarea finală se aud corect.
-- [ ] Memory de iarnă: iconițele (brad, cadou, om de zăpadă, fulg, clopoțel, ren) au nume clare în română, nu se citesc ca „simbol” sau tăcere.
+- [ ] Memory de iarnă: iconițele se citesc „brad”, „cadou”, „om de zăpadă”, „fulg de nea”, „clopoțel”, „ren” (în EN: Christmas tree, gift…), nu ca „simbol”, nume lungi de emoji sau tăcere.
 - [ ] Codul CRACIUN e citit ca un cuvânt, nu literă cu literă în mod ciudat, și se lipește corect în Notițe.
 - [ ] Cu limba pe EN, titlurile și premiile trec în engleză.
 

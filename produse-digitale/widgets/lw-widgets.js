@@ -1,7 +1,8 @@
-/*! Gamified Marketing Widgets v1.2.1 · Laura Andreea · MIT
+/*! Gamified Marketing Widgets v1.2.2 · Laura Andreea · MIT
  *  Web Components fără dependențe: <lw-spin-wheel>, <lw-scratch-card>, <lw-quiz>, <lw-memory>.
  *  Fiecare widget emite evenimentul `lw-win` cu { widget, prize, code } — îl poți lega de analytics.
  *  Atribute comune: lang="ro|en", primary, accent, code, once (o singură încercare per vizitator).
+ *  Memory: icons, icon-names="nume|nume|…" (ce citesc cititoarele de ecran), difficulty, max-moves.
  */
 (() => {
   "use strict";
@@ -11,6 +12,15 @@
     ro: { spin: "Învârte roata", spinning: "Se învârte…", won: "Ai câștigat", code: "Codul tău", copy: "Copiază codul", copied: "Copiat", copyFail: "Nu am putut copia. Codul e selectat, copiază-l manual.", turned: "Carte întoarsă", again: "Mai încearcă", used: "Ai folosit deja încercarea.", reveal: "Dezvăluie", scratch: "Răzuiește cu degetul sau mouse-ul", next: "Următoarea", result: "Recomandarea noastră", restart: "Reia", moves: "Mutări", pairs: "Perechi", memWin: "Bravo! Ai găsit toate perechile.", memLose: "Aproape! Încearcă din nou în mai puține mutări.", noPrize: "Nu de data asta", match: "Pereche găsită", noMatch: "Nu se potrivesc", hidden: "Carte ascunsă", covered: "Card acoperit. Folosește butonul Dezvăluie.", question: "Întrebarea următoare" },
     en: { spin: "Spin the wheel", spinning: "Spinning…", won: "You won", code: "Your code", copy: "Copy code", copied: "Copied", copyFail: "Could not copy. The code is selected, copy it by hand.", turned: "Card turned", again: "Try again", used: "You have already used your try.", reveal: "Reveal", scratch: "Scratch with your finger or mouse", next: "Next", result: "Our recommendation", restart: "Restart", moves: "Moves", pairs: "Pairs", memWin: "Well done! You found every pair.", memLose: "So close! Try again in fewer moves.", noPrize: "Not this time", match: "Pair found", noMatch: "Not a match", hidden: "Hidden card", covered: "Covered card. Use the Reveal button.", question: "Next question" }
   };
+  // nume citite de cititoarele de ecran pentru iconițele din Memory; altfel telefonul spune numele oficial al emoji-ului (sau nimic)
+  const ICON_NAMES = {
+    "🍓": ["căpșună", "strawberry"], "🍋": ["lămâie", "lemon"], "🥝": ["kiwi", "kiwi"], "🫐": ["afine", "blueberries"], "🍑": ["piersică", "peach"], "🍇": ["struguri", "grapes"],
+    "🍎": ["măr", "apple"], "🍐": ["pară", "pear"], "🍒": ["cireșe", "cherries"], "🍌": ["banană", "banana"], "🍉": ["pepene", "watermelon"], "🍊": ["portocală", "orange"],
+    "🎄": ["brad", "Christmas tree"], "🎁": ["cadou", "gift"], "⛄": ["om de zăpadă", "snowman"], "☃": ["om de zăpadă", "snowman"], "❄": ["fulg de nea", "snowflake"],
+    "🔔": ["clopoțel", "bell"], "🦌": ["ren", "reindeer"], "⭐": ["stea", "star"], "🌟": ["stea strălucitoare", "glowing star"], "🕯": ["lumânare", "candle"],
+    "🧦": ["șosetă", "sock"], "🍪": ["biscuite", "cookie"], "🧣": ["fular", "scarf"], "🧤": ["mănuși", "gloves"], "🎅": ["Moș Crăciun", "Santa Claus"], "🛷": ["sanie", "sled"]
+  };
+  const iconKey = v => v.replace(/\uFE0F/g, "");
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const contrastText = hex => {
@@ -246,12 +256,17 @@
 
   /* ---------------- Memory ---------------- */
   class LwMemory extends LwBase {
-    static get observedAttributes() { return ["icons", "primary", "accent", "lang", "code", "max-moves", "difficulty"]; }
+    static get observedAttributes() { return ["icons", "icon-names", "primary", "accent", "lang", "code", "max-moves", "difficulty"]; }
     render() {
       const L = this.L;
       const icons = [...(this.attr("icons", "🍓🍋🥝🫐🍑🍇"))].filter(ch => ch.trim()).slice(0, 8);
       const icons2 = Array.from(this.attr("icons", "🍓🍋🥝🫐🍑🍇").matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu), m => m[0]).slice(0, 8);
       const set = icons2.length >= 2 ? icons2 : icons;
+      // atributul icon-names="a|b|…" dă numele iconițelor, în ordine; altfel folosim lista de mai sus
+      const custom = this.attr("icon-names", "").split("|").map(s => s.trim());
+      const en = L === TXT.en ? 1 : 0;
+      const names = new Map(set.map((v, i) => [v, custom[i] || ICON_NAMES[iconKey(v)]?.[en] || v]));
+      const nm = v => names.get(v);
       const deck = [...set, ...set].map((v, i) => ({ v, k: i })).sort(() => Math.random() - .5);
       const extra = { easy: set.length * 2, medium: set.length + 2, hard: 2 }[this.attr("difficulty", "medium")] ?? set.length + 2;
       const max = +this.attr("max-moves", set.length + extra);
@@ -267,21 +282,21 @@
       </style>
       <div class="box"><h3>${esc(this.attr("title", L === TXT.en ? "Match the pairs" : "Găsește perechile"))}</h3>
         <div class="stats" aria-hidden="true"><span>${L.moves}: <i class="bar" aria-hidden="true"><b class="mv"></b></i></span><span>${L.pairs}: <b class="pr" aria-hidden="true">${"○".repeat(set.length)}</b></span></div>
-        <div class="grid">${deck.map((c, i) => `<button type="button" class="c" data-i="${i}" aria-pressed="false" aria-label="${L.hidden}"><span>${c.v}</span></button>`).join("")}</div>
+        <div class="grid">${deck.map((c, i) => `<button type="button" class="c" data-i="${i}" aria-pressed="false" aria-label="${L.hidden}"><span aria-hidden="true">${c.v}</span></button>`).join("")}</div>
         <div class="result"></div>${this.srHTML}</div>`;
       const out = this.root.querySelector(".result");
       if (this.used()) { this.root.querySelectorAll(".c").forEach(b => b.disabled = true); out.textContent = L.used; return; }
       this.root.querySelectorAll(".c").forEach(b => b.onclick = () => {
         if (lock || b.classList.contains("ok") || b.getAttribute("aria-pressed") === "true") return;
-        b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", deck[+b.dataset.i].v);
+        b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", nm(deck[+b.dataset.i].v));
         open.push(b);
-        if (open.length < 2) { this.say(L.turned + ": " + deck[+b.dataset.i].v); return; }
+        if (open.length < 2) { this.say(L.turned + ": " + nm(deck[+b.dataset.i].v)); return; }
         moves++; this.root.querySelector(".mv").style.width = Math.max(0, (max - moves) / max * 100) + "%";
         const [x, y] = open; open = [];
         if (deck[+x.dataset.i].v === deck[+y.dataset.i].v) {
           x.classList.add("ok"); y.classList.add("ok"); found++;
-          [x, y].forEach(c => { c.setAttribute("aria-disabled", "true"); c.setAttribute("aria-label", deck[+c.dataset.i].v + ", " + L.match); });
-          if (found < set.length) this.say(L.match + ": " + deck[+x.dataset.i].v);
+          [x, y].forEach(c => { c.setAttribute("aria-disabled", "true"); c.setAttribute("aria-label", nm(deck[+c.dataset.i].v) + ", " + L.match); });
+          if (found < set.length) this.say(L.match + ": " + nm(deck[+x.dataset.i].v));
           this.root.querySelector(".pr").textContent = "●".repeat(found) + "○".repeat(set.length - found);
           if (found === set.length) {
             if (moves <= max) {
@@ -295,7 +310,7 @@
             }
           }
         } else {
-          lock = true; this.say(deck[+y.dataset.i].v + ". " + L.noMatch);
+          lock = true; this.say(nm(deck[+y.dataset.i].v) + ". " + L.noMatch);
           setTimeout(() => { [x, y].forEach(c => { c.setAttribute("aria-pressed", "false"); c.setAttribute("aria-label", L.hidden); }); lock = false; }, reduced() ? 500 : 800);
         }
       });
