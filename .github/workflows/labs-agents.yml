@@ -1,0 +1,27 @@
+name: Labs · AI agents
+on:
+  pull_request:
+    paths: ['labs/agents/**', 'projects.json', '.github/workflows/labs-agents.yml']
+  push:
+    branches: [main]
+    paths: ['labs/agents/**', 'projects.json', '.github/workflows/labs-agents.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: labs/agents
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: labs/agents/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
