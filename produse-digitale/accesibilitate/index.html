@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Verificator de accesibilitate (schiță) — Produse digitale</title>
+<meta name="description" content="Schiță: o listă pe pași, în română, care îi arată unui magazin online mic de unde să înceapă cu accesibilitatea site-ului. Nu înlocuiește un audit sau un sfat juridic.">
+<meta name="author" content="Laura Andreea">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/pd.css">
+<style>
+  .ac { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .ac { grid-template-columns: 1fr; } .ac aside { order: -1; } }
+  .ac aside { position: sticky; top: 84px; }
+  @media (max-width: 900px) { .ac aside { position: static; } }
+  .grp { margin: 0 0 18px; }
+  .grp > h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  .grp > p { margin: 0 0 12px; color: var(--muted); }
+  fieldset.q { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 10px; background: var(--surface); }
+  fieldset.q legend { float: left; width: 100%; padding: 0; margin: 0; font-weight: 600; line-height: 1.4; }
+  fieldset.q details { clear: both; margin: 6px 0 10px; color: var(--muted); font-size: .92rem; }
+  fieldset.q summary { cursor: pointer; color: var(--cyan); font-weight: 600; width: fit-content; }
+  fieldset.q summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-weight: 500; }
+  .opts input { width: 18px; height: 18px; margin: 0; accent-color: var(--cyan); }
+  .opts label:has(input:checked) { border-color: var(--cyan); background: var(--surface-2); }
+  .opts label:has(input:focus-visible) { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .meter { height: 10px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 8px 0 12px; }
+  .meter b { display: block; height: 100%; width: 0; background: var(--cyan); border-radius: 6px; transition: width .3s; }
+  @media (prefers-reduced-motion: reduce) { .meter b { transition: none; } }
+  .todo { margin: 6px 0 0; padding-left: 1.1em; }
+  .todo li { margin: 4px 0; }
+  .note { border-left: 4px solid var(--amber); padding: 10px 14px; background: var(--surface); border-radius: 0 12px 12px 0; }
+  .next li { margin: 6px 0; }
+  .draft { display: inline-block; font: 500 .78rem var(--mono); color: var(--on-amber); background: var(--amber); padding: 2px 10px; border-radius: 999px; vertical-align: middle; }
+</style>
+</head>
+<body data-title-en="Accessibility checker (draft) — Digital products">
+<a class="skip" href="#main" data-en="Skip to content">Sari la conținut</a>
+<header class="pd-head"><div class="wrap">
+  <a class="pd-brand" href="../">◆ <span data-en="Digital <b>products</b>">Produse <b>digitale</b></span></a>
+  <nav class="pd-crumbs" aria-label="Breadcrumb"><a href="../../portfolio.html" data-en="Portfolio">Portofoliu</a>/<a href="../" data-en="Digital products">Produse digitale</a>/<span data-en="Accessibility checker">Verificator de accesibilitate</span></nav>
+  <div class="pd-tools"><button id="contrastBtn" class="btn btn-sm" type="button" aria-label="Contrast ridicat" data-en-label="High contrast">◐</button><button id="langBtn" class="btn btn-sm" type="button">EN</button><button id="themeBtn" class="btn btn-sm" type="button">☀</button></div>
+</div></header>
+
+<main id="main" class="wrap">
+  <section class="hero">
+    <span class="eyebrow"><span data-en="For small online shops">Pentru magazine online mici</span> · <span class="draft" data-en="Draft">Schiță</span></span>
+    <h1 data-en="Accessibility checker">Verificator de accesibilitate</h1>
+    <p class="lead" data-en="A short list, in plain words, that shows where your shop stands and what to fix first so that more people can browse, choose and pay on your site. Your answers stay in this browser.">O listă scurtă, în cuvinte simple, care îți arată unde e magazinul tău și ce să repari mai întâi, ca mai mulți oameni să poată căuta, alege și plăti pe site. Răspunsurile rămân doar în acest browser.</p>
+    <p class="note" data-en="This is a working draft. It helps you see where to start; it does not replace an accessibility audit or legal advice. For the exact obligations, read the official texts linked at the bottom of the page.">Aceasta e o schiță de lucru. Te ajută să vezi de unde începi, dar nu înlocuiește un audit de accesibilitate și nici un sfat juridic. Pentru obligațiile exacte, citește textele oficiale din josul paginii.</p>
+  </section>
+
+  <section class="ac">
+    <form id="list" onsubmit="return false" aria-describedby="howto">
+      <p id="howto" class="muted" data-en="For each line, choose what fits your shop today. “How to check” explains a quick test you can do yourself.">La fiecare rând, alege ce se potrivește azi magazinului tău. „Cum verifici” îți arată un test rapid pe care îl poți face singur.</p>
+      <div id="groups"></div>
+      <div class="row"><button id="reset" class="btn btn-ghost" type="button" data-en="Start over">Ia-o de la capăt</button></div>
+    </form>
+
+    <aside class="card" aria-labelledby="sumTitle">
+      <h2 id="sumTitle" style="font-size:1.15rem;margin:0" data-en="Where you are">Unde ești</h2>
+      <div class="meter" aria-hidden="true"><b id="bar"></b></div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <h3 style="font-size:1rem;margin:14px 0 0" data-en="Fix first">De reparat mai întâi</h3>
+      <ul id="todo" class="todo"></ul>
+      <p id="todoEmpty" class="muted" data-en="Lines you mark “No” or “Partly” will appear here.">Aici apar rândurile la care ai ales „Nu” sau „Parțial”.</p>
+    </aside>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2 style="font-size:1.2rem;margin-top:0" data-en="Coming next">Ce urmează</h2>
+    <ul class="next">
+      <li data-en="A report you can download and keep, with what is done and what is left.">Un raport descărcabil, cu ce e făcut și ce a rămas.</li>
+      <li data-en="An accessibility statement generated from your answers, ready to adapt and publish on your site.">O declarație de accesibilitate generată din răspunsuri, gata de adaptat și de publicat pe site.</li>
+      <li data-en="A test with owners of small online shops, to see what is still unclear.">Un test cu proprietari de magazine online mici, ca să văd ce e încă neclar.</li>
+    </ul>
+  </section>
+
+  <section style="margin-top:18px">
+    <h2 style="font-size:1.2rem" data-en="Official texts">Textele oficiale</h2>
+    <ul class="next">
+      <li><a href="https://accessible-eu-centre.ec.europa.eu/content-corner/digital-library/lege-nr-232-din-19-iulie-2022-privind-cerintele-de-accesibilitate-aplicabile-produselor-si_en" target="_blank" rel="noopener noreferrer" data-en="Romanian law on accessibility requirements for products and services">Legea privind cerințele de accesibilitate aplicabile produselor și serviciilor</a></li>
+      <li><a href="https://eur-lex.europa.eu/eli/dir/2019/882/oj?locale=ro" target="_blank" rel="noopener noreferrer" data-en="European Accessibility Act (the EU directive)">Actul European privind Accesibilitatea (directiva europeană)</a></li>
+      <li><a href="https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/accessibility/indexamp_ro.htm" target="_blank" rel="noopener noreferrer" data-en="Your Europe: accessibility requirements for businesses">Europa ta: cerințe de accesibilitate pentru firme</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pd-foot"><div class="wrap"><span>© Laura Andreea · MIT</span><span><a href="../" data-en="← All digital products">← Toate produsele digitale</a></span></div></footer>
+
+<script src="../assets/pd.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const OPTS = [["yes", "Da", "Yes"], ["part", "Parțial", "Partly"], ["no", "Nu", "No"], ["unk", "Nu știu", "Not sure"]];
+  const GROUPS = [
+    { id: "content", ro: ["Fotografii și conținut", "Ce vede și ce aude clientul despre produs."], en: ["Photos and content", "What customers see and hear about the product."], items: [
+      { id: "alt", ro: ["Fotografiile de produs au o descriere scurtă (text alternativ) care spune ce se vede.", "În editorul magazinului, la fiecare imagine, caută câmpul „Text alternativ”. Pozele doar decorative pot rămâne fără."], en: ["Product photos have a short description (alt text) saying what is shown.", "In your shop editor, look for the “Alt text” field on each image. Purely decorative pictures can stay without one."] },
+      { id: "desc", ro: ["Descrierea produsului spune în text tot ce contează: mărime, material, culoare, cum se folosește.", "Citește o descriere fără să te uiți la poze. Dacă lipsește ceva important, completează în text."], en: ["The product description says everything that matters in text: size, material, colour, how to use it.", "Read a description without looking at the photos. If something important is missing, add it in text."] },
+      { id: "video", ro: ["Clipurile au subtitrări, iar informațiile din ele apar și în text.", "Pornește un clip cu sunetul oprit. Dacă nu înțelegi ce spune, adaugă subtitrări."], en: ["Videos have captions, and what they say also appears in text.", "Play a video with the sound off. If you cannot follow it, add captions."] }
+    ] },
+    { id: "nav", ro: ["Navigare", "Cum ajunge clientul de la prima pagină la coș."], en: ["Navigation", "How customers get from the home page to the cart."], items: [
+      { id: "kbd", ro: ["Poți face o comandă de test doar cu tastatura.", "Lasă mouse-ul deoparte. Folosește Tab, Shift și Tab, Enter și săgețile, de pe prima pagină până la plată."], en: ["You can place a test order with the keyboard only.", "Put the mouse aside. Use Tab, Shift and Tab, Enter and the arrow keys, from the home page to payment."] },
+      { id: "focus", ro: ["Se vede mereu unde ești: elementul selectat are un contur clar.", "În timpul testului cu tastatura, urmărește dacă vezi la fiecare pas ce e selectat."], en: ["You can always see where you are: the selected element has a clear outline.", "During the keyboard test, check that each step shows what is selected."] },
+      { id: "menu", ro: ["Paginile au titluri clare, iar meniul are aceleași legături peste tot.", "Deschide câteva pagini la rând. Titlul spune unde ești? Meniul rămâne la fel?"], en: ["Pages have clear headings, and the menu has the same links everywhere.", "Open a few pages in a row. Does the heading tell you where you are? Does the menu stay the same?"] }
+    ] },
+    { id: "read", ro: ["Citire", "Dacă textul se vede bine pe orice ecran."], en: ["Reading", "Whether text is easy to see on any screen."], items: [
+      { id: "contrast", ro: ["Textul se citește ușor pe fundal, inclusiv prețurile și butoanele.", "Verifică culorile cu un verificator de contrast gratuit, din browser. Textul gri deschis pe alb e cel mai des problema."], en: ["Text is easy to read on its background, prices and buttons included.", "Check your colours with a free contrast checker in the browser. Light grey text on white is the usual problem."] },
+      { id: "zoom", ro: ["Când mărești pagina, nimic nu se taie și nu trebuie să derulezi în lateral.", "Mărește pagina din browser cât de mult poți și parcurge o comandă. Pe telefon, mărește textul din setări."], en: ["When you zoom in, nothing gets cut off and you don’t have to scroll sideways.", "Zoom the page as far as the browser allows and walk through an order. On a phone, enlarge text in the settings."] },
+      { id: "colour", ro: ["Nicio informație nu e dată doar prin culoare.", "De exemplu, un produs epuizat are și textul „Stoc epuizat”, nu doar un buton gri."], en: ["No information is given by colour alone.", "For example, a sold-out product also says “Sold out”, not just a greyed-out button."] }
+    ] },
+    { id: "pay", ro: ["Coș, cont și plată", "Pașii în care clienții renunță cel mai des."], en: ["Cart, account and payment", "The steps where customers give up most often."], items: [
+      { id: "labels", ro: ["Fiecare câmp din formulare are o etichetă vizibilă, nu doar un text gri în interior.", "Începe să scrii într-un câmp. Dacă textul ajutător dispare și nu mai știi ce cere câmpul, lipsește eticheta."], en: ["Every form field has a visible label, not just grey text inside it.", "Start typing in a field. If the hint disappears and you no longer know what it asks for, the label is missing."] },
+      { id: "errors", ro: ["Când ceva e greșit, mesajul spune ce și cum se repară, chiar lângă câmp.", "Trimite formularul de comandă gol și citește mesajele care apar."], en: ["When something is wrong, the message says what and how to fix it, right next to the field.", "Submit the order form empty and read the messages that appear."] },
+      { id: "auth", ro: ["Autentificarea și plata merg fără puzzle-uri vizuale și fără limite de timp prea scurte.", "Fă o comandă de test cu contul și metoda de plată obișnuite. Notează orice pas care cere să vezi sau să te grăbești."], en: ["Signing in and paying work without visual puzzles and without very short time limits.", "Place a test order with a normal account and payment method. Note any step that requires sight or speed."] },
+      { id: "sr", ro: ["Ai încercat o comandă cu cititorul de ecran din telefon.", "Pornește VoiceOver pe iPhone sau TalkBack pe Android și ascultă cum e citită pagina de produs și coșul."], en: ["You have tried an order with your phone’s screen reader.", "Turn on VoiceOver on iPhone or TalkBack on Android and listen to how the product page and cart are read."] }
+    ] },
+    { id: "help", ro: ["Informații și ajutor", "Ce afli despre accesibilitate și cum ceri ajutor."], en: ["Information and help", "What customers learn about accessibility and how they ask for help."], items: [
+      { id: "info", ro: ["Ai o pagină care explică cât de accesibil e magazinul și ce nu merge încă.", "Generatorul de declarație va veni în prototip. Până atunci, notează ce ai aflat din această listă."], en: ["You have a page explaining how accessible the shop is and what doesn’t work yet.", "The statement generator comes with the prototype. Until then, note what you learned from this list."] },
+      { id: "contact", ro: ["Clienții te pot contacta în mai multe feluri: e-mail, telefon, formular.", "Verifică dacă datele de contact se găsesc ușor, din orice pagină."], en: ["Customers can reach you in more than one way: email, phone, form.", "Check that contact details are easy to find from any page."] },
+      { id: "report", ro: ["Cineva îți poate semnala simplu o problemă de accesibilitate.", "Un rând pe pagina de contact ajunge: „Ai întâmpinat o problemă pe site? Scrie-ne.”"], en: ["Someone can easily tell you about an accessibility problem.", "One line on the contact page is enough: “Ran into a problem on the site? Write to us.”"] }
+    ] }
+  ];
+  const KEY = "acc-check";
+  let ans = {};
+  try { ans = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { ans = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} };
+  const en = () => PD.lang === "en";
+  const T = o => en() ? o.en : o.ro;
+  const ALL = GROUPS.flatMap(g => g.items);
+
+  function render() {
+    $("groups").innerHTML = GROUPS.map(g => `<section class="grp" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${PD.esc(T(g)[0])}</h2><p>${PD.esc(T(g)[1])}</p>${g.items.map(it => `
+      <fieldset class="q" id="q-${it.id}"><legend>${PD.esc(T(it)[0])}</legend>
+        <details><summary>${en() ? "How to check" : "Cum verifici"}</summary><p>${PD.esc(T(it)[1])}</p></details>
+        <div class="opts">${OPTS.map(o => `<label><input type="radio" name="${it.id}" value="${o[0]}"${ans[it.id] === o[0] ? " checked" : ""}>${en() ? o[2] : o[1]}</label>`).join("")}</div>
+      </fieldset>`).join("")}</section>`).join("");
+    summary(false);
+  }
+  function summary(speak) {
+    const done = ALL.filter(it => ans[it.id]).length;
+    $("bar").style.width = (done / ALL.length * 100) + "%";
+    const todo = ALL.filter(it => ans[it.id] === "no" || ans[it.id] === "part");
+    const unk = ALL.some(it => ans[it.id] === "unk");
+    let msg;
+    if (!done) msg = en() ? "You haven’t answered yet." : "Încă n-ai răspuns.";
+    else if (done < ALL.length) msg = en() ? "Some lines are still unanswered." : "Mai ai rânduri fără răspuns.";
+    else if (!todo.length && !unk) msg = en() ? "Every line is marked “Yes”. Keep testing with real people." : "Toate rândurile sunt pe „Da”. Continuă să testezi cu oameni reali.";
+    else msg = en() ? "You have answered every line. Start with the list below." : "Ai răspuns la toate rândurile. Începe cu lista de mai jos.";
+    if (unk) msg += en() ? " For “Not sure”, try the “How to check” test." : " La „Nu știu”, încearcă testul din „Cum verifici”.";
+    const st = $("status");
+    if (speak) { st.textContent = ""; setTimeout(() => { st.textContent = msg; }, 60); } else st.textContent = msg;
+    $("todo").innerHTML = todo.map(it => `<li><a href="#q-${it.id}">${PD.esc(T(it)[0])}</a>${ans[it.id] === "part" ? ` <span class="muted">(${en() ? "partly" : "parțial"})</span>` : ""}</li>`).join("");
+    $("todoEmpty").hidden = todo.length > 0;
+  }
+  let lastDone = ALL.filter(it => ans[it.id]).length;
+  $("list").addEventListener("change", e => {
+    if (e.target.type !== "radio") return;
+    ans[e.target.name] = e.target.value; save();
+    const done = ALL.filter(it => ans[it.id]).length;
+    // anunțăm doar când se schimbă starea generală, nu la fiecare alegere
+    summary(done === ALL.length && lastDone !== ALL.length);
+    lastDone = done;
+  });
+  $("reset").addEventListener("click", () => {
+    ans = {}; save(); lastDone = 0; render();
+    const st = $("status"); st.textContent = ""; setTimeout(() => { st.textContent = en() ? "The list has been cleared." : "Lista a fost golită."; }, 60);
+    document.querySelector("#groups input")?.focus();
+  });
+  document.addEventListener("pd:lang", render);
+  render();
+})();
+</script>
+</body>
+</html>

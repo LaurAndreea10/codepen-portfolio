@@ -1,5 +1,12 @@
 # Changelog — Produse digitale
 
+## 1.4.0 — schiță: Verificator de accesibilitate
+
+- RO: Pagină nouă, deocamdată schiță (`accesibilitate/`, `noindex`, nelegată din studio și din sitemap): o listă pe pași, în română, pentru magazinele online mici: fotografii și conținut, navigare, citire, coș-cont-plată, informații și ajutor. Fiecare rând are „Cum verifici”, cu un test pe care îl faci singur, și răspunsurile Da / Parțial / Nu / Nu știu. Lista „De reparat mai întâi” se completează singură, iar răspunsurile rămân în browser.
+- RO: Pagina spune clar că nu înlocuiește un audit sau un sfat juridic și trimite la textele oficiale (legea română, directiva europeană, Europa ta). Fără cifre pe ecran, RO/EN, temă, contrast ridicat, tastatură și cititoare de ecran (fieldset/legend, regiune de stare care vorbește doar la schimbări importante).
+- RO: Urmează în prototip: raport descărcabil, declarație de accesibilitate generată, apoi test cu proprietari de magazine.
+- EN: New draft page: a plain-language accessibility checklist for small online shops, with self-tests, a “fix first” list and links to the official texts. Not indexed or linked yet.
+
 ## 1.3.3 — iconițele din Memory au nume clare
 
 - RO: În Memory, cartonașele întoarse nu mai au ca nume emoji-ul, care pe telefon se citea cu numele lui oficial („om de zăpadă fără zăpadă”) sau deloc. Acum se aude un nume scurt, în limba widgetului: brad, cadou, om de zăpadă, fulg de nea, clopoțel, ren, iar pentru varianta standard căpșună, lămâie, kiwi, afine, piersică, struguri. La fel în anunțuri („Carte întoarsă: clopoțel”, „Pereche găsită: brad”).
