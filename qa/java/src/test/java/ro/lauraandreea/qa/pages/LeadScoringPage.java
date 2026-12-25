@@ -34,8 +34,10 @@ public class LeadScoringPage {
 
     public LeadScoringPage open(String baseUrl) {
         driver.get(baseUrl + "lead-scoring-studio/");
-        // memoria browserului goală la fiecare test, ca să pornim mereu de la datele demo
-        ((JavascriptExecutor) driver).executeScript("localStorage.clear()");
+        // memoria browserului goală la fiecare test, ca să pornim mereu de la datele demo,
+        // și limba fixată pe română (altfel aplicația o alege după limba browserului)
+        ((JavascriptExecutor) driver).executeScript(
+                "localStorage.clear(); localStorage.setItem('lead-scoring-studio-v1-lang', JSON.stringify('ro'))");
         driver.navigate().refresh();
         wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(ROWS, 0));
         return this;
