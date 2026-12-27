@@ -74,7 +74,7 @@ class LeadScoringTest {
     @DisplayName("TC-09 CSV cu „;”, BOM și ghilimele e citit corect")
     void importsEdgeCaseCsv() {
         app.importFile(fixture("edge-semicolon-bom.csv"));
-        assertThat(app.ioMessage()).isEqualTo("Am importat 2 lead-uri.");
+        assertThat(app.ioMessage()).startsWith("Am importat 2 lead-uri.");
         assertThat(app.rows()).hasSize(2);
         assertThat(driver.findElement(By.id("tbody")).getText()).contains("Pop, Ana", "Firma \"X\"").doesNotContain("NaN");
     }

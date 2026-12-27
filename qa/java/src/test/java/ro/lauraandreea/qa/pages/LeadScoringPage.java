@@ -3,6 +3,7 @@ package ro.lauraandreea.qa.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -80,6 +81,12 @@ public class LeadScoringPage {
     public void importFile(Path file) {
         ((JavascriptExecutor) driver).executeScript("document.getElementById('impFile').classList.remove('hidden')");
         driver.findElement(By.id("impFile")).sendKeys(file.toAbsolutePath().toString());
+        // din v1.1.0, importul peste lead-uri existente cere confirmare (confirm()); o acceptăm dacă apare
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(1)).until(ExpectedConditions.alertIsPresent()).accept();
+        } catch (TimeoutException noDialog) {
+            // versiunea fără confirmare sau un fișier respins înainte de întrebare
+        }
         wait.until(d -> !ioMessage().isBlank());
     }
 
