@@ -1,5 +1,14 @@
 # Lead Scoring Studio — Istoric versiuni / Version History
 
+## 2026-12-27 — v1.1.0 · Import sigur / Safe import
+
+- RO: Importul unui CSV cere confirmare înainte să înlocuiască lead-urile existente („Înlocuiești cele 64 de lead-uri actuale cu 2 din fișier?”); la Anulează, datele rămân neschimbate.
+- EN: Importing a CSV now asks before replacing existing leads; Cancel leaves the data unchanged.
+- Mesaje de import care spun ce e greșit: fișier doar cu antet, coloana „name” lipsă, format invalid.
+- Avertismente după import pentru rânduri duplicate (același nume și companie) și pentru valori neobișnuite (negative, nenumerice sau foarte mari), cu numerele rândurilor.
+- Căutarea fără rezultat arată „Niciun lead găsit.” și un buton care șterge filtrele.
+- Repară BUG-01…BUG-06 din foaia de testare; verificat cu testele Playwright din `qa/playwright` (29/29).
+
 ## 2026-12-10 — v1.0.0 · Finalizat / Completed
 
 - RO: Studio de lead scoring într-o singură pagină: reguli vizuale de fit (rol, mărimea companiei, industrie, țară, sursă, e-mail personal) și de implicare (e-mailuri, clicuri, vizite pe Prețuri, demo, webinar, cont de probă, dezabonare), cu puncte pozitive sau negative și reguli care se pot opri sau porni. Implicarea scade în timp (timp de înjumătățire reglabil), iar pragurile MQL și SQL se mută cu glisoare.

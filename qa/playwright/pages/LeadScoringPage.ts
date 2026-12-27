@@ -48,7 +48,12 @@ export class LeadScoringPage {
     await slider.fill(String(value)); // pe input[type=range], fill setează valoarea și declanșează input/change
   }
 
-  async importFile(path: string) {
+  /**
+   * Importă un fișier. Peste lead-uri existente, aplicația cere confirmare (confirm());
+   * `answer` spune ce răspundem: 'accept' (implicit) sau 'dismiss'.
+   */
+  async importFile(path: string, answer: 'accept' | 'dismiss' = 'accept') {
+    this.page.once('dialog', d => (answer === 'accept' ? d.accept() : d.dismiss()));
     await this.fileInput.setInputFiles(path);
   }
 

@@ -100,6 +100,8 @@ td .co{color:var(--muted);font-size:.82rem}
 .compare table td,.compare table th{white-space:normal}
 .delta.up{color:var(--sql)}.delta.down{color:var(--neg)}
 .note{font-size:.85rem;color:var(--muted)}
+.empty-state{padding:1.25rem 1rem;text-align:center;border:1px dashed var(--line, #ccd);border-radius:10px;margin-top:.5rem}
+.empty-state p{margin:0 0 .6rem}
 dialog{border:1px solid var(--line);border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 30px 70px #0005}
 dialog::backdrop{background:#0b1220aa}
 .dhead{display:flex;justify-content:space-between;gap:10px;align-items:start;padding:18px 20px;border-bottom:1px solid var(--line)}
@@ -221,6 +223,10 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
             <tbody id="tbody"></tbody>
           </table>
         </div>
+        <div class="empty-state" id="emptyState" hidden>
+          <p><strong data-t="noResults">Niciun lead găsit.</strong> <span data-t="noResultsHint">Schimbă căutarea sau filtrul de etapă.</span></p>
+          <button type="button" id="clearFilters" class="ghost" data-t="clearFilters">Șterge filtrele</button>
+        </div>
         <p class="note" id="tableNote" aria-live="polite"></p>
       </section>
 
@@ -261,13 +267,15 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
 </dialog>
 
 <footer class="wrap">
-  <p><span data-t="foot">Lead Scoring Studio v1.0.0 · de Laura Andreea · date demonstrative, fără server, totul rămâne în browser.</span> <a href="CHANGELOG.md" data-t="history">Istoric versiuni</a></p>
+  <p><span data-t="foot">Lead Scoring Studio v1.1.0 · de Laura Andreea · date demonstrative, fără server, totul rămâne în browser.</span> <a href="CHANGELOG.md" data-t="history">Istoric versiuni</a></p>
 </footer>
 
 <script>
 (() => {
 'use strict';
 /* ---------- storage (may be unavailable) ---------- */
+// în română, de la 20 în sus (și la 100, 1000…) numeralul cere „de”: 2 lead-uri, 64 de lead-uri
+const deRo = n => (n % 100 === 0 && n > 0) || n % 100 >= 20 ? 'de ' : '';
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -291,7 +299,13 @@ const T = {
     io:'Import și export', ioSub:'Lead-urile tale în CSV (aceleași coloane ca exportul) sau regulile ca JSON.',
     expCsv:'Exportă lead-uri CSV', expJson:'Exportă reguli JSON', imp:'Importă CSV sau JSON', impLabel:'Importă fișier', reset:'Repornește demo',
     resetAsk:'Revii la lead-urile și modelul demonstrativ? Regulile tale se pierd.',
-    impOkCsv:n=>`Am importat ${n} lead-uri.`, impOkJson:'Am importat regulile.', impErr:'Fișierul nu are formatul așteptat.',
+    impOkCsv:n=>`Am importat ${n} ${deRo(n)}lead-uri.`, impOkJson:'Am importat regulile.', impErr:'Fișierul nu are formatul așteptat.',
+    impEmpty:'Fișierul nu are niciun rând de lead-uri, doar antetul.', impNoName:'Lipsește coloana „name” din antet; e obligatorie.',
+    impAsk:(a,b)=>`Înlocuiești cele ${a} ${deRo(a)}lead-uri actuale cu ${b} din fișier? Cele actuale se pierd; le poți exporta întâi în CSV.`,
+    impCancel:'Import anulat. Lead-urile au rămas neschimbate.',
+    impDup:n=> n===1 ? '1 rând e duplicat (același nume și aceeași companie).' : `${n} rânduri sunt duplicate (același nume și aceeași companie).`,
+    impOdd:(n,list)=> `${n===1?'1 rând are':n+' rânduri au'} valori neobișnuite (negative, nenumerice sau foarte mari): ${list}. Negativele și nenumericele au devenit 0.`,
+    rowWord:n=> n===1 ? 'rândul' : 'rândurile', noResults:'Niciun lead găsit.', noResultsHint:'Schimbă căutarea sau filtrul de etapă.', clearFilters:'Șterge filtrele',
     leads:'Lead-uri', leadsSub:'Apasă pe un rând ca să vezi explicația scorului.', search:'Caută', searchPh:'Caută nume, companie, industrie…', all:'Toate',
     caption:'Lead-uri cu scor și etapă', cName:'Lead', cScore:'Scor', cStage:'Etapă', cInd:'Industrie', cLast:'Ultima activitate', cConv:'A convertit',
     ago:n=> n===0?'azi':n===1?'ieri':`acum ${n} zile`, yes:'Da', no:'Nu', unknown:'—',
@@ -308,7 +322,7 @@ const T = {
     noMatch:'Nicio regulă nu se potrivește.', facts:'Date despre lead',
     toSql:(n)=>`Mai are nevoie de ${n} puncte până la SQL.`, isSql:'Lead-ul e deja SQL: merită contactat de vânzări.',
     tips:'Ce l-ar aduce mai aproape', noTips:'Nicio regulă activă nu îl mai poate ridica. Poate trebuie o regulă nouă.',
-    foot:'Lead Scoring Studio v1.0.0 · de Laura Andreea · date demonstrative, fără server, totul rămâne în browser.', history:'Istoric versiuni',
+    foot:'Lead Scoring Studio v1.1.0 · de Laura Andreea · date demonstrative, fără server, totul rămâne în browser.', history:'Istoric versiuni',
     ops:{gte:'≥',lte:'≤',eq:'=',is:'este',isnot:'nu este',true:'da',false:'nu'},
     fields:{role:'Rol',size:'Angajați',industry:'Industrie',country:'Țară',source:'Sursă',emailOpens:'E-mailuri deschise',emailClicks:'Clicuri în e-mail',pricingVisits:'Vizite pe Prețuri',demoRequest:'A cerut demo',webinar:'A participat la webinar',trial:'Cont de probă activ',lastActive:'Zile fără activitate',unsubscribed:'Dezabonat',personalEmail:'E-mail personal (gmail etc.)'},
     vals:{clevel:'C-level',director:'Director',manager:'Manager',specialist:'Specialist',student:'Student',saas:'SaaS',retail:'Retail',finance:'Finanțe',education:'Educație',manufacturing:'Producție',agency:'Agenție',organic:'Organic',webinar:'Webinar',paid:'Reclame plătite',referral:'Recomandare',event:'Eveniment',cold:'Prospectare rece',RO:'România',DE:'Germania',UK:'Marea Britanie',FR:'Franța',PL:'Polonia',US:'SUA'},
@@ -329,6 +343,12 @@ const T = {
     expCsv:'Export leads CSV', expJson:'Export rules JSON', imp:'Import CSV or JSON', impLabel:'Import file', reset:'Reset demo',
     resetAsk:'Go back to the demo leads and model? Your rules will be lost.',
     impOkCsv:n=>`Imported ${n} leads.`, impOkJson:'Imported the rules.', impErr:'The file is not in the expected format.',
+    impEmpty:'The file has no lead rows, only the header.', impNoName:'The “name” column is missing from the header; it is required.',
+    impAsk:(a,b)=>`Replace your ${a} current leads with ${b} from the file? The current ones will be lost; you can export them to CSV first.`,
+    impCancel:'Import cancelled. Your leads are unchanged.',
+    impDup:n=> n===1 ? '1 row is a duplicate (same name and company).' : `${n} rows are duplicates (same name and company).`,
+    impOdd:(n,list)=> `${n===1?'1 row has':n+' rows have'} unusual values (negative, non-numeric or very large): ${list}. Negative and non-numeric values became 0.`,
+    rowWord:n=> n===1 ? 'row' : 'rows', noResults:'No leads found.', noResultsHint:'Change the search or the stage filter.', clearFilters:'Clear filters',
     leads:'Leads', leadsSub:'Click a row to see why it scored that way.', search:'Search', searchPh:'Search name, company, industry…', all:'All',
     caption:'Leads with score and stage', cName:'Lead', cScore:'Score', cStage:'Stage', cInd:'Industry', cLast:'Last activity', cConv:'Converted',
     ago:n=> n===0?'today':n===1?'yesterday':`${n} days ago`, yes:'Yes', no:'No', unknown:'—',
@@ -345,7 +365,7 @@ const T = {
     noMatch:'No rule matches.', facts:'About this lead',
     toSql:(n)=>`Needs ${n} more points to reach SQL.`, isSql:'This lead is already an SQL: worth a sales call.',
     tips:'What would move it closer', noTips:'No active rule can raise it further. Maybe it needs a new rule.',
-    foot:'Lead Scoring Studio v1.0.0 · by Laura Andreea · demo data, no server, everything stays in the browser.', history:'Version history',
+    foot:'Lead Scoring Studio v1.1.0 · by Laura Andreea · demo data, no server, everything stays in the browser.', history:'Version history',
     ops:{gte:'≥',lte:'≤',eq:'=',is:'is',isnot:'is not',true:'yes',false:'no'},
     fields:{role:'Role',size:'Employees',industry:'Industry',country:'Country',source:'Source',emailOpens:'Emails opened',emailClicks:'Email clicks',pricingVisits:'Pricing page visits',demoRequest:'Requested a demo',webinar:'Attended a webinar',trial:'Active trial',lastActive:'Days inactive',unsubscribed:'Unsubscribed',personalEmail:'Personal email (gmail etc.)'},
     vals:{clevel:'C-level',director:'Director',manager:'Manager',specialist:'Specialist',student:'Student',saas:'SaaS',retail:'Retail',finance:'Finance',education:'Education',manufacturing:'Manufacturing',agency:'Agency',organic:'Organic',webinar:'Webinar',paid:'Paid ads',referral:'Referral',event:'Event',cold:'Cold outreach',RO:'Romania',DE:'Germany',UK:'United Kingdom',FR:'France',PL:'Poland',US:'USA'},
@@ -568,6 +588,7 @@ function renderTable(ev){
     <td class="hide-sm">${r.l.converted === true ? `<span class="yes">${t('yes')}</span>` : r.l.converted === false ? `<span class="no">${t('no')}</span>` : t('unknown')}</td>
   </tr>`).join('');
   $('#tableNote').textContent = t('shown')(rows.length, ev.rows.length);
+  $('#emptyState').hidden = rows.length > 0;
   document.querySelectorAll('th[aria-sort]').forEach(th => {
     const k = th.querySelector('button').dataset.sort;
     th.setAttribute('aria-sort', k === sortKey ? (sortDir < 0 ? 'descending' : 'ascending') : 'none');
@@ -701,6 +722,11 @@ $('#stageFilter').addEventListener('click', e => {
   document.querySelectorAll('#stageFilter [data-stage]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   renderTable(lastEval);
 });
+$('#clearFilters').addEventListener('click', () => {
+  query = ''; $('#q').value = ''; stageFilter = 'all';
+  document.querySelectorAll('#stageFilter [data-stage]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.stage === 'all')));
+  renderTable(lastEval); $('#q').focus();
+});
 document.querySelector('thead').addEventListener('click', e => {
   const b = e.target.closest('[data-sort]'); if (!b) return;
   const k = b.dataset.sort;
@@ -747,16 +773,33 @@ function parseCsv(text){
   return rows.filter(r => r.some(x => x.trim()));
 }
 const toBool = v => /^(1|true|da|yes|y|x)$/i.test(String(v).trim());
+// limite peste care o valoare e probabil o greșeală de date (avertizăm, nu tăiem)
+const NUM_LIMITS = {size:1000000, emailOpens:1000, emailClicks:1000, pricingVisits:1000, lastActive:3650};
+class ImportError extends Error { constructor(code){ super(code); this.code = code; } }
 function leadsFromCsv(text){
-  const rows = parseCsv(text); if (rows.length < 2) throw new Error('empty');
+  const rows = parseCsv(text);
+  if (!rows.length) throw new ImportError('impErr');
   const head = rows[0].map(h => h.trim());
-  if (!head.includes('name')) throw new Error('no name');
-  return rows.slice(1).map((r, i) => {
+  if (!head.includes('name')) throw new ImportError('impNoName');
+  if (rows.length < 2) throw new ImportError('impEmpty');
+  const odd = [], seen = new Set(); let dups = 0;
+  const leads = rows.slice(1).map((r, i) => {
     const o = {id:i+1}; head.forEach((h, j) => { o[h] = (r[j] ?? '').trim(); });
     const lead = {id:i+1, name:o.name || `Lead ${i+1}`, company:o.company || '', converted: o.converted === undefined || o.converted === '' ? null : toBool(o.converted)};
-    for (const [k, f] of Object.entries(FIELDS)) lead[k] = f.type === 'num' ? Math.max(0, Number(o[k]) || 0) : f.type === 'bool' ? toBool(o[k]) : (o[k] || '');
+    let rowOdd = false;
+    for (const [k, f] of Object.entries(FIELDS)){
+      if (f.type === 'num'){
+        const raw = o[k] ?? '', n = Number(raw);
+        if (raw !== '' && (!Number.isFinite(n) || n < 0 || n > NUM_LIMITS[k])) rowOdd = true;
+        lead[k] = Math.max(0, Number.isFinite(n) ? n : 0);
+      } else lead[k] = f.type === 'bool' ? toBool(o[k]) : (o[k] || '');
+    }
+    if (rowOdd) odd.push(i + 2); // numărul rândului din fișier, cu antetul ca rândul 1
+    const key = `${lead.name.toLowerCase()}|${lead.company.toLowerCase()}`;
+    if (seen.has(key)) dups++; else seen.add(key);
     return lead;
   });
+  return {leads, odd, dups};
 }
 function modelFromJson(obj){
   if (!obj || !Array.isArray(obj.rules)) throw new Error('bad');
@@ -773,10 +816,17 @@ $('#impFile').addEventListener('change', async e => {
       Object.assign(state, modelFromJson(JSON.parse(text)), {preset:'custom'});
       renderPresets(); renderSliders(); renderRules(); msg.textContent = t('impOkJson');
     } else {
-      state.leads = leadsFromCsv(text); msg.textContent = t('impOkCsv')(state.leads.length);
+      const {leads, odd, dups} = leadsFromCsv(text);
+      // înlocuirea șterge lead-urile actuale: întrebăm înainte (BUG-04)
+      if (state.leads.length && !confirm(t('impAsk')(state.leads.length, leads.length))){ msg.textContent = t('impCancel'); return; }
+      state.leads = leads;
+      const notes = [t('impOkCsv')(leads.length)];
+      if (dups) notes.push(t('impDup')(dups));
+      if (odd.length) notes.push(t('impOdd')(odd.length, `${t('rowWord')(odd.length)} ${odd.slice(0, 5).join(', ')}${odd.length > 5 ? '…' : ''}`));
+      msg.textContent = notes.join(' ');
     }
     save(); renderResults();
-  } catch { msg.textContent = t('impErr'); }
+  } catch (err) { msg.textContent = t(err instanceof ImportError ? err.code : 'impErr'); }
 });
 $('#resetBtn').addEventListener('click', () => {
   if (!confirm(t('resetAsk'))) return;

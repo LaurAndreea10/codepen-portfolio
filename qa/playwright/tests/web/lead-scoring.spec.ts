@@ -77,18 +77,22 @@ test.describe('Tabel: căutare, filtre, sortare', () => {
     expect(names).toEqual(dir === 'descending' ? sorted.reverse() : sorted);
   });
 
-  test('BUG-01 căutarea fără rezultat arată un mesaj în tabel', async () => {
-    test.fail(true, 'BUG-01: apare doar „0 din 64 lead-uri afișate.” sub tabel; tabelul rămâne gol');
+  test('BUG-01 căutarea fără rezultat arată un mesaj și un buton care șterge filtrele', async ({ page }) => {
     await app.search.fill('zzzz-nimic');
     await expect(app.rows).toHaveCount(0);
-    await expect(app.page.getByText(/niciun lead/i)).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByText('Niciun lead găsit.')).toBeVisible();
+    await page.getByRole('button', { name: 'Șterge filtrele' }).click();
+    await expect(app.rows).toHaveCount(64);
+    await expect(app.search).toHaveValue('');
+    await expect(app.search).toBeFocused();
+    await expect(page.getByText('Niciun lead găsit.')).toBeHidden();
   });
 });
 
 test.describe('Import și export', () => {
   test('TC-09 CSV cu „;”, BOM, virgulă și ghilimele în celule e citit corect', async ({ page }) => {
     await app.importFile(fixture('edge-semicolon-bom.csv'));
-    await expect(app.ioMessage).toHaveText('Am importat 2 lead-uri.');
+    await expect(app.ioMessage).toContainText('Am importat 2 lead-uri.');
     await expect(app.rows).toHaveCount(2);
     expect(await app.names()).toEqual(expect.arrayContaining(['Pop, Ana', 'Ion Ionescu']));
     await expect(page.locator('#tbody')).toContainText('Firma "X"');
@@ -108,41 +112,49 @@ test.describe('Import și export', () => {
     const buffer = await readFile(await download.path());
 
     // setInputFiles primește și un fișier din memorie, fără să-l salvezi pe disc
+    page.once('dialog', d => d.accept());
     await app.fileInput.setInputFiles({ name: 'export.csv', mimeType: 'text/csv', buffer });
-    await expect(app.ioMessage).toHaveText('Am importat 64 lead-uri.');
+    await expect(app.ioMessage).toHaveText('Am importat 64 de lead-uri.');
     expect((await app.scores()).sort((a, b) => a - b)).toEqual(before);
   });
 
-  test('importul înlocuiește lead-urile și schimbarea rămâne după reîncărcare', async ({ page }) => {
-    await app.importFile(fixture('two-leads.csv'));
+  test('BUG-04 importul cere confirmare și, confirmat, înlocuiește lead-urile (și după reîncărcare)', async ({ page }) => {
+    let question = '';
+    page.once('dialog', d => { question = d.message(); return d.accept(); });
+    await app.fileInput.setInputFiles(fixture('two-leads.csv'));
     await expect(app.leadsKpi).toHaveText('2');
+    expect(question).toBe('Înlocuiești cele 64 de lead-uri actuale cu 2 din fișier? Cele actuale se pierd; le poți exporta întâi în CSV.');
     await page.reload();
-    await expect(app.leadsKpi).toHaveText('2'); // cele 64 de lead-uri demo s-au pierdut: vezi BUG-04
+    await expect(app.leadsKpi).toHaveText('2');
   });
 
-  test('BUG-04 importul cere confirmare înainte să înlocuiască lead-urile', async ({ page }) => {
-    test.fail(true, 'BUG-04: cele 64 de lead-uri sunt înlocuite fără nicio întrebare');
-    const dialog = page.waitForEvent('dialog', { timeout: 2_000 });
-    await app.importFile(fixture('two-leads.csv'));
-    await dialog;
+  test('BUG-04 importul anulat păstrează lead-urile', async () => {
+    await app.importFile(fixture('two-leads.csv'), 'dismiss');
+    await expect(app.ioMessage).toHaveText('Import anulat. Lead-urile au rămas neschimbate.');
+    await expect(app.leadsKpi).toHaveText('64');
   });
 
   test('BUG-02 un CSV doar cu antet spune că nu are rânduri', async () => {
-    test.fail(true, 'BUG-02: mesajul e generic, „Fișierul nu are formatul așteptat.”');
     await app.importFile(fixture('header-only.csv'));
-    await expect(app.ioMessage).toContainText(/nu are (niciun )?(rând|lead)/i, { timeout: 2_000 });
+    await expect(app.ioMessage).toHaveText('Fișierul nu are niciun rând de lead-uri, doar antetul.');
+    await expect(app.leadsKpi).toHaveText('64');
   });
 
   test('BUG-03 un CSV fără coloana name spune ce coloană lipsește', async () => {
-    test.fail(true, 'BUG-03: mesajul nu numește coloana lipsă');
     await app.importFile(fixture('no-name.csv'));
-    await expect(app.ioMessage).toContainText('name', { timeout: 2_000 });
+    await expect(app.ioMessage).toHaveText('Lipsește coloana „name” din antet; e obligatorie.');
+  });
+
+  test('BUG-05 valorile neobișnuite sunt semnalate, cu rândurile lor', async () => {
+    await app.importFile(fixture('edge-semicolon-bom.csv'));
+    await expect(app.ioMessage).toContainText('Am importat 2 lead-uri.');
+    await expect(app.ioMessage).toContainText('2 rânduri au valori neobișnuite');
+    await expect(app.ioMessage).toContainText('rândurile 2, 3');
   });
 
   test('BUG-06 duplicatele sunt semnalate la import', async () => {
-    test.fail(true, 'BUG-06: două rânduri identice se importă fără avertisment');
     await app.importFile(fixture('duplicates.csv'));
-    await expect(app.ioMessage).toContainText(/duplicat/i, { timeout: 2_000 });
+    await expect(app.ioMessage).toHaveText('Am importat 2 lead-uri. 1 rând e duplicat (același nume și aceeași companie).');
   });
 });
 
