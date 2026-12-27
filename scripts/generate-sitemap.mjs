@@ -126,6 +126,8 @@ const pages = [
   ["changelog.html", "weekly", "0.7", "2026-10-09"],
   ["proof-pack.html", "monthly", "0.9", "2026-09-20"],
   ["mobile-test-lab.html", "monthly", "0.8", "2026-09-27"],
+  ["qa-lab.html", "monthly", "0.8", "2026-12-27"],
+  ["en/qa-lab.html", "monthly", "0.7", "2026-12-27"],
   ["uses.html", "monthly", "0.6", "2026-05-15"],
   ["campaignpilot.html", "monthly", "0.7", "2026-05-10"],
   ["Campaign%20ROI%20Calculator.html", "monthly", "0.7", "2026-05-10"],
