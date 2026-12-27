@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { CustomerHealthPage } from '../../pages/CustomerHealthPage';
 
-// Teste pentru Customer Health Dashboard. Bug-urile găsite la explorare sunt CH-01…CH-03 (test.fail până la reparare).
+// Teste pentru Customer Health Dashboard. CH-01…CH-03: bug-uri găsite la explorare, reparate în v1.1.0.
 let app: CustomerHealthPage;
 
 test.beforeEach(async ({ page }) => {
@@ -111,25 +111,31 @@ test.describe('Fișa clientului și planul', () => {
   });
 });
 
-test.describe('Bug-uri găsite la explorare', () => {
-  test('CH-01 căutarea fără rezultat arată un mesaj', async ({ page }) => {
-    test.fail(true, 'CH-01: tabelul rămâne gol; apare doar „0 din 48 clienți afișați.”');
+test.describe('Bug-uri reparate în v1.1.0', () => {
+  test('CH-01 căutarea fără rezultat arată un mesaj și un buton care șterge filtrele', async ({ page }) => {
+    await app.band('bad').click();
     await app.search.fill('zzzz-nimic');
     await expect(app.rows).toHaveCount(0);
-    await expect(page.getByText(/niciun client/i)).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByText('Niciun client găsit.')).toBeVisible();
+    await page.getByRole('button', { name: 'Șterge filtrele' }).click();
+    await expect(app.rows).toHaveCount(48);
+    await expect(app.band('all')).toHaveAttribute('aria-pressed', 'true');
+    await expect(app.search).toBeFocused();
   });
 
   test('CH-02 fără derulare orizontală la 390 px @mobile', async ({ page }) => {
-    test.fail(true, 'CH-02: lista din formularul de retenție depășește ecranul cu 7 px');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
+    await expect(app.rows.first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('CH-03 cu toate ponderile pe 0, aplicația avertizează în loc să marcheze toți clienții critici', async () => {
-    test.fail(true, 'CH-03: toți clienții primesc scorul 0 și eticheta „Critic”, fără avertisment');
+  test('CH-03 cu toate ponderile pe 0, aplicația avertizează și nu marchează toți clienții critici', async ({ page }) => {
     for (const w of await app.weights.all()) await w.fill('0');
-    await expect(app.weightSum).toContainText(/nu (poate|pot)|cel puțin|alege/i, { timeout: 2_000 });
+    await expect(app.weightSum).toHaveText('Toate ponderile sunt 0. Alege cel puțin o componentă; până atunci, toate contează la fel.');
+    const bands = new Set(await page.locator('#tbody .band').allTextContents());
+    expect(bands.size).toBeGreaterThan(1);
+    await expect(page.locator('main')).not.toContainText('NaN');
   });
 });

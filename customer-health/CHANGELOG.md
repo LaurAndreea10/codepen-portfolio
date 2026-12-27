@@ -1,5 +1,13 @@
 # Customer Health Dashboard — Istoric versiuni / Version History
 
+## 2026-12-27 — v1.1.0 · Reparații din testare / Fixes from testing
+
+- RO: Căutarea fără rezultat arată „Niciun client găsit.” și un buton care șterge toate filtrele (căutare, etapă, reînnoiri, responsabil) și mută focusul în căutare. (CH-01)
+- RO: Pe telefon (390 px), formularul de intervenții nu mai iese din ecran; câmpurile se așază pe rânduri. (CH-02)
+- RO: Cu toate ponderile pe 0, aplicația avertizează și componentele contează egal, în loc să marcheze toți clienții „Critic” cu scorul 0. (CH-03)
+- EN: Empty search state with a clear-filters button, no horizontal scroll on phones, and a warning (with equal weights as fallback) when every weight is 0.
+- Verificat cu testele Playwright din `qa/playwright` (43/43) și în browser la 390 px.
+
 ## 2026-12-10 — v1.0.0 · Finalizat / Completed
 
 - RO: Dashboard de customer health pentru echipele de Customer Success: scor de sănătate 0–100 pentru 48 de clienți, din șapte componente (utilizare, tendință pe 4 săptămâni, adopția a 6 funcții cheie, suport, NPS, relație, facturare) cu ponderi reglabile și patru profiluri (echilibrat, produs pe bază de utilizare, enterprise, doar NPS ca contraexemplu). Praguri „Sănătos” și „Critic” reglabile.
