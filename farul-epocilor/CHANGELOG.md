@@ -1,5 +1,12 @@
 # Changelog · Farul Epocilor
 
+## 1.4.0 — 2026-12-27 · Modele mai ușoare
+
+- RO: Cele patru diorame sunt comprimate cu meshopt (`gltfpack -cc`, aceeași cuantizare ca înainte), iar viewer-ul le decomprimă cu `MeshoptDecoder`. În total, 7,5 MB → 3,3 MB ca fișiere și 2,9 MB → 1,8 MB transferați cu gzip. Varianta pentru CodePen (`index.pen.html`) scade de la 2,7 MB la 1,3 MB.
+- RO: Verificat vizual în Chromium, în era PS1 și în era PS5, comparând imaginile înainte și după: diferențe sub 2% din pixeli, toate cele patru diorame. `kygo-animat.glb` rămâne necomprimat (îl folosește Forge3D).
+- RO: `src/optimize_glb.sh` include acum `-cc`. `gltf-transform meshopt` nu e potrivit aici: recuantizează geometria altfel, iar dioramele devin invizibile în viewer.
+- EN: The four dioramas are meshopt-compressed (7.5 MB → 3.3 MB; 2.9 MB → 1.8 MB over gzip) and decoded with MeshoptDecoder; visually checked before/after in the PS1 and PS5 eras.
+
 ## 1.3.0 — 2026-12-09 · Kygo animat
 
 - RO: `blender/build_kygo_anim.py`: schelet pe articulațiile lui Kygo, skinning rigid pe părți, 7 acțiuni (idle, walk, run, jump, sniff, sit, happy), export în `assets/forge3d/kygo-anim.json` pentru Forge3D 1.2 și în `assets/kygo-animat.glb` / `.blend`.
