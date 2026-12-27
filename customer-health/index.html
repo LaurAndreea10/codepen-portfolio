@@ -50,6 +50,12 @@ input[type=range]{width:100%;accent-color:var(--brand)}
 .panel h2{margin:0 0 4px;font-size:1.2rem}
 .sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
 .note{font-size:.85rem;color:var(--muted)}
+.empty-state{padding:1.25rem 1rem;text-align:center;border:1px dashed var(--line);border-radius:10px;margin-top:.5rem}
+.empty-state p{margin:0 0 .6rem}
+.warn-note{color:var(--bad);font-weight:600}
+/* formularul de retenție: câmpurile se împart pe rânduri și nu ies din ecran pe telefon */
+#retention-form label{display:grid;gap:4px;flex:1 1 200px;min-width:0}
+#retention-form :is(select,input){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .field{display:grid;gap:4px;margin-bottom:10px}
 .field label{font-weight:600;font-size:.9rem;display:flex;justify-content:space-between;gap:8px}
@@ -148,7 +154,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
         <p class="sub" data-t="weightsSub">Fiecare componentă are o notă de la 0 la 100. Ponderile spun cât contează.</p>
         <div class="field"><label for="preset" data-t="preset">Profil</label><select id="preset"></select></div>
         <div id="weights"></div>
-        <p class="note" id="wSum"></p>
+        <p class="note" id="wSum" role="status"></p>
       </section>
       <section class="panel" aria-labelledby="bTitle">
         <h2 id="bTitle" data-t="bands">Praguri</h2>
@@ -204,6 +210,10 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
             <tbody id="tbody"></tbody>
           </table>
         </div>
+        <div class="empty-state" id="emptyState" hidden>
+          <p><strong data-t="noResults">Niciun client găsit.</strong> <span data-t="noResultsHint">Schimbă căutarea sau filtrele.</span></p>
+          <button type="button" id="clearFilters" data-t="clearFilters">Șterge filtrele</button>
+        </div>
         <p class="note" id="tableNote" aria-live="polite"></p>
       </section>
 
@@ -242,7 +252,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.88rem}
   <div class="dbody" id="dBody"></div>
 </dialog>
 
-<footer class="wrap"><p><span data-t="foot">Customer Health Dashboard v1.0.0 · de Laura Andreea · date fictive, fără server, totul rămâne în browser.</span> <a href="CHANGELOG.md" data-t="changelog">Istoric versiuni</a> · <a href="../lead-scoring-studio/" data-t="sibling">Lead Scoring Studio</a></p></footer>
+<footer class="wrap"><p><span data-t="foot">Customer Health Dashboard v1.1.0 · de Laura Andreea · date fictive, fără server, totul rămâne în browser.</span> <a href="CHANGELOG.md" data-t="changelog">Istoric versiuni</a> · <a href="../lead-scoring-studio/" data-t="sibling">Lead Scoring Studio</a></p></footer>
 
 <script>
 (() => {
@@ -260,13 +270,13 @@ const T = {
   lede:'Un scor de sănătate pentru fiecare client, din utilizare, tendință, adopție, suport, NPS, relație și facturare. Vezi cât din venitul lunar e la risc, ce clienți se reînnoiesc curând și ce faci concret pentru fiecare. Datele sunt demonstrative și rămân în browser.',
   kMrr:'venit lunar recurent (MRR)',kRisk:'MRR la risc',kAvg:'sănătate medie',kRenew:'reînnoiri în 90 de zile, la risc',kNps:'NPS',
   weights:'Cum se calculează scorul',weightsSub:'Fiecare componentă are o notă de la 0 la 100. Ponderile spun cât contează.',preset:'Profil',
-  wSum:n=>`Ponderile se normalizează automat (suma acum: ${n}).`,
+  wSum:n=> n ? `Ponderile se normalizează automat (suma acum: ${n}).` : 'Toate ponderile sunt 0. Alege cel puțin o componentă; până atunci, toate contează la fel.',
   bands:'Praguri',tOk:'Sănătos de la',tBad:'Critic sub',
   plan:'Acțiuni planificate',planSub:'Le adaugi din fișa fiecărui client.',planEmpty:'Nicio acțiune încă. Deschide un client critic și alege ce faci.',planCount:(d,n)=>`${d} din ${n} făcute`,
   done:'Făcut',undo:'Redeschide',remove:'Scoate',expCsv:'Exportă CSV',reset:'Repornește demo',resetAsk:'Revii la datele și ponderile demonstrative? Acțiunile planificate se pierd.',
   matrix:'Harta clienților',matrixSub:'Sus-stânga = mult venit, sănătate slabă: acolo începi. Cercul cu contur = reînnoire în 90 de zile.',
   axisX:'Sănătate →',axisY:'MRR (scară log)',
-  accounts:'Clienți',accountsSub:'Apasă pe un rând pentru explicație și acțiuni.',search:'Caută',searchPh:'Caută client sau responsabil…',filterBand:'Filtru după sănătate',
+  accounts:'Clienți',accountsSub:'Apasă pe un rând pentru explicație și acțiuni.',search:'Caută',searchPh:'Caută client sau responsabil…',noResults:'Niciun client găsit.',noResultsHint:'Schimbă căutarea sau filtrele.',clearFilters:'Șterge filtrele',filterBand:'Filtru după sănătate',
   all:'Toți',bad:'Critic',warn:'La risc',ok:'Sănătos',soon:'Doar reînnoiri ≤ 90 zile',owner:'Responsabil',allOwners:'Toți responsabilii',
   caption:'Clienți cu scor de sănătate',cName:'Client',cHealth:'Sănătate',cTrend:'Utilizare 8 săpt.',cRenew:'Reînnoire',cOwner:'Responsabil',
   inDays:n=> n<0?`depășită cu ${-n} zile`:n===0?'azi':`în ${n} zile`,shown:(a,b)=>`${a} din ${b} clienți afișați.`,
@@ -276,7 +286,7 @@ const T = {
   vGreat:'Scorul ar fi semnalat din timp aproape toate plecările.',vGood:'Scor util: clienții cu scor mic chiar au plecat mai des.',vWeak:'Separare slabă. Crește ponderea utilizării, a tendinței sau a suportului.',vBad:'Scorul aproape nu separă plecările de reînnoiri. Verifică ponderile.',
   close:'Închide',comps:'De unde vine scorul',weightCol:'pondere',drivers:'Ce trage scorul în jos',noDrivers:'Nicio componentă sub 50. Menține ritmul obișnuit.',
   actions:'Ce faci',addPlan:'Adaugă în plan',inPlan:'În plan',facts:'Date despre cont',
-  foot:'Customer Health Dashboard v1.0.0 · de Laura Andreea · date fictive, fără server, totul rămâne în browser.',changelog:'Istoric versiuni',sibling:'Lead Scoring Studio',
+  foot:'Customer Health Dashboard v1.1.0 · de Laura Andreea · date fictive, fără server, totul rămâne în browser.',changelog:'Istoric versiuni',sibling:'Lead Scoring Studio',
   c:{usage:'Utilizare',trend:'Tendință',adoption:'Adopție',support:'Suport',sentiment:'NPS',relationship:'Relație',billing:'Facturare'},
   f:{plan:'Plan',seats:'Licențe',active:'Utilizatori activi',features:'Funcții folosite',tickets:'Tichete deschise',escalated:'Escalate',nps:'Ultima notă NPS',contact:'Ultimul contact',payment:'Plată'},
   paid:'la zi',late:'întârziată',none:'fără răspuns',daysAgo:n=>`acum ${n} zile`,
@@ -288,13 +298,13 @@ const T = {
   lede:'A health score for every customer, from usage, trend, adoption, support, NPS, relationship and billing. See how much monthly revenue is at risk, which customers renew soon and what to do about each one. The data is demo data and stays in your browser.',
   kMrr:'monthly recurring revenue (MRR)',kRisk:'MRR at risk',kAvg:'average health',kRenew:'renewals in 90 days, at risk',kNps:'NPS',
   weights:'How the score is built',weightsSub:'Each component scores 0 to 100. The weights say how much it counts.',preset:'Profile',
-  wSum:n=>`Weights are normalised automatically (sum now: ${n}).`,
+  wSum:n=> n ? `Weights are normalised automatically (sum now: ${n}).` : 'All weights are 0. Pick at least one component; until then, all count equally.',
   bands:'Thresholds',tOk:'Healthy from',tBad:'Critical below',
   plan:'Planned actions',planSub:'Add them from each customer’s card.',planEmpty:'No actions yet. Open a critical customer and choose what to do.',planCount:(d,n)=>`${d} of ${n} done`,
   done:'Done',undo:'Reopen',remove:'Remove',expCsv:'Export CSV',reset:'Reset demo',resetAsk:'Go back to the demo data and weights? Planned actions will be lost.',
   matrix:'Customer map',matrixSub:'Top left = high revenue, poor health: start there. Outlined circle = renews within 90 days.',
   axisX:'Health →',axisY:'MRR (log scale)',
-  accounts:'Customers',accountsSub:'Click a row for the explanation and actions.',search:'Search',searchPh:'Search customer or owner…',filterBand:'Filter by health',
+  accounts:'Customers',accountsSub:'Click a row for the explanation and actions.',search:'Search',searchPh:'Search customer or owner…',noResults:'No customers found.',noResultsHint:'Change the search or the filters.',clearFilters:'Clear filters',filterBand:'Filter by health',
   all:'All',bad:'Critical',warn:'At risk',ok:'Healthy',soon:'Only renewals ≤ 90 days',owner:'Owner',allOwners:'All owners',
   caption:'Customers with health score',cName:'Customer',cHealth:'Health',cTrend:'Usage 8 wks',cRenew:'Renewal',cOwner:'Owner',
   inDays:n=> n<0?`${-n} days overdue`:n===0?'today':`in ${n} days`,shown:(a,b)=>`Showing ${a} of ${b} customers.`,
@@ -304,7 +314,7 @@ const T = {
   vGreat:'The score would have flagged almost every churn in time.',vGood:'A useful score: low-scoring customers really did leave more often.',vWeak:'Weak separation. Give usage, trend or support more weight.',vBad:'The score barely separates churn from renewals. Check the weights.',
   close:'Close',comps:'Where the score comes from',weightCol:'weight',drivers:'What pulls the score down',noDrivers:'No component below 50. Keep the usual rhythm.',
   actions:'What to do',addPlan:'Add to plan',inPlan:'In plan',facts:'Account details',
-  foot:'Customer Health Dashboard v1.0.0 · by Laura Andreea · fictional data, no server, everything stays in the browser.',changelog:'Version history',sibling:'Lead Scoring Studio',
+  foot:'Customer Health Dashboard v1.1.0 · by Laura Andreea · fictional data, no server, everything stays in the browser.',changelog:'Version history',sibling:'Lead Scoring Studio',
   c:{usage:'Usage',trend:'Trend',adoption:'Adoption',support:'Support',sentiment:'NPS',relationship:'Relationship',billing:'Billing'},
   f:{plan:'Plan',seats:'Seats',active:'Active users',features:'Features used',tickets:'Open tickets',escalated:'Escalated',nps:'Last NPS rating',contact:'Last contact',payment:'Payment'},
   paid:'up to date',late:'overdue',none:'no answer',daysAgo:n=>`${n} days ago`,
@@ -378,8 +388,11 @@ function components(a){
 }
 function health(a, w){
   const c = components(a);
-  const sum = COMPS.reduce((s,k)=>s+w[k],0) || 1;
-  const score = Math.round(COMPS.reduce((s,k)=>s + c[k]*w[k],0) / sum);
+  const raw = COMPS.reduce((s,k)=>s+w[k],0);
+  // toate ponderile pe 0 nu înseamnă „toți clienții sunt critici”: până alegi o pondere, componentele contează egal
+  const ww = raw ? w : Object.fromEntries(COMPS.map(k => [k, 1]));
+  const sum = raw || COMPS.length;
+  const score = Math.round(COMPS.reduce((s,k)=>s + c[k]*ww[k],0) / sum);
   return {score, c, sum};
 }
 const bandOf = s => s >= state.tOk ? 'ok' : s < state.tBad ? 'bad' : 'warn';
@@ -407,11 +420,12 @@ function spark(u){
 function rows(){ return accounts.map(a => { const h = health(a, state.w); return {a, ...h, band: bandOf(h.score)}; }); }
 
 /* ---------- render ---------- */
+function setWSum(n){ const el = $('#wSum'); el.textContent = t('wSum')(n); el.classList.toggle('warn-note', n === 0); }
 function renderWeights(){
   $('#preset').innerHTML = Object.entries(PRESETS).map(([k,p]) => `<option value="${k}">${esc(p[lang])}</option>`).join('') + (state.preset === 'custom' ? `<option value="custom">${lang==='ro'?'Personalizat':'Custom'}</option>` : '');
   $('#preset').value = state.preset;
   $('#weights').innerHTML = COMPS.map(k => `<div class="field"><label for="w-${k}"><span>${esc(t('c')[k])}</span><output id="wo-${k}" for="w-${k}">${state.w[k]}</output></label><input id="w-${k}" data-w="${k}" type="range" min="0" max="50" step="5" value="${Math.min(50,state.w[k])}"></div>`).join('');
-  $('#wSum').textContent = t('wSum')(COMPS.reduce((s,k)=>s+state.w[k],0));
+  setWSum(COMPS.reduce((s,k)=>s+state.w[k],0));
   $('#tOk').value = state.tOk; $('#tOkOut').textContent = state.tOk;
   $('#tBad').value = state.tBad; $('#tBadOut').textContent = state.tBad;
 }
@@ -467,6 +481,7 @@ function renderTable(){
       <td class="hide-sm">${esc(r.a.owner)}</td></tr>`;
   }).join('');
   $('#tableNote').textContent = t('shown')(list.length, current.length);
+  $('#emptyState').hidden = list.length > 0;
   document.querySelectorAll('th[aria-sort]').forEach(th => {
     const b = th.querySelector('button'), k = b.dataset.sort;
     th.setAttribute('aria-sort', k === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
@@ -512,7 +527,7 @@ function openDetail(id){
   $('#dTitle').textContent = `${a.name} · ${r.score}`;
   $('#dSub').innerHTML = `<span class="band ${r.band}">${esc(t(r.band))}</span> · ${esc(a.plan)} · ${esc(money(a.mrr))} · ${esc(t('cRenew'))} ${esc(t('inDays')(a.renewal))} · ${esc(a.owner)}`;
   const comps = COMPS.map(k => { const b = c[k] >= 70 ? 'ok' : c[k] >= 45 ? 'warn' : 'bad';
-    return `<li><span>${esc(t('c')[k])}</span><span class="bar" aria-hidden="true"><i style="width:${c[k]}%;background:${colorOf(b)}"></i></span><span class="v">${c[k]}</span><span class="w">${Math.round(state.w[k]/r.sum*100)}%</span></li>`; }).join('');
+    return `<li><span>${esc(t('c')[k])}</span><span class="bar" aria-hidden="true"><i style="width:${c[k]}%;background:${colorOf(b)}"></i></span><span class="v">${c[k]}</span><span class="w">${Math.round((r.sum === COMPS.length && !COMPS.some(x => state.w[x]) ? 1 : state.w[k])/r.sum*100)}%</span></li>`; }).join('');
   const weak = COMPS.filter(k => c[k] < 50 && state.w[k] > 0).sort((p,n) => (c[p]-50)*state.w[p] - (c[n]-50)*state.w[n]);
   const why = k => k === 'usage' ? t('why').usage(Math.round(c._ratio*100)) : k === 'trend' ? t('why').trend(Math.abs(Math.round(c._change*100)))
     : k === 'adoption' ? t('why').adoption(a.features) : k === 'support' ? t('why').support(a.tickets, a.escalated)
@@ -548,7 +563,7 @@ $('#preset').addEventListener('change', e => { const p = PRESETS[e.target.value]
 $('#weights').addEventListener('input', e => {
   const k = e.target.dataset.w; if (!k) return;
   state.w[k] = +e.target.value; $('#wo-' + k).textContent = state.w[k];
-  $('#wSum').textContent = t('wSum')(COMPS.reduce((s,x)=>s+state.w[x],0));
+  setWSum(COMPS.reduce((s,x)=>s+state.w[x],0));
   if (state.preset !== 'custom'){ state.preset = 'custom'; const sel = $('#preset'); sel.insertAdjacentHTML('beforeend', `<option value="custom">${lang==='ro'?'Personalizat':'Custom'}</option>`); sel.value = 'custom'; }
   save(); renderAll();
 });
@@ -557,6 +572,11 @@ $('#tBad').addEventListener('input', e => { state.tBad = +e.target.value; if (st
 $('#q').addEventListener('input', e => { query = e.target.value; renderTable(); });
 $('#soon').addEventListener('change', e => { onlySoon = e.target.checked; renderTable(); });
 $('#owner').addEventListener('change', e => { owner = e.target.value; renderTable(); });
+$('#clearFilters').addEventListener('click', () => {
+  query = ''; $('#q').value = ''; bandFilter = 'all'; onlySoon = false; $('#soon').checked = false; owner = 'all'; $('#owner').value = 'all';
+  document.querySelectorAll('#bandFilter [data-band]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.band === 'all')));
+  renderTable(); $('#q').focus();
+});
 $('#bandFilter').addEventListener('click', e => { const b = e.target.closest('[data-band]'); if (!b) return; bandFilter = b.dataset.band;
   document.querySelectorAll('#bandFilter [data-band]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTable(); });
 document.querySelector('thead').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; const k = b.dataset.sort;
