@@ -1,5 +1,18 @@
 # Changelog — Produse digitale
 
+## 1.3.3 — iconițele din Memory au nume clare
+
+- RO: În Memory, cartonașele întoarse nu mai au ca nume emoji-ul, care pe telefon se citea cu numele lui oficial („om de zăpadă fără zăpadă”) sau deloc. Acum se aude un nume scurt, în limba widgetului: brad, cadou, om de zăpadă, fulg de nea, clopoțel, ren, iar pentru varianta standard căpșună, lămâie, kiwi, afine, piersică, struguri. La fel în anunțuri („Carte întoarsă: clopoțel”, „Pereche găsită: brad”).
+- RO: Atribut nou, opțional: `icon-names="nume|nume|…"`, pentru iconițe proprii, în aceeași ordine ca `icons`. Fără el, iconițele necunoscute se citesc ca înainte.
+- RO: Verificat în Chromium, prin arborele de accesibilitate, pe varianta Crăciun (RO și EN): roata, cardul de răzuit, quizul, memory, butonul ❄ și ninsoarea la mișcare redusă. Testul de mână cu VoiceOver și TalkBack rămâne de făcut. index.pen.html e sincronizat.
+- EN: Memory cards now have short spoken names in the widget's language instead of the raw emoji, plus an optional `icon-names` attribute for custom icons.
+
+## 1.3.2 — fără „Istoric” în subsol, listă de test pentru Crăciun
+
+- RO: Subsolul studioului nu mai trimite la CHANGELOG.md: fișierul se deschidea ca text brut, cu numere de versiune pe ecran. Istoricul rămâne în repo, la legătura GitHub din subsol. Același lucru și în index.pen.html.
+- RO: TESTARE.md are o secțiune nouă pentru varianta Crăciun a widgeturilor și pentru butonul ❄ (decorul de iarnă), de verificat cu VoiceOver și TalkBack.
+- EN: The studio footer no longer links to the raw CHANGELOG.md (version numbers on screen); TESTARE.md gains a Christmas-preset and winter-decor section for the manual screen-reader test.
+
 ## 1.3.1 — roata păstrează focusul, paletele au nume
 
 - RO: Roata nu mai pierde focusul cât se învârte: butonul rămâne focalizat și anunțat ca inactiv, iar o a doua apăsare nu o repornește.

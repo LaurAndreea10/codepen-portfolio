@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lampagiul · Sat de iarnă interactiv</title>
+<meta name="description" content="Lampagiul: un sat de iarnă la apus, în care aprinzi casele și felinarele, iar căldura trece din cer în ferestre. Trimiți și lampioane cu dorințe. RO/EN, pentru CodePen Challenge.">
+<meta name="author" content="Laura Andreea">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/lampagiul/">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Laura Andreea · Portofoliu">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Lampagiul · Sat de iarnă interactiv">
+<meta property="og:description" content="Lampagiul: un sat de iarnă la apus, în care aprinzi casele și felinarele, iar căldura trece din cer în ferestre. Trimiți și lampioane cu dorințe. RO/EN, pentru CodePen Challenge.">
+<meta property="og:url" content="https://laurandreea10.github.io/codepen-portfolio/lampagiul/">
+<meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/lampagiul.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lampagiul: sat de iarnă cu ferestre luminate, oglindit în lacul înghețat">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lampagiul · Sat de iarnă interactiv">
+<meta name="twitter:description" content="Lampagiul: un sat de iarnă la apus, în care aprinzi casele și felinarele, iar căldura trece din cer în ferestre. Trimiți și lampioane cu dorințe. RO/EN, pentru CodePen Challenge.">
+<meta name="twitter:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/lampagiul.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Lampagiul", "alternateName": "The Lamplighter", "url": "https://laurandreea10.github.io/codepen-portfolio/lampagiul/", "image": "https://laurandreea10.github.io/codepen-portfolio/assets/og/lampagiul.jpg", "description": "Lampagiul: un sat de iarnă la apus, în care aprinzi casele și felinarele, iar căldura trece din cer în ferestre. Trimiți și lampioane cu dorințe. RO/EN, pentru CodePen Challenge.", "genre": "Interactive animation", "inLanguage": ["ro", "en"], "isAccessibleForFree": true, "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Laura Andreea", "url": "https://laurandreea10.github.io/codepen-portfolio/portfolio.html"}, "accessibilityFeature": ["reducedMotion", "fullKeyboardControl"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Henny+Penny&display=swap" rel="stylesheet">
+<style>
+/* The Lamplighter / Lampagiul, by Laura Andreea
+   CodePen Challenge, December 2026, week 4: Winter Glow.
+   Idea: the warmth of the starter sunset moves, light by light, into the village. */
+:root{color-scheme:dark;--flame:#ffc66b;--night:#0e1533}
+*{box-sizing:border-box;min-width:0}
+/* the starter gradient, untouched */
+html{height:100%;background:linear-gradient(in oklab 180deg,hsl(226 55% 14%),hsl(245 38% 28%),hsl(300 26% 42%),hsl(14 62% 62%),hsl(38 92% 74%))}
+body{height:100%;margin:0;overflow:hidden;color:whitesmoke;font:500 17px/1.4 'Alegreya Sans',Candara,'Segoe UI',sans-serif}
+#stage{position:fixed;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+header{position:absolute;inset:clamp(14px,3.5vh,36px) 16px auto;text-align:center;pointer-events:none;text-shadow:0 1px 12px #0e153399}
+h1{margin:0;font:400 clamp(2.3rem,8vw,4.6rem)/1.15 'Henny Penny',Georgia,cursive}
+header p{margin:.25em auto 0;max-width:34em;text-wrap:balance}
+#count{font-variant-numeric:tabular-nums;color:#ffe3b0}
+#lights{position:absolute;inset:0;pointer-events:none}
+#lights button{position:absolute;padding:0;border:0;background:none;border-radius:10px;translate:-50% -50%}
+#lights button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--night)}
+footer{position:absolute;inset:auto 0 0;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center;pointer-events:none}
+footer>*{pointer-events:auto}
+form,.tools{display:flex;gap:8px}
+form{flex:1 1 276px;max-width:430px}
+input,footer button{font:inherit;min-height:44px;border-radius:22px;border:1px solid #ffffff59;background:#0e1533d9;color:whitesmoke}
+input{flex:1;padding:0 18px;font-size:17px}
+input::placeholder{color:#cdd0e6;opacity:1}
+footer button{padding:0 16px;cursor:pointer;white-space:nowrap}
+footer button:hover{border-color:var(--flame)}
+form button{background:var(--flame);border-color:var(--flame);color:#33180a;font-weight:700}
+footer :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:480px){.tools{gap:6px}.tools button{padding:0 12px;font-size:16px}form{flex-basis:100%}}
+@media(max-height:480px){h1{font-size:1.8rem}#hint{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <header>
+    <h1 data-t="title">Lampagiul</h1>
+    <p><span id="hint" data-t="hint">Atinge o casă ca s-o aprinzi. Lampagiul a pornit deja la drum.</span> <span id="count"></span></p>
+  </header>
+  <div id="lights" role="group" aria-label="Village lights"></div>
+  <footer>
+    <form id="wish" autocomplete="off">
+      <label class="sr" for="w" data-t="label">O dorință pentru 2027</label>
+      <input id="w" maxlength="42" placeholder="O dorință pentru 2027">
+      <button id="send" data-t="send">Lansează</button>
+    </form>
+    <div class="tools">
+      <button id="sound" type="button" aria-pressed="false" data-t="sound">Sunet</button>
+      <button id="motion" type="button"></button>
+      <button id="again" type="button" data-t="again">Altă seară</button>
+      <button id="lang" type="button" lang="ro">RO</button>
+    </div>
+  </footer>
+  <p class="sr" id="say" role="status"></p>
+</main>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- words ---------- */
+const T = {
+  en: { title: 'The Lamplighter', hint: 'Tap a house to light it. The lamplighter is already on his way.', label: 'A wish for 2027', send: 'Let it rise', sound: 'Sound', pause: 'Pause', play: 'Play', again: 'New evening', group: 'Village lights, use the arrow keys to move between them', house: 'House', lamp: 'Street lamp', church: 'Church', count: (a, b) => a + ' of ' + b + ' lit.', done: 'Every light is on. Good night, 2026.', sent: w => 'Your lantern is in the sky: ' + w, none: 'Write a wish first.' },
+  ro: { title: 'Lampagiul', hint: 'Atinge o casă ca s-o aprinzi. Lampagiul a pornit deja la drum.', label: 'O dorință pentru 2027', send: 'Lansează', sound: 'Sunet', pause: 'Pauză', play: 'Pornește', again: 'Altă seară', group: 'Luminile satului, folosește săgețile ca să treci de la una la alta', house: 'Casa', lamp: 'Felinarul', church: 'Biserica', count: (a, b) => a + ' din ' + b + ' aprinse.', done: 'Toate luminile sunt aprinse. Noapte bună, 2026.', sent: w => 'Lampionul tău e pe cer: ' + w, none: 'Scrie întâi o dorință.' }
+};
+let lang = /^ro/i.test(navigator.language || '') ? 'ro' : 'en';
+
+/* ---------- three paintings of the same village ----------
+   dusk and night are the cold versions; warm is the village as firelight sees it.
+   Each frame, a light mask decides where the warm painting shows through. */
+const PAL = {
+  dusk:  { far:'#7d5b86', near:'#584a7e', hi:['#b9a3c9','#a596c6','#9a90c8'], lo:['#8f80b4','#7f77b0','#6c6aa6'], wall:'#4a3a5c', side:'#392e4f', log:'#33294a', roof:'#3b3052', snow:'#cdb9d8', snowSh:'#a495c4', fir:'#3a3a63', firSnow:'#b5a6cf', dark:'#241f3d', ice:['#8a78ac','#4b4a86'] },
+  night: { far:'#1d2750', near:'#182145', hi:['#48578f','#42528c','#3c4c88'], lo:['#2f3c70','#2a376b','#233063'], wall:'#1e2448', side:'#171c3b', log:'#141936', roof:'#191f40', snow:'#5b6ba6', snowSh:'#42518b', fir:'#141c3c', firSnow:'#4b5b96', dark:'#0d1229', ice:['#26356a','#111a40'] },
+  warm:  { far:'#5a3a4a', near:'#6b3f3f', hi:['#ffd08a','#ffd595','#ffdca2'], lo:['#e2934f','#e89b55','#f0a65e'], wall:'#c4763a', side:'#93502a', log:'#8a4a26', roof:'#7d4326', snow:'#ffe3b0', snowSh:'#f0b26c', fir:'#6b5a2c', firSnow:'#ffd797', dark:'#5a2c18', ice:['#d98a4c','#6b3d3a'] }
+};
+
+const cv = $('c'), cx = cv.getContext('2d');
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const orb = (stops) => { const c = mk(128, 128), g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(s => r.addColorStop(s[0], s[1])); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; };
+const MASK = orb([[0,'rgba(255,255,255,1)'],[.25,'rgba(255,255,255,.62)'],[.55,'rgba(255,255,255,.2)'],[1,'rgba(255,255,255,0)']]);
+const HALO = orb([[0,'rgba(255,196,104,.95)'],[.18,'rgba(255,160,70,.42)'],[.5,'rgba(240,110,50,.12)'],[1,'rgba(220,80,40,0)']]);
+const PUFF = orb([[0,'rgba(226,214,236,.5)'],[1,'rgba(226,214,236,0)']]);
+
+let W, H, D = 1, U, iceY, walkY, maxD = 2;
+let dusk, night, warm, base, baseX, mask, maskX, lit, litX, small, smallX;
+let houses = [], lamps = [], firs = [], lights = [], stars = [], flakes = [], church, tree;
+let rnd;
+const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const ROW = [ { y:.565, s:.62, a:.018 }, { y:.665, s:.86, a:.014 }, { y:.775, s:1.12, a:.007 } ];
+const hill = (r, x) => H * (ROW[r].y + ROW[r].a * Math.sin(x / (U * (210 + r * 90)) + r * 2.1) + ROW[r].a * .6 * Math.sin(x / (U * 97) + r));
+
+/* ---------- layout ---------- */
+function layout() {
+  const old = lights.map(l => l.on);
+  W = cv.clientWidth; H = cv.clientHeight;
+  D = Math.min(window.devicePixelRatio || 1, maxD, Math.sqrt(3e6 / (W * H)));
+  cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+  U = Math.min(H / 900, Math.max(.64, W / 1000));
+  iceY = H * .845; walkY = H * .832;
+  rnd = seeded(2026);
+  houses = []; lamps = []; firs = []; stars = [];
+
+  tree = { x: W / 2, y: H * .822, h: 215 * U };
+  const cs = 1.15 * U, chx = W * (W < 600 ? .74 : .665);
+  church = { x: chx, y: hill(0, chx) + 26 * U, s: cs, w: 120 * cs, top: 250 * cs };
+
+  const box = h => ({ l: h.x - h.w * .62, r: h.x + h.w * .62, t: h.y - h.w * 1.12, b: h.y });
+  const cover = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) / ((a.r - a.l) * (a.b - a.t));
+  const front = [{ l: tree.x - 62 * U, r: tree.x + 62 * U, t: tree.y - tree.h, b: tree.y }];
+  for (let r = 2; r >= 0; r--) {
+    const w0 = 142 * U * ROW[r].s, step = w0 * (r === 2 ? 1.75 : 1.62), n = Math.ceil(W / step / 2) + 1, got = [];
+    for (let i = -n; i <= n; i++) {
+      if (r === 2 && !i) continue;
+      const w1 = 62 * U + w0 * .85 + (Math.abs(i) - 1) * step;
+      const x = r === 2 ? W / 2 + Math.sign(i) * w1 : W / 2 + (i + (r ? .5 : 0)) * step + (rnd() - .5) * step * .3, w = w0 * (.86 + rnd() * .3);
+      const h = { r, x, w, y: hill(r, x) + (10 + rnd() * 12) * U * ROW[r].s, k: rnd(), flip: rnd() < .5 };
+      const b = box(h);
+      if (x < w * .5 || x > W - w * .5) continue;
+      if (front.some(f => cover(b, f) > .16)) continue;
+      if (r < 2 && cover(b, { l: church.x - church.w * .72, r: church.x + church.w * .72, t: 0, b: church.y + 4 * U }) > .03) continue;
+      houses.push(h); got.push(b);
+    }
+    got.forEach(b => front.push(b));
+    if (r === 1) front.push({ l: 0, r: 0, t: 0, b: 0 });
+  }
+  /* lamps along the lake path */
+  const f0 = 142 * U * ROW[2].s, spots = [74 * U];
+  for (let o = 62 * U + f0 * 1.725; o < W / 2 - 12 * U; o += f0 * 1.75) spots.push(o);
+  spots.forEach(o => [-1, 1].forEach(d => lamps.push({ x: tree.x + d * o, y: walkY - 2 * U, h: 92 * U })));
+  /* fir trees where they hide no window */
+  for (let r = 0; r < 3; r++) for (let i = 0; i < W / (34 * U); i++) {
+    const x = rnd() * W, s = ROW[r].s * U * (.7 + rnd() * .7), y = hill(r, x) + 6 * U, hh = 92 * s, ww = 27 * s;
+    const hits = houses.some(h => h.r <= r && Math.abs(h.x - x) < h.w * .58 + ww && h.y > y - hh && h.y - h.w * 1.1 < y);
+    const ch = r < 2 && Math.abs(church.x - x) < church.w * .75 + ww;
+    if (!hits && !ch && Math.abs(x - tree.x) > 80 * U) firs.push({ r, x, y, s });
+  }
+  for (let i = 0; i < 150; i++) stars.push({ x: rnd() * W, y: rnd() * rnd() * H * .5, s: .5 + rnd() * 1.2, k: rnd() * TAU });
+  flakes = Array.from({ length: Math.round(clamp(W * H / 9000, 45, 150)) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .4 + Math.random() * .9, k: Math.random() * TAU }));
+
+  /* things that can be lit */
+  lights = [];
+  houses.forEach((h, i) => {
+    const s = h.w / 142, wy = h.y - h.w * .25, side = h.flip ? -1 : 1;
+    const win = [[h.x + side * h.w * .27, wy], [h.x - side * h.w * .02, wy]];
+    if (h.w > 78) win.push([h.x + side * h.w * .02, h.y - h.w * .67]);
+    lights.push({ kind: 'house', n: i + 1, x: h.x, y: h.y - h.w * .3, h, win, s, R: h.w * 1.25, bw: h.w * 1.1, bh: h.w * .95 });
+  });
+  lights.push({ kind: 'church', n: 0, x: church.x, y: church.y - 60 * cs, s: cs, win: [], R: 190 * cs, bw: church.w * 1.2, bh: 170 * cs });
+  lamps.forEach((l, i) => lights.push({ kind: 'lamp', n: i + 1, x: l.x, y: l.y - l.h, l, win: [], s: U, R: 135 * U, bw: 44, bh: 60 }));
+  lights.forEach((l, i) => { l.on = old.length === lights.length ? old[i] : false; l.v = l.on ? 1 : 0; l.k = rnd() * 99; l.busy = false; l.puffs = [0, .33, .66]; });
+  if (old.length !== lights.length) opening();
+
+  dusk = paintAll('dusk'); night = paintAll('night'); warm = paintAll('warm');
+  base = mk(cv.width, cv.height); baseX = base.getContext('2d');
+  lit = mk(cv.width, cv.height); litX = lit.getContext('2d');
+  mask = mk(W / 4, H / 4); maskX = mask.getContext('2d');
+  small = mk(W / 2, H / 2); smallX = small.getContext('2d');
+  baseP = -1;
+  if (!walker.x || walker.x > W) walker.x = W * .08;
+  buttons(); count(); dirty = true;
+}
+/* a few lights already on, so the first second is warm */
+function opening() {
+  const share = motion ? .2 : .55;
+  lights.forEach((l, i) => { l.on = l.kind === 'church' || (i * 0.618034) % 1 < share; l.v = l.on ? 1 : 0; });
+  tree.v = 0; night01 = lights.filter(l => l.on).length / lights.length;
+}
+
+/* ---------- painting ---------- */
+const poly = (g, p) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+function paintAll(name) {
+  const P = PAL[name], c = mk(cv.width, cv.height), g = c.getContext('2d');
+  g.setTransform(D, 0, 0, D, 0, 0);
+  const range = (y, a, f, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) { const u = x / U; const k = Math.abs(Math.sin(u / f)) * .55 + Math.abs(Math.sin(u / (f * .41) + 1.7)) * .3 + Math.abs(Math.sin(u / (f * .13) + .4)) * .09; g.lineTo(x, y - k * a); } g.lineTo(W, H); g.fill(); };
+  range(H * .56, H * .2, 330, P.far);
+  range(H * .58, H * .12, 210, P.near);
+  for (let r = 0; r < 3; r++) {
+    const y = H * ROW[r].y, gr = g.createLinearGradient(0, y - 10 * U, 0, y + H * .13);
+    gr.addColorStop(0, P.hi[r]); gr.addColorStop(1, P.lo[r]);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 6; x += 6) g.lineTo(x, hill(r, x)); g.lineTo(W, H); g.fill();
+    if (r === 0) paintChurch(g, P);
+    firs.filter(f => f.r === r).sort((a, b) => a.y - b.y).forEach(f => fir(g, P, f.x, f.y, f.s));
+    houses.filter(h => h.r === r).forEach(h => paintHouse(g, P, h));
+  }
+  /* path to the lake */
+  g.fillStyle = P.hi[2]; g.beginPath(); g.ellipse(W / 2, walkY, W * .8, 13 * U, 0, 0, TAU); g.fill();
+  lamps.forEach(l => paintLamp(g, P, l));
+  fir(g, P, tree.x, tree.y, tree.h / 92, true);
+  /* lake */
+  const ig = g.createLinearGradient(0, iceY, 0, H); ig.addColorStop(0, P.ice[0]); ig.addColorStop(1, P.ice[1]);
+  g.fillStyle = ig; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, shore(x)); g.lineTo(W, H); g.fill();
+  return c;
+}
+const shore = x => iceY + Math.sin(x / (61 * U)) * 2.6 * U + Math.sin(x / (23 * U) + 1) * 1.2 * U;
+
+function fir(g, P, x, y, s, big) {
+  g.fillStyle = P.dark; g.fillRect(x - 3 * s, y - 10 * s, 6 * s, 11 * s);
+  const n = big ? 6 : 4;
+  for (let i = 0; i < n; i++) {
+    const t = i / n, b = y - 8 * s - t * 74 * s, w = (1 - t) * 27 * s + 4 * s, h = (big ? 24 : 32) * s;
+    g.fillStyle = P.fir; g.beginPath(); g.moveTo(x, b - h); g.quadraticCurveTo(x + w * .35, b - h * .3, x + w, b); g.quadraticCurveTo(x, b + 7 * s, x - w, b); g.quadraticCurveTo(x - w * .35, b - h * .3, x, b - h); g.fill();
+    g.fillStyle = P.firSnow; g.beginPath(); g.moveTo(x, b - h); g.quadraticCurveTo(x - w * .35, b - h * .3, x - w, b); g.quadraticCurveTo(x - w * .5, b - 5 * s, x - w * .22, b - h * .16); g.quadraticCurveTo(x + w * .02, b - h * .34, x + w * .22, b - h * .3); g.quadraticCurveTo(x + w * .08, b - h * .6, x, b - h); g.fill();
+  }
+}
+
+/* steep shingled roofs, as in the northern Carpathians */
+function paintHouse(g, P, h) {
+  const w = h.w, x = h.x, y = h.y, wh = w * .4, d = h.flip ? -1 : 1, X = k => x + d * w * k, ey = y - wh, ry = y - w * (.98 + h.k * .1);
+  g.fillStyle = P.lo[h.r]; g.beginPath(); g.ellipse(x, y, w * .66, w * .07, 0, 0, TAU); g.fill();
+  g.fillStyle = P.wall; g.fillRect(x - w * .43, ey, w * .86, wh);
+  g.fillStyle = P.side; poly(g, [[X(-.43), ey], [X(-.15), ey], [X(-.15), y], [X(-.43), y]]);
+  g.strokeStyle = P.log; g.lineWidth = Math.max(.6, w * .008); g.beginPath();
+  for (let i = 1; i < 6; i++) { const ly = ey + wh * i / 6; g.moveTo(x - w * .43, ly); g.lineTo(x + w * .43, ly); } g.stroke();
+  /* door and dark window glass */
+  g.fillStyle = P.dark; g.fillRect(X(-.29) - w * .065, y - w * .27, w * .13, w * .27);
+  [[X(.27), y - w * .25], [X(-.02), y - w * .25]].forEach(q => frame(g, P, q[0], q[1], w));
+  g.fillStyle = P.snow; g.fillRect(x - w * .46, y - w * .035, w * .92, w * .05);
+  /* chimney */
+  g.fillStyle = P.side; g.fillRect(X(.2) - w * .045, ry - w * .02, w * .09, w * .28);
+  g.fillStyle = P.snow; g.fillRect(X(.2) - w * .06, ry - w * .05, w * .12, w * .045);
+  /* roof */
+  g.fillStyle = P.roof; poly(g, [[x - w * .6, ey + w * .05], [x - w * .2, ry], [x + w * .2, ry], [x + w * .6, ey + w * .05]]);
+  g.fillStyle = P.snow; g.beginPath(); g.moveTo(x - w * .22, ry - w * .025); g.lineTo(x + w * .22, ry - w * .025);
+  g.quadraticCurveTo(x + w * .33, ey - w * .3, x + w * .59, ey - w * .02);
+  for (let i = 6; i > 0; i--) { const a = x - w * .59 + w * 1.18 * (i - 1) / 6, m = a + w * 1.18 / 12; g.quadraticCurveTo(m, ey + w * (.055 - .05 * ((i * 7 + h.k * 9) % 3) / 2), a, ey - w * .02); }
+  g.quadraticCurveTo(x - w * .33, ey - w * .3, x - w * .22, ry - w * .025); g.fill();
+  g.fillStyle = P.snowSh; g.beginPath(); g.moveTo(X(-.22), ry - w * .025); g.lineTo(X(-.06), ry - w * .025); g.quadraticCurveTo(X(-.2), ey - w * .26, X(-.36), ey - w * .02); g.lineTo(X(-.59), ey - w * .02); g.quadraticCurveTo(X(-.33), ey - w * .3, X(-.22), ry - w * .025); g.fill();
+  /* attic window */
+  if (w > 78) { g.fillStyle = P.roof; poly(g, [[X(.02) - w * .12, y - w * .58], [X(.02), y - w * .84], [X(.02) + w * .12, y - w * .58]]); frame(g, P, X(.02), y - w * .67, w * .62); }
+}
+function frame(g, P, x, y, w) { g.fillStyle = P.log; g.fillRect(x - w * .075, y - w * .085, w * .15, w * .17); g.fillStyle = P.dark; g.fillRect(x - w * .058, y - w * .068, w * .116, w * .136); }
+
+function paintChurch(g, P) {
+  const s = church.s, x = church.x, y = church.y, w = church.w, R = (a, b, c, d) => g.fillRect(x + a * s, y - b * s, c * s, d * s), Q = p => poly(g, p.map(q => [x + q[0] * s, y - q[1] * s]));
+  g.fillStyle = P.wall; R(-58, 44, 116, 44); g.fillStyle = P.side; R(-58, 44, 34, 44);
+  g.strokeStyle = P.log; g.lineWidth = s; g.beginPath(); for (let i = 1; i < 6; i++) { g.moveTo(x - 58 * s, y - i * 7.5 * s); g.lineTo(x + 58 * s, y - i * 7.5 * s); } g.stroke();
+  g.fillStyle = P.roof; Q([[-72, 38], [-44, 100], [50, 100], [74, 38]]);
+  g.fillStyle = P.snow; Q([[-69, 44], [-45, 103], [51, 103], [71, 44], [40, 50], [10, 45], [-20, 51], [-48, 45]]);
+  g.fillStyle = P.snowSh; Q([[-69, 44], [-45, 103], [-20, 103], [-34, 48], [-48, 45]]);
+  g.fillStyle = P.wall; R(-44, 142, 34, 56); g.fillStyle = P.side; R(-44, 142, 13, 56);
+  g.fillStyle = P.roof; Q([[-52, 138], [-42, 152], [-29, 252], [-25, 252], [-12, 152], [-2, 138]]);
+  g.fillStyle = P.snow; Q([[-50, 141], [-41, 154], [-29, 246], [-26, 246], [-32, 154], [-28, 141]]);
+  g.fillStyle = P.dark; R(-36, 134, 7, 20); R(-25, 134, 7, 20);
+  g.fillRect(x - 27.8 * s, y - 266 * s, 1.8 * s, 15 * s); g.fillRect(x - 31 * s, y - 262 * s, 8 * s, 1.8 * s);
+  [-10, 14, 38].forEach(k => { g.beginPath(); g.arc(x + k * s, y - 28 * s, 5 * s, Math.PI, 0); g.rect(x + (k - 5) * s, y - 28 * s, 10 * s, 14 * s); g.fill(); });
+  R(-48, 26, 14, 26);
+}
+function paintLamp(g, P, l) {
+  g.fillStyle = P.dark; const s = U, y = l.y;
+  g.fillRect(l.x - 2 * s, y - l.h + 8 * s, 4 * s, l.h - 8 * s); g.fillRect(l.x - 4 * s, y - 14 * s, 8 * s, 14 * s);
+  poly(g, [[l.x - 6 * s, y - l.h + 10 * s], [l.x + 6 * s, y - l.h + 10 * s], [l.x + 9 * s, y - l.h - 9 * s], [l.x - 9 * s, y - l.h - 9 * s]]);
+  poly(g, [[l.x - 12 * s, y - l.h - 9 * s], [l.x + 12 * s, y - l.h - 9 * s], [l.x, y - l.h - 19 * s]]);
+  g.fillStyle = P.snow; g.beginPath(); g.ellipse(l.x, y - l.h - 14 * s, 9 * s, 5 * s, 0, Math.PI, 0); g.fill();
+  g.beginPath(); g.ellipse(l.x, y, 13 * s, 4 * s, 0, 0, TAU); g.fill();
+}
+
+/* ---------- state ---------- */
+const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let motion = !rm.matches, dirty = true, time = 0, night01 = 0, baseP = -1, doneSaid = false;
+const walker = { x: 0, dir: 1, step: 0, wait: 1.2, goal: null };
+const pointer = { x: -999, y: -999, v: 0, on: false, down: false };
+let embers = [], lanterns = [];
+
+function count() {
+  const n = lights.filter(l => l.on).length, all = n === lights.length;
+  $('count').textContent = all ? T[lang].done : T[lang].count(n, lights.length);
+  $('hint').hidden = all;
+  if (all && !doneSaid) { $('say').textContent = T[lang].done; doneSaid = true; if (motion) chord(); }
+  if (!all) doneSaid = false;
+  lights.forEach(l => { if (l.b) l.b.setAttribute('aria-pressed', l.on); });
+  dirty = true;
+}
+function ignite(l, fx, fy) {
+  if (l.on || l.busy) return;
+  if (!motion) { l.on = true; l.v = 1; bell(l); count(); return; }
+  l.busy = true; const t = l.win[0] || [l.x, l.y];
+  embers.push({ x0: fx, y0: fy, x1: t[0], y1: t[1], t: 0, d: clamp(Math.hypot(fx - t[0], fy - t[1]) / (420 * U), .25, .9), l });
+}
+function toggle(l, x, y) { if (l.on) { l.on = false; count(); } else ignite(l, x, y); }
+
+/* ---------- sound, off until asked ---------- */
+let ac = null, sound = false;
+const SCALE = [220, 246.94, 293.66, 329.63, 392, 440, 493.88, 587.33, 659.26, 783.99];
+function tone(f, at, vol) {
+  if (!sound || !ac) return;
+  [[1, 1], [2.01, .35], [3.02, .12]].forEach(p => {
+    const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime + at;
+    o.frequency.value = f * p[0]; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol * p[1], t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / p[0]);
+    o.connect(a); a.connect(ac.destination); o.start(t); o.stop(t + 2.5);
+  });
+}
+const bell = l => tone(SCALE[clamp(Math.floor(l.x / W * SCALE.length), 0, SCALE.length - 1)], 0, .09);
+const chord = () => [220, 293.66, 440, 587.33, 880].forEach((f, i) => tone(f, i * .16, .08));
+
+/* ---------- keyboard and screen reader access to each light ---------- */
+function buttons() {
+  const box = $('lights'), had = box.contains(document.activeElement); box.textContent = '';
+  const order = lights.slice().sort((a, b) => a.x - b.x);
+  order.forEach((l, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.tabIndex = i ? -1 : 0;
+    b.style.cssText = 'left:' + l.x + 'px;top:' + l.y + 'px;width:' + l.bw + 'px;height:' + l.bh + 'px';
+    b.onclick = () => toggle(l, walker.x, walkY - 60 * U);
+    l.b = b; box.append(b);
+  });
+  box.onkeydown = e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); const L = Array.from(box.children), i = L.indexOf(document.activeElement), n = L[(i + d + L.length) % L.length];
+    L.forEach(q => { q.tabIndex = -1; }); n.tabIndex = 0; n.focus();
+  };
+  if (had && box.firstChild) box.firstChild.focus();
+  names();
+}
+function names() { lights.forEach(l => { if (l.b) l.b.setAttribute('aria-label', T[lang][l.kind] + (l.n ? ' ' + l.n : '')); }); }
+
+/* ---------- one frame ---------- */
+const flick = l => motion ? .93 + .05 * Math.sin(time * 7 + l.k) + .04 * Math.sin(time * 17.3 + l.k * 3) : .95;
+const glow = (g, img, x, y, r, a, ry) => { if (a <= .004) return; g.globalAlpha = Math.min(1, a); g.drawImage(img, x - r, y - (ry || r), r * 2, (ry || r) * 2); };
+
+function step(dt) {
+  const n = lights.filter(l => l.on).length / lights.length;
+  const ease = (a, b, k) => Math.abs(b - a) < .002 ? b : a + (b - a) * (1 - Math.exp(-dt * k));
+  const seen = night01 + tree.v;
+  if (!motion) { lights.forEach(l => { l.v = l.on ? 1 : 0; }); night01 = n; tree.v = n === 1 ? 1 : 0; pointer.v = pointer.on ? 1 : 0; if (seen !== night01 + tree.v) dirty = true; return; }
+  time += dt; night01 = ease(night01, n, .9); tree.v = ease(tree.v, n === 1 ? 1 : 0, .8); pointer.v = ease(pointer.v, pointer.on ? 1 : 0, 6);
+  lights.forEach(l => { l.v = ease(l.v, l.on ? 1 : 0, l.on ? 2.6 : 5); if (l.kind === 'house' && l.v > .3) l.puffs = l.puffs.map(p => (p + dt * .11) % 1); });
+  embers = embers.filter(e => { e.t += dt / e.d; if (e.t < 1) return true; e.l.busy = false; e.l.on = true; bell(e.l); count(); return false; });
+  flakes.forEach(f => { f.y += f.z * 26 * dt; f.x += Math.sin(time * .7 + f.k) * 11 * dt * f.z; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } });
+  lanterns.forEach(q => { q.t += dt; });
+  /* the lamplighter goes to whichever dark light is nearest */
+  const w = walker;
+  if (w.wait > 0) { w.wait -= dt; return; }
+  if (!w.goal || w.goal.on || w.goal.busy) {
+    const open = lights.filter(l => !l.on && !l.busy);
+    w.goal = open.sort((a, b) => Math.abs(a.x - w.x) - Math.abs(b.x - w.x))[0] || null;
+  }
+  const rest = tree.x - 74 * U, to = w.goal ? clamp(w.goal.x - w.dir * 16 * U, 14 * U, W - 14 * U) : rest, dx = to - w.x;
+  if (Math.abs(dx) < 5 * U) { if (w.goal) { ignite(w.goal, w.x + w.dir * 15 * U, walkY - 74 * U); w.wait = .55; w.goal = null; } else w.dir = 1; }
+  else { w.dir = Math.sign(dx); w.x += w.dir * Math.min(Math.abs(dx), 78 * U * dt); w.step += dt * 9; }
+}
+
+function lanternAt(q) {
+  const t = motion ? q.t : 60, rise = 1 - Math.exp(-t / 9), x = lerp(W / 2 + q.o * 20 * U, q.tx, rise) + Math.sin(t * .5 + q.k) * 8 * U;
+  return { x, y: lerp(H * .74, q.ty, rise), s: lerp(1.5, .42, Math.min(1, t / 15)) * Math.min(1, .3 + t) * Math.max(U, .8) };
+}
+
+function render() {
+  /* sky and cold village, cached until the evening moves on */
+  if (Math.abs(baseP - night01) > .004 || (baseP !== night01 && (night01 === 0 || night01 === 1))) {
+    baseP = night01; const g = baseX, w = base.width, h = base.height;
+    const sky = (stops, end) => { const k = g.createLinearGradient(0, 0, 0, h * end); stops.forEach((c, i) => k.addColorStop(i / (stops.length - 1), c)); g.fillStyle = k; g.fillRect(0, 0, w, h); };
+    g.globalAlpha = 1; sky(['hsl(226 55% 14%)', 'hsl(245 38% 28%)', 'hsl(300 26% 42%)', 'hsl(14 62% 62%)', 'hsl(38 92% 74%)'], .54); g.drawImage(dusk, 0, 0);
+    g.globalAlpha = night01; sky(['hsl(228 58% 8%)', 'hsl(228 50% 14%)', 'hsl(232 42% 22%)', 'hsl(262 30% 30%)'], .54); g.drawImage(night, 0, 0); g.globalAlpha = 1;
+  }
+  const g = cx; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.drawImage(base, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
+
+  /* stars come out with the lamps */
+  if (night01 > .15) { g.fillStyle = '#eef0ff'; stars.forEach(s => { if (s.y > H * .36) return; g.globalAlpha = (night01 - .15) * (.55 + (motion ? .35 * Math.sin(time * 1.3 + s.k) : .2)); g.fillRect(s.x, s.y, s.s, s.s); }); }
+
+  /* light mask */
+  const m = maskX; m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; m.clearRect(0, 0, mask.width, mask.height);
+  m.setTransform(mask.width / W, 0, 0, mask.height / H, 0, 0); m.globalCompositeOperation = 'lighter';
+  lights.forEach(l => {
+    if (l.v < .01) return; const a = l.v * flick(l), R = l.R * (.7 + .3 * l.v);
+    if (l.kind === 'house') { glow(m, MASK, l.x, l.h.y - l.h.w * .12, R, a * .85, R * .7); glow(m, MASK, l.win[0][0], l.h.y + l.h.w * .12, l.h.w * .62, a * .7, l.h.w * .2); }
+    else if (l.kind === 'lamp') { glow(m, MASK, l.x, l.y, R, a * .8); glow(m, MASK, l.x, l.l.y, R * .95, a * .9, R * .22); }
+    else { glow(m, MASK, l.x, l.y + 30 * l.s, R, a * .85, R * .62); glow(m, MASK, l.x - 27 * l.s, l.y - 66 * l.s, R * .5, a * .8); }
+  });
+  if (tree.v) { glow(m, MASK, tree.x, tree.y - tree.h * .45, tree.h * 1.25, tree.v); glow(m, MASK, tree.x, tree.y, W * .4 + 100 * U, tree.v * .5, tree.h * .4); }
+  const fx = walker.x + walker.dir * 15 * U, fy = walkY - 74 * U;
+  glow(m, MASK, fx, fy, 105 * U, .85 * flick(walker)); glow(m, MASK, walker.x, walkY, 80 * U, .7, 20 * U);
+  if (pointer.v) glow(m, MASK, pointer.x, pointer.y, 125 * U, pointer.v * .85);
+  embers.forEach(e => { const p = arc(e); glow(m, MASK, p[0], p[1], 60 * U, .7); });
+  const sky = lanterns.map(lanternAt);
+  sky.forEach(p => glow(m, MASK, p.x, p.y, 190 * p.s, .8));
+
+  /* the warm painting, only where light falls */
+  const L = litX; L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'copy'; L.imageSmoothingEnabled = true; L.drawImage(mask, 0, 0, lit.width, lit.height);
+  L.globalCompositeOperation = 'source-in'; L.drawImage(warm, 0, 0);
+  g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lit, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
+
+  /* chimney smoke */
+  lights.forEach(l => { if (l.kind !== 'house' || l.v < .3) return; const h = l.h, sx = h.x + (h.flip ? -1 : 1) * h.w * .2, sy = h.y - h.w * 1.07; l.puffs.forEach(p => glow(g, PUFF, sx + Math.sin(p * 5 + l.k) * h.w * .1 + p * h.w * .3, sy - p * h.w * .85, h.w * (.07 + p * .22), l.v * Math.sin(p * Math.PI) * .55)); });
+
+  /* burning windows and their halos */
+  lights.forEach(l => { if (l.v < .01) return; const a = l.v * flick(l);
+    if (l.kind === 'house') l.win.forEach((q, i) => { const w = l.h.w * (i === 2 ? .62 : 1); pane(g, q[0], q[1], w * .116, w * .136, a); });
+    else if (l.kind === 'church') { const s = l.s, y = church.y; [-10, 14, 38].forEach(k => pane(g, church.x + k * s, y - 23 * s, 10 * s, 17 * s, a, true)); [-32.5, -21.5].forEach(k => pane(g, church.x + k * s, y - 124 * s, 7 * s, 20 * s, a, true)); }
+    else { g.globalAlpha = a; g.fillStyle = '#ffdf94'; poly(g, [[l.x - 4.5 * U, l.y + 8 * U], [l.x + 4.5 * U, l.y + 8 * U], [l.x + 7 * U, l.y - 7 * U], [l.x - 7 * U, l.y - 7 * U]]); }
+  });
+  g.globalCompositeOperation = 'lighter';
+  lights.forEach(l => { if (l.v < .01) return; const a = l.v * flick(l);
+    if (l.kind === 'house') l.win.forEach((q, i) => glow(g, HALO, q[0], q[1], l.h.w * (i === 2 ? .3 : .46), a * .5));
+    else if (l.kind === 'church') { glow(g, HALO, church.x + 14 * l.s, church.y - 22 * l.s, 80 * l.s, a * .6); glow(g, HALO, church.x - 27 * l.s, church.y - 124 * l.s, 48 * l.s, a * .7); }
+    else glow(g, HALO, l.x, l.y, 62 * U, a * .8);
+  });
+  /* the village tree lights itself last */
+  if (tree.v) {
+    glow(g, HALO, tree.x, tree.y - tree.h * .5, tree.h * .8, tree.v * .4);
+    for (let i = 0; i < 46; i++) { const t = (i + .5) / 46, w = (1 - t) * 58 * U, x = tree.x + Math.sin(i * 2.4) * w * .86, y = tree.y - 22 * U - t * tree.h * .86; if (tree.v < t * .8) continue; glow(g, HALO, x, y, 10 * U, motion ? .65 + .35 * Math.sin(time * 2.2 + i * 1.7) : .9); }
+    glow(g, HALO, tree.x, tree.y - tree.h * 1.06, 52 * U, tree.v);
+  }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  if (tree.v > .5) { g.globalAlpha = tree.v; g.fillStyle = '#fff1c4'; star(g, tree.x, tree.y - tree.h * 1.06, 11 * U); g.globalAlpha = 1; }
+
+  man(g, fx, fy);
+  sky.forEach((p, i) => { if (p.s < .7) lantern(g, p, lanterns[i]); });
+
+  /* everything above the shore, mirrored in the ice */
+  const S = smallX, span = (H - iceY) * 2.1, rows = 26;
+  S.globalCompositeOperation = 'copy'; S.drawImage(cv, 0, 0, small.width, small.height);
+  g.save(); g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, shore(x) + 1); g.lineTo(W, H); g.clip();
+  const hs = (H - iceY) / rows, kx = small.width / W, ky = small.height / H;
+  for (let i = 0; i < rows; i++) {
+    const y = Math.round((iceY + i * hs) * D) / D, y2 = Math.round((iceY + (i + 1) * hs) * D) / D, t = i / rows, off = motion ? Math.sin(time * 1.1 + i * .8) * (1 + t * 4) * U : 0;
+    g.globalAlpha = .68 * (1 - t * .55); g.save(); g.translate(Math.round(off * D) / D, y2); g.scale(1, -1);
+    g.drawImage(small, 0, (iceY - (t + 1 / rows) * span) * ky, small.width, span / rows * ky, 0, 0, W, y2 - y); g.restore();
+  }
+  g.globalAlpha = .16; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath();
+  for (let i = 0; i < 9; i++) { const x = W * ((i * .377) % 1), y = lerp(iceY + 8, H, ((i * .618) % 1)); g.moveTo(x, y); g.quadraticCurveTo(x + 60 * U, y + 9 * U, x + 150 * U, y + 2 * U); } g.stroke();
+  g.restore(); g.globalAlpha = 1;
+
+  sky.forEach((p, i) => { if (p.s >= .7) lantern(g, p, lanterns[i]); });
+
+  /* snow turns gold where it crosses the light */
+  flakes.forEach(f => {
+    let w = 0; for (let i = 0; i < lights.length; i++) { const l = lights[i]; if (l.v > .05) { const d = Math.abs(l.x - f.x) + Math.abs(l.y - f.y); if (d < l.R) w = Math.max(w, l.v * (1 - d / l.R)); } }
+    g.globalAlpha = .5 + w * .5; g.fillStyle = w > .12 ? 'rgb(255,' + Math.round(236 - w * 30) + ',' + Math.round(225 - w * 95) + ')' : '#dfe3fb';
+    g.beginPath(); g.arc(f.x, f.y, f.z * 1.7 * (1 + w * .5), 0, TAU); g.fill();
+  });
+
+  g.globalCompositeOperation = 'lighter';
+  embers.forEach(e => { for (let i = 0; i < 6; i++) { const p = arc({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, t: Math.max(0, e.t - i * .035) }); glow(g, HALO, p[0], p[1], (17 - i * 2) * U, 1 - i * .15); } });
+  if (pointer.v) glow(g, HALO, pointer.x, pointer.y, 38 * U, pointer.v);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+const arc = e => { const t = clamp(e.t, 0, 1), k = t * (2 - t); return [lerp(e.x0, e.x1, k), lerp(e.y0, e.y1, k) - Math.sin(k * Math.PI) * 46 * U]; };
+function pane(g, x, y, w, h, a, round) {
+  g.globalAlpha = Math.min(1, a); g.fillStyle = '#ffb751'; g.beginPath();
+  if (round) { g.arc(x, y - h / 2 + w / 2, w / 2, Math.PI, 0); g.rect(x - w / 2, y - h / 2 + w / 2, w, h - w / 2); } else g.rect(x - w / 2, y - h / 2, w, h);
+  g.fill(); g.fillStyle = '#fff0b8'; g.beginPath(); g.ellipse(x, y + h * .12, w * .32, h * .3, 0, 0, TAU); g.fill();
+  if (!round) { g.fillStyle = '#8a4a26'; g.fillRect(x - w * .05, y - h / 2, w * .1, h); g.fillRect(x - w / 2, y - h * .08, w, h * .08); }
+}
+function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); }
+
+function man(g, fx, fy) {
+  const s = U * 1.12, d = walker.dir, sw = Math.sin(walker.step) * 5;
+  g.save(); g.translate(walker.x, walkY); g.scale(s * d, s); g.translate(0, -Math.abs(Math.cos(walker.step)) * 1.4);
+  g.lineCap = 'round'; g.strokeStyle = '#2a1a22'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(-1, -16); g.lineTo(-2 - sw, 0); g.moveTo(1, -16); g.lineTo(2 + sw, 0); g.stroke();
+  g.fillStyle = '#5b3226'; g.beginPath(); g.moveTo(-4, -40); g.quadraticCurveTo(-12, -24, -10, -10); g.lineTo(9, -10); g.quadraticCurveTo(9, -28, 4, -40); g.fill();
+  g.fillStyle = '#e8a765'; g.beginPath(); g.moveTo(4, -40); g.quadraticCurveTo(9, -28, 9, -10); g.lineTo(5, -10); g.quadraticCurveTo(5, -26, 1, -40); g.fill();
+  g.fillStyle = '#b8382c'; g.fillRect(-5, -42, 10, 4.5); g.fillRect(-8, -41, 4, 12);
+  g.fillStyle = '#f0b98a'; g.beginPath(); g.arc(1, -46, 5, 0, TAU); g.fill();
+  g.fillStyle = '#2f2026'; g.beginPath(); g.moveTo(-6, -47); g.quadraticCurveTo(-8, -56, 0, -56); g.quadraticCurveTo(8, -56, 7, -47); g.fill();
+  g.strokeStyle = '#3b241e'; g.lineWidth = 2; g.beginPath(); g.moveTo(6, -20); g.lineTo(13, -65); g.stroke();
+  g.strokeStyle = '#5b3226'; g.lineWidth = 4; g.beginPath(); g.moveTo(1, -35); g.lineTo(9, -34); g.stroke();
+  g.restore();
+  const f = motion ? Math.sin(time * 14) * 1.5 * U : 0;
+  g.fillStyle = '#ffe6a3'; g.beginPath(); g.moveTo(fx + f, fy - 10 * U); g.quadraticCurveTo(fx + 6 * U, fy, fx, fy + 4 * U); g.quadraticCurveTo(fx - 6 * U, fy, fx + f, fy - 10 * U); g.fill();
+  g.globalCompositeOperation = 'lighter'; glow(g, HALO, fx, fy, 46 * U, .95); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+
+function lantern(g, p, q) {
+  g.save(); g.translate(p.x, p.y); g.scale(p.s, p.s); g.rotate(Math.sin((motion ? q.t : 0) * .8 + q.k) * .05);
+  g.globalCompositeOperation = 'lighter'; glow(g, HALO, 0, 10, 130, .6); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  const k = g.createLinearGradient(0, -62, 0, 52); k.addColorStop(0, '#d9662e'); k.addColorStop(.5, '#ffb554'); k.addColorStop(1, '#ffeeb0');
+  g.fillStyle = k; g.beginPath(); g.moveTo(-34, 50); g.quadraticCurveTo(-54, -10, -44, -42); g.quadraticCurveTo(-34, -64, 0, -64); g.quadraticCurveTo(34, -64, 44, -42); g.quadraticCurveTo(54, -10, 34, 50); g.closePath(); g.fill();
+  g.fillStyle = '#fff8dc'; g.beginPath(); g.ellipse(0, 50, 34, 5, 0, 0, TAU); g.fill();
+  g.fillStyle = '#4a1d0c'; g.font = "700 15px 'Alegreya Sans',Candara,sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+  q.lines.forEach((t, i) => g.fillText(t, 0, (i - (q.lines.length - 1) / 2) * 16 - 4, 84)); g.restore();
+}
+function wrap(t) {
+  const out = ['']; t.split(/\s+/).forEach(w => { while (w.length > 12) { if (out[out.length - 1]) out.push(''); out[out.length - 1] = w.slice(0, 12); w = w.slice(12); out.push(''); } const l = out[out.length - 1]; if ((l + ' ' + w).trim().length <= 12) out[out.length - 1] = (l + ' ' + w).trim(); else out.push(w); });
+  return out.filter(Boolean);
+}
+
+/* ---------- controls ---------- */
+function hit(x, y) { let best = null, bd = 1e9; lights.forEach(l => { const dx = Math.abs(x - l.x), dy = Math.abs(y - l.y); if (dx < Math.max(24, l.bw * .55) && dy < Math.max(24, l.bh * .6)) { const d = dx / l.bw + dy / l.bh; if (d < bd) { bd = d; best = l; } } }); return best; }
+const at = e => { const r = cv.getBoundingClientRect(); pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; dirty = true; };
+cv.addEventListener('pointerdown', e => { at(e); pointer.on = pointer.down = true; const l = hit(pointer.x, pointer.y); if (l) toggle(l, pointer.x, pointer.y); });
+cv.addEventListener('pointermove', e => { at(e); if (e.pointerType === 'mouse' || pointer.down) pointer.on = true; if (pointer.down) { const l = hit(pointer.x, pointer.y); if (l && !l.on && Math.hypot(e.movementX || 0, e.movementY || 0) > 0) ignite(l, pointer.x, pointer.y); } });
+const up = e => { pointer.down = false; if (e.type !== 'pointerup' || e.pointerType !== 'mouse') pointer.on = false; dirty = true; };
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => cv.addEventListener(n, up));
+
+$('wish').addEventListener('submit', e => {
+  e.preventDefault(); const f = $('w'), t = f.value.trim();
+  if (!t) { $('say').textContent = T[lang].none; f.focus(); return; }
+  const i = lanterns.length ? lanterns[lanterns.length - 1].i + 1 : 0, narrow = W < 600;
+  lanterns.push({ i, t: 0, k: i * 2.1, o: i % 2 ? 1 : -1, lines: wrap(t), tx: W * (.1 + .8 * ((.13 + i * .618) % 1)), ty: H * ((narrow ? .27 : .2) + .13 * ((i * .41) % 1)) });
+  if (lanterns.length > 9) lanterns.shift();
+  f.value = ''; $('say').textContent = T[lang].sent(t); tone(440, 0, .08); tone(659.26, .18, .07); dirty = true;
+});
+$('sound').onclick = () => { sound = !sound; if (sound && !ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac) ac[sound ? 'resume' : 'suspend'](); $('sound').setAttribute('aria-pressed', sound); $('sound').style.background = sound ? '#6b3a1c' : ''; if (sound) chord(); };
+$('motion').onclick = () => { motion = !motion; embers.forEach(e => { e.l.busy = false; e.l.on = true; }); embers = []; words(); };
+$('again').onclick = () => { lights.forEach(l => { l.on = false; l.busy = false; }); embers = []; lanterns = []; walker.wait = 1.4; walker.goal = null; count(); };
+$('lang').onclick = () => { lang = lang === 'ro' ? 'en' : 'ro'; words(); };
+function words() {
+  const t = T[lang]; document.documentElement.lang = lang; document.title = lang === 'ro' ? 'Lampagiul · Sat de iarnă interactiv' : 'The Lamplighter · Interactive winter village';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+  $('w').placeholder = t.label; $('lights').setAttribute('aria-label', t.group);
+  $('motion').textContent = motion ? t.pause : t.play;
+  const o = lang === 'ro' ? 'en' : 'ro'; $('lang').textContent = o.toUpperCase(); $('lang').lang = o; $('lang').setAttribute('aria-label', o === 'ro' ? 'Română' : 'English');
+  names(); count();
+}
+if (rm.addEventListener) rm.addEventListener('change', () => { motion = !rm.matches; words(); });
+
+/* ---------- go ---------- */
+let last = 0, slow = 0, rt = 0;
+function loop(now) {
+  const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
+  step(dt);
+  if (motion || dirty) { dirty = false; render(); }
+  /* a struggling device gets fewer pixels instead of fewer frames */
+  if (motion && raw < .3) { slow = slow * .97 + raw * .03; if (slow > .034 && maxD > .8) { maxD = Math.max(.75, D * .75); slow = 0; layout(); } }
+  requestAnimationFrame(loop);
+}
+layout(); words();
+/* on phones the toolbar changes only the height: wait until it settles */
+const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (cv.clientWidth !== W || cv.clientHeight !== H) layout(); }, 140); });
+ro.observe(cv);
+requestAnimationFrame(t => { last = t; loop(t); });
+}
+</script>
+</body>
+</html>

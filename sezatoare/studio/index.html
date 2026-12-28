@@ -2,11 +2,28 @@
 <html lang="ro">
 <head>
 <meta charset="UTF-8">
-<title>Șezătoare, cod CodePen</title>
-<meta name="claude:search" content="A winter craft room to play in. Knit, weave, quilt, cross-stitch, cut paper snowflakes, trim a wreath, pour candles, wrap a gift, decorate gingerbread, dress a 3D snowman and more; each piece appears in one shared room. Motif codes, a daily challenge, a timed game, a printable knitting chart, short films. Illustrated night scenes, Romanian and English.">
-<meta name="description" content="Șezătoare: cincisprezece meșteșuguri de iarnă într-o singură cameră. Tricotează, țese, taie, coase, ornează și trimite.">
+<title>Șezătoare Studio · 15 meșteșuguri de iarnă în browser</title>
+<meta name="description" content="Șezătoare: cincisprezece meșteșuguri de iarnă într-o singură cameră. Tricotează după schema ta, țese, coase, taie fulgi și toarnă lumânări. RO/EN, gratuit, în browser.">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/sezatoare/studio/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Laura Andreea · Portofoliu">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Șezătoare Studio · 15 meșteșuguri de iarnă în browser">
+<meta property="og:description" content="Cincisprezece meșteșuguri de iarnă într-o singură cameră, cu motivul tău. RO/EN, gratuit.">
+<meta property="og:url" content="https://laurandreea10.github.io/codepen-portfolio/sezatoare/studio/">
+<meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/sezatoare.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Camera șezătorii: sobă cu foc, fular, ghirlandă, coroniță, casă din turtă dulce și lumânări">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Șezătoare Studio · 15 meșteșuguri de iarnă în browser">
+<meta name="twitter:description" content="Cincisprezece meșteșuguri de iarnă într-o singură cameră, cu motivul tău. RO/EN.">
+<meta name="twitter:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/sezatoare.jpg">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Șezătoare","alternateName":"Șezătoare · Winter crafts","url":"https://laurandreea10.github.io/codepen-portfolio/sezatoare/studio/","image":"https://laurandreea10.github.io/codepen-portfolio/assets/og/sezatoare.jpg","description":"Șezătoare: cincisprezece meșteșuguri de iarnă într-o singură cameră. Tricotează după schema ta, țese, coase, taie fulgi și toarnă lumânări. RO/EN, gratuit, în browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"JavaScript","inLanguage":["ro","en"],"isAccessibleForFree":true,"datePublished":"2026-12-21","author":{"@type":"Person","name":"Laura Andreea","url":"https://laurandreea10.github.io/codepen-portfolio/portfolio.html"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <meta name="author" content="Laura Andreea">
-<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -289,6 +306,8 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
   </section>
 </div>
 </main>
+<footer class="made"><span data-en="Made by Laura Andreea">Făcut de Laura Andreea</span> · <a href="../../portfolio.html" data-en="Portfolio">Portofoliu</a> · <a href="../../challenges/" data-en="All challenges">Toate provocările</a> · <a href="index.pen.html" data-en="CodePen code">Cod CodePen</a> · <a href="CHANGELOG.md" data-en="History">Istoric</a></footer>
+<style>.made{position:relative;padding:20px;text-align:center;font-size:15px;color:var(--soft);background:#0003}.made a{color:inherit;display:inline-block;padding:10px 2px}</style>
 
 <style>
 dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);overflow:auto}
@@ -315,7 +334,7 @@ dialog a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px
 const $=id=>document.getElementById(id), N=48, S=16, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L=(ro,en)=>lang==='ro'?ro:en;
 let craft='knit'; const after={yarn(){},lang(){},paint(){}};
-let saved={};try{saved=JSON.parse(localStorage.getItem('sezatoare')||'{}')||{}}catch{}
+let saved={};try{saved=JSON.parse(localStorage.getItem('sezatoare-studio')||'{}')||{}}catch{}
 let lang=saved.lang||((navigator.language||'').startsWith('ro')?'ro':'en');
 
 /* ---------- Yarn: ground, main, accent, room colour ---------- */
@@ -379,7 +398,7 @@ const fill=v=>Array(N).fill(v), dots=(a,b)=>Array.from({length:N},(_,i)=>i%2?a:b
 let yarn=YARNS[saved.yarn]?saved.yarn:0, brush=1, mirror=true, motif=0;
 let chart=parse(MOTIFS[0].g);
 if(Array.isArray(saved.chart)&&saved.chart.length===S&&saved.chart.every(r=>Array.isArray(r)&&r.length===S)){chart=saved.chart.map(r=>r.map(v=>v===1||v===2?v:0));motif=Number.isInteger(saved.motif)?saved.motif:-1}
-const keep=()=>{try{localStorage.setItem('sezatoare',JSON.stringify({...saved,...keep.extra,lang,yarn,chart,motif}))}catch{}};
+const keep=()=>{try{localStorage.setItem('sezatoare-studio',JSON.stringify({...saved,...keep.extra,lang,yarn,chart,motif}))}catch{}};
 let queue=[], rows=[], past=[], playing=!calm, prog=0, live=null, rush=0, dir=1, spin=0;
 const band=g=>{
   queue.push({c:fill(0)},{c:fill(1)},{c:dots(0,1)},{c:fill(1)},{c:fill(0)});
@@ -976,7 +995,7 @@ const LOOM={
     wood(x-pw*2.6,fy-h*.115,cw+pw*5.2,h*.022);c.strokeStyle='#b88d5a';c.lineWidth=1;c.beginPath();for(let i=0;i<LM;i+=1){c.moveTo(x+(i+1)*z,fy-h*.095);c.lineTo(x+(i+1)*z,fy-h*.05)}c.stroke();
     c.beginPath();c.moveTo(sxx-sl,sy);c.quadraticCurveTo(sxx,sy-sl*.5,sxx+sl,sy);c.quadraticCurveTo(sxx,sy+sl*.5,sxx-sl,sy);c.fillStyle='#a66a35';c.fill();c.fillStyle=p[1];c.fillRect(sxx-sl*.45,sy-sl*.11,sl*.9,sl*.22);
     wood(x-pw*2.6,top-pw*.9,cw+pw*5.2,pw*1.2);wood(x-pw*2.6,bot-pw*.2,cw+pw*5.2,pw*1.2)},
-  step(dt){if(!lm.todo&&!lm.auto&&!lm.t)return false;lm.t+=dt*(lm.auto?2.6:4);if(lm.t>=1){lm.t=0;rowUp();if(lm.todo)lm.todo--;tone(240,.03);if(!lm.n%8)store()}return true},
+  step(dt){if(!lm.todo&&!lm.auto&&!lm.t)return false;lm.t+=dt*(lm.auto?2.6:4);if(lm.t>=1){lm.t=0;rowUp();if(lm.todo)lm.todo--;tone(240,.03);if((!lm.auto&&!lm.todo)||!(lm.n%8))store()}return true},
   weave(){if(moving)lm.todo=Math.min(24,lm.todo+8);else for(let i=0;i<8;i++)rowUp()},
   down(){LOOM.weave()},key(k){if(k==='Enter'||k===' '){LOOM.weave();return true}},
   get:()=>({bands:lm.bands,n:lm.n}),

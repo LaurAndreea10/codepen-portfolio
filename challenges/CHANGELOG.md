@@ -1,5 +1,10 @@
 # Changelog — CodePen Challenges
 
+## 1.2.0 — 2026-12-28
+
+- RO: Adăugat decembrie 2026: Lampagiul (Winter Glow), Finalizat, și Șezătoare (Winter Crafts, săptămâna 3).
+- EN: Added December 2026: The Lamplighter (Winter Glow), completed, and Șezătoare (Winter Crafts, week 3).
+
 ## 1.1.0 — 2026-12-07
 
 - RO: Adăugat decembrie 2026: Snowfall · Cabana dintre fulgi (Winter Wonderland), Finalizat.

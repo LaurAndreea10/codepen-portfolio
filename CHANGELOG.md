@@ -1,11 +1,44 @@
 # Changelog
 
-## 2026-12-21 — Șezătoare v1.3.0 · CodePen Challenge, Finalizat
+## 2026-12-28 — Șezătoare în Challenges, plus Șezătoare Studio v1.3.1
 
-- RO: Proiect nou în `sezatoare/`: intrarea mea Winter Crafts (săptămâna 3). Cincisprezece meșteșuguri de iarnă într-o singură cameră, cu motivul tău pe fular, cadou și omul de zăpadă; coduri de motiv, provocarea zilei, joc contra cronometru, schemă PDF și filme de 10 secunde. Versiunea CodePen e în `sezatoare/index.pen.html`.
+- RO: Șezătoare (Winter Crafts, săptămâna 3) apare acum în Challenges, în sezoane, în „Istoric” și în catalog. Studioul cu 15 meșteșuguri are pagina lui, `sezatoare/studio/`, cu versiune CodePen și versiuni arhivate. Jocul de la `sezatoare/` rămâne neschimbat. Numărul de proiecte live: 106.
+- EN: Șezătoare (Winter Crafts, week 3) is now listed in Challenges, the seasons, "History" and the catalogue. The 15-craft studio has its own page, `sezatoare/studio/`, with a CodePen version and archived versions. The game at `sezatoare/` is unchanged. Live project count: 106.
+
+## 2026-12-28 — Lampagiul v1.0.0 · CodePen Challenge, Finalizat
+
+- RO: Proiect nou în `lampagiul/`: intrarea mea Winter Glow, un sat de iarnă la apus în care aprinzi casele și trimiți lampioane cu dorințe. Versiune CodePen completă în `lampagiul/index.pen.html`. Verificat în Chromium la dimensiuni de desktop și telefon; telefonul fizic, Safari, Firefox, sunetul și cititorul de ecran rămân de verificat.
 - RO: Apare în Challenges, în sezoanele de challenge, la „Finalizat recent”, în „Istoric” și în rezumatul de 30 de secunde. Numărul de proiecte live: 105.
-- EN: New project in `sezatoare/`: my Winter Crafts entry (week 3). Fifteen winter crafts in one room, with your motif on the scarf, the gift and the snowman; motif codes, a daily challenge, a timed game, a PDF chart and ten-second films. CodePen version in `sezatoare/index.pen.html`.
+- EN: New project in `lampagiul/`: my Winter Glow entry, a winter village at dusk where you light the houses and send up wish lanterns. Full CodePen version in `lampagiul/index.pen.html`. Checked in Chromium at desktop and phone sizes; a physical phone, Safari, Firefox, sound and a screen reader are still to be checked.
 - EN: Listed in Challenges, the challenge seasons, "Recently completed", "History" and the 30-second summary. Live project count: 105.
+
+## 2026-12-23 — Kygo World: Colindul lui Kygo v1.0.0
+
+- RO: Felicitare de Crăciun care se joacă: Kygo zboară peste sat, iar stelele prinse sunt notele a trei colinde tradiționale, aprind ferestrele și dezvăluie urarea cuvânt cu cuvânt. Are Concursul zilei (cinci lumânări, aceiași nori pentru toți), felicitare personalizată ca imagine sau link, șase globuri de câștigat, zbor automat, un singur buton, colind mai lent, contrast ridicat și mișcare redusă. Recordurile rămân pe dispozitiv și nu intră încă în backupul comun Kygo. Verificat în Chromium; telefonul real și sunetul rămân de confirmat.
+- EN: A playable Christmas card: Kygo flies over the village and every star he catches is a note of one of three traditional carols, lights a window and reveals the wish word by word. Includes a daily contest (five candles, same clouds for everyone), a personal card as a picture or link, six baubles to earn, auto-flight, one-button play, a slower carol, high contrast and reduced motion. Records stay on the device and are not yet part of the shared Kygo backup. Checked in Chromium; real phones and sound remain to be confirmed.
+- [Joacă / Play](kygo-world/colind/) · [Istoric / History](kygo-world/colind/CHANGELOG.md).
+
+## 2026-12-23 — Home Air Hockey v2.0.0
+
+- RO: v2 cu mod Versus AI (alegi unul dintre cei cinci adversari, cu scor direct păstrat), ligă cu clasament, joc în doi pe același ecran, RO/EN, control din tastatură și asistat, masă verticală pe telefon. Reparate portalurile invizibile, magazinul care nu se afișa și Dash-ul fără efect. Verificat în Chrome; testarea pe telefoane reale rămâne de confirmat.
+- EN: v2 adds a Versus AI mode (pick one of five opponents, with a saved head-to-head score), a league with standings, two players on one screen, RO/EN, keyboard and assisted control, and a vertical table on phones. Fixed the invisible portals, the shop that never rendered and the Dash that did nothing. Checked in Chrome; real-phone testing remains unverified.
+
+## 2026-12-22 — Portofoliu: „La ce lucrez acum” la zi
+
+- RO: Lista „În curs” are acum Șezătoare (CodePen Challenge, decembrie) și îmbunătățirea pe etape a tuturor proiectelor, pe lângă Universul Kygo, QA-ul Grădinii Curioase și ARCADE WORLD; data e 22 decembrie. Elementele în curs au punctul de status chihlimbar, ca în bara „Acum”, iar textul pentru modul EN din `main-core.js` urmează aceeași listă.
+- EN: The "In progress" list now includes Șezătoare (CodePen Challenge, December) and the staged improvement of every project, alongside Kygo Universe, Curious Garden QA and ARCADE WORLD; dated 22 December. In-progress items get the amber status dot used in the "Now" bar, and the EN copy in `main-core.js` follows the same list.
+
+## 2026-12-22 — Portofoliu: pagina EN reparată, HTML sub 150 KB
+
+- RO: Pe pagina în engleză, un `<table>` scris ca text în cardul Tei UI deschidea un tabel real și înghesuia toate secțiunile următoare într-o coloană. Textul e acum protejat, iar blocul „More side projects” se închide corect.
+- RO: Două blocuri de stil din `portfolio.html` au trecut în `portfolio-chapters.css`, fără schimbări vizuale; pagina revine sub limita de 150 KB.
+- EN: On the English page, a literal `<table>` in the Tei UI card opened a real table and squeezed every later section into one column. It is now escaped, and the "More side projects" block closes properly.
+- EN: Two style blocks moved from `portfolio.html` to `portfolio-chapters.css` with no visual change; the page is back under the 150 KB limit.
+
+## 2026-12-22 — Portofoliu: certificări HubSpot
+
+- RO: Secțiunea „Certificări” include HubSpot Academy Revenue Operations și Marketing Hub Software. Actualizate și cifrele (6+), datele structurate și pagina Uses.
+- EN: The "Certifications" section now includes HubSpot Academy Revenue Operations and Marketing Hub Software. Counts (6+), structured data and the Uses page are updated too.
 
 ## 2026-12-20 — Portofoliu: cifre aliniate, fără duplicate, texte mai scurte
 

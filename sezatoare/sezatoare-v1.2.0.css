@@ -1,0 +1,249 @@
+/* Șezătoare v1.2 — visual layer for the winter craft studio */
+
+:root {
+  --paper: #f7f0e2;
+  --wood: #3a241e;
+  --wood-light: #6f4835;
+  --accent: #e9b85d;
+  --accent-soft: #f4dca6;
+  --glass: rgba(255, 255, 255, .075);
+  --glass-strong: rgba(255, 255, 255, .12);
+  --shadow-deep: 0 24px 70px rgba(0, 0, 0, .28);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background:
+    radial-gradient(circle at 16% 12%, rgba(255,255,255,.07), transparent 25rem),
+    radial-gradient(circle at 88% 70%, rgba(233,184,93,.08), transparent 24rem),
+    var(--bg);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: .16;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.32'/%3E%3C/svg%3E");
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  left: 16px;
+  top: 10px;
+  padding: 10px 15px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  color: #171a26;
+  background: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-150%);
+  transition: transform .2s ease;
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+header {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.title-row { align-items: flex-start !important; }
+.version-label {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+h1 { letter-spacing: -.035em; }
+.title-flake {
+  display: inline-block;
+  margin-right: 10px;
+  color: var(--accent);
+  font-family: Caveat, cursive;
+  font-size: .68em;
+  transform: rotate(-12deg) translateY(-.1em);
+}
+
+header > p {
+  max-width: 54ch;
+  color: color-mix(in srgb, var(--soft) 86%, white);
+  font-size: 15px;
+}
+
+#lang {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(233,184,93,.07);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+#lang:hover { color: #171a26; background: var(--accent); }
+
+#tabs { padding: 6px; border: 1px solid var(--line); border-radius: 15px; background: rgba(0,0,0,.12); }
+#tabs button { min-height: 48px; color: var(--soft); border-color: transparent; }
+#tabs button:hover { color: var(--ink); background: rgba(255,255,255,.08); }
+#tabs button[aria-checked=true] { color: #171a26; background: var(--accent); box-shadow: 0 8px 22px rgba(0,0,0,.17); }
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 24px;
+  background:
+    linear-gradient(90deg, transparent 49.8%, rgba(255,255,255,.06) 50%, transparent 50.2%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    rgba(0,0,0,.12);
+  background-size: auto, 100% 34px, auto;
+  box-shadow: var(--shadow-deep), inset 0 0 0 10px rgba(0,0,0,.08);
+}
+
+.stage::after {
+  content: "CRAFT TABLE  ·  01—06";
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  z-index: 1;
+  color: rgba(255,255,255,.48);
+  font-size: 10px;
+  letter-spacing: .16em;
+  pointer-events: none;
+}
+
+.stage canvas { filter: saturate(1.05) contrast(1.02); }
+.snowfall { opacity: .72; }
+
+.tools {
+  position: relative;
+  z-index: 1;
+  padding-top: 20px;
+  background: linear-gradient(180deg, rgba(0,0,0,.08), transparent 30rem);
+}
+
+.tools > section {
+  position: relative;
+  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--glass-strong), var(--glass));
+  box-shadow: 0 12px 35px rgba(0,0,0,.08);
+}
+
+.tools > section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 19px;
+  right: 19px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: .7;
+}
+
+.tools > section > h2 { color: var(--accent-soft); font-size: 20px; }
+.hint { color: var(--soft); line-height: 1.65; }
+.tools button { background: rgba(0,0,0,.08); }
+.tools button:hover { background: rgba(255,255,255,.1); transform: translateY(-1px); }
+.tools .main { border-color: var(--accent); color: #171a26; background: var(--accent); }
+.tools .main:hover { background: #ffe8ad; }
+
+#status {
+  padding: 11px 13px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: rgba(0,0,0,.13);
+}
+
+.speed { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.1); }
+input[type=range] { accent-color: var(--accent); }
+
+#motifs button, #kinds button, #sweets button, #scenes button, #arts button { border-color: var(--line); background: rgba(0,0,0,.11); }
+#motifs button[aria-checked=true], #kinds button[aria-checked=true], #sweets button[aria-checked=true], #scenes button[aria-checked=true], #arts button[aria-checked=true] { border-color: var(--accent); background: rgba(233,184,93,.16); }
+#motifs canvas { border: 1px solid rgba(255,255,255,.15); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+
+#grid { padding: 5px; gap: 2px; border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.28); box-shadow: inset 0 0 20px rgba(0,0,0,.16); }
+#grid [role=gridcell] { transition: background .16s ease, box-shadow .16s ease; }
+#grid [role=gridcell]:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+#grid .now { box-shadow: inset 0 0 0 3px var(--accent), 0 0 14px rgba(233,184,93,.28); }
+
+#word, .text { border-color: var(--line); background: rgba(0,0,0,.18); }
+#word:focus, .text:focus { border-color: var(--accent); outline: 2px solid rgba(233,184,93,.25); }
+#yarns button { background: rgba(0,0,0,.12); }
+#yarns button[aria-checked=true] { border-color: var(--accent); background: rgba(233,184,93,.14); }
+
+#shelf { padding-top: 18px; }
+#shelf li { overflow: visible; border-radius: 7px; background: var(--wood-light); box-shadow: 0 7px 0 var(--wood), 0 12px 20px rgba(0,0,0,.15); }
+#shelf button { border: 0; background: transparent; }
+#shelf img { border: 1px solid rgba(255,255,255,.18); }
+#shelf .x { top: -13px; right: -13px; }
+
+#idea { padding: 15px 17px; border: 1px solid rgba(233,184,93,.35); border-radius: 12px; background: rgba(233,184,93,.09); color: var(--accent-soft); }
+
+#say { top: 18px; border: 1px solid rgba(255,255,255,.18); color: #171a26; background: var(--accent); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+
+dialog { border: 1px solid var(--line); background: linear-gradient(150deg, #1d2b4a, #10192d); box-shadow: 0 30px 100px rgba(0,0,0,.45); }
+dialog h2 { color: var(--accent-soft); }
+dialog a { color: #171a26; background: var(--accent); }
+dialog a:hover { background: #ffe8ad; }
+
+body.strong .tools > section { border-color: #fff; background: #050505; }
+body.strong #tabs { border-color: #fff; }
+body.strong .stage { border-color: #fff; box-shadow: none; }
+
+@media (min-width: 860px) {
+  main { gap: 0 32px; }
+  header { padding-top: 40px; }
+  .stage { margin: 18px 0 32px; height: calc(100svh - 36px); max-height: 920px; border-radius: 28px; }
+  .tools { padding-top: 40px; }
+}
+
+@media (max-width: 859px) {
+  main { padding-inline: 10px; }
+  header { padding-inline: 10px; }
+  .stage { margin-inline: 0; }
+}
+
+@media (max-width: 560px) {
+  .version-label { font-size: 9px; letter-spacing: .13em; }
+  h1 { font-size: clamp(35px, 12vw, 48px); }
+  .title-flake { margin-right: 5px; }
+  #lang { min-width: 48px; padding-inline: 9px; }
+  .tools { padding-inline: 4px; }
+  .tools > section { padding: 15px; border-radius: 14px; }
+  .tools > section .row > button { padding-inline: 11px; }
+  #motifs { gap: 6px; }
+  #motifs button { padding-inline: 3px; font-size: 11px; }
+  #grid { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tools button:hover { transform: none; }
+}
+
+/* Touch-first Winter Craft Quest */
+.quest { position:relative; z-index:1; width:min(1400px,calc(100% - 32px)); margin:24px auto 10px; padding:clamp(20px,4vw,36px); border:1px solid rgba(233,184,93,.25); border-radius:28px; background:radial-gradient(circle at 7% 0,rgba(233,184,93,.14),transparent 25rem),linear-gradient(145deg,rgba(255,255,255,.07),rgba(0,0,0,.14)); box-shadow:var(--shadow-deep); }
+.quest-heading { display:flex; justify-content:space-between; gap:30px; align-items:end; margin-bottom:22px; }.quest-kicker,.quest-label { margin:0; color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }.quest-heading h2 { margin:8px 0 9px; color:var(--paper); font:650 clamp(30px,5vw,54px)/.95 Fraunces,Georgia,serif; letter-spacing:-.04em; }.quest-lede { max-width:650px; color:var(--soft); line-height:1.65; }.quest-stats { display:flex; gap:8px; flex-wrap:wrap; }.quest-stats span { min-width:72px; padding:10px 12px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.15); text-align:center; }.quest-stats b,.quest-stats small{display:block}.quest-stats b{color:var(--accent);font:700 25px/1 Fraunces,Georgia,serif}.quest-stats small{margin-top:5px;color:var(--soft);font-size:9px;letter-spacing:.13em}
+.quest-layout { display:grid; grid-template-columns:190px minmax(0,1fr) 230px; gap:16px; align-items:stretch; }.quest-menu,.quest-rewards { padding:17px; border:1px solid var(--line); border-radius:18px; background:rgba(0,0,0,.13); }.quest-activities{display:grid;gap:7px;margin-top:14px}.quest-activity{display:grid;grid-template-columns:28px 1fr;gap:3px 8px;align-items:center;min-height:57px;padding:8px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.035);text-align:left}.quest-activity>span{grid-row:1/3;display:grid;place-items:center;font-size:1.2rem}.quest-activity strong{font-size:.72rem}.quest-activity small{color:var(--soft);font-size:.56rem}.quest-activity:hover{background:rgba(255,255,255,.09);border-color:var(--line)}.quest-activity.is-active{border-color:var(--accent);background:rgba(233,184,93,.15);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.quest-board{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:rgba(0,0,0,.2)}.quest-hud{display:flex;justify-content:space-between;gap:12px;padding:2px 3px 12px;color:var(--accent-soft);font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.quest-hud span:last-child{color:var(--soft);font-variant-numeric:tabular-nums}.quest-canvas-wrap{position:relative;overflow:hidden;min-height:350px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:#172b45;box-shadow:inset 0 0 28px rgba(0,0,0,.3)}#quest-canvas{display:block;width:100%;height:350px;touch-action:none;cursor:crosshair}.quest-cursor{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(233,184,93,.6);border-radius:50%;color:var(--accent);font-size:13px;pointer-events:none;transform:translate(-50%,-50%);opacity:.2;transition:opacity .2s}.quest-canvas-wrap:hover .quest-cursor{opacity:1}.quest-actions{display:flex;gap:9px;align-items:center;margin-top:12px}.quest-main-button{flex:1;min-height:46px;border:0;border-radius:12px;color:#171a26;background:var(--accent);font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.18)}.quest-main-button:hover{background:#ffe8ad}.quest-main-button span{margin-left:10px}.quest-reset-button{min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent}.quest-message{min-height:1.5em;margin:10px 3px 0;color:var(--soft);font-size:.74rem;line-height:1.5}.quest-rewards h3{margin:8px 0 14px;color:var(--paper);font:650 22px/1.05 Fraunces,Georgia,serif}.quest-rewards ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}.quest-rewards li{display:grid;grid-template-columns:27px 1fr 16px;gap:8px;align-items:center;padding:9px 7px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.035)}.quest-rewards li>span:first-child{font-size:1rem}.quest-rewards li strong,.quest-rewards li small{display:block}.quest-rewards li strong{font-size:.65rem}.quest-rewards li small{margin-top:2px;color:var(--soft);font-size:.53rem}.quest-rewards li>b{color:var(--soft);font-size:1rem}.quest-rewards li.is-done{border-color:rgba(233,184,93,.48);background:rgba(233,184,93,.14)}.quest-rewards li.is-done>b{color:var(--accent)}
+.quest[data-game="crochet"] #quest-canvas{background:radial-gradient(circle at 50% 34%,rgba(233,184,93,.12),transparent 45%),linear-gradient(140deg,#18334b,#1a233c)}
+@media(max-width:1050px){.quest-layout{grid-template-columns:170px minmax(0,1fr)}.quest-rewards{grid-column:1/-1}.quest-rewards ul{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.quest{width:calc(100% - 20px);padding:17px;border-radius:20px}.quest-heading{display:block}.quest-stats{margin-top:16px}.quest-stats span{flex:1;min-width:0}.quest-layout{display:flex;flex-direction:column}.quest-menu{order:0}.quest-activities{grid-template-columns:repeat(3,1fr);gap:5px}.quest-activity{display:block;min-height:75px;padding:7px;text-align:center}.quest-activity>span{display:block;margin-bottom:3px}.quest-activity strong,.quest-activity small{display:block}.quest-activity small{margin-top:3px;line-height:1.15}.quest-board{order:1;padding:9px}.quest-rewards{order:2}.quest-rewards ul{grid-template-columns:repeat(2,1fr)}.quest-canvas-wrap,#quest-canvas{min-height:300px;height:300px}.quest-actions{flex-wrap:wrap}.quest-main-button{flex-basis:100%}.quest-reset-button{flex:1}}
+.quest-difficulty{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 16px;padding:8px 10px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.14);color:var(--soft);font-size:.67rem}.quest-difficulty>span{margin-right:5px;color:var(--accent-soft);font-weight:700}.quest-difficulty button{min-height:34px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.04);font-size:.64rem}.quest-difficulty button:hover,.quest-difficulty button.is-active{border-color:var(--accent);color:#171a26;background:var(--accent)}.quest-difficulty b{margin-left:auto;color:var(--accent);font-size:.7rem}
+@media(max-width:480px){.quest-difficulty{gap:5px}.quest-difficulty>span{flex-basis:100%;margin-bottom:2px}.quest-difficulty button{flex:1;padding-inline:5px}.quest-difficulty b{margin-left:0}}
+
+/* Craft-specific controls */
+#scarf-design,#scarf-material,#garland-decoration,#house-phase{gap:7px}
+#scarf-design button,#scarf-material button,#garland-decoration button,#house-phase button{min-height:40px;border-radius:12px;background:rgba(255,255,255,.045)}
+#scarf-design button[aria-checked=true],#scarf-material button[aria-checked=true],#garland-decoration button[aria-checked=true],#house-phase button[aria-checked=true]{border-color:var(--accent);background:rgba(233,184,93,.18)}
+#house-instruction{max-width:58ch}
+#house-progress{min-height:1.5em}
