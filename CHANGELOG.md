@@ -1,3 +1,10 @@
+## 2026-12-28 — Lampagiul v2.0.0 · joc Winter Glow finalizat
+
+- RO: Lampagiul din `lampagiul/` este acum joc complet: ecran de start reparat, mișcare cu tastatura și butoane tactile, aprinderea luminilor cu interacțiune, scor, cronometru și moduri de joc.
+- RO: Integrat panoul final cu Atmosferă, Vreme, Intensitate glow și Experiență, inclusiv Golden hour, plus Sunet, Ecran complet, Descarcă imaginea, Distribuie și Altă seară. Reparată eroarea prin care traducerea ștergea controalele.
+- EN: The Lamplighter in `lampagiul/` is now a complete Winter Glow game with a repaired start screen, keyboard/touch movement, lamp interaction, score, timer and game modes.
+- EN: Added the final Atmosphere, Weather, Glow intensity and Experience dock, including Golden hour, plus Sound, Fullscreen, Download, Share and New evening. Fixed the translation bug that removed the controls.
+
 # Changelog
 
 ## 2026-12-28 — Șezătoare în Challenges, plus Șezătoare Studio v1.3.1
