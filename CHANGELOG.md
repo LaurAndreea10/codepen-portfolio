@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — Șezătoare în Challenges, plus Șezătoare Studio v1.3.1
+
+- RO: Șezătoare (Winter Crafts, săptămâna 3) apare acum în Challenges, în sezoane, în „Istoric” și în catalog. Studioul cu 15 meșteșuguri are pagina lui, `sezatoare/studio/`, cu versiune CodePen și versiuni arhivate. Jocul de la `sezatoare/` rămâne neschimbat. Numărul de proiecte live: 106.
+- EN: Șezătoare (Winter Crafts, week 3) is now listed in Challenges, the seasons, "History" and the catalogue. The 15-craft studio has its own page, `sezatoare/studio/`, with a CodePen version and archived versions. The game at `sezatoare/` is unchanged. Live project count: 106.
+
 ## 2026-12-28 — Lampagiul v1.0.0 · CodePen Challenge, Finalizat
 
 - RO: Proiect nou în `lampagiul/`: intrarea mea Winter Glow, un sat de iarnă la apus în care aprinzi casele și trimiți lampioane cu dorințe. Versiune CodePen completă în `lampagiul/index.pen.html`. Verificat în Chromium la dimensiuni de desktop și telefon; telefonul fizic, Safari, Firefox, sunetul și cititorul de ecran rămân de verificat.
