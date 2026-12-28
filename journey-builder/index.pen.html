@@ -316,7 +316,7 @@ let lang = store.get('jb.lang', (navigator.language || 'ro').startsWith('ro') ? 
 { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ro' || q === 'en') lang = q; }
 const t = (k, v) => { let s = (I18N[lang][k] ?? I18N.ro[k] ?? k); if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
 const fmt = (n, d = 0) => Number(n).toLocaleString(lang === 'ro' ? 'ro-RO' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- model ---------- */
 const W = 190, H = 72;
@@ -414,15 +414,15 @@ function render(){
   nodesEl.innerHTML = flow.nodes.map(n => {
     const outs = TYPES[n.type].outs;
     const ports = outs.map((p, i) => `<span class="port out" data-port="${p}" style="top:${outs.length === 1 ? 50 : i ? 70 : 30}%">${p === 'out' ? '' : `<i>${portName(p)}</i>`}</span>`).join('');
-    return `<div class="node t-${n.type}${sel && sel.kind === 'node' && sel.id === n.id ? ' sel' : ''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(t(n.type) + ': ' + n.label + '. ' + summary(n))}" style="left:${n.x}px;top:${n.y}px">
+    return `<div class="node t-${n.type}${sel && sel.kind === 'node' && sel.id === n.id ? ' sel' : ''}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(t(n.type) + ': ' + n.label + '. ' + summary(n))}" style="left:${n.x}px;top:${n.y}px">
       <div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n.type]}</svg><b>${esc(n.label)}</b></div><div class="sub">${esc(summary(n))}</div>
-      <span class="cnt" data-cnt="${n.id}"></span>${n.type === 'trigger' ? '' : '<span class="port in"></span>'}${ports}</div>`;
+      <span class="cnt" data-cnt="${esc(n.id)}"></span>${n.type === 'trigger' ? '' : '<span class="port in"></span>'}${ports}</div>`;
   }).join('');
   renderEdges(); updateCounts();
 }
 function renderEdges(){
   edgeG.innerHTML = flow.edges.map(e => { const g = geom(e); if (!g) return ''; const [mx, my] = bez(g, .5), d = pathD(g);
-    return `<g class="edge${sel && sel.kind === 'edge' && sel.id === e.id ? ' sel' : ''}" data-eid="${e.id}"><path class="line" d="${d}"/><path class="hit" d="${d}"/><text x="${mx}" y="${my - 6}" data-ecnt="${e.id}"></text></g>`; }).join('');
+    return `<g class="edge${sel && sel.kind === 'edge' && sel.id === e.id ? ' sel' : ''}" data-eid="${esc(e.id)}"><path class="line" d="${d}"/><path class="hit" d="${d}"/><text x="${mx}" y="${my - 6}" data-ecnt="${esc(e.id)}"></text></g>`; }).join('');
 }
 function updateCounts(){
   const S = sim && sim.S;
@@ -441,12 +441,35 @@ function restore(s){ flow = JSON.parse(s); last = s; sel = null; store.set('jb.f
 const undo = () => { if (undoS.length){ redoS.push(last); restore(undoS.pop()); } };
 const redo = () => { if (redoS.length){ undoS.push(last); restore(redoS.pop()); } };
 const syncBtns = () => { $('#undo').disabled = !undoS.length; $('#redo').disabled = !redoS.length; };
+const FLOW_ID = /^[A-Za-z0-9_-]{1,32}$/;
 function validFlow(f){
-  return f && Array.isArray(f.nodes) && Array.isArray(f.edges) && f.nodes.every(n => TYPES[n.type] && typeof n.id === 'string' && isFinite(n.x) && isFinite(n.y)) &&
-    f.edges.every(e => f.nodes.some(n => n.id === e.from) && f.nodes.some(n => n.id === e.to));
+  if (!f || typeof f !== 'object' || !Array.isArray(f.nodes) || !Array.isArray(f.edges) || f.nodes.length > 200 || f.edges.length > 400) return false;
+  const ids = new Set();
+  for (const n of f.nodes){
+    if (!n || typeof n !== 'object' || !Object.hasOwn(TYPES, n.type) || typeof n.id !== 'string' || !FLOW_ID.test(n.id) || ids.has(n.id)) return false;
+    if (typeof n.x !== 'number' || typeof n.y !== 'number' || !isFinite(n.x) || !isFinite(n.y)) return false;
+    if (n.p != null && (typeof n.p !== 'object' || Array.isArray(n.p))) return false;
+    ids.add(n.id);
+  }
+  const eids = new Set();
+  return f.edges.every(e => {
+    if (!e || typeof e.id !== 'string' || !FLOW_ID.test(e.id) || eids.has(e.id) || !ids.has(e.from) || !ids.has(e.to)) return false;
+    eids.add(e.id);
+    return TYPES[f.nodes.find(n => n.id === e.from).type].outs.includes(e.port);
+  });
+}
+// Rebuild node parameters only from the FIELDS definitions: numbers clamped, selects allowlisted.
+function cleanParams(type, p){
+  const out = { ...TYPES[type].def }, src = p && typeof p === 'object' ? p : {};
+  (FIELDS[type] || []).forEach(([k, , kind, a, b]) => {
+    if (!Object.hasOwn(src, k)) return;
+    if (kind === 'select'){ if (a.some(([v]) => v === src[k])) out[k] = src[k]; }
+    else { const v = Number(src[k]); if (Number.isFinite(v)) out[k] = Math.min(b, Math.max(a, v)); }
+  });
+  return out;
 }
 function loadFlow(f, record){
-  f.nodes.forEach(n => { n.label = String(n.label || t(n.type)).slice(0, 40); n.p = { ...TYPES[n.type].def, ...(n.p || {}) }; });
+  f.nodes.forEach(n => { n.label = String(n.label || t(n.type)).slice(0, 40); n.p = cleanParams(n.type, n.p); });
   f.nodes.concat(f.edges).forEach(o => { const m = /^n(\d+)$/.exec(o.id); if (m) uid = Math.max(uid, +m[1] + 1); });
   flow = { nodes:f.nodes, edges:f.edges }; sel = null;
   if (record) commit(t('loaded')); else { last = snap(); render(); renderInspector(); renderResults(); syncBtns(); }
@@ -491,15 +514,15 @@ function renderInspector(){
   FIELDS[n.type].forEach(([k, lab, kind, a, b, step, show]) => {
     if (show && !show(n.p)) return;
     h += `<div class="field"><label for="f-${k}">${t(lab)}</label>` + (kind === 'select'
-      ? `<select id="f-${k}" data-k="${k}">${a.map(([v, l]) => `<option value="${v}"${n.p[k] === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select>`
-      : `<input id="f-${k}" data-k="${k}" type="number" min="${a}" max="${b}" step="${step}" value="${n.p[k]}">`) + `</div>`;
+      ? `<select id="f-${k}" data-k="${k}">${a.map(([v, l]) => `<option value="${esc(v)}"${n.p[k] === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select>`
+      : `<input id="f-${k}" data-k="${k}" type="number" min="${a}" max="${b}" step="${step}" value="${esc(n.p[k])}">`) + `</div>`;
   });
   const outs = TYPES[n.type].outs;
   if (outs.length){
     h += `<h2 style="margin-top:16px">${t('conn')}</h2>`;
     outs.forEach(p => { const cur = outEdge(n.id, p);
       h += `<div class="field"><label for="c-${p}">${p === 'out' ? t('connOut') : t('connTo', { p:portName(p) })}</label><select id="c-${p}" data-port="${p}"><option value="">${t('none')}</option>` +
-        flow.nodes.filter(m => m.id !== n.id && m.type !== 'trigger' && !reaches(m.id, n.id)).map(m => `<option value="${m.id}"${cur && cur.to === m.id ? ' selected' : ''}>${esc(m.label)} (${t(m.type)})</option>`).join('') + `</select></div>`; });
+        flow.nodes.filter(m => m.id !== n.id && m.type !== 'trigger' && !reaches(m.id, n.id)).map(m => `<option value="${esc(m.id)}"${cur && cur.to === m.id ? ' selected' : ''}>${esc(m.label)} (${t(m.type)})</option>`).join('') + `</select></div>`; });
   }
   h += `<div class="row" style="margin-top:14px"><button class="btn" id="nDup">${t('dup')}</button><button class="btn danger" id="nDel">${t('del')}</button></div>`;
   el.innerHTML = h;

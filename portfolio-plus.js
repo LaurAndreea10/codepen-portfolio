@@ -342,7 +342,7 @@
         <div class="plus-gh-langbar" aria-hidden="true">${data.langs.map(([l, n], i) => `<span class="plus-lang-${i}" style="flex:${n}"></span>`).join('')}</div>
         <ul class="plus-gh-langs" role="list">${data.langs.map(([l, n], i) => `<li><span class="plus-dot plus-lang-${i}" aria-hidden="true"></span>${esc(l)} <small>${Math.round((n / totalLang) * 100)}%</small></li>`).join('')}</ul>` : ''}
         <p class="plus-gh-label">${esc(c.recent)}</p>
-        <ul class="plus-gh-recent" role="list">${data.recent.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>${r.home ? ` · <a href="${esc(r.home)}" target="_blank" rel="noopener noreferrer">${esc(c.live)} ↗</a>` : ''}<small>${r.lang ? esc(r.lang) + ' · ' : ''}${esc(c.ago(mins(r.pushed)))}</small></li>`).join('')}</ul>
+        <ul class="plus-gh-recent" role="list">${data.recent.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>${/^https?:\/\//i.test(r.home || '') ? ` · <a href="${esc(r.home)}" target="_blank" rel="noopener noreferrer">${esc(c.live)} ↗</a>` : ''}<small>${r.lang ? esc(r.lang) + ' · ' : ''}${esc(c.ago(mins(r.pushed)))}</small></li>`).join('')}</ul>
         ${stale ? `<p class="plus-muted plus-small">${esc(c.cached)}</p>` : ''}`;
     });
   }

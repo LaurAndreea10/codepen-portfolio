@@ -1189,6 +1189,9 @@
     }
 
     _onMessage(e) {
+      // Accept control messages only from this window or the page that embeds it.
+      if (e.source !== window && e.source !== window.parent) return;
+      if (e.origin !== location.origin && e.source !== window.parent) return;
       const d = e.data;
       if (d && typeof d.__omelette_presenting === 'boolean') {
         this._presenting = d.__omelette_presenting;

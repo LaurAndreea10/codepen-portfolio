@@ -192,7 +192,7 @@ footer a{color:var(--cyan)}
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ls = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
 /* ---------- i18n ---------- */
 const I18N = { ro: {
@@ -314,7 +314,7 @@ function deleteDeal(id){ const d = byId(id); if (!d) return; deals = deals.filte
 const visible = () => { const s = q.trim().toLowerCase(); return deals.filter(d => (!fOwner || d.owner === fOwner) && (!s || (d.title + ' ' + d.company + ' ' + d.contact + ' ' + d.tags.join(' ')).toLowerCase().includes(s))); };
 function dueTxt(d){ const n = Math.round((new Date(d.due) - new Date(new Date().toISOString().slice(0, 10))) / DAY); return { txt:n === 0 ? t('today') : n < 0 ? t('dAgo', { n:-n }) : t('dIn', { n }), late:n < 0 && d.stage !== 'won' && d.stage !== 'lost' }; }
 function cardHTML(d){ const o = owner(d.owner), du = dueTxt(d);
-  return `<div class="card${d.id === selId ? ' sel' : ''}" data-id="${d.id}" tabindex="0" role="button" aria-label="${esc(`${d.title}, ${d.company}, ${money(d.value)}, ${t(d.stage)}`)}">
+  return `<div class="card${d.id === selId ? ' sel' : ''}" data-id="${esc(d.id)}" tabindex="0" role="button" aria-label="${esc(`${d.title}, ${d.company}, ${money(d.value)}, ${t(d.stage)}`)}">
     <b>${esc(d.title)}</b><span class="co">${esc(d.company)}</span>${d.tags.length ? `<div class="tags">${d.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
     <div class="ft"><span class="pr ${d.prio}" title="${t(d.prio)}"></span>${money(d.value)}<span class="due${du.late ? ' late' : ''}">${du.txt}</span><span class="av" style="--c:${o.c}" title="${esc(o.n)}">${o.n[0]}</span></div></div>`; }
 function renderStats(){
@@ -338,13 +338,13 @@ function render(){
   if (view === 'board'){
     $('#board').innerHTML = STAGES.map(s => { const l = vis.filter(d => d.stage === s).sort((a, b) => a.ord - b.ord);
       return `<section class="col s-${s}" data-stage="${s}" aria-label="${t(s)}"><h2>${t(s)} <span>${l.length}</span><em>${money(l.reduce((x, d) => x + d.value, 0))}</em></h2><div class="cards">${l.map(cardHTML).join('')}</div><button class="add" data-add="${s}">${t('addHere')}</button></section>`; }).join('');
-    if (refocus && selId){ const c = $(`.card[data-id="${selId}"]`); c && c.focus({ preventScroll:false }); }
+    if (refocus && selId){ const c = $(`.card[data-id="${CSS.escape(selId)}"]`); c && c.focus({ preventScroll:false }); }
   } else {
     const cols = [['title','fTitle'],['company','fCompany'],['value','fValue','num'],['stage','fStage'],['owner','fOwner'],['prio','fPrio'],['due','fDue']], pr = { high:0, med:1, low:2 };
     const key = d => sort.k === 'stage' ? STAGES.indexOf(d.stage) : sort.k === 'prio' ? pr[d.prio] : sort.k === 'owner' ? owner(d.owner).n : d[sort.k];
     const rows = vis.slice().sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * sort.d; });
     $('#tableWrap').innerHTML = rows.length ? `<table><thead><tr>${cols.map(([k, l, c]) => `<th class="${c || ''}" aria-sort="${sort.k === k ? (sort.d > 0 ? 'ascending' : 'descending') : 'none'}"><button data-sort="${k}">${t(l).replace(/ \(.*/, '')}${sort.k === k ? (sort.d > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>` +
-      rows.map(d => { const o = owner(d.owner), du = dueTxt(d); return `<tr data-id="${d.id}" tabindex="0"><td><b>${esc(d.title)}</b></td><td>${esc(d.company)}</td><td class="num">${money(d.value)}</td><td><span class="pill s-${d.stage}">${t(d.stage)}</span></td><td><span class="av" style="--c:${o.c}">${o.n[0]}</span> ${esc(o.n)}</td><td><span class="pr ${d.prio}" style="display:inline-block"></span> ${t(d.prio)}</td><td style="${du.late ? 'color:var(--red)' : ''}">${d.due} · ${du.txt}</td></tr>`; }).join('') + `</tbody></table>` : `<p class="empty">${t('none')}</p>`;
+      rows.map(d => { const o = owner(d.owner), du = dueTxt(d); return `<tr data-id="${esc(d.id)}" tabindex="0"><td><b>${esc(d.title)}</b></td><td>${esc(d.company)}</td><td class="num">${money(d.value)}</td><td><span class="pill s-${d.stage}">${t(d.stage)}</span></td><td><span class="av" style="--c:${o.c}">${o.n[0]}</span> ${esc(o.n)}</td><td><span class="pr ${d.prio}" style="display:inline-block"></span> ${t(d.prio)}</td><td style="${du.late ? 'color:var(--red)' : ''}">${d.due} · ${du.txt}</td></tr>`; }).join('') + `</tbody></table>` : `<p class="empty">${t('none')}</p>`;
   }
 }
 
@@ -373,7 +373,7 @@ function fillDrawer(d){
   });
 }
 $('#drawer').addEventListener('click', e => { if (e.target === $('#drawer')) $('#drawer').close(); });
-$('#drawer').addEventListener('close', () => { const c = selId && $(view === 'board' ? `.card[data-id="${selId}"]` : `tr[data-id="${selId}"]`); c && c.focus(); });
+$('#drawer').addEventListener('close', () => { const c = selId && $(view === 'board' ? `.card[data-id="${CSS.escape(selId)}"]` : `tr[data-id="${CSS.escape(selId)}"]`); c && c.focus(); });
 
 /* ---------- drag and drop (pointer events, mouse + touch) ---------- */
 const board = $('#board'); let pd = null, justDragged = false;
@@ -476,8 +476,8 @@ function download(name, text, type){ const a = document.createElement('a'); a.hr
 function exportJSON(){ download('local-first-crm.json', JSON.stringify({ app:'local-first-crm', v:1, meta, deals }, null, 1), 'application/json'); }
 function exportCSV(){ const c = v => /^[=+\-@]/.test(String(v)) ? "'" + v : v, row = a => a.map(v => '"' + String(c(v ?? '')).replace(/"/g, '""') + '"').join(',');
   download('local-first-crm.csv', '﻿' + [row(['title','company','contact','email','value','stage','owner','priority','due','tags'])].concat(deals.map(d => row([d.title, d.company, d.contact, d.email, d.value, d.stage, owner(d.owner).n, d.prio, d.due, d.tags.join(' ')]))).join('\n'), 'text/csv'); }
-const validDeal = d => d && typeof d.id === 'string' && typeof d.title === 'string' && STAGES.includes(d.stage) && isFinite(d.value);
-function clean(d, i){ return { id:d.id, title:String(d.title).slice(0, 80), company:String(d.company || '').slice(0, 60), contact:String(d.contact || '').slice(0, 60), email:String(d.email || '').slice(0, 80), value:Math.max(0, +d.value || 0), stage:d.stage, owner:owner(d.owner).id, prio:['high','med','low'].includes(d.prio) ? d.prio : 'med',
+const validDeal = d => d && typeof d.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(d.id) && typeof d.title === 'string' && STAGES.includes(d.stage) && isFinite(d.value);
+function clean(d, i){ return { id:/^[A-Za-z0-9_-]{1,64}$/.test(String(d.id)) ? d.id : uid(), title:String(d.title).slice(0, 80), company:String(d.company || '').slice(0, 60), contact:String(d.contact || '').slice(0, 60), email:String(d.email || '').slice(0, 80), value:Math.max(0, +d.value || 0), stage:d.stage, owner:owner(d.owner).id, prio:['high','med','low'].includes(d.prio) ? d.prio : 'med',
   due:/^\d{4}-\d\d-\d\d$/.test(d.due) ? d.due : new Date().toISOString().slice(0, 10), tags:Array.isArray(d.tags) ? d.tags.map(x => String(x).slice(0, 20)).slice(0, 4) : [], ord:isFinite(d.ord) ? d.ord : i, created:+d.created || Date.now(), closedAt:d.closedAt || null,
   log:Array.isArray(d.log) ? d.log.filter(l => l && ['created','stage','note'].includes(l.k)).map(l => ({ t:+l.t || Date.now(), k:l.k, a:STAGES.includes(l.a) ? l.a : 'lead', b:STAGES.includes(l.b) ? l.b : 'lead', text:String(l.text || '').slice(0, 500) })) : [] }; }
 $('#file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try{ const j = JSON.parse(await f.text()); if (!j || !Array.isArray(j.deals) || !j.deals.every(validDeal)) throw 0; deals = j.deals.map(clean); if (j.meta && isFinite(j.meta.target)) meta.target = +j.meta.target; selId = null; commit(t('tImport', { n:deals.length })); }catch(_){ toast(t('tBad')); } };
