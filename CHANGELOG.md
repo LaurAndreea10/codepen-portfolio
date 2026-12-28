@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 — Lampagiul v1.0.0 · CodePen Challenge, Finalizat
+
+- RO: Proiect nou în `lampagiul/`: intrarea mea Winter Glow, un sat de iarnă la apus în care aprinzi casele și trimiți lampioane cu dorințe. Versiune CodePen completă în `lampagiul/index.pen.html`. Verificat în Chromium la dimensiuni de desktop și telefon; telefonul fizic, Safari, Firefox, sunetul și cititorul de ecran rămân de verificat.
+- RO: Apare în Challenges, în sezoanele de challenge, la „Finalizat recent”, în „Istoric” și în rezumatul de 30 de secunde. Numărul de proiecte live: 105.
+- EN: New project in `lampagiul/`: my Winter Glow entry, a winter village at dusk where you light the houses and send up wish lanterns. Full CodePen version in `lampagiul/index.pen.html`. Checked in Chromium at desktop and phone sizes; a physical phone, Safari, Firefox, sound and a screen reader are still to be checked.
+- EN: Listed in Challenges, the challenge seasons, "Recently completed", "History" and the 30-second summary. Live project count: 105.
+
 ## 2026-12-23 — Kygo World: Colindul lui Kygo v1.0.0
 
 - RO: Felicitare de Crăciun care se joacă: Kygo zboară peste sat, iar stelele prinse sunt notele a trei colinde tradiționale, aprind ferestrele și dezvăluie urarea cuvânt cu cuvânt. Are Concursul zilei (cinci lumânări, aceiași nori pentru toți), felicitare personalizată ca imagine sau link, șase globuri de câștigat, zbor automat, un singur buton, colind mai lent, contrast ridicat și mișcare redusă. Recordurile rămân pe dispozitiv și nu intră încă în backupul comun Kygo. Verificat în Chromium; telefonul real și sunetul rămân de confirmat.
