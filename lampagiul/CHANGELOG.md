@@ -1,3 +1,10 @@
+## 2.0.0 — 2026-12-28 · Joc Winter Glow · Finalizat / Completed
+
+- RO: Lampagiul devine joc complet: ecran de start funcțional, deplasare cu săgeți/A-D sau butoane tactile, aprinderea luminilor cu butonul 🔥, scor și cronometru, moduri Povestea satului, Light hunt, Prinde fulgii și Winter Memory.
+- RO: Panoul nou include Atmosferă (Golden hour, Amurg, Aurora boreală, Jar, Miezul nopții), Vreme, Intensitate glow și Experiență, plus Sunet, Ecran complet, Descarcă imaginea, Distribuie și Altă seară. Reparată inițializarea care ștergea selectoarele la traducere.
+- EN: The Lamplighter is now a complete game: working start screen, arrow/A-D or touch movement, 🔥 interaction button, score and timer, plus Village story, Light hunt, Catch the snow and Winter Memory modes.
+- EN: Added the new Atmosphere, Weather, Glow intensity and Experience dock with Sound, Fullscreen, Download, Share and New evening actions. Fixed the initialization bug that removed the selectors during translation.
+
 # Changelog — Lampagiul / The Lamplighter
 
 ## 1.0.0 — 2026-12-28 · Finalizat / Completed
