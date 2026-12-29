@@ -2,8 +2,13 @@ import { existsSync, writeFileSync } from "node:fs";
 
 const origin = "https://laurandreea10.github.io/codepen-portfolio";
 const pages = [
+  ["finflow/", "monthly", "0.8", "2026-12-29"],
+  ["partida/", "monthly", "0.8", "2026-12-29"],
+  ["lampagiul/", "monthly", "0.8", "2026-12-28"],
+  ["crm-lead-intake.html", "monthly", "0.75", "2026-12-28"],
   ["crm-lead-sla.html", "monthly", "0.75", "2026-12-23"],
   ["sezatoare/", "monthly", "0.8", "2026-12-21"],
+  ["sezatoare/studio/", "monthly", "0.7", "2026-12-28"],
   ["legacy-projects.html", "yearly", "0.3", "2026-12-20"],
   ["winter-snacks/", "monthly", "0.7", "2026-12-14"],
   ["email-deliverability/", "monthly", "0.8", "2026-12-11"],
@@ -27,7 +32,7 @@ const pages = [
   ["cornerlab/", "monthly", "0.8", "2026-11-23"],
   ["cornerlab/case-study.html", "monthly", "0.6", "2026-11-23"],
   ["accessible-preferences.html", "monthly", "0.75", "2026-11-23"],
-  ["challenges/", "monthly", "0.8", "2026-11-21"],
+  ["challenges/", "monthly", "0.8", "2026-12-28"],
   ["skill-map/", "monthly", "0.8", "2026-11-21"],
   ["test-status/", "monthly", "0.7", "2026-11-21"],
   ["test-status/manual.html", "monthly", "0.5", "2026-11-22"],
@@ -126,6 +131,8 @@ const pages = [
   ["changelog.html", "weekly", "0.7", "2026-10-09"],
   ["proof-pack.html", "monthly", "0.9", "2026-09-20"],
   ["mobile-test-lab.html", "monthly", "0.8", "2026-09-27"],
+  ["qa-lab.html", "monthly", "0.8", "2026-12-27"],
+  ["en/qa-lab.html", "monthly", "0.7", "2026-12-27"],
   ["uses.html", "monthly", "0.6", "2026-05-15"],
   ["campaignpilot.html", "monthly", "0.7", "2026-05-10"],
   ["Campaign%20ROI%20Calculator.html", "monthly", "0.7", "2026-05-10"],
