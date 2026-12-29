@@ -13,3 +13,4 @@
 ## v1.0.0
 
 - Versiunea publicată înainte de testare: registru, facturi, TVA, calculatoare, reconciliere, rapoarte, închidere de lună, backup JSON, PWA offline.
+- Arhivă: [versions/v1.0.0.html](versions/v1.0.0.html). Copia nu are service worker și își ține datele separat (cheie proprie în localStorage), ca să nu atingă datele din aplicația actuală.
