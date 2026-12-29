@@ -1,3 +1,8 @@
+## 2026-12-29 — SEO: auditul complet trece din nou
+
+- RO: `crm-lead-intake.html` este în sitemap, iar versiunea CodePen a Lampagiului are descriere și canonical spre pagina jocului.
+- EN: `crm-lead-intake.html` is in the sitemap, and the CodePen version of The Lamplighter has a description and a canonical link to the game page.
+
 ## 2026-12-29 — Partida v1.0.0 · contabilitate în partidă dublă, Finalizat
 
 - RO: Proiect nou în `partida/`: aplicație de contabilitate pentru un SRL românesc, cu 21 de ecrane. Jurnalul se derivă din documente, deci o factură corectată recalculează stocul, TVA-ul, impozitul și bilanțul. Include import de extras bancar, salarii, amortizare, închidere de lună, simulator micro / profit / PFA și XML e-Factura. Versiune CodePen completă în `partida/index.pen.html`. Verificat cu 24 de teste și în Chromium la dimensiuni de desktop și telefon; telefonul fizic, cititorul de ecran și validarea XML-ului în SPV rămân de făcut.
