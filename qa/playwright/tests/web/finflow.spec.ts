@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { FinFlowPage } from '../../pages/FinFlowPage';
 
-// FinFlow Contabilitate Pro. FF-01…FF-04: bug-uri găsite la testarea exploratorie (test.fail până la reparare).
+// FinFlow Contabilitate Pro. FF-01…FF-04: bug-uri găsite la testarea exploratorie, reparate în v1.1.0.
 let app: FinFlowPage;
 const RON = (v: string) => new RegExp(v.replace('.', '\\.') + ',00\\s?RON');
 
@@ -112,19 +112,18 @@ test.describe('Registru și backup', () => {
     page.once('dialog', d => d.accept());
     await page.locator('#clearDataBtn').click();
     expect(await app.transactionCount()).toBe(0);
-    page.once('dialog', d => d.accept()); // din v-ul reparat, importul cere confirmare
+    page.once('dialog', d => d.accept()); // importul cere confirmare (FF-03)
     await app.restore(backup);
     await expect.poll(() => app.transactionCount()).toBe(5);
   });
 });
 
-test.describe('Bug-uri găsite la explorare', () => {
+test.describe('Bug-uri reparate în v1.1.0', () => {
   test('FF-01 modalul e un dialog accesibil: rol, focus mutat, Esc închide, focusul revine', async ({ page }) => {
-    test.fail(true, 'FF-01: fără role="dialog", focusul rămâne pe buton, Esc nu închide');
     await app.open('transactions');
     const opener = page.locator('#quickAdd');
     await opener.click();
-    await expect(app.modalBox).toHaveAttribute('role', 'dialog', { timeout: 2_000 });
+    await expect(app.modalBox).toHaveAttribute('role', 'dialog');
     await expect(app.modalBox).toHaveAttribute('aria-modal', 'true');
     await expect(page.locator('#entityForm [name="date"]')).toBeFocused();
     await page.keyboard.press('Escape');
@@ -133,25 +132,22 @@ test.describe('Bug-uri găsite la explorare', () => {
   });
 
   test('FF-02 butonul × și câmpurile din formular au nume accesibile', async ({ page }) => {
-    test.fail(true, 'FF-02: × fără aria-label; etichetele nu sunt legate de câmpuri');
     await page.locator('#quickAdd').click();
-    await expect(page.getByRole('button', { name: 'Închide' })).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByRole('button', { name: 'Închide' })).toBeVisible();
     await expect(page.getByLabel('Descriere')).toBeVisible();
     await expect(page.getByLabel('Sumă', { exact: false })).toBeVisible();
   });
 
   test('FF-03 un JSON care nu e backup FinFlow nu șterge datele', async ({ page }) => {
-    test.fail(true, 'FF-03: datele sunt înlocuite cu {"foo":1}, iar mesajul spune doar „Fișier JSON invalid”');
     await app.loadDemo();
     await app.open('settings');
     page.once('dialog', d => d.accept());
     await app.restore('{"foo":1}');
-    await expect(app.toast).toContainText(/nu e un backup FinFlow/i, { timeout: 2_000 });
+    await expect(app.toast).toHaveText('Fișierul nu e un backup FinFlow (lipsesc setările sau registrul). Datele au rămas neschimbate.');
     expect(await app.transactionCount()).toBe(5);
   });
 
   test('FF-03 importul unui backup cere confirmare înainte să înlocuiască datele', async ({ page }) => {
-    test.fail(true, 'FF-03: backup-ul înlocuiește datele fără nicio întrebare');
     await app.loadDemo();
     await app.open('settings');
     const backup = JSON.stringify({ ...(await app.stored<object>()), transactions: [] });
@@ -164,10 +160,10 @@ test.describe('Bug-uri găsite la explorare', () => {
   });
 
   test('FF-04 o reducere negativă nu mărește baza facturii', async ({ page }) => {
-    test.fail(true, 'FF-04: -50% reducere dă o bază de 1.500 RON din 1.000');
     await app.open('calculators');
     await page.fill('#calcNet', '1000');
     await page.fill('#calcDiscount', '-50');
-    await expect(page.locator('#invoiceCalcResult')).toContainText(RON('1.000'), { timeout: 2_000 });
+    await expect(page.locator('#invoiceCalcResult')).toContainText(RON('1.000'));
+    await expect(page.locator('#invoiceCalcResult')).toContainText(RON('1.210'));
   });
 });
