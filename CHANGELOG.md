@@ -1,3 +1,10 @@
+## 2026-12-29 — Partida v1.0.0 · contabilitate în partidă dublă, Finalizat
+
+- RO: Proiect nou în `partida/`: aplicație de contabilitate pentru un SRL românesc, cu 21 de ecrane. Jurnalul se derivă din documente, deci o factură corectată recalculează stocul, TVA-ul, impozitul și bilanțul. Include import de extras bancar, salarii, amortizare, închidere de lună, simulator micro / profit / PFA și XML e-Factura. Versiune CodePen completă în `partida/index.pen.html`. Verificat cu 24 de teste și în Chromium la dimensiuni de desktop și telefon; telefonul fizic, cititorul de ecran și validarea XML-ului în SPV rămân de făcut.
+- RO: Apare la „Finalizat recent”, în „Istoric” și în rezumatul de 30 de secunde, iar testele intră în suita comună. Două intrări din noiembrie au trecut în `data/now-log.json`. Numărul de proiecte live: 107.
+- EN: New project in `partida/`: a 21-screen accounting app for a small Romanian company. The journal is derived from documents, so correcting an invoice recalculates stock, VAT, tax and the balance sheet. Includes bank statement import, payroll, depreciation, month close, a tax regime simulator and e-Factura XML. Full CodePen version in `partida/index.pen.html`. Checked with 24 tests and in Chromium at desktop and phone sizes; a physical phone, a screen reader and XML validation in SPV are still to be done.
+- EN: Listed in "Recently completed", "History" and the 30-second summary, and its tests join the shared suite. Two November entries moved to `data/now-log.json`. Live project count: 107.
+
 ## 2026-12-28 — Lampagiul v2.0.0 · joc Winter Glow finalizat
 
 - RO: Lampagiul din `lampagiul/` este acum joc complet: ecran de start reparat, mișcare cu tastatura și butoane tactile, aprinderea luminilor cu interacțiune, scor, cronometru și moduri de joc.
