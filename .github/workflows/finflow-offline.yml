@@ -1,0 +1,26 @@
+name: FinFlow offline regression
+on:
+  pull_request:
+    paths:
+      - 'finflow/**'
+      - '.github/workflows/finflow-offline.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'finflow/**'
+      - '.github/workflows/finflow-offline.yml'
+permissions:
+  contents: read
+jobs:
+  finflow-offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test finflow/sw.test.cjs
+      - run: npm install --no-save --ignore-scripts playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node finflow/offline.browser.test.mjs
