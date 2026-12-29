@@ -4,6 +4,7 @@ const origin = "https://laurandreea10.github.io/codepen-portfolio";
 const pages = [
   ["partida/", "monthly", "0.8", "2026-12-29"],
   ["lampagiul/", "monthly", "0.8", "2026-12-28"],
+  ["crm-lead-intake.html", "monthly", "0.75", "2026-12-28"],
   ["crm-lead-sla.html", "monthly", "0.75", "2026-12-23"],
   ["sezatoare/", "monthly", "0.8", "2026-12-21"],
   ["sezatoare/studio/", "monthly", "0.7", "2026-12-28"],
