@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partida, contabilitate completă</title>
+<meta name="claude:search" content="Bilingual Romanian and English double-entry accounting app for a small Romanian company. Issue invoices, record bills, reconcile bank statements, run payroll, VAT, depreciation and month close, then read the trial balance, balance sheet, profit and loss and cash forecast. Navy and cyan interface with a large T-account on the dashboard; opens with fictional sample data. Similar to accounting or ERP software.">
+<meta name="description" content="Partida: aplicație de contabilitate în partidă dublă cu facturi, bancă, salarii, TVA, bilanț și prognoză de numerar. Rulează integral în browser.">
+<meta name="author" content="Laura Andreea">
+<link rel="canonical" href="https://laurandreea10.github.io/codepen-portfolio/partida/">
+<meta property="og:title" content="Partida, contabilitate completă">
+<meta property="og:description" content="Contabilitate în partidă dublă direct în browser: facturi, bancă, salarii, TVA, bilanț, prognoză de numerar.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://laurandreea10.github.io/codepen-portfolio/assets/og/partida.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="application-version" content="1.0.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1524'/%3E%3Cpath d='M12 18h40M32 18v32' stroke='%236fd3f0' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:url" content="https://laurandreea10.github.io/codepen-portfolio/partida/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Partida","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":["ro","en"],"url":"https://laurandreea10.github.io/codepen-portfolio/partida/","author":{"@type":"Person","name":"Laura Andreea"},"offers":{"@type":"Offer","price":"0","priceCurrency":"RON"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1524);--sf:light-dark(#eef4f8,#101d30);--sf2:light-dark(#dfeaf1,#182a42);--ink:light-dark(#0f2136,#e8eff7);--mut:light-dark(#4b6075,#9db0c6);--line:light-dark(#c9d7e2,#26394f);--c1:light-dark(#0b7fa3,#1f9fc4);--c2:light-dark(#c46a00,#d98a1f);--act:light-dark(#075f7c,#6fd3f0);--on:light-dark(#fff,#07202b);--ok:light-dark(#1c7a45,#56c98a);--bad:light-dark(#b3261e,#ff8d85);--amb:light-dark(#8a4b00,#f2b45c);--disp:Fraunces,Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);line-height:1.12;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(28px,3.6vw,42px);max-width:24ch}h2{font-size:22px}h3{font-size:18px}
+p{margin:0;max-width:70ch}small,.mut{color:var(--mut)}small{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--act)}button:disabled{opacity:.5;cursor:not-allowed}
+button.pri{background:var(--act);color:var(--on);border-color:var(--act);font-weight:600}
+button.lnk{border:0;background:none;color:var(--act);padding:6px 4px;text-align:start;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+button.bad{color:var(--bad)}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid light-dark(#7e92a5,#51677f);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--act)}input[type=range]{padding:0;border:0;accent-color:var(--act)}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--bg);padding:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{font:600 22px/1 var(--disp);display:flex;align-items:center;gap:10px;margin-right:auto;color:inherit;text-decoration:none}
+.brand svg{width:26px;height:26px;color:var(--c1)}
+.top select{width:auto}.top button{padding:8px 12px;flex:none}main a{color:var(--act)}.sec>button{justify-self:start}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr)}
+.side{position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto;padding:16px 12px 32px;border-right:1px solid var(--line);background:var(--sf)}
+.side h2{font:600 14px/1 Inter,sans-serif;color:var(--mut);margin:18px 12px 6px}.side h2:first-child{margin-top:4px}
+.side a{display:flex;justify-content:space-between;align-items:center;min-height:38px;padding:6px 12px;border-radius:8px;color:inherit;text-decoration:none}
+.side a:hover{background:var(--sf2)}.side a[aria-current]{background:var(--act);color:var(--on);font-weight:600}
+.side b{font:600 13px/1 var(--mono);background:var(--c2);color:#111;border-radius:99px;padding:4px 7px}
+main{padding:28px clamp(16px,3vw,44px) 90px;display:grid;gap:28px;align-content:start;max-width:1320px;width:100%;outline:0}
+.head{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}.head>div:first-child{display:grid;gap:8px;flex:1 1 320px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input,.row>select{flex:1 1 170px;width:auto}
+.note{background:var(--sf);border-radius:10px;padding:12px 16px;max-width:none;font-size:15px}.note.w{background:light-dark(#fff0da,#33260f)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}.g2>*,.sec{display:grid;gap:12px;align-content:start}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));border-block:1px solid var(--line)}
+.kpi div{padding:16px 14px 16px 0}.kpi dt,.kpi span{display:block;color:var(--mut);font-size:14px}.kpi b{display:block;font:600 23px/1.25 var(--mono);letter-spacing:-.04em;white-space:nowrap}
+dl{margin:0}dd{margin:0}
+.scroll{overflow-x:auto;border-radius:10px;background:var(--sf)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:baseline}.wide td:nth-child(2){min-width:190px}th{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:end}td.n{font-family:var(--mono);font-size:14px;white-space:nowrap}
+tfoot td,tr.tot td{font-weight:700;border-top:2px solid var(--ink)}tbody tr:last-child td{border-bottom:0}tr.sub td{font-weight:600;background:var(--sf2)}
+td button.lnk{min-height:32px;padding:2px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--sf2);white-space:nowrap}.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}.tag.am{color:var(--amb)}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+/* contul în T: tabloul aplicației */
+.tac{background:var(--sf);border-radius:14px;padding:18px clamp(12px,2vw,26px) 22px}
+.tac>h2{text-align:center;padding-bottom:12px;border-bottom:4px solid var(--ink)}
+.tac .cols{display:grid;grid-template-columns:1fr 1fr}.tac .cols>div{padding:12px 0 0;display:flex;flex-direction:column;gap:3px;height:clamp(300px,38vw,400px)}
+.tac .cols>div:first-child{border-right:4px solid var(--ink);padding-right:clamp(8px,1.4vw,18px)}.tac .cols>div:last-child{padding-left:clamp(8px,1.4vw,18px)}
+.tac .cols p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;font-weight:600;padding-bottom:6px}.tac .cols p span{font-family:var(--mono)}
+.blk{flex:var(--v) 1 0;min-height:28px;border-radius:5px;padding:4px 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-content:start;gap:0 10px;font-size:14px;line-height:20px;overflow:hidden;color:#06131d;background:var(--k)}
+.blk span:last-child{font-family:var(--mono);font-weight:600}
+.chart{height:260px;position:relative}.chart svg{width:100%;height:100%;display:block;overflow:visible}.chart text{fill:var(--mut);font:13px Inter,sans-serif}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px;max-width:260px;white-space:pre-line}
+.bar{height:12px;border-radius:4px;background:var(--sf2);overflow:hidden}.bar i{display:block;height:100%;background:var(--c1);border-radius:4px}.bar i.o{background:var(--c2)}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.list li>span:first-child{flex:1 1 200px}
+details summary{cursor:pointer;color:var(--act);min-height:32px;font-size:15px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;padding:0;width:min(780px,calc(100vw - 20px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:#04101bb8}
+dialog form{display:grid;gap:16px;padding:20px clamp(16px,3vw,26px)}dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--line);margin-bottom:-20px}
+.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}.fld{display:grid;gap:4px;font-size:15px}.fld.w{grid-column:1/-1}.fld.ck{display:flex;align-items:center;gap:10px;min-height:44px}.fld small{line-height:1.3}
+.ln{display:grid;grid-template-columns:3fr 1fr 1.3fr 1.6fr 1.5fr 44px;gap:8px;align-items:end;padding:12px;border-radius:10px;background:var(--sf)}.ln.m{grid-template-columns:1.4fr 1.4fr 1fr 44px}.ln .x{padding:0}
+.err{color:var(--bad);font-weight:600}
+#pal{margin-top:8vh}#pal input{border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:58px;font-size:18px;padding:0 20px}#pal ul{list-style:none;margin:0;padding:8px;max-height:56vh;overflow:auto}#pal li{padding:10px 14px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}#pal li[aria-selected=true]{background:var(--act);color:var(--on)}#pal li[aria-selected=true] small{color:inherit}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;max-width:calc(100vw - 32px);width:max-content}#toast:empty{display:none}
+.menu{display:none}
+.doc{background:#fff;color:#111;padding:20px;border-radius:8px;overflow-x:auto}.doc table{font-size:14px}.doc th,.doc td{border-color:#ccc;color:#111}
+@media(max-width:900px){.shell{display:block}.menu{display:block}.side{display:none;position:fixed;inset:61px 0 0 0;height:auto;z-index:19;border:0;grid-template-columns:1fr 1fr;gap:0 8px;align-content:start}.side.on{display:grid}.side h2{grid-column:1/-1}.side a{min-height:44px;background:var(--bg);margin-bottom:6px}.hm{display:none}}
+@media(max-width:600px){.brand{display:none}.top{gap:6px}.top select{flex:1 1 0;width:0;padding-inline:6px 0}.top button{padding-inline:10px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 12px;text-align:end}.stack td::before{content:attr(data-l);color:var(--mut);text-align:start;flex:none;font-family:Inter,sans-serif}.stack td:empty{display:none}.ln,.ln.m{grid-template-columns:1fr 1fr}.ln .fld:first-child{grid-column:1/-1}.ln.m .fld:first-child{grid-column:auto}.blk{font-size:13px}table:not(.stack) td:first-child{position:sticky;left:0;background:var(--sf)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.blk,.bar i{border:1px solid}}
+@media print{.top,.side,#toast,.np{display:none!important}.shell{display:block}main{padding:0}:root{color-scheme:light!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#view" id="skip"></a>
+<header class="top">
+  <button class="menu" id="menu" data-act="menu" aria-expanded="false" aria-controls="side"></button>
+  <a class="brand" href="#panou"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 5h22M13 5v18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span>Partida</span></a>
+  <label class="vh" for="per" id="perl"></label><select id="per"></select>
+  <button id="bpal" data-act="palette"></button>
+  <button class="hm" id="bundo" data-act="undo"></button>
+  <button id="blang" data-act="lang"></button>
+  <button class="hm" id="btheme" data-act="theme"></button>
+</header>
+<div class="shell">
+  <nav class="side" id="side"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<dialog id="pal"></dialog>
+<div id="tip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Aplicația are nevoie de JavaScript.</noscript>
+<script>
+/* PARTIDA — motorul contabil. Fără DOM, testabil în Node.
+   Toate sumele sunt întregi, în bani. Jurnalul nu se stochează: se derivă din documente,
+   deci o factură corectată recalculează automat stocul, TVA-ul, rezultatul și bilanțul. */
+(function (root) {
+'use strict';
+
+/* ---------- Planul de conturi (selecție OMFP 1802/2014) ---------- cod|tip|RO|EN */
+const CHART = `1012|P|Capital subscris vărsat|Paid-in share capital
+1061|P|Rezerve legale|Legal reserves
+1068|P|Alte rezerve|Other reserves
+1171|B|Rezultatul reportat|Retained earnings
+121|B|Profit sau pierdere|Profit or loss
+129|A|Repartizarea profitului|Profit appropriation
+1518|P|Alte provizioane|Other provisions
+1621|P|Credite bancare pe termen lung|Long-term bank loans
+167|P|Alte împrumuturi și datorii asimilate|Other borrowings (leasing)
+201|A|Cheltuieli de constituire|Set-up costs
+205|A|Licențe, brevete, drepturi similare|Licences and patents
+208|A|Alte imobilizări necorporale|Other intangible assets
+2111|A|Terenuri|Land
+212|A|Construcții|Buildings
+2131|A|Echipamente tehnologice|Machinery
+2132|A|Aparate și instalații de măsurare, control|Computers and instruments
+2133|A|Mijloace de transport|Vehicles
+214|A|Mobilier, aparatură birotică|Furniture and office equipment
+231|A|Imobilizări corporale în curs|Assets under construction
+2678|A|Alte creanțe imobilizate|Other long-term receivables
+2801|P|Amortizarea cheltuielilor de constituire|Amortisation of set-up costs
+2805|P|Amortizarea licențelor|Amortisation of licences
+2808|P|Amortizarea altor imobilizări necorporale|Amortisation of other intangibles
+2812|P|Amortizarea construcțiilor|Depreciation of buildings
+2813|P|Amortizarea instalațiilor și mijloacelor de transport|Depreciation of machinery and vehicles
+2814|P|Amortizarea mobilierului|Depreciation of furniture
+301|A|Materii prime|Raw materials
+3022|A|Combustibili|Fuel stock
+3028|A|Alte materiale consumabile|Other consumables
+303|A|Materiale de natura obiectelor de inventar|Small inventory items
+345|A|Produse finite|Finished goods
+371|A|Mărfuri|Merchandise
+381|A|Ambalaje|Packaging
+397|P|Ajustări pentru deprecierea mărfurilor|Merchandise write-downs
+401|P|Furnizori|Trade payables
+404|P|Furnizori de imobilizări|Payables for fixed assets
+408|P|Furnizori – facturi nesosite|Accrued payables
+4091|A|Furnizori – debitori|Advances to suppliers
+4111|A|Clienți|Trade receivables
+4118|A|Clienți incerți sau în litigiu|Doubtful receivables
+418|A|Clienți – facturi de întocmit|Accrued receivables
+419|P|Clienți – creditori|Advances from customers
+421|P|Personal – salarii datorate|Salaries payable
+425|A|Avansuri acordate personalului|Salary advances
+427|P|Rețineri din salarii datorate terților|Payroll deductions for third parties
+4282|A|Alte creanțe în legătură cu personalul|Other staff receivables
+4315|P|Contribuția de asigurări sociale (CAS)|Pension contribution (CAS)
+4316|P|Contribuția de asigurări sociale de sănătate (CASS)|Health contribution (CASS)
+436|P|Contribuția asiguratorie pentru muncă (CAM)|Work insurance contribution (CAM)
+4411|P|Impozitul pe profit|Corporate income tax payable
+4418|P|Impozitul pe venit (micro)|Micro-company turnover tax payable
+4423|P|TVA de plată|VAT payable
+4424|A|TVA de recuperat|VAT recoverable
+4426|A|TVA deductibilă|Input VAT
+4427|P|TVA colectată|Output VAT
+4428|B|TVA neexigibilă|Deferred VAT
+444|P|Impozitul pe venituri de natura salariilor|Payroll income tax
+446|P|Alte impozite, taxe și vărsăminte asimilate|Other taxes (incl. dividend tax)
+4481|P|Alte datorii față de bugetul statului|Other state liabilities
+4551|P|Asociați – conturi curente|Shareholder loans
+456|B|Decontări cu asociații privind capitalul|Settlements on share capital
+457|P|Dividende de plată|Dividends payable
+461|A|Debitori diverși|Sundry debtors
+462|P|Creditori diverși|Sundry creditors
+471|A|Cheltuieli înregistrate în avans|Prepaid expenses
+472|P|Venituri înregistrate în avans|Deferred income
+473|B|Decontări din operații în curs de clarificare|Suspense account
+475|P|Subvenții pentru investiții|Investment grants
+491|P|Ajustări pentru deprecierea creanțelor|Bad debt allowance
+5121|A|Conturi la bănci în lei|Bank accounts in RON
+5124|A|Conturi la bănci în valută|Foreign currency bank accounts
+5191|P|Credite bancare pe termen scurt|Short-term bank loans
+5311|A|Casa în lei|Cash in hand (RON)
+542|A|Avansuri de trezorerie|Cash advances
+581|B|Viramente interne|Internal transfers
+601|A|Cheltuieli cu materiile prime|Raw materials used
+6022|A|Cheltuieli privind combustibilii|Fuel
+6028|A|Alte materiale consumabile|Other consumables
+603|A|Cheltuieli cu obiectele de inventar|Small inventory expense
+604|A|Materiale nestocate|Non-stock materials
+605|A|Energie, apă, gaze|Utilities
+607|A|Cheltuieli privind mărfurile|Cost of goods sold
+609|P|Reduceri comerciale primite|Trade discounts received
+611|A|Întreținere și reparații|Maintenance and repairs
+612|A|Redevențe, locații de gestiune, chirii|Rent
+613|A|Prime de asigurare|Insurance
+621|A|Colaboratori|Contractors
+622|A|Comisioane și onorarii|Fees and commissions
+6231|A|Protocol|Entertainment
+6232|A|Reclamă și publicitate|Advertising
+624|A|Transport de bunuri și personal|Transport
+625|A|Deplasări, detașări|Travel
+626|A|Poștă și telecomunicații|Post and telecoms
+627|A|Servicii bancare|Bank charges
+628|A|Alte servicii executate de terți|Other third-party services
+635|A|Alte impozite și taxe|Other taxes
+641|A|Salariile personalului|Salaries
+642|A|Avantaje în natură și tichete|Benefits and vouchers
+646|A|Contribuția asiguratorie pentru muncă|Work insurance contribution
+6458|A|Alte cheltuieli de protecție socială|Other social protection
+654|A|Pierderi din creanțe|Bad debts written off
+6581|A|Despăgubiri, amenzi, penalități|Fines and penalties
+6582|A|Donații și sponsorizări|Donations and sponsorship
+6583|A|Active cedate|Net book value of disposed assets
+6588|A|Alte cheltuieli de exploatare|Other operating expenses
+665|A|Diferențe nefavorabile de curs|FX losses
+666|A|Cheltuieli cu dobânzile|Interest expense
+6811|A|Amortizarea imobilizărilor|Depreciation
+6812|A|Cheltuieli cu provizioanele|Provisions
+6814|A|Ajustări pentru active circulante|Current asset write-downs
+691|A|Impozitul pe profit|Corporate income tax
+698|A|Impozitul pe venit (micro)|Micro-company tax
+701|P|Vânzarea produselor finite|Sales of finished goods
+704|P|Servicii prestate|Services rendered
+705|P|Studii și cercetări|Research services
+706|P|Chirii|Rental income
+707|P|Vânzarea mărfurilor|Sales of merchandise
+708|P|Activități diverse|Sundry activities
+709|A|Reduceri comerciale acordate|Trade discounts granted
+711|P|Variația stocurilor|Change in inventories
+7411|P|Subvenții de exploatare|Operating grants
+7581|P|Despăgubiri, amenzi și penalități încasate|Penalties received
+7583|P|Vânzarea activelor|Proceeds from asset sales
+7588|P|Alte venituri din exploatare|Other operating income
+765|P|Diferențe favorabile de curs|FX gains
+766|P|Venituri din dobânzi|Interest income
+7814|P|Reluări din ajustări|Reversal of write-downs`;
+
+const chart = extra => {
+  const m = {};
+  CHART.split('\n').forEach(l => { const [c, t, ro, en] = l.split('|'); m[c] = { c, t, ro, en }; });
+  (extra || []).forEach(a => m[a.c] = { ...a, own: true });
+  return m;
+};
+
+/* ---------- Date calendaristice (șiruri ISO, aritmetică UTC) ---------- */
+const utc = d => { const [y, m, x] = d.split('-').map(Number); return Date.UTC(y, m - 1, x || 1); };
+const iso = t => new Date(t).toISOString().slice(0, 10);
+const addDays = (d, n) => iso(utc(d) + n * 864e5);
+const days = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+const addMonths = (m, n) => { let [y, k] = m.split('-').map(Number); k = y * 12 + k - 1 + n; return Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0'); };
+const monthEnd = m => addDays(addMonths(m, 1) + '-01', -1);
+const monthsBetween = (a, b) => { const r = []; for (let m = a, i = 0; m <= b && i < 600; m = addMonths(m, 1), i++) r.push(m); return r; };
+const easter = y => { // Paștele ortodox, algoritmul Meeus
+  const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7, f = d + e + 114;
+  return addDays(`${y}-${String(Math.floor(f / 31)).padStart(2, '0')}-${String(f % 31 + 1).padStart(2, '0')}`, 13);
+};
+const holidays = y => { const e = easter(y); return [`${y}-01-01`, `${y}-01-02`, `${y}-01-06`, `${y}-01-07`, `${y}-01-24`, addDays(e, -2), e, addDays(e, 1), `${y}-05-01`, `${y}-06-01`, addDays(e, 49), addDays(e, 50), `${y}-08-15`, `${y}-11-30`, `${y}-12-01`, `${y}-12-25`, `${y}-12-26`]; };
+const isWork = d => { const w = new Date(utc(d)).getUTCDay(); return w && w < 6 && !holidays(+d.slice(0, 4)).includes(d); };
+const nextWork = d => { while (!isWork(d)) d = addDays(d, 1); return d; };
+const workDays = m => { let n = 0; for (let d = m + '-01'; d.startsWith(m); d = addDays(d, 1)) if (isWork(d)) n++; return n; };
+
+const R = Math.round;
+/* rotunjire simetrică, ca stornoul să fie exact oglinda facturii */
+const rnd = x => x < 0 ? -R(-x + 1e-9) : R(x + 1e-9);
+
+/* ---------- Parametri fiscali (editabili din Setări) ---------- */
+const PARAMS = {
+  vatStd: 21, vatRed: 11, micro: 1, microCap: 100000, eur: 5.09, profit: 16, div: 16,
+  cas: 25, cass: 10, inc: 10, cam: 2.25,
+  pay: [ // de la luna | salariu minim | sumă netaxabilă | plafon venit brut pentru facilitate
+    ['2025-01', 4050, 300, 4300], ['2026-01', 4050, 300, 4300], ['2026-07', 4325, 200, 4600],
+    ['2027-01', 4325, 200, 4600], ['2027-07', 4325, 100, 4800]]
+};
+const payPar = (P, m) => { let r = P.pay[0]; P.pay.forEach(x => { if (x[0] <= m) r = x; }); return { min: +r[1], sn: +r[2], cap: +r[3] }; };
+
+/* ---------- Salarii: brut → net, în lei întregi ---------- */
+function payslip(P, m, e) {
+  const { min, sn, cap } = payPar(P, m), norm = workDays(m), wd = e.days == null || e.days === '' ? norm : Math.min(+e.days, norm);
+  const gross = R(e.base * wd / norm + (+e.bonus || 0));
+  const free = e.base === min && gross <= cap ? R(sn * wd / norm) : 0;
+  const cas = R((gross - free) * P.cas / 100), cass = R((gross - free) * P.cass / 100);
+  let ded = 0;
+  if (e.main !== false && gross <= min + 2000) {
+    const step = Math.max(0, Math.ceil((gross - min) / 50)) * .5;
+    let pct = Math.max(0, [20, 25, 30, 35, 45][Math.min(4, +e.dep || 0)] - step);
+    if (e.young) pct += 15;
+    ded = Math.ceil(min * pct / 100 - .5);
+  }
+  if (e.main !== false) ded += 100 * (+e.kids || 0);
+  const base = Math.max(0, gross - free - cas - cass - ded), tax = R(base * P.inc / 100);
+  const cam = R((gross - free) * P.cam / 100);
+  return { gross, free, cas, cass, ded: Math.min(ded, Math.max(0, gross - free - cas - cass)), base, tax, net: gross - cas - cass - tax, cam, cost: gross + cam, wd, norm };
+}
+function grossFromNet(P, m, net, e) { // căutare binară + verificare la leu
+  let a = 0, b = net * 2 + 2000;
+  while (a < b) { const k = Math.floor((a + b) / 2); payslip(P, m, { ...e, base: k }).net < net ? a = k + 1 : b = k; }
+  return a;
+}
+
+/* ---------- Facturi ---------- */
+const vatRate = k => k[0] === 'S' ? +k.slice(1) : 0;
+function invCalc(S, inv) {
+  const payer = inv.vp == null ? S.co.vat : inv.vp, groups = {};
+  let net = 0, ronNet = 0, extra = 0, extraRon = 0;
+  const lines = inv.lines.map(l => {
+    const n = rnd(l.qty * l.price * 100), r = rnd(n * inv.rate), o = { ...l, net: n, ron: r, cost: r };
+    net += n; ronNet += r;
+    if (!payer) { if (inv.kind === 'in') { const v = rnd(n * vatRate(l.vat) / 100), vr = rnd(v * inv.rate); extra += v; extraRon += vr; o.cost += vr; } return o; }
+    const key = l.vat + '/' + (l.ded == null ? 100 : l.ded), g = groups[key] = groups[key] || { k: l.vat, ded: l.ded == null ? 100 : +l.ded, net: 0, ron: 0 };
+    g.net += n; g.ron += r;
+    return o;
+  });
+  let vat = extra, ronVat = extraRon;
+  const gs = Object.values(groups);
+  gs.forEach(g => {
+    g.rate = vatRate(g.k); g.vat = rnd(g.net * g.rate / 100); g.vatRon = rnd(g.vat * inv.rate);
+    g.dedRon = rnd(g.vatRon * g.ded / 100); vat += g.vat; ronVat += g.vatRon;
+    g.self = g.k === 'AE' && inv.kind === 'in' ? rnd(g.ron * (inv.ae || S.par.vatStd) / 100) : 0;
+  });
+  const tot = net + vat, ron = ronNet + ronVat, paid = (inv.pays || []).reduce((s, p) => s + p.amt, 0);
+  return { lines, groups: gs, net, vat, tot, ronNet, ronVat, ron, paid, open: tot - paid };
+}
+
+/* ---------- Imobilizări ---------- */
+const AMO = { 201: '2801', 205: '2805', 208: '2808', 212: '2812', 2131: '2813', 2132: '2813', 2133: '2813', 214: '2814' };
+function depSchedule(a) { // întoarce [{m, v}] în bani
+  const n = +a.life, V = a.val, start = addMonths(a.date.slice(0, 7), 1), out = [];
+  let annual = null;
+  if (a.method === 'acc') annual = i => i < 12 ? V * .5 / Math.min(12, n) : V * .5 / (n - 12);
+  else if (a.method === 'deg') {
+    const yrs = n / 12, k = yrs <= 5 ? 1.5 : yrs <= 10 ? 2 : 2.5, plan = [];
+    let rest = V, left = n;
+    while (left > 0) {
+      const lin = rest / left * Math.min(12, left), dg = rest * k * 12 / n, y = Math.min(12, left), v = Math.max(lin, left > 12 ? dg : lin);
+      for (let i = 0; i < y; i++) plan.push(v / y);
+      rest -= v; left -= y;
+    }
+    annual = i => plan[i];
+  } else annual = () => V / n;
+  if (a.method === 'acc' && n <= 12) annual = () => V / n;
+  let cum = 0, done = 0;
+  for (let i = 0; i < n; i++) { cum += annual(i); const v = i === n - 1 ? V - done : R(cum) - done; done += v; out.push({ m: addMonths(start, i), v }); }
+  return out;
+}
+
+/* ---------- Derivarea registrului-jurnal ---------- */
+function derive(S) {
+  const E = [], issues = [], inv = {}, byMonth = {}, par = S.par;
+  const add = (date, src, ref, doc, desc, lines) => {
+    lines = lines.filter(l => l.a);
+    if (lines.length) { const e = { date, src, ref, doc, desc, lines }; (byMonth[date.slice(0, 7)] = byMonth[date.slice(0, 7)] || []).push(e); return e; }
+  };
+  const L = (d, c, a, p) => ({ d, c, a, p });
+  const stornoed = new Set(S.invoices.filter(i => i.storno).map(i => i.storno));
+
+  /* stocuri la cost mediu ponderat, în ordine cronologică */
+  const stock = {}; S.products.forEach(p => stock[p.id] = { qty: 0, val: 0, moves: [] });
+  const ev = [];
+  S.invoices.forEach((v, i) => ev.push({ date: v.date, k: v.kind === 'in' ? 0 : 2, i, v }));
+  (S.adj || []).forEach((v, i) => ev.push({ date: v.date, k: 1, i, adj: v }));
+  ev.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.k - b.k || a.i - b.i);
+  const cogs = {}; // costul de ieșire pe factură și linie, pentru storno exact
+  const move = (pid, date, q, val, doc) => {
+    const s = stock[pid]; if (!s) return 0;
+    if (val == null) { // ieșire la CMP
+      const avg = s.qty > 1e-9 ? s.val / s.qty : s.last || 0;
+      if (-q > s.qty + 1e-9) issues.push({ t: 'stock', pid, date, doc });
+      val = Math.abs(s.qty + q) < 1e-9 ? -s.val : rnd(q * avg);
+    }
+    s.qty += q; s.val += val; if (s.qty > 1e-9) s.last = s.val / s.qty;
+    s.moves.push({ date, q, val, doc, qty: s.qty, bal: s.val });
+    return val;
+  };
+
+  ev.forEach(({ v, adj }) => {
+    if (adj) {
+      const val = move(adj.pid, adj.date, adj.qty, adj.qty > 0 ? rnd(adj.qty * ((stock[adj.pid] || {}).last || 0)) : null, 'Inventar');
+      add(adj.date, 'adj', adj.id, 'Inventar', adj.note || 'Regularizare inventar', [val < 0 ? L('607', '371', -val) : L('371', '607', val)]);
+      return;
+    }
+    const c = inv[v.id] = invCalc(S, v), p = v.partner, out = v.kind === 'out', ls = [];
+    if (v.storno || stornoed.has(v.id)) { c.open = 0; c.void = true; }
+    const pn = (S.partners.find(x => x.id === p) || {}).name || '';
+    if (out) {
+      c.lines.forEach(l => ls.push(L('4111', l.acc, l.ron, p)));
+      ls.push(L('4111', '4427', c.ronVat, p));
+      cogs[v.id] = c.lines.map((l, i) => {
+        if (!l.prod) return 0;
+        const val = move(l.prod, v.date, -l.qty, l.qty < 0 && v.storno && cogs[v.storno] ? cogs[v.storno][i] : null, v.no);
+        ls.push(L('607', '371', -val)); return -val;
+      });
+    } else {
+      c.lines.forEach(l => {
+        const sup = /^2/.test(l.acc) ? '404' : '401'; c.sup = c.sup || sup;
+        ls.push(L(l.acc, sup, l.cost, p)); if (l.prod) move(l.prod, v.date, l.qty, l.cost, v.no);
+      });
+      c.groups.forEach(g => { ls.push(L('4426', c.sup, g.dedRon, p)); ls.push(L('635', c.sup, g.vatRon - g.dedRon, p)); if (g.self) ls.push(L('4426', '4427', g.self)); });
+    }
+    add(v.date, v.kind, v.id, v.no, (v.storno ? 'Storno ' : '') + pn, ls);
+    let sc = 0, sr = 0;
+    (v.pays || []).forEach(q => {
+      const tp = out ? '4111' : c.sup; sc += q.amt;
+      const upTo = sc === c.tot ? c.ron : rnd(c.ron * sc / c.tot), book = upTo - sr; sr = upTo;
+      const cash = rnd(q.amt * (q.rate || v.rate)), df = cash - book, acc = q.acc || '5121', x = [];
+      if (out) { x.push(L(acc, tp, Math.min(cash, book), p)); x.push(df > 0 ? L(acc, '765', df) : L('665', tp, -df, p)); }
+      else { x.push(L(tp, acc, Math.min(cash, book), p)); x.push(df > 0 ? L('665', acc, df) : L(tp, '765', -df, p)); }
+      add(q.date, 'pay', v.id, v.no, (out ? 'Încasare ' : 'Plată ') + pn, x);
+    });
+  });
+  S.manual.forEach(e => add(e.date, 'man', e.id, e.doc || 'NC', e.desc, e.lines.map(l => L(l.d, l.c, l.a, l.p))));
+  S.bank.filter(b => b.acc).forEach(b => add(b.date, 'bank', b.id, 'Extras', b.desc, [b.amt > 0 ? L(b.bankAcc || '5121', b.acc, b.amt) : L(b.acc, b.bankAcc || '5121', -b.amt)]));
+
+  /* închideri lunare, pe soldurile curente */
+  const assets = S.assets.map(a => ({ a, s: depSchedule(a) }));
+  const keys = Object.keys(byMonth).concat(Object.keys(S.closed), Object.keys(S.payroll)).sort();
+  const months = keys.length ? monthsBetween(keys[0], keys[keys.length - 1]) : [];
+  const bal = {}, mov = {}, pure = {}, yr = {}, snap = {}, taxPosted = {};
+  const post = (e, m) => {
+    const M = mov[m], Pu = pure[m];
+    e.lines.forEach(l => {
+      bal[l.d] = (bal[l.d] || 0) + l.a; bal[l.c] = (bal[l.c] || 0) - l.a;
+      (M[l.d] = M[l.d] || { d: 0, c: 0 }).d += l.a; (M[l.c] = M[l.c] || { d: 0, c: 0 }).c += l.a;
+      if (e.src !== 'pl') { Pu[l.d] = (Pu[l.d] || 0) + l.a; Pu[l.c] = (Pu[l.c] || 0) - l.a; }
+    });
+    E.push(e);
+  };
+  const incomeOf = (o, re) => Object.keys(o).reduce((s, c) => re.test(c) ? s - o[c] : s, 0);
+  months.forEach(m => {
+    const end = monthEnd(m), y = m.slice(0, 4), mo = +m.slice(5);
+    mov[m] = {}; pure[m] = {};
+    const cl = (src, desc, lines) => { lines = lines.filter(l => l.a); if (lines.length) post({ date: end, src, ref: m, doc: 'NC ' + m, desc, lines }, m); };
+    if (mo === 1 && bal['121']) { const b = bal['121']; post({ date: m + '-01', src: 'pl', ref: m, doc: 'NC ' + m, desc: 'Reportarea rezultatului exercițiului precedent', lines: [b < 0 ? L('121', '1171', -b) : L('1171', '121', b)] }, m); }
+    (byMonth[m] || []).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(e => post(e, m));
+    const pr = S.payroll[m];
+    if (pr) {
+      const s = k => pr.rows.reduce((t, r) => t + r[k], 0) * 100;
+      cl('sal', 'Stat de salarii', [L('641', '421', s('gross')), L('421', '4315', s('cas')), L('421', '4316', s('cass')), L('421', '444', s('tax')), L('646', '436', s('cam'))]);
+    }
+    if (S.closed[m]) {
+      const dep = {};
+      assets.forEach(({ a, s }) => { const r = s.find(x => x.m === m); if (r && !(a.out && a.out.slice(0, 7) < m)) { const k = AMO[a.acc]; if (k) dep[k] = (dep[k] || 0) + r.v; } });
+      cl('dep', 'Amortizare lunară', Object.keys(dep).map(k => L('6811', k, dep[k])));
+      const col = -(bal['4427'] || 0), ded = bal['4426'] || 0, x = [];
+      if (col || ded) {
+        const k = col > 0 && ded > 0 ? Math.min(col, ded) : 0; x.push(L('4427', '4426', k));
+        const c2 = col - k, d2 = ded - k; if (c2) x.push(L('4427', '4423', c2)); if (d2) x.push(L('4424', '4426', d2));
+        cl('vat', 'Regularizarea TVA', x);
+        const of = Math.min(-(bal['4423'] || 0), bal['4424'] || 0); if (of > 0) cl('vat', 'Compensare TVA de plată cu TVA de recuperat', [L('4423', '4424', of)]);
+      }
+    }
+    const Y = yr[y] = yr[y] || {};
+    Object.keys(pure[m]).forEach(c => { if (/^[67]/.test(c)) Y[c] = (Y[c] || 0) + pure[m][c]; });
+    if (S.closed[m] && mo % 3 === 0) {
+      const k = y, done = taxPosted[k] || 0, fr = { tax: S.co.tax, micro: par.micro, profit: par.profit, ...(typeof S.closed[m] === 'object' ? S.closed[m] : {}) }; // cotele înghețate la închidere
+      const tax = fr.tax === 'micro' ? Math.max(0, rnd(incomeOf(Y, /^(70|7411|7581|7583|7588|766)/) * fr.micro / 100 / 100) * 100)
+        : Math.max(0, rnd(incomeOf(Y, /^[67](?!91|98)/) * fr.profit / 100 / 100) * 100);
+      const d = tax - done; taxPosted[k] = tax;
+      const [ex, li] = fr.tax === 'micro' ? ['698', '4418'] : ['691', '4411'];
+      if (d) { cl('tax', fr.tax === 'micro' ? 'Impozit pe veniturile microîntreprinderii' : 'Impozit pe profit', [d > 0 ? L(ex, li, d) : L(li, ex, -d)]); Y[ex] = (Y[ex] || 0) + d; }
+    }
+    snap[m + '*'] = { ...bal }; // înainte de închiderea conturilor 6 și 7
+    if (S.closed[m]) cl('pl', 'Închiderea conturilor de venituri și cheltuieli', Object.keys(bal).filter(c => /^[67]/.test(c) && bal[c]).sort().map(c => bal[c] > 0 ? L('121', c, bal[c]) : L(c, '121', -bal[c])));
+    snap[m] = { ...bal };
+  });
+  E.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach((e, i) => { e.n = i + 1; e.sum = e.lines.reduce((s, l) => s + l.a, 0); });
+  const at = m => { if (snap[m]) return snap[m]; const k = months.filter(x => x <= m).pop(); return k ? snap[k] : {}; };
+  return { entries: E, inv, stock, issues, months, mov, pure, at, stornoed, assets };
+}
+
+/* ---------- Rapoarte ---------- */
+const sumRe = (o, re, sg = 1) => Object.keys(o).reduce((s, c) => re.test(c) ? s + sg * o[c] : s, 0);
+function balanceSheet(b) {
+  const x = { imN: 0, imC: 0, imF: 0, stoc: 0, cre: 0, inv: 0, cash: 0, av: 0, dts: 0, dtl: 0, prov: 0, venAv: 0, cap: 0, rez: 0, rep: 0, res: 0 };
+  Object.keys(b).forEach(c => {
+    const v = b[c]; if (!v) return;
+    if (/^(20|280|290)/.test(c)) x.imN += v; else if (/^2[69]6?/.test(c) && /^(26|296)/.test(c)) x.imF += v; else if (/^2/.test(c)) x.imC += v;
+    else if (/^3/.test(c)) x.stoc += v; else if (/^5[09]/.test(c)) x.inv += v;
+    else if (/^519/.test(c)) x.dts -= v; else if (/^5/.test(c)) v > 0 ? x.cash += v : x.dts -= v;
+    else if (c === '471') x.av += v; else if (/^47[25]/.test(c)) x.venAv -= v;
+    else if (/^491/.test(c)) x.cre += v; else if (/^4/.test(c)) v > 0 ? x.cre += v : x.dts -= v;
+    else if (/^15/.test(c)) x.prov -= v; else if (/^16/.test(c)) x.dtl -= v;
+    else if (/^106/.test(c)) x.rez -= v; else if (/^117/.test(c)) x.rep -= v; else if (/^(121|129|[67])/.test(c)) x.res -= v; else if (/^1/.test(c)) x.cap -= v;
+  });
+  x.fix = x.imN + x.imC + x.imF; x.circ = x.stoc + x.cre + x.inv + x.cash; x.A = x.fix + x.circ + x.av;
+  x.eq = x.cap + x.rez + x.rep + x.res; x.debt = x.dts + x.dtl; x.P = x.eq + x.debt + x.prov + x.venAv;
+  return x;
+}
+function merge(D, ms, key) { const o = {}; ms.forEach(m => { const s = D[key][m]; if (s) Object.keys(s).forEach(c => o[c] = (o[c] || 0) + s[c]); }); return o; }
+function pnl(o) { // o: mișcări nete debitoare pe conturile 6 și 7
+  const v = re => sumRe(o, re, -1), c = re => sumRe(o, re);
+  const r = { ca: v(/^70/), prod: v(/^71/), alt: v(/^(74|75|78)/), mat: c(/^60[1-4]/), ut: c(/^605/), marf: c(/^60[79]/), pers: c(/^64/), am: c(/^68/), serv: c(/^6[12]/), tax: c(/^635/), alte: c(/^65/), vf: v(/^76/), cf: c(/^66/), imp: c(/^69/) };
+  r.ve = r.ca + r.prod + r.alt; r.ce = r.mat + r.ut + r.marf + r.pers + r.am + r.serv + r.tax + r.alte;
+  r.ebit = r.ve - r.ce; r.ebitda = r.ebit + r.am; r.fin = r.vf - r.cf; r.brut = r.ebit + r.fin; r.net = r.brut - r.imp;
+  return r;
+}
+function trial(D, from, to) {
+  const b0 = D.at(addMonths(from, -1)), first = D.months[0] && addMonths(from, -1) >= D.months[0] ? b0 : {}, rows = {};
+  const g = c => rows[c] = rows[c] || { c, i: 0, d: 0, k: 0 };
+  Object.keys(first).forEach(c => { if (first[c]) g(c).i = first[c]; });
+  monthsBetween(from, to).forEach(m => { const M = D.mov[m] || {}; Object.keys(M).forEach(c => { const r = g(c); r.d += M[c].d; r.k += M[c].c; }); });
+  const L = Object.values(rows).sort((a, b) => a.c < b.c ? -1 : 1), T = { id: 0, ic: 0, d: 0, k: 0, td: 0, tc: 0, fd: 0, fc: 0 };
+  L.forEach(r => {
+    r.id = Math.max(0, r.i); r.ic = Math.max(0, -r.i); r.td = r.id + r.d; r.tc = r.ic + r.k; const f = r.td - r.tc; r.fd = Math.max(0, f); r.fc = Math.max(0, -f);
+    Object.keys(T).forEach(k => T[k] += r[k]);
+  });
+  return { rows: L, T };
+}
+const CASH = /^(512|531)/;
+function cashflow(D, ms) {
+  const o = { cli: 0, fur: 0, sal: 0, bug: 0, alt: 0, inv: 0, fin: 0 }, set = new Set(ms);
+  D.entries.forEach(e => {
+    if (!set.has(e.date.slice(0, 7))) return;
+    e.lines.forEach(l => {
+      const a = CASH.test(l.d), b = CASH.test(l.c); if (a === b) return;
+      const x = a ? l.c : l.d, v = a ? l.a : -l.a;
+      const k = /^(765|665)/.test(x) && e.lines.some(q => /^40/.test(q.d)) ? 'fur' : /^(41|765|665)/.test(x) ? 'cli' : /^(404|2|7583)/.test(x) ? 'inv' : /^(40)/.test(x) ? 'fur' : /^42/.test(x) ? 'sal' : /^(43|44)/.test(x) ? 'bug' : /^(1|45|519)/.test(x) ? 'fin' : 'alt';
+      o[k] += v;
+    });
+  });
+  o.op = o.cli + o.fur + o.sal + o.bug + o.alt; o.net = o.op + o.inv + o.fin; return o;
+}
+function vatReturn(S, D, m) {
+  const r = { out: {}, in: {}, ae: { b: 0, v: 0 }, nd: 0, col: 0, ded: 0 };
+  const g0 = (o, k) => o[k] = o[k] || { b: 0, v: 0 };
+  S.invoices.filter(i => i.date.startsWith(m)).forEach(i => D.inv[i.id].groups.forEach(g => {
+    const t = g0(i.kind === 'out' ? r.out : r.in, g.k); t.b += g.ron; t.v += g.vatRon;
+    if (i.kind === 'out') r.col += g.vatRon; else { r.ded += g.dedRon; r.nd += g.vatRon - g.dedRon; if (g.self) { r.ae.b += g.ron; r.ae.v += g.self; r.col += g.self; r.ded += g.self; } }
+  }));
+  r.pay = r.col - r.ded; return r;
+}
+
+/* ---------- Simulator SRL micro / SRL profit / PFA ---------- lei */
+function simulate(P, min, rev, exp) {
+  const cassDiv = n => n < 6 * min ? 0 : (n < 12 * min ? 6 : n < 24 * min ? 12 : 24) * min * P.cass / 100;
+  const srl = tax => { const gross = Math.max(0, rev - exp - tax), dt = R(gross * P.div / 100), cass = cassDiv(gross - dt); return { tax, dt, cass, cas: 0, inc: 0, net: rev - exp - tax - dt - cass }; };
+  const n = Math.max(0, rev - exp), cas = n < 12 * min ? 0 : (n < 24 * min ? 12 : 24) * min * P.cas / 100;
+  const cass = R(Math.min(Math.max(n, 6 * min), 72 * min) * P.cass / 100), inc = R(Math.max(0, n - cas - cass) * P.inc / 100);
+  return { micro: srl(R(rev * P.micro / 100)), profit: srl(R(n * P.profit / 100)), pfa: { tax: 0, dt: 0, cass, cas, inc, net: rev - exp - cas - cass - inc }, microOk: rev <= P.microCap * P.eur };
+}
+
+/* ---------- Validări ---------- */
+const cuiOk = s => { const x = String(s || '').toUpperCase().replace(/^RO/, '').replace(/\s/g, ''); if (!/^\d{2,10}$/.test(x)) return false; const w = '753217532', b = x.slice(0, -1).padStart(9, '0'); let t = 0; for (let i = 0; i < 9; i++) t += b[i] * w[i]; return t * 10 % 11 % 10 === +x.slice(-1); };
+const ibanOk = s => { s = String(s || '').replace(/\s/g, '').toUpperCase(); if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s) || (s.startsWith('RO') && s.length !== 24)) return false; let r = 0; for (const ch of s.slice(4) + s.slice(0, 4)) for (const d of String(parseInt(ch, 36))) r = (r * 10 + +d) % 97; return r === 1; };
+const hash = (str, seed = 0) => { let a = 0xdeadbeef ^ seed, b = 0x41c6ce57 ^ seed; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0'); };
+const auditOk = A => { for (let i = 0; i < A.length; i++) { const x = A[i]; if (x.h !== hash(x.t + x.a + x.d + (i ? A[i - 1].h : x.p || ''))) return i; } return -1; };
+
+/* ---------- Extras bancar CSV ---------- */
+const num = s => { s = String(s == null ? '' : s).replace(/[\s\u00a0]|lei|ron|eur/gi, ''); if (!s) return NaN; if (s.includes(',') && s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.'); else if (s.includes(',')) s = s.replace(/,/g, ''); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return /^[+-]?\d*\.?\d+$|^[+-]?\d+\.$/.test(s) ? +s : NaN; };
+const isoDate = s => { s = String(s).trim(); let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (!m) { const k = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/); if (!k) return null; m = [0, k[3], k[2].padStart(2, '0'), k[1].padStart(2, '0')]; } const d = `${m[1]}-${m[2]}-${m[3]}`; return iso(utc(d)) === d ? d : null; };
+function parseCSV(txt) {
+  txt = txt.replace(/^\ufeff/, ''); const h = txt.split('\n')[0], sep = [';', '\t', ','].sort((a, b) => h.split(b).length - h.split(a).length)[0], rows = [[]]; let q = false, cur = '';
+  for (let i = 0; i < txt.length; i++) { const c = txt[i]; if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += c; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === sep) { rows[rows.length - 1].push(cur); cur = ''; } else if (c === '\n') { rows[rows.length - 1].push(cur.replace(/\r$/, '')); cur = ''; rows.push([]); } else cur += c; }
+  rows[rows.length - 1].push(cur); return rows.filter(r => r.some(x => x.trim()));
+}
+function parseStatement(txt) {
+  const rows = parseCSV(txt), h = (rows[0] || []).map(x => x.toLowerCase()), f = re => h.findIndex(x => re.test(x)), head = !isoDate((rows[0] || [''])[0]);
+  let d = head ? f(/dat[aăe]/) : 0, t = head ? f(/descr|detal|expl|benef/) : 1, a = head ? f(/sum[aă]|amount|valoare/) : 2, db = head ? f(/debit/) : -1, cr = head ? f(/credit/) : -1;
+  if (d < 0) d = 0; if (t < 0) t = 1; if (a < 0 && db < 0 && cr < 0) a = 2;
+  const ok = [], bad = [];
+  rows.slice(head ? 1 : 0).forEach((r, i) => { const dt = isoDate(r[d] || ''); let v = db >= 0 && cr >= 0 ? Math.abs(num(r[cr]) || 0) - Math.abs(num(r[db]) || 0) : num(r[a]); if (!dt || !v || isNaN(v)) bad.push(i + 2); else ok.push({ date: dt, desc: (r[t] || '').trim(), amt: rnd(v * 100) }); });
+  return { ok, bad };
+}
+function matchBank(S, D, b) { // scor: sumă, număr de factură, nume, apropiere de scadență
+  const text = b.desc.toLowerCase(), c = [];
+  S.invoices.forEach(i => {
+    if ((i.kind === 'out') !== (b.amt > 0) || i.date > addDays(b.date, 3)) return;
+    const k = D.inv[i.id]; if (k.open <= 0 || i.cur !== 'RON') return;
+    let s = 0; const why = [];
+    if (k.open === Math.abs(b.amt)) { s += 55; why.push('sum'); }
+    if (i.no && text.includes(i.no.toLowerCase())) { s += 35; why.push('no'); }
+    const p = S.partners.find(x => x.id === i.partner), w = p ? p.name.toLowerCase().split(/\s+/).find(x => x.length > 3) : 0;
+    if (w && text.includes(w)) { s += 15; why.push('name'); }
+    if (Math.abs(days(i.due, b.date)) < 10) s += 5;
+    if (s >= 40 && Math.abs(b.amt) <= k.open) c.push({ i, s: Math.min(99, s), why });
+  });
+  c.sort((x, y) => y.s - x.s);
+  let rule = (S.rules || []).find(r => text.includes(r.k.toLowerCase()));
+  if (rule && b.amt > 0 && /^6/.test(rule.a)) rule = rule.a === '666' ? { ...rule, a: '766' } : null; // o încasare nu ajunge pe cheltuieli
+  return { inv: c[0], rule };
+}
+
+/* ---------- e-Factura: UBL 2.1 / CIUS-RO ---------- */
+const X = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+function ubl(S, D, inv) {
+  const c = D.inv[inv.id], cu = inv.cur, f = n => (n / 100).toFixed(2), P = S.partners.find(p => p.id === inv.partner) || {}, o = S.co, orig = inv.storno && S.invoices.find(i => i.id === inv.storno);
+  const cat = k => S.co.vat ? k[0] === 'S' ? 'S' : k : 'O';
+  const why = k => ({ AE: 'Taxare inversă', E: 'Scutit de TVA', O: 'Neplătitor de TVA' }[k]);
+  const party = (p, vat) => `<cac:Party>
+      <cac:PostalAddress><cbc:StreetName>${X(p.addr)}</cbc:StreetName><cbc:CityName>${X(p.city)}</cbc:CityName>${p.county ? `<cbc:CountrySubentity>RO-${X(p.county)}</cbc:CountrySubentity>` : ''}<cac:Country><cbc:IdentificationCode>${X(p.country || 'RO')}</cbc:IdentificationCode></cac:Country></cac:PostalAddress>
+      ${vat ? `<cac:PartyTaxScheme><cbc:CompanyID>${X(p.cui)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ''}
+      <cac:PartyLegalEntity><cbc:RegistrationName>${X(p.name)}</cbc:RegistrationName><cbc:CompanyID>${X(p.reg || p.cui)}</cbc:CompanyID></cac:PartyLegalEntity>
+    </cac:Party>`;
+  const taxCat = (k, r, reason) => `<cbc:ID>${k}</cbc:ID>${k === 'O' ? '' : `<cbc:Percent>${r}</cbc:Percent>`}${reason && why(k) ? `<cbc:TaxExemptionReason>${why(k)}</cbc:TaxExemptionReason>` : ''}<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>`;
+  const gs = c.groups.length ? c.groups : [{ k: 'O', net: c.net, vat: 0, rate: 0 }];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1</cbc:CustomizationID>
+  <cbc:ID>${X(inv.no)}</cbc:ID>
+  <cbc:IssueDate>${inv.date}</cbc:IssueDate>
+  <cbc:DueDate>${inv.due}</cbc:DueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>${X(cu)}</cbc:DocumentCurrencyCode>${cu !== 'RON' ? '\n  <cbc:TaxCurrencyCode>RON</cbc:TaxCurrencyCode>' : ''}${orig ? `
+  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${X(orig.no)}</cbc:ID><cbc:IssueDate>${orig.date}</cbc:IssueDate></cac:InvoiceDocumentReference></cac:BillingReference>` : ''}
+  <cac:AccountingSupplierParty>${party(o, o.vat)}</cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>${party(P, P.vat)}</cac:AccountingCustomerParty>${o.iban ? `
+  <cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>${X(o.iban.replace(/\s/g, ''))}</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>` : ''}
+  <cac:TaxTotal><cbc:TaxAmount currencyID="${X(cu)}">${f(c.vat)}</cbc:TaxAmount>${gs.map(g => `
+    <cac:TaxSubtotal><cbc:TaxableAmount currencyID="${X(cu)}">${f(g.net)}</cbc:TaxableAmount><cbc:TaxAmount currencyID="${X(cu)}">${f(g.vat)}</cbc:TaxAmount><cac:TaxCategory>${taxCat(cat(g.k), g.rate, 1)}</cac:TaxCategory></cac:TaxSubtotal>`).join('')}
+  </cac:TaxTotal>${cu !== 'RON' ? `
+  <cac:TaxTotal><cbc:TaxAmount currencyID="RON">${f(c.ronVat)}</cbc:TaxAmount></cac:TaxTotal>` : ''}
+  <cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID="${X(cu)}">${f(c.net)}</cbc:LineExtensionAmount><cbc:TaxExclusiveAmount currencyID="${X(cu)}">${f(c.net)}</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount currencyID="${X(cu)}">${f(c.tot)}</cbc:TaxInclusiveAmount><cbc:PayableAmount currencyID="${X(cu)}">${f(c.tot)}</cbc:PayableAmount></cac:LegalMonetaryTotal>${c.lines.map((l, i) => `
+  <cac:InvoiceLine><cbc:ID>${i + 1}</cbc:ID><cbc:InvoicedQuantity unitCode="${l.prod ? 'H87' : 'C62'}">${l.qty}</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="${X(cu)}">${f(l.net)}</cbc:LineExtensionAmount><cac:Item><cbc:Name>${X(l.name)}</cbc:Name><cac:ClassifiedTaxCategory>${taxCat(cat(l.vat), vatRate(l.vat))}</cac:ClassifiedTaxCategory></cac:Item><cac:Price><cbc:PriceAmount currencyID="${X(cu)}">${l.price}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`).join('')}
+</Invoice>`;
+}
+
+/* ---------- Control intern ---------- */
+function benford(D) {
+  const n = Array(10).fill(0); let t = 0;
+  D.entries.forEach(e => e.lines.forEach(l => { const d = +String(Math.abs(l.a)).replace(/^0+/, '')[0]; if (d && Math.abs(l.a) >= 1000) { n[d]++; t++; } }));
+  const r = []; let mad = 0;
+  for (let d = 1; d < 10; d++) { const ex = Math.log10(1 + 1 / d), ob = t ? n[d] / t : 0; mad += Math.abs(ex - ob) / 9; r.push({ d, ex, ob, n: n[d] }); }
+  return { r, t, mad };
+}
+function checks(S, D, today) {
+  const o = [], A = chart(S.accounts), m = D.months[D.months.length - 1], b = m ? D.at(m) : {}, bs = balanceSheet(b);
+  const put = (k, ok, x) => o.push({ k, ok, x: x || [] });
+  const T = m ? trial(D, D.months[0], m).T : { d: 0, k: 0, fd: 0, fc: 0 };
+  put('trial', T.d === T.k && T.fd === T.fc); put('sheet', bs.A === bs.P);
+  let cash = {}, neg = []; D.entries.forEach((e, i) => { e.lines.forEach(l => { if (CASH.test(l.d)) cash[l.d] = (cash[l.d] || 0) + l.a; if (CASH.test(l.c)) cash[l.c] = (cash[l.c] || 0) - l.a; }); const nx = D.entries[i + 1]; if (!nx || nx.date !== e.date) Object.keys(cash).forEach(c => { if (cash[c] < 0 && !neg.some(n => n.startsWith(c))) neg.push(`${c} · ${e.date}`); }); });
+  put('cash', !neg.length, neg);
+  const side = Object.keys(b).filter(c => A[c] && ((A[c].t === 'A' && b[c] < 0) || (A[c].t === 'P' && b[c] > 0)) && !/^[67]/.test(c) && !CASH.test(c)); put('side', !side.length, side);
+  const seen = {}, dup = []; S.invoices.forEach(i => { const k = i.kind + (i.kind === 'in' ? i.partner : '') + i.no.toLowerCase(); if (seen[k]) dup.push(i.no); seen[k] = 1; }); put('dup', !dup.length, dup);
+  const nums = S.invoices.filter(i => i.kind === 'out').map(i => i.no.match(/^(.*?)(\d+)$/)).filter(Boolean), g = {}, gap = []; nums.forEach(x => (g[x[1]] = g[x[1]] || []).push(+x[2])); Object.keys(g).forEach(k => { const a = g[k].sort((x, y) => x - y); for (let i = 1; i < a.length; i++) if (a[i] > a[i - 1] + 1) gap.push(k + (a[i - 1] + 1)); }); put('gap', !gap.length, gap);
+  const late = S.invoices.filter(i => i.kind === 'out' && D.inv[i.id].open > 0 && days(i.due, today) > 60).map(i => i.no); put('late', !late.length, late);
+  put('stock', !D.issues.length, D.issues.map(i => i.doc)); put('susp', !b['473'], b['473'] ? ['473'] : []);
+  const unk = [...new Set(D.entries.flatMap(e => e.lines.flatMap(l => [l.d, l.c])))].filter(c => !A[c]); put('acct', !unk.length, unk);
+  const reg = {}; S.assets.forEach(a => { if (!a.out) reg[a.acc] = (reg[a.acc] || 0) + a.val; }); const df = Object.keys({ ...reg, ...b }).filter(c => AMO[c] && (reg[c] || 0) !== (b[c] || 0)); put('fa', !df.length, df);
+  const ps = S.partners.filter(p => (p.country || 'RO') === 'RO' && !/^DEMO/.test(p.cui || '') && !cuiOk(p.cui)).map(p => p.name); put('cui', !ps.length, ps);
+  put('audit', auditOk(S.audit) < 0);
+  return o;
+}
+
+/* ---------- Date demonstrative ---------- */
+const blank = () => ({ v: 1, co: { name: '', cui: '', reg: '', addr: '', city: '', county: '', country: 'RO', iban: '', bank: '', vat: true, tax: 'micro', series: 'F', next: 1 }, par: JSON.parse(JSON.stringify(PARAMS)), accounts: [], partners: [], products: [], invoices: [], manual: [], bank: [], assets: [], employees: [], payroll: {}, closed: {}, adj: [], budget: {}, audit: [], seq: 1, rules: [{ k: 'comision', a: '627' }, { k: 'dobanda', a: '666' }, { k: 'chirie', a: '612' }, { k: 'telefon', a: '626' }, { k: 'asigurare', a: '613' }, { k: 'transfer casa', a: '581' }] });
+function demo() {
+  const S = blank(); let seed = 20261; const rand = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; }, ri = (a, b) => a + Math.floor(rand() * (b - a + 1)), id = () => 'x' + S.seq++;
+  S.demo = true;
+  Object.assign(S.co, { name: 'Cobalt & Cedru SRL', cui: 'DEMO-0001', reg: 'J00/0000/2026', addr: 'Str. Exemplu 1', city: 'Exemplu', series: 'CC', next: 1 });
+  const P = (name, k, x) => { const p = { id: id(), name, kind: k, cui: 'DEMO-' + String(S.partners.length + 10).padStart(4, '0'), addr: 'Str. Exemplu ' + (S.partners.length + 2), city: 'Exemplu', country: 'RO', vat: true, term: 30, ...x }; S.partners.push(p); return p.id; };
+  const cl = [P('Moara Albastră SRL', 'c'), P('Clinica Lumina Verde SRL', 'c', { term: 15 }), P('Librăria Paginația SRL', 'c'), P('Atelierul de Pâine SRL', 'c', { term: 15 }), P('Nordlicht Studio GmbH', 'c', { country: 'DE', city: 'Musterstadt' }), P('Hanul Teilor SRL', 'c')];
+  const su = { rent: P('Imobil Central Demo SRL', 's', { term: 10 }), en: P('Energia Demo SA', 's'), tel: P('Telecom Demo SA', 's', { term: 15 }), saas: P('Cloudworks Ltd', 's', { country: 'IE', term: 5 }), ads: P('Afiș Media SRL', 's'), fuel: P('Stația Demo SRL', 's', { term: 0 }), lamp: P('Fabrica de Lămpi SRL', 's'), it: P('IT Depozit SRL', 's', { term: 15 }) };
+  const pr = [['LMP-01', 'Lampă de birou „Cedru”', 189, 96], ['LMP-02', 'Lampă de podea „Cobalt”', 449, 232], ['STV-01', 'Stativ laptop din lemn', 139, 61]].map(x => { const p = { id: id(), sku: x[0], name: x[1], price: x[2], min: 6 }; S.products.push(p); return { ...p, cost: x[3] }; });
+  const svc = [['Implementare CRM', 6800], ['Mentenanță site', 1900], ['Campanie de marketing', 4200], ['Automatizare fluxuri de email', 3600], ['Panou de raportare', 5400], ['Audit de date', 2700]];
+  const pay = (inv, date, amt, rate) => inv.pays.push({ id: id(), date, amt, rate: rate || inv.rate, acc: inv.cur === 'RON' || inv.kind === 'in' ? '5121' : '5124' });
+  const mk = (kind, date, partner, lines, x) => { const p = S.partners.find(q => q.id === partner), v = { id: id(), kind, date, due: addDays(date, p.term), partner, cur: 'RON', rate: 1, lines, pays: [], no: '', ...x }; if (kind === 'out') v.no = S.co.series + String(S.co.next++).padStart(4, '0'); S.invoices.push(v); return v; };
+  const man = (date, desc, lines, doc) => S.manual.push({ id: id(), date, desc, doc: doc || 'NC', lines: lines.map(([d, c, a]) => ({ d, c, a: R(a * 100) })) });
+  const ln = (name, qty, price, vat, acc, x) => ({ name, qty, price, vat, acc, ...x });
+  S.employees = [{ id: id(), name: 'Ana Exemplu', job: 'Specialist CRM', base: 7600, dep: 1, kids: 1, main: true, date: '2026-01-05' }, { id: id(), name: 'Mihai Exemplu', job: 'Designer', base: 5500, dep: 0, kids: 0, main: true, young: true, date: '2026-01-12' }, { id: id(), name: 'Ioana Exemplu', job: 'Asistent depozit', base: 4050, dep: 0, kids: 0, main: true, date: '2026-03-02' }];
+  man('2026-01-05', 'Aport la capitalul social', [['456', '1012', 45000], ['5121', '456', 45000]], 'Act constitutiv'); man('2026-01-06', 'Împrumut de la asociat', [['5121', '4551', 35000]], 'Contract 1');
+  const last = '2026-12-28';
+  for (let k = 0; k < 12; k++) {
+    const m = addMonths('2026-01', k), day = d => m + '-' + String(d).padStart(2, '0'), eur = +(5.05 + k * .004 + rand() * .02).toFixed(4);
+    const settle = (v, lag) => { const d = addDays(v.due, lag); if (d <= last) pay(v, d, invCalc(S, v).tot, v.cur === 'RON' ? 1 : +(v.rate + (rand() - .45) * .04).toFixed(4)); };
+    const buy = (d, p, no, l, x, lag) => { const v = mk('in', day(d), p, l, { no: no + '-' + (k + 1), ...x }); settle(v, lag == null ? ri(-4, 3) : lag); };
+    buy(2, su.rent, 'IC', [ln('Chirie birou și depozit', 1, 2600, 'S21', '612')]);
+    buy(7, su.saas, 'CW', [ln('Abonamente software', 1, 118, 'AE', '628')], { cur: 'EUR', rate: eur });
+    buy(9, su.tel, 'TL', [ln('Internet și telefonie', 1, 210, 'S21', '626')]);
+    buy(12, su.en, 'EN', [ln('Energie electrică', 1, 380 + ri(0, 260), 'S21', '605')]);
+    buy(16, su.fuel, 'BF', [ln('Combustibil', 1, 310 + ri(0, 190), 'S21', '6022', { ded: 50 })], {}, 0);
+    if (k % 2) buy(18, su.ads, 'AM', [ln('Campanie online', 1, 900 + ri(0, 9) * 100, 'S21', '6232')]);
+    if (k === 0) buy(8, su.it, 'ID', [ln('Laptopuri (3 buc.)', 3, 4900, 'S21', '2132')]);
+    if (k === 2) buy(10, su.it, 'IDM', [ln('Mobilier birou', 1, 7800, 'S21', '214')]);
+    if (k % 3 === 0) buy(5, su.lamp, 'FL', pr.map((p, i) => ln(p.name, [40, 16, 34][i] + (k === 9 ? 14 : 0), +(p.cost * (1 + k * .008)).toFixed(2), 'S21', '371', { prod: p.id })));
+    const n = [3, 3, 4, 4, 4, 3, 3, 3, 4, 5, 5, 5][k];
+    for (let j = 0; j < n; j++) {
+      const s = svc[ri(0, 5)], f = j === 1 && k % 2 === 0, c = f ? cl[4] : cl[[0, 1, 2, 3, 5][ri(0, 4)]], price = R(s[1] * (1.75 + rand() * .7) / 50) * 50;
+      const v = mk('out', day(3 + j * 5 + ri(0, 3)), c, [ln(s[0], 1, f ? R(price / 5) : price, f ? 'AE' : 'S21', '704')], f ? { cur: 'EUR', rate: eur } : {}); settle(v, rand() < .12 ? 48 : ri(-3, 12));
+    }
+    const g = pr.map(p => ln(p.name, ri(3, k > 9 ? 13 : 9), p.price, 'S21', '707', { prod: p.id })); settle(mk('out', day(26), cl[ri(0, 3)], g), ri(-2, 9));
+    if (k === 6) S.employees[2].base = 4325;
+    if (k < 11) S.payroll[m] = { rows: S.employees.filter(e => e.date < addMonths(m, 1)).map(e => ({ id: e.id, name: e.name, ...payslip(S.par, m, { ...e, days: e.date.startsWith(m) ? monthDays(e.date) : null, bonus: k === 10 && e.base > 5000 ? 500 : 0 }) })) };
+    man(day(28), 'Comisioane bancare', [['627', '5121', 38 + ri(0, 20)]], 'Extras');
+    if (k < 11) {
+      S.closed[m] = 1; const D = derive(S), b = D.at(m), nx = addMonths(m, 1), g2 = c => Math.max(0, -(b[c] || 0)) / 100;
+      man(nx + '-08', 'Plata salariilor', [['421', '5121', g2('421')]], 'OP');
+      const tx = ['4315', '4316', '444', '436', '4423', '4418'].filter(c => g2(c)).map(c => [c, '5121', g2(c)]); if (tx.length) man(nextWork(nx + '-25') > last ? last : nextWork(nx + '-25'), 'Plata obligațiilor bugetare', tx, 'OP');
+    }
+  }
+  function monthDays(d) { let n = 0; for (let x = d; x.slice(0, 7) === d.slice(0, 7); x = addDays(x, 1)) if (isWork(x)) n++; return n; }
+  S.assets = [{ id: id(), name: 'Laptopuri (3 buc.)', acc: '2132', val: 1470000, date: '2026-01-08', life: 36, method: 'lin' }, { id: id(), name: 'Mobilier birou', acc: '214', val: 780000, date: '2026-03-10', life: 108, method: 'deg' }];
+  S.budget = { 2026: { 70: 41000, 607: 3600, 612: 2600, 605: 500, 61: 3000, 62: 2500, 64: 18000, 681: 500 } };
+  const D = derive(S), op = S.invoices.filter(i => i.kind === 'out' && i.cur === 'RON' && D.inv[i.id].open > 0).slice(-3);
+  op.forEach((i, j) => { const p = S.partners.find(q => q.id === i.partner); S.bank.push({ id: id(), date: last, desc: j === 1 ? `Transfer ${p.name}` : `Încasare factura ${i.no} ${p.name}`, amt: D.inv[i.id].open }); });
+  S.bank.push({ id: id(), date: last, desc: 'Comision administrare cont', amt: -2500 }, { id: id(), date: last, desc: 'Plata POS papetărie', amt: -18640 }, { id: id(), date: last, desc: 'Dobanda bonificata cont curent', amt: 312 });
+  return S;
+}
+
+const api = { CHART, chart, PARAMS, payPar, payslip, grossFromNet, invCalc, vatRate, depSchedule, AMO, derive, balanceSheet, pnl, merge, sumRe, trial, cashflow, CASH, vatReturn, simulate, cuiOk, ibanOk, hash, auditOk, num, isoDate, parseCSV, parseStatement, matchBank, ubl, benford, checks, blank, demo, addDays, addMonths, monthEnd, monthsBetween, days, nextWork, isWork, workDays, easter, rnd };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PE = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+/* PARTIDA — interfața. Vanilla JS, fără dependențe. Autor: Laura Andreea */
+{
+'use strict';
+const E = PE, $ = s => document.querySelector(s), KEY = 'partida:v1', UIK = 'partida:ui';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let S, D, D0 = null, undo = [], redo = [], ui = { lang: 'ro', theme: '', m: '', q: {}, f: {}, pg: {}, acc: '5121', sim: { gross: '6000', net: '4000', dep: '0', rev: '300000', exp: '80000', div: '50000', fix: '15000', price: '250', cost: '110' }, fc: { delay: '0', vol: '100' } };
+const L = (ro, en) => ui.lang === 'en' ? en : ro;
+
+/* ---------- formatare ---------- */
+const nf = (n, d) => new Intl.NumberFormat(ui.lang === 'en' ? 'en-GB' : 'ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }).format(n || 0);
+/* 1 factură, 2 facturi, 20 de facturi */
+const pl = (n, r1, r2, e1, e2) => ui.lang === 'en' ? `${n} ${n === 1 ? e1 : e2}` : n === 1 ? `1 ${r1}` : `${n} ${n && (n % 100 > 19 || n % 100 === 0) ? 'de ' : ''}${r2}`, zile = n => pl(n, 'zi', 'zile', 'day', 'days'), oper = n => pl(n, 'operațiune', 'operațiuni', 'line', 'lines');
+const fm = b => nf(b / 100, 2), f0 = b => nf(Math.round(b / 100), 0), pc = (x, d = 1) => isFinite(x) ? nf(x * 100, d) + '%' : '–';
+const dt = d => d ? d.split('-').reverse().join('.') : '';
+const mn = (m, s) => { const [y, k] = m.split('-').map(Number); return new Intl.DateTimeFormat(ui.lang === 'en' ? 'en-GB' : 'ro-RO', { month: s ? 'short' : 'long', ...(s ? {} : { year: 'numeric' }), timeZone: 'UTC' }).format(Date.UTC(y, k - 1, 1)); };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const sg = b => `<span class="${b < 0 ? 'neg' : ''}">${fm(b)}</span>`;
+let CH; const an = c => CH[c] ? L(CH[c].ro, CH[c].en || CH[c].ro) : '?';
+const pn = id => (S.partners.find(p => p.id === id) || {}).name || '–';
+const TR = { 'Amortizare lunară': 'Monthly depreciation', 'Regularizarea TVA': 'VAT settlement', 'Stat de salarii': 'Payroll', 'Închiderea conturilor de venituri și cheltuieli': 'Closing of income and expense accounts', 'Impozit pe veniturile microîntreprinderii': 'Micro-company tax', 'Impozit pe profit': 'Corporate income tax', 'Plata salariilor': 'Salaries paid', 'Plata obligațiilor bugetare': 'State liabilities paid', 'Comisioane bancare': 'Bank charges', 'Reportarea rezultatului exercițiului precedent': 'Prior-year result carried forward' };
+const td = s => ui.lang === 'en' ? TR[s] || s.replace(/^Încasare /, 'Receipt ').replace(/^Plată /, 'Payment ').replace(/^Storno /, 'Reversal ') : s;
+const num = E.num, bani = s => { const n = num(s); if (isNaN(n)) throw L('Completează o sumă validă.', 'Enter a valid amount.'); return E.rnd(n * 100); };
+const uid = () => 'i' + Date.now().toString(36) + (S.seq++).toString(36);
+const Y = () => ui.m.slice(0, 4), ytd = () => E.monthsBetween(Y() + '-01', ui.m);
+let tt; const toast = s => { $('#toast').textContent = s; clearTimeout(tt); tt = setTimeout(() => $('#toast').textContent = '', 4500); };
+
+/* ---------- stare, anulare, jurnal de audit ---------- */
+function log(a, d) { const A = S.audit, x = { t: new Date().toISOString(), a, d: d || '' }; x.h = E.hash(x.t + x.a + x.d + (A.length ? A[A.length - 1].h : '')); A.push(x); if (A.length > 600) { const cut = A.length - 500; A[cut].p = A[cut - 1].h; S.audit = A.slice(cut); } }
+function refresh() { CH = E.chart(S.accounts); D = E.derive(S); if (!store.set(KEY, S)) toast(L('Browserul nu permite salvarea. Exportă o copie din Setări.', 'This browser blocks saving. Export a backup from Settings.')); }
+function commit(a, d, fn) { const b = JSON.stringify(S); try { fn(); } catch (e) { S = JSON.parse(b); throw e; } undo.push(b); if (undo.length > 40) undo.shift(); redo = []; log(a, d); refresh(); render(); }
+function travel(from, to, label) { if (!from.length) return toast(L('Nimic de anulat.', 'Nothing to undo.')); to.push(JSON.stringify(S)); const A = S.audit; S = JSON.parse(from.pop()); S.audit = A; log(label); refresh(); render(); toast(label); }
+const locked = d => !!S.closed[d.slice(0, 7)];
+const guard = (...ds) => ds.forEach(d => { if (!d || !/^\d{4}-\d\d-\d\d$/.test(d)) throw L('Completează data.', 'Enter the date.'); if (locked(d)) throw L(`Luna ${mn(d.slice(0, 7))} este închisă. Redeschide-o din Închidere de lună.`, `${mn(d.slice(0, 7))} is closed. Reopen it under Month close.`); });
+
+/* ---------- exporturi ---------- */
+const DL = window.claude && claude.use ? claude.use('downloads').catch(() => null) : null, framed = (() => { try { return self !== top; } catch { return true; } })();
+async function save(name, data, type) {
+  const blob = new Blob([data], { type });
+  if (DL) { const d = await DL; if (d) { try { await d.save({ filename: name, data: blob }); toast(L('Fișier pregătit: ', 'File ready: ') + name); } catch { toast(L('Descărcarea nu a fost confirmată.', 'The download was not confirmed.')); } return; } try { await navigator.clipboard.writeText(data); toast(L('Descărcarea nu e disponibilă aici. Conținutul este în clipboard.', 'Downloads are unavailable here. The content is on your clipboard.')); } catch { toast(L('Descărcarea nu e disponibilă aici.', 'Downloads are unavailable here.')); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const n2 = b => (b / 100).toFixed(2).replace('.', ',');
+const csv = (name, rows) => save(name + '.csv', '\ufeff' + rows.map(r => r.map(x => { x = String(x == null ? '' : x); if (/^[=+@]|^-(?![\d,.]+$)/.test(x)) x = "'" + x; return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+
+/* ---------- bucăți de interfață ---------- */
+const btn = (act, txt, o = {}) => `<button type="button" data-act="${act}"${Object.entries(o).filter(([k]) => k !== 'c' && k !== 'dis').map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')} class="${o.c || ''}"${o.dis ? ' disabled' : ''}>${txt}</button>`;
+const head = (t, sub, acts) => `<div class="head"><div><h1>${t}</h1>${sub ? `<p class="mut">${sub}</p>` : ''}</div><div class="row np">${acts || ''}</div></div>`;
+/* antetele care încep cu > sunt numerice */
+const tbl = (label, hs, rows, o = {}) => { const H = hs.map(h => h.replace(/^>/, '')), N = hs.map(h => h[0] === '>'); return rows.length ? `<div class="scroll" role="region" tabindex="0" aria-label="${esc(label)}"><table class="${o.stack ? 'stack' : o.wide ? 'wide' : ''}"><thead><tr>${H.map((h, i) => `<th scope="col" class="${N[i] ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr class="${r.c || ''}">${(r.r || r).map((x, i) => `<td class="${N[i] ? 'n' : ''}" data-l="${H[i]}">${x}</td>`).join('')}</tr>`).join('')}</tbody>${o.foot ? `<tfoot><tr>${o.foot.map((x, i) => `<td class="${N[i] ? 'n' : ''}" data-l="${H[i]}">${x}</td>`).join('')}</tr></tfoot>` : ''}</table></div>` : `<p class="note">${o.empty || L('Nimic de afișat pentru această selecție.', 'Nothing to show for this selection.')}</p>`; };
+const kpi = xs => `<dl class="kpi">${xs.map(([a, b, c]) => `<div><dt>${a}</dt><dd><b>${b}</b>${c ? `<span>${c}</span>` : ''}</dd></div>`).join('')}</dl>`;
+const search = (v, ph) => `<input type="search" id="q-${v}" data-q="${v}" value="${esc(ui.q[v] || '')}" placeholder="${ph}" aria-label="${ph}">`;
+const pick = (id, k, opts, lab) => `<select id="${id}" data-ui="${k}" aria-label="${lab}">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(get(ui, k)) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const page = (v, rows) => { const P = 60, n = Math.ceil(rows.length / P) || 1, p = Math.min(ui.pg[v] || 0, n - 1); return [rows.slice(p * P, p * P + P), n > 1 ? `<div class="row np">${btn('pg', L('Înapoi', 'Previous'), { v, d: -1, dis: !p })}<span>${L('Pagina', 'Page')} ${p + 1} / ${n}</span>${btn('pg', L('Înainte', 'Next'), { v, d: 1, dis: p >= n - 1 })}</div>` : '']; };
+const get = (o, k) => k.split('.').reduce((x, y) => x == null ? x : x[y], o), set = (o, k, v) => { const p = k.split('.'), l = p.pop(); p.reduce((x, y) => x[y] = x[y] || {}, o)[l] = v; };
+const has = (v, ...xs) => { const q = (ui.q[v] || '').trim().toLowerCase(); return !q || xs.join(' ').toLowerCase().includes(q); };
+
+/* ---------- grafice SVG ---------- */
+let charts = [];
+const chart = (o) => { charts.push(o); const i = charts.length - 1; return `<div class="sec">${o.s.length > 1 ? `<div class="leg">${o.s.map(s => `<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div>` : ''}<div class="chart" data-ch="${i}" role="img" aria-label="${esc(o.t)}"></div><details class="np"><summary>${L('Vezi datele', 'View data')}</summary>${tbl(o.t, ['', ...o.s.map(s => '>' + s.n)], o.x.map((x, j) => [x, ...o.s.map(s => (o.f || f0)(s.v[j]))]))}</details></div>`; };
+function draw(el) {
+  const o = charts[el.dataset.ch]; if (!o) return; const W = el.clientWidth, H = el.clientHeight, f = o.f || f0; if (!W) return;
+  const all = o.s.flatMap(s => s.v), lo = Math.min(0, ...all), hi = Math.max(1, ...all), st = (() => { const r = (hi - lo) / 4, p = 10 ** Math.floor(Math.log10(r)); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })();
+  const y0 = Math.floor(lo / st) * st, y1 = Math.ceil(hi / st) * st, T = []; for (let v = y0; v <= y1 + st / 9; v += st) T.push(v);
+  const lab = T.map(v => o.pct ? pc(v, 0) : nf(v / 1e5, st < 1e5 ? 1 : 0) + (v ? L(' mii', 'k') : '')), ml = Math.max(...lab.map(s => s.length)) * 7 + 10, mb = 24, mt = 8, n = o.x.length, bw = (W - ml) / n;
+  const y = v => mt + (H - mt - mb) * (1 - (v - y0) / (y1 - y0)), cx = i => ml + bw * (i + .5), sk = Math.ceil(44 / bw);
+  let g = T.map((v, i) => `<line x1="${ml}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${lab[i]}</text>`).join('') + o.x.map((x, i) => i % sk ? '' : `<text x="${cx(i)}" y="${H - 5}" text-anchor="middle">${esc(x)}</text>`).join('');
+  if (o.k === 'line') o.s.forEach(s => { g += `<path d="${s.v.map((v, i) => (i ? 'L' : 'M') + cx(i) + ' ' + y(v)).join('')}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`; });
+  else { const k = o.s.length, w = Math.min(22, bw * .74 / k); o.s.forEach((s, j) => s.v.forEach((v, i) => { const x = cx(i) - (w * k + 2 * (k - 1)) / 2 + j * (w + 2), a = y(Math.max(0, v)), h = Math.abs(y(v) - y(0)), r = Math.min(4, h, w / 2); g += v >= 0 ? `<path d="M${x} ${a + h}V${a + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${a + h}z" fill="${s.c}"/>` : `<rect x="${x}" y="${a}" width="${w}" height="${h}" fill="${s.c}"/>`; })); }
+  g += `<line x1="${ml}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)"/><line id="xh" y1="${mt}" y2="${H - mb}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`; const xh = el.querySelector('#xh'); xh.removeAttribute('id');
+  el.onpointermove = e => { const i = Math.floor((e.clientX - el.getBoundingClientRect().left - ml) / bw); if (i < 0 || i >= n) return el.onpointerleave(); xh.setAttribute('x1', cx(i)); xh.setAttribute('x2', cx(i)); xh.setAttribute('visibility', 'visible'); const t = $('#tip'); t.hidden = false; t.textContent = (o.xl ? o.xl[i] : o.x[i]) + '\n' + o.s.map(s => `${s.n}: ${f(s.v[i])}${o.pct ? '' : ' lei'}`).join('\n'); t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, e.clientX + 14)) + 'px'; t.style.top = Math.max(8, e.clientY - t.offsetHeight - 12) + 'px'; };
+  el.onpointerleave = () => { xh.setAttribute('visibility', 'hidden'); $('#tip').hidden = true; };
+}
+const RO = new ResizeObserver(es => es.forEach(e => draw(e.target)));
+
+/* ---------- date derivate comune ---------- */
+const stat = i => { const c = D.inv[i.id]; if (i.storno) return ['', L('Storno', 'Reversal')]; if (c.void) return ['', L('Stornată', 'Reversed')]; if (c.open === 0) return ['ok', i.kind === 'out' ? L('Încasată', 'Collected') : L('Plătită', 'Paid')]; const late = E.days(i.due, today()); if (late > 0) return ['bad', L('Restantă ', 'Late ') + zile(late)]; return ['am', c.paid ? L('Parțial', 'Partial') : L('În termen', 'Not due')]; };
+const openRon = i => { const c = D.inv[i.id]; return c.open && c.tot ? E.rnd(c.ron * c.open / c.tot) : 0; };
+const opens = k => S.invoices.filter(i => i.kind === k && D.inv[i.id].open > 0);
+const mPL = m => E.pnl(D.pure[m] || {}), yPL = () => E.pnl(E.merge(D, ytd(), 'pure'));
+const accOpts = re => Object.values(CH).filter(a => !re || re.test(a.c)).sort((a, b) => a.c < b.c ? -1 : 1).map(a => [a.c, a.c + ' ' + L(a.ro, a.en || a.ro)]);
+function deadlines(from, n) {
+  const o = [], add = (d, code, ro, en, acc, m) => { const e = E.nextWork(d); if (e >= from) o.push({ d: e, code, t: L(ro, en), sum: acc && D.months.includes(m) ? acc.reduce((s, c) => s + Math.max(0, -(D.at(m)[c] || 0)), 0) : null }); };
+  for (let i = -1; i < n; i++) {
+    const m = E.addMonths(from.slice(0, 7), i), p = E.addMonths(m, -1), d25 = m + '-25', q = +m.slice(5) % 3 === 1, end = E.monthEnd(m);
+    if (S.co.vat) add(d25, 'D300', `Decont TVA pentru ${mn(p)}`, `VAT return for ${mn(p)}`, ['4423'], p);
+    if (S.employees.length) add(d25, 'D112', `Contribuții și impozit pe salarii, ${mn(p)}`, `Payroll contributions and tax, ${mn(p)}`, ['4315', '4316', '436', '444'], p);
+    if (q && !(S.co.tax !== 'micro' && m.endsWith('-01'))) add(d25, 'D100', S.co.tax === 'micro' ? 'Impozit micro pe trimestrul încheiat' : 'Impozit pe profit pe trimestrul încheiat', S.co.tax === 'micro' ? 'Micro-company tax for the quarter' : 'Corporate income tax for the quarter', [S.co.tax === 'micro' ? '4418' : '4411'], p);
+    if (S.co.vat) add(m.endsWith('-02') ? end : m + '-30', 'D394', `Declarația informativă pentru ${mn(p)}`, `Domestic transactions list for ${mn(p)}`);
+    if (m.endsWith('-05')) add(m + '-30', L('Bilanț', 'Accounts'), 'Situații financiare anuale', 'Annual financial statements');
+    if (S.co.tax !== 'micro' && m.endsWith('-06')) add(d25, 'D101', 'Declarația anuală de impozit pe profit', 'Annual corporate income tax return');
+  }
+  return o.sort((a, b) => a.d < b.d ? -1 : 1);
+}
+function forecast() {
+  const m = D.months[D.months.length - 1] || ui.m, start = today() > E.monthEnd(m) ? E.monthEnd(m) : today().slice(0, 7) > m ? E.monthEnd(m) : today() > m + '-01' ? today() : E.monthEnd(m);
+  let c = E.sumRe(D.at(m), E.CASH); const delay = +ui.fc.delay, vol = +ui.fc.vol / 100, W = Array.from({ length: 13 }, (_, i) => ({ d: E.addDays(start, 7 * i), a: 0, b: 0 }));
+  const put = (d, k, v) => { let i = Math.floor(E.days(start, d) / 7); if (i < 0) i = 0; if (i < 13) W[i][k] += v; };
+  opens('out').forEach(i => put(E.addDays(i.due < start ? E.addDays(start, 7) : i.due, delay), 'a', openRon(i))); opens('in').forEach(i => put(i.due, 'b', openRon(i)));
+  const last = E.monthsBetween(E.addMonths(m, -3), E.addMonths(m, -1)).filter(x => D.months.includes(x)), n = last.length || 1, sum = (f) => S.invoices.filter(i => last.includes(i.date.slice(0, 7)) && f(i)).reduce((s, i) => s + D.inv[i.id].ron, 0) / n;
+  const sale = sum(i => i.kind === 'out') * vol, buy = sum(i => i.kind === 'in' && !/^2/.test(i.lines[0].acc)), cf = E.cashflow(D, last), sal = -cf.sal / n, bug = -cf.bug / n;
+  for (let i = 0; i < 13; i++) { const d = W[i].d; if (i >= 4) { put(E.addDays(d, delay), 'a', sale / 4.33); put(d, 'b', buy / 4.33); } for (let k = 0; k < 7; k++) { const x = E.addDays(d, k); if (x.endsWith('-08')) W[i].b += sal; if (x.endsWith('-25')) W[i].b += bug; } }
+  return W.map(w => ({ ...w, a: Math.round(w.a), b: Math.round(w.b), c: c = Math.round(c + w.a - w.b) }));
+}
+
+/* ---------- ecrane ---------- */
+const V = {};
+V.panou = () => {
+  if (!D.entries.length) return head(L('Începe cu primul document', 'Start with your first document'), L('Emite o factură, înregistrează o cheltuială sau introdu soldurile inițiale printr-o notă contabilă.', 'Issue an invoice, record a bill, or enter opening balances with a journal entry.'), btn('form', L('Factură nouă', 'New invoice'), { f: 'invoice', k: 'out', c: 'pri' }) + btn('form', L('Notă contabilă', 'Journal entry'), { f: 'manual' })) + `<p class="note">${L('Vrei să vezi cum arată o firmă în funcțiune?', 'Want to see a working company?')} ${btn('demo', L('Încarcă datele demonstrative', 'Load the sample data'), { c: 'lnk' })}</p>`;
+  const m = ui.m, p = mPL(m), q = mPL(E.addMonths(m, -1)), b = E.balanceSheet(D.at(m)), y = yPL(), dif = q.net ? (p.net - q.net) / Math.abs(q.net) : NaN, w = (n, v) => `<b>${n}</b> ${v}`;
+  const side = (xs, tot) => { const small = xs.filter(x => x[1] > 0 && x[1] < tot * .055), big = xs.filter(x => x[1] >= tot * .055); if (small.length) big.push([small.length > 1 ? L('Altele', 'Other') : small[0][0], small.reduce((s, x) => s + x[1], 0), small[0][2]]); return big.map(x => `<div class="blk" style="--v:${Math.round(x[1] / tot * 1000)};--k:${x[2]}"><span>${x[0]}</span><span>${f0(x[1])}</span></div>`).join(''); };
+  const eq = b.res >= 0 && b.rep >= 0 ? [[L('Capital și rezerve', 'Capital and reserves'), b.cap + b.rez + b.rep, '#8fd8ec'], [L('Rezultatul anului', 'Result for the year'), b.res, '#4fc0de']] : [[L('Capitaluri proprii', 'Equity'), Math.max(0, b.eq), '#8fd8ec']];
+  const al = E.checks(S, D, today()).filter(c => !c.ok), un = S.bank.filter(x => !x.acc && !x.inv).length, late = opens('out').filter(i => i.due < today()), cp = S.par.microCap * S.par.eur * 100, us = y.ca / cp, inc = E.sumRe(D.at(m), /^(44(?!24|26|28)|43)/, -1);
+  const todo = [];
+  if (un) todo.push([oper(un) + L(' din extras de potrivit', ' on the statement to match'), 'banca']);
+  if (late.length) todo.push([L(`${pl(late.length, 'factură restantă', 'facturi restante')}, ${f0(late.reduce((s, i) => s + openRon(i), 0))} lei`, `${pl(late.length, '', '', 'overdue invoice', 'overdue invoices')}, ${f0(late.reduce((s, i) => s + openRon(i), 0))} lei`), 'facturi']);
+  if (S.employees.length && !S.payroll[m] && !S.closed[m]) todo.push([L(`Statul de salarii pe ${mn(m)}`, `Payroll for ${mn(m)}`), 'salarii']);
+  if (!S.closed[m]) todo.push([L(`Închiderea lunii ${mn(m)}`, `Close ${mn(m)}`), 'inchidere']);
+  if (S.co.tax === 'micro' && us > .75) todo.push([L(`Ai folosit ${pc(us, 0)} din plafonul micro`, `${pc(us, 0)} of the micro-company ceiling used`), 'fiscal']);
+  if (al.length) todo.push([pl(al.length, 'semnal la controlul intern', 'semnale la controlul intern', 'internal control flag', 'internal control flags'), 'control']);
+  const ms = E.monthsBetween(Y() + '-01', Y() + '-12'), miss = S.employees.length && !S.payroll[m];
+  return head(cap(p.net >= 0 ? L(`${mn(m)}: profit de ${f0(p.net)} lei`, `${mn(m)}: profit of ${f0(p.net)} lei`) : L(`${mn(m)}: pierdere de ${f0(-p.net)} lei`, `${mn(m)}: loss of ${f0(-p.net)} lei`)), (miss ? L('Rezultat provizoriu: statul de salarii nu este calculat încă. ', 'Provisional: payroll has not been run yet. ') : isFinite(dif) ? L(`Cu ${pc(Math.abs(dif), 0)} ${dif < 0 ? 'mai puțin' : 'mai mult'} decât în ${mn(E.addMonths(m, -1))}. `, `${pc(Math.abs(dif), 0)} ${dif < 0 ? 'less' : 'more'} than ${mn(E.addMonths(m, -1))}. `) : '') + (S.co.name ? esc(S.co.name) : '') + (S.demo ? L(' (firmă fictivă, date demonstrative)', ' (fictional company, sample data)') : ''), btn('form', L('Factură nouă', 'New invoice'), { f: 'invoice', k: 'out', c: 'pri' }) + btn('form', L('Cheltuială', 'Bill'), { f: 'invoice', k: 'in' }) + btn('form', L('Notă contabilă', 'Journal entry'), { f: 'manual' }))
+  + `<section class="tac" aria-label="${L('Bilanț sub formă de cont în T', 'Balance sheet as a T-account')}"><h2>${L('Bilanțul la', 'Balance sheet at')} ${dt(E.monthEnd(m))}</h2><div class="cols"><div><p>${L('Ce deține firma', 'What it owns')} <span>${f0(b.A)}</span></p>${side([[L('Bani în bancă și casă', 'Cash and bank'), b.cash + b.inv, '#4fc0de'], [L('De încasat', 'Receivable'), b.cre + b.av, '#8fd8ec'], [L('Stocuri', 'Inventory'), b.stoc, '#b9e6f2'], [L('Imobilizări', 'Fixed assets'), b.fix, '#d3eff7']], b.A || 1)}</div><div><p>${L('De unde provin', 'Where it came from')} <span>${f0(b.P)}</span></p>${side([...eq, [L('Datorii și provizioane', 'Liabilities'), b.debt + b.prov + b.venAv, '#f0b45e']], b.P || 1)}</div></div></section>`
+  + kpi([[L('Bani disponibili', 'Cash available'), f0(b.cash)], [L('De încasat de la clienți', 'Owed by customers'), f0(E.sumRe(D.at(m), /^411/)), late.length ? L(`${late.length} restante azi`, `${late.length} overdue today`) : ''], [L('De plătit furnizorilor', 'Owed to suppliers'), f0(E.sumRe(D.at(m), /^40[14]/, -1))], [L('Datorii la stat', 'Owed to the state'), f0(inc)], [L('Cifra de afaceri în an', 'Turnover this year'), f0(y.ca), S.co.tax === 'micro' ? L(`${pc(us, 0)} din plafonul micro`, `${pc(us, 0)} of micro ceiling`) : ''], [L('Profit net în an', 'Net profit this year'), f0(y.net), L('marjă ', 'margin ') + pc(y.net / y.ca)]])
+  + `<div class="g2"><section><h2>${L('De făcut', 'To do')}</h2>${todo.length ? `<ul class="list">${todo.map(t => `<li><span>${t[0]}</span><a href="#${t[1]}">${L('Deschide', 'Open')}</a></li>`).join('')}</ul>` : `<p class="note">${L('Totul este la zi.', 'Everything is up to date.')}</p>`}</section><section><h2>${L('Termene fiscale apropiate', 'Upcoming tax deadlines')}</h2><ul class="list">${deadlines(today(), 2).slice(0, 5).map(x => `<li><span><b>${dt(x.d)}</b> ${x.code}<br><small>${x.t}</small></span>${x.sum ? `<span class="tag am">${f0(x.sum)} lei</span>` : ''}</li>`).join('')}</ul></section></div>`
+  + `<section class="sec"><h2>${L('Venituri și cheltuieli în', 'Income and expenses in')} ${Y()}</h2>${chart({ t: L('Venituri și cheltuieli lunare, lei', 'Monthly income and expenses, lei'), x: ms.map(x => mn(x, 1)), xl: ms.map(x => mn(x)), s: [{ n: L('Venituri', 'Income'), c: 'var(--c1)', v: ms.map(x => { const r = mPL(x); return r.ve + r.vf; }) }, { n: L('Cheltuieli', 'Expenses'), c: 'var(--c2)', v: ms.map(x => { const r = mPL(x); return r.ce + r.cf + r.imp; }) }] })}</section>`;
+};
+const invList = k => {
+  const v = k === 'out' ? 'facturi' : 'cheltuieli', f = ui.f[v] || 'all', out = k === 'out';
+  const all = S.invoices.filter(i => i.kind === k && has(v, i.no, pn(i.partner), i.lines.map(l => l.name).join(' ')) && (f === 'all' || (f === 'open' && D.inv[i.id].open > 0) || (f === 'late' && D.inv[i.id].open > 0 && i.due < today()) || (f === 'month' && i.date.startsWith(ui.m)))).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.no < b.no ? 1 : -1);
+  const [rows, pg] = page(v, all), ag = [0, 0, 0, 0]; opens(k).forEach(i => { const d = E.days(i.due, today()); ag[d <= 0 ? 0 : d <= 30 ? 1 : d <= 60 ? 2 : 3] += openRon(i); }); const T = ag.reduce((a, b) => a + b, 0);
+  return head(out ? L('Facturi emise', 'Invoices') : L('Facturi primite', 'Bills'), T ? L(`Sunt ${f0(T)} lei ${out ? 'de încasat' : 'de plătit'}, din care ${f0(T - ag[0])} lei peste termen.`, `${f0(T)} lei ${out ? 'to collect' : 'to pay'}, of which ${f0(T - ag[0])} lei past due.`) : L('Nu există sume deschise.', 'Nothing outstanding.'), btn('form', out ? L('Factură nouă', 'New invoice') : L('Factură primită', 'New bill'), { f: 'invoice', k, c: 'pri' }) + btn('csvinv', 'CSV', { k }))
+  + `<section class="sec"><h2>${L('Vechimea soldurilor', 'Ageing')}</h2><div class="g2" style="gap:12px 28px">${[L('În termen', 'Not due'), L('1–30 de zile', '1–30 days'), L('31–60 de zile', '31–60 days'), L('Peste 60 de zile', 'Over 60 days')].map((t, i) => `<div style="gap:4px"><span class="row" style="justify-content:space-between"><span>${t}</span><b>${f0(ag[i])} lei</b></span><div class="bar"><i class="${i > 1 ? 'o' : ''}" style="width:${T ? ag[i] / T * 100 : 0}%"></i></div></div>`).join('')}</div></section>`
+  + `<section class="sec"><div class="row">${search(v, L('Caută număr, partener, articol', 'Search number, partner, item'))}${pick('f-' + v, 'f.' + v, [['all', L('Toate', 'All')], ['month', cap(mn(ui.m))], ['open', L('Neachitate', 'Unpaid')], ['late', L('Restante', 'Overdue')]], L('Filtru', 'Filter'))}</div>`
+  + tbl(L('Facturi', 'Invoices'), [L('Număr', 'Number'), L('Data', 'Date'), out ? L('Client', 'Customer') : L('Furnizor', 'Supplier'), L('Scadență', 'Due'), L('Stare', 'Status'), '>' + L('Total', 'Total')], rows.map(i => { const s = stat(i); return [btn('form', esc(i.no), { f: 'view', id: i.id, c: 'lnk' }), dt(i.date), esc(pn(i.partner)), dt(i.due), `<span class="tag ${s[0]}">${s[1]}</span>`, fm(D.inv[i.id].tot) + ' ' + esc(i.cur)]; }), { stack: 1 }) + pg + '</section>';
+};
+V.facturi = () => invList('out'); V.cheltuieli = () => invList('in');
+V.banca = () => {
+  const todo = S.bank.filter(b => !b.acc && !b.inv), done = S.bank.filter(b => b.acc || b.inv).sort((a, b) => a.date < b.date ? 1 : -1), c = D.at(ui.m), why = { sum: L('suma', 'amount'), no: L('numărul facturii', 'invoice number'), name: L('numele', 'name') };
+  return head(L('Bancă și casă', 'Bank and cash'), L(`Sold contabil la ${dt(E.monthEnd(ui.m))}: ${fm(E.sumRe(c, E.CASH))} lei.`, `Book balance at ${dt(E.monthEnd(ui.m))}: ${fm(E.sumRe(c, E.CASH))} lei.`), `<label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">${L('Importă extras CSV', 'Import CSV statement')}<input type="file" id="bankfile" class="vh" accept=".csv,text/csv,.txt"></label>` + btn('form', L('Operațiune nouă', 'New transaction'), { f: 'bankline' }))
+  + `<section class="sec"><h2>${todo.length ? oper(todo.length) + L(todo.length === 1 ? ' așteaptă potrivirea' : ' așteaptă potrivirea', ' to be matched') : L('Toate operațiunile sunt înregistrate', 'Every line is posted')}</h2>${todo.length ? btn('auto', L('Confirmă toate potrivirile sigure', 'Confirm all confident matches'), { c: 'pri' }) : ''}<ul class="list">${todo.map(b => { const x = E.matchBank(S, D, b); return `<li><span><b>${esc(b.desc)}</b><br><small>${dt(b.date)} · ${x.inv ? L(`propunere: ${esc(x.inv.i.no)}, ${esc(pn(x.inv.i.partner))} (potrivire după ${x.inv.why.map(w => why[w]).join(', ')})`, `suggestion: ${esc(x.inv.i.no)}, ${esc(pn(x.inv.i.partner))} (matched on ${x.inv.why.map(w => why[w]).join(', ')})`) : x.rule ? L('regulă: ', 'rule: ') + esc(x.rule.a) + ' ' + esc(an(x.rule.a)) : L('fără propunere', 'no suggestion')}</small></span><b class="${b.amt < 0 ? 'neg' : 'pos'}" style="font-family:var(--mono)">${b.amt > 0 ? '+' : ''}${fm(b.amt)}</b><span class="row">${x.inv || x.rule ? btn('match', L('Confirmă', 'Confirm'), { id: b.id }) : ''}${btn('form', L('Alege contul', 'Choose account'), { f: 'cat', id: b.id })}${btn('delbank', L('Șterge', 'Delete'), { id: b.id, c: 'lnk bad' })}</span></li>`; }).join('')}</ul><p class="mut"><small>${L('CSV acceptat: coloane Data, Descriere și Sumă, sau Debit și Credit; separator punct și virgulă, virgulă sau tab.', 'Accepted CSV: Date, Description and Amount columns, or Debit and Credit; semicolon, comma or tab separated.')}</small></p></section>`
+  + (done.length ? `<section class="sec"><h2>${L('Înregistrate din extras', 'Posted from statements')}</h2>${tbl('extras', [L('Data', 'Date'), L('Descriere', 'Description'), L('Unde', 'Posted to'), '>' + L('Suma', 'Amount'), ''], done.slice(0, 80).map(b => [dt(b.date), esc(b.desc), b.inv ? esc((S.invoices.find(i => i.id === b.inv) || {}).no) : esc(b.acc + ' ' + an(b.acc)), sg(b.amt), btn('unmatch', L('Desfă', 'Unmatch'), { id: b.id, c: 'lnk' })]), { stack: 1 })}</section>` : '');
+};
+V.parteneri = () => { const r = S.partners.filter(p => has('parteneri', p.name, p.cui, p.city)); return head(L('Clienți și furnizori', 'Customers and suppliers'), '', btn('form', L('Partener nou', 'New partner'), { f: 'partner', c: 'pri' })) + `<section class="sec">${search('parteneri', L('Caută nume, CUI, oraș', 'Search name, tax ID, city'))}${tbl('parteneri', [L('Nume', 'Name'), 'CUI', L('Localitate', 'City'), '>' + L('Ne datorează', 'Owes us'), '>' + L('Îi datorăm', 'We owe')], r.map(p => [btn('form', esc(p.name), { f: 'partner', id: p.id, c: 'lnk' }), esc(p.cui) + (/^DEMO/.test(p.cui) || (p.country || 'RO') !== 'RO' || E.cuiOk(p.cui) ? '' : ` <span class="tag bad">${L('cod invalid', 'invalid')}</span>`), esc(p.city), fm(opens('out').filter(i => i.partner === p.id).reduce((s, i) => s + openRon(i), 0)), fm(opens('in').filter(i => i.partner === p.id).reduce((s, i) => s + openRon(i), 0))]), { stack: 1 })}</section>`; };
+V.stocuri = () => { const T = Object.values(D.stock).reduce((s, x) => s + x.val, 0), P = S.products.filter(p => has('stocuri', p.name, p.sku)); return head(L('Stocuri', 'Inventory'), L(`Marfă în valoare de ${fm(T)} lei, evaluată la cost mediu ponderat.`, `Goods worth ${fm(T)} lei at weighted average cost.`), btn('form', L('Produs nou', 'New product'), { f: 'product', c: 'pri' }) + btn('form', L('Regularizare inventar', 'Stock adjustment'), { f: 'adj' })) + `<section class="sec">${search('stocuri', L('Caută produs', 'Search product'))}${tbl('stocuri', [L('Produs', 'Product'), 'SKU', '>' + L('Cantitate', 'Quantity'), '>' + L('Cost mediu', 'Average cost'), '>' + L('Valoare', 'Value'), '>' + L('Marjă', 'Margin')], P.map(p => { const s = D.stock[p.id], a = s.qty > 0 ? s.val / s.qty : s.last || 0; return [btn('form', esc(p.name), { f: 'product', id: p.id, c: 'lnk' }), esc(p.sku), nf(s.qty, s.qty % 1 ? 2 : 0) + (s.qty < (+p.min || 0) ? ` <span class="tag am">${L('sub minim', 'low')}</span>` : ''), fm(a), fm(s.val), pc((p.price * 100 - a) / (p.price * 100), 0)]; }), { stack: 1 })}</section><section class="sec"><h2>${L('Ultimele mișcări', 'Latest movements')}</h2>${tbl('mișcări', [L('Data', 'Date'), L('Produs', 'Product'), L('Document', 'Document'), '>' + L('Cantitate', 'Quantity'), '>' + L('Valoare', 'Value'), '>' + L('Stoc după', 'Stock after')], S.products.flatMap(p => D.stock[p.id].moves.map(x => ({ ...x, p }))).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 40).map(x => [dt(x.date), esc(x.p.name), esc(x.doc), nf(x.q, 0), sg(x.val), nf(x.qty, 0)]))}</section>`; };
+const SRC = () => ({ all: L('Toate sursele', 'All sources'), out: L('Facturi emise', 'Invoices'), in: L('Facturi primite', 'Bills'), pay: L('Încasări și plăți', 'Payments'), bank: L('Extras bancar', 'Bank'), man: L('Note manuale', 'Manual'), sal: L('Salarii', 'Payroll'), dep: L('Amortizare', 'Depreciation'), vat: 'TVA', tax: L('Impozite', 'Taxes'), pl: L('Închideri', 'Closing'), adj: L('Inventar', 'Stock') });
+const jr = () => { const f = ui.f.jurnal || 'all', w = ui.f.jper || 'm'; return D.entries.filter(e => (w === 'all' || e.date.startsWith(w === 'm' ? ui.m : Y())) && (f === 'all' || e.src === f) && has('jurnal', e.doc, e.desc, e.lines.map(l => l.d + ' ' + l.c + ' ' + n2(l.a)).join(' '))); };
+V.jurnal = () => { const all = jr(), [r, pg] = page('jurnal', all); return head(L('Registrul-jurnal', 'General journal'), L(`${pl(all.length, 'articol', 'articole')}, rulaj total ${fm(all.reduce((s, e) => s + e.sum, 0))} lei.`, `${pl(all.length, '', '', 'entry', 'entries')}, total turnover ${fm(all.reduce((s, e) => s + e.sum, 0))} lei.`), btn('form', L('Notă contabilă', 'Journal entry'), { f: 'manual', c: 'pri' }) + btn('csvj', 'CSV')) + `<section class="sec"><div class="row">${search('jurnal', L('Caută cont, document, sumă', 'Search account, document, amount'))}${pick('f-jp', 'f.jper', [['m', cap(mn(ui.m))], ['y', L('Tot anul ', 'Full year ') + Y()], ['all', L('Tot', 'Everything')]], L('Perioada', 'Period'))}${pick('f-js', 'f.jurnal', Object.entries(SRC()), L('Sursa', 'Source'))}</div>${tbl(L('Registru-jurnal', 'Journal'), ['Nr.', L('Data', 'Date'), L('Document și explicație', 'Document and description'), 'Debit', 'Credit', '>' + L('Suma', 'Amount')], r.flatMap(e => e.lines.map((l, i) => [i ? '' : e.n, i ? '' : dt(e.date), i ? '' : `<b>${esc(e.doc)}</b> ${esc(td(e.desc))}${e.src === 'man' && !locked(e.date) ? ' ' + btn('form', L('Editează', 'Edit'), { f: 'manual', id: e.ref, c: 'lnk' }) : ''}`, btn('acc', esc(l.d), { c: 'lnk', id: l.d }), btn('acc', esc(l.c), { c: 'lnk', id: l.c }), sg(l.a)])))}${pg}</section>`; };
+const ledRows = () => { const c = ui.acc, fr = Y() + '-01', b0 = D.months[0] < fr ? (D.at(E.addMonths(fr, -1))[c] || 0) : 0; let b = b0; const r = []; D.entries.forEach(e => { if (e.date < fr + '-01' || e.date > E.monthEnd(ui.m)) return; e.lines.forEach(l => { if (l.d !== c && l.c !== c) return; const s = l.d === c; b += s ? l.a : -l.a; r.push({ e, x: s ? l.c : l.d, d: s ? l.a : 0, k: s ? 0 : l.a, b }); }); }); return { b0, r, b }; };
+V.fisa = () => { const t = ledRows(), [r, pg] = page('fisa', t.r), dc = b => fm(Math.abs(b)) + (b > 0 ? ' D' : b < 0 ? ' C' : ''); return head(L('Fișa contului', 'Account ledger') + ' ' + esc(ui.acc), esc(an(ui.acc)) + `. ${L('Sold inițial', 'Opening')} ${dc(t.b0)}, ${L('sold final', 'closing')} ${dc(t.b)}.`, btn('csvl', 'CSV')) + `<section class="sec"><div class="row">${pick('f-acc', 'acc', accOpts(), L('Contul', 'Account'))}</div>${tbl('fișa', [L('Data', 'Date'), L('Document', 'Document'), L('Cont corespondent', 'Counter account'), '>Debit', '>Credit', '>' + L('Sold', 'Balance')], r.map(x => [dt(x.e.date), `<b>${esc(x.e.doc)}</b> ${esc(td(x.e.desc))}`, btn('acc', esc(x.x), { id: x.x, c: 'lnk' }) + ` <small>${esc(an(x.x))}</small>`, x.d ? fm(x.d) : '', x.k ? fm(x.k) : '', dc(x.b)]))}${pg}</section>`; };
+V.balanta = () => { const w = ui.f.bper || 'm', t = E.trial(D, w === 'm' ? ui.m : Y() + '-01', ui.m), z = v => v ? fm(v) : '', T = t.T, ok = T.id === T.ic && T.d === T.k && T.td === T.tc && T.fd === T.fc; return head(L('Balanța de verificare', 'Trial balance'), ok ? L('Cele patru egalități se verifică: debitul este egal cu creditul pe fiecare pereche de coloane.', 'All four equalities hold: debits equal credits in every pair of columns.') : `<span class="err">${L('Balanța nu se închide.', 'The trial balance does not balance.')}</span>`, btn('csvb', 'CSV') + (framed ? '' : btn('print', L('Tipărește', 'Print')))) + `<section class="sec"><div class="row">${pick('f-bp', 'f.bper', [['m', cap(mn(ui.m))], ['y', L('Ianuarie – ', 'January – ') + mn(ui.m)]], L('Perioada', 'Period'))}</div>${tbl('balanța', [L('Cont', 'Account'), L('Denumire', 'Name'), '>' + L('Sold inițial D', 'Opening D'), '>' + L('Sold inițial C', 'Opening C'), '>' + L('Rulaj D', 'Turnover D'), '>' + L('Rulaj C', 'Turnover C'), '>' + L('Sume totale D', 'Total D'), '>' + L('Sume totale C', 'Total C'), '>' + L('Sold final D', 'Closing D'), '>' + L('Sold final C', 'Closing C')], t.rows.map(r => [btn('acc', esc(r.c), { id: r.c, c: 'lnk' }), esc(an(r.c)), z(r.id), z(r.ic), z(r.d), z(r.k), z(r.td), z(r.tc), z(r.fd), z(r.fc)]), { wide: 1, foot: ['Total', '', ...['id', 'ic', 'd', 'k', 'td', 'tc', 'fd', 'fc'].map(k => fm(T[k]))] })}</section>`; };
+V.conturi = () => { const b = D.at(ui.m); return head(L('Planul de conturi', 'Chart of accounts'), L('Selecție din OMFP 1802/2014. Poți adăuga conturi și analitice proprii.', 'A selection from OMFP 1802/2014. Add your own accounts and sub-accounts.'), btn('form', L('Cont nou', 'New account'), { f: 'account', c: 'pri' })) + `<section class="sec">${search('conturi', L('Caută cod sau denumire', 'Search code or name'))}${tbl('conturi', [L('Cont', 'Account'), L('Denumire', 'Name'), L('Tip', 'Type'), '>' + L('Sold', 'Balance')], Object.values(CH).filter(a => has('conturi', a.c, a.ro, a.en)).sort((x, y) => x.c < y.c ? -1 : 1).map(a => [btn('acc', esc(a.c), { id: a.c, c: 'lnk' }), esc(an(a.c)) + (a.own ? ` <span class="tag">${L('propriu', 'custom')}</span>` : ''), { A: L('Activ', 'Asset'), P: L('Pasiv', 'Liability'), B: L('Bifuncțional', 'Both') }[a.t] || '', b[a.c] ? fm(Math.abs(b[a.c])) + (b[a.c] > 0 ? ' D' : ' C') : '']), { stack: 1 })}</section>`; };
+const MET = () => ({ lin: L('Liniară', 'Straight line'), deg: L('Degresivă', 'Declining balance'), acc: L('Accelerată', 'Accelerated') });
+V.imobilizari = () => { const x = D.assets.map(({ a, s }) => { const dep = s.filter(r => S.closed[r.m] && (!a.out || r.m <= a.out.slice(0, 7))).reduce((t, r) => t + r.v, 0); return { a, s, dep }; }), act = x.filter(k => !k.a.out); return head(L('Imobilizări', 'Fixed assets'), L(`Valoare netă ${fm(act.reduce((s, k) => s + k.a.val - k.dep, 0))} lei. Amortizarea se înregistrează la închiderea lunii.`, `Net book value ${fm(act.reduce((s, k) => s + k.a.val - k.dep, 0))} lei. Depreciation posts at month close.`), btn('form', L('Mijloc fix nou', 'New asset'), { f: 'asset', c: 'pri' })) + tbl('imobilizări', [L('Denumire', 'Name'), L('Cont', 'Account'), L('În funcțiune din', 'In use since'), L('Metoda', 'Method'), '>' + L('Valoare', 'Cost'), '>' + L('Amortizat', 'Depreciated'), '>' + L('Valoare netă', 'Net value')], x.map(({ a, dep }) => [btn('form', esc(a.name), { f: 'assetv', id: a.id, c: 'lnk' }), esc(a.acc), dt(a.date), MET()[a.method] + `, ${+a.life} ${L('luni', 'months')}`, fm(a.val), fm(dep), a.out ? `<span class="tag">${L('scos ', 'disposed ')}${dt(a.out)}</span>` : fm(a.val - dep)]), { stack: 1 }) + `<p class="note">${L('Achiziția se înregistrează ca factură primită pe contul de imobilizare (de exemplu 2132). Fișa de aici calculează amortizarea.', 'Record the purchase as a bill on the asset account (for example 2132). The card here computes the depreciation.')}</p>`; };
+V.salarii = () => { const m = ui.m, p = S.payroll[m], r = p ? p.rows : [], s = k => r.reduce((t, x) => t + x[k], 0), z = E.payPar(S.par, m); return head(L('Salarii', 'Payroll'), L(`${cap(mn(m))}: ${pl(E.workDays(m), 'zi lucrătoare', 'zile lucrătoare')}, salariu minim ${nf(z.min, 0)} lei, sumă netaxabilă ${z.sn} lei.`, `${mn(m)}: ${E.workDays(m)} working days, minimum wage ${nf(z.min, 0)} lei, tax-free amount ${z.sn} lei.`), btn('form', p ? L('Recalculează statul', 'Recalculate payroll') : L('Calculează statul', 'Run payroll'), { f: 'payrun', c: 'pri', dis: !S.employees.length || S.closed[m] }) + btn('form', L('Angajat nou', 'New employee'), { f: 'employee' }) + (p ? btn('csvp', 'CSV') + btn('delpay', L('Șterge statul', 'Delete payroll'), { c: 'bad', dis: S.closed[m] }) : ''))
+  + (p ? kpi([[L('Brut total', 'Gross'), nf(s('gross'), 0)], [L('Net de plată', 'Net pay'), nf(s('net'), 0)], [L('La stat', 'To the state'), nf(s('cas') + s('cass') + s('tax') + s('cam'), 0)], [L('Cost total firmă', 'Total employer cost'), nf(s('cost'), 0)]]) + `<section class="sec"><h2>${L('Stat de plată', 'Payroll sheet')}</h2>${tbl('stat', [L('Angajat', 'Employee'), '>' + L('Zile', 'Days'), '>' + L('Brut', 'Gross'), '>CAS', '>CASS', '>' + L('Deducere', 'Deduction'), '>' + L('Impozit', 'Tax'), '>Net', '>CAM', ''], r.map(x => [esc(x.name), `${x.wd}/${x.norm}`, ...['gross', 'cas', 'cass', 'ded', 'tax', 'net', 'cam'].map(k => nf(x[k], 0)), btn('form', L('Fluturaș', 'Payslip'), { f: 'slip', id: x.id, c: 'lnk' })]), { foot: ['Total', '', ...['gross', 'cas', 'cass', 'ded', 'tax', 'net', 'cam'].map(k => nf(s(k), 0)), ''] })}</section>` : `<p class="note">${L('Statul pe această lună nu este calculat încă.', 'Payroll has not been run for this month.')}</p>`)
+  + `<section class="sec"><h2>${L('Angajați', 'Employees')}</h2>${tbl('angajați', [L('Nume', 'Name'), L('Funcție', 'Role'), L('Din', 'Since'), '>' + L('Salariu de bază', 'Base salary'), '>' + L('Întreținuți', 'Dependants')], S.employees.map(e => [btn('form', esc(e.name), { f: 'employee', id: e.id, c: 'lnk' }), esc(e.job), dt(e.date) + (e.end ? ' – ' + dt(e.end) : ''), nf(e.base, 0), +e.dep || 0]), { stack: 1 })}</section>`; };
+const VK = () => ({ S21: '21%', S11: '11%', S19: '19%', S9: '9%', S5: '5%', E: L('Scutit', 'Exempt'), AE: L('Taxare inversă', 'Reverse charge') });
+const vk = k => VK()[k] || k.slice(1) + '%';
+V.tva = () => { const m = ui.m, r = E.vatReturn(S, D, m), sec = (o, t) => Object.keys(o).sort().map(k => [t + ' ' + vk(k), fm(o[k].b), fm(o[k].v)]), rows = k => S.invoices.filter(i => i.kind === k && i.date.startsWith(m)), J = k => tbl('jurnal', [L('Data', 'Date'), L('Document', 'Document'), L('Partener', 'Partner'), '>' + L('Bază', 'Base'), '>TVA', '>Total'], rows(k).map(i => { const c = D.inv[i.id]; return [dt(i.date), esc(i.no), esc(pn(i.partner)), fm(c.ronNet), fm(c.ronVat), fm(c.ron)]; }), { stack: 1, foot: ['Total', '', '', ...['ronNet', 'ronVat', 'ron'].map(f => fm(rows(k).reduce((s, i) => s + D.inv[i.id][f], 0)))] }); return head(r.pay >= 0 ? L(`TVA de plată: ${f0(r.pay)} lei`, `VAT payable: ${f0(r.pay)} lei`) : L(`TVA de recuperat: ${f0(-r.pay)} lei`, `VAT recoverable: ${f0(-r.pay)} lei`), L(`Pentru ${mn(m)}. Termen D300: ${dt(E.nextWork(E.addMonths(m, 1) + '-25'))}.`, `For ${mn(m)}. D300 due ${dt(E.nextWork(E.addMonths(m, 1) + '-25'))}.`), btn('csvv', 'CSV')) + `<section class="sec"><h2>${L('Decont, pe scurt', 'Return summary')}</h2>${tbl('decont', [L('Operațiuni', 'Transactions'), '>' + L('Bază', 'Base'), '>TVA'], [...sec(r.out, L('Livrări', 'Sales')), ...(r.ae.b ? [[L('Achiziții cu taxare inversă, colectată', 'Reverse-charge purchases, output'), fm(r.ae.b), fm(r.ae.v)]] : []), { c: 'sub', r: [L('TVA colectată', 'Output VAT'), '', fm(r.col)] }, ...sec(Object.fromEntries(Object.entries(r.in).filter(([k]) => k !== 'AE')), L('Achiziții', 'Purchases')), ...(r.ae.v ? [[L('Taxare inversă, deductibilă', 'Reverse charge, input'), fm(r.ae.b), fm(r.ae.v)]] : []), ...(r.nd ? [[L('TVA nedeductibilă', 'Non-deductible VAT'), '', fm(-r.nd)]] : []), { c: 'sub', r: [L('TVA deductibilă', 'Input VAT'), '', fm(r.ded)] }], { foot: [r.pay >= 0 ? L('De plată', 'Payable') : L('De recuperat', 'Recoverable'), '', fm(Math.abs(r.pay))] })}</section><section class="sec"><h2>${L('Jurnal de vânzări', 'Sales journal')}</h2>${J('out')}</section><section class="sec"><h2>${L('Jurnal de cumpărări', 'Purchase journal')}</h2>${J('in')}</section>`; };
+const canClose = m => D.months.filter(x => x < m && !S.closed[x]);
+V.inchidere = () => { const m = ui.m, cl = !!S.closed[m], prev = canClose(m), un = S.bank.filter(b => !b.acc && !b.inv && b.date.startsWith(m)).length, T = JSON.parse(JSON.stringify(S)); T.closed[m] = 1; const X = E.derive(T), es = X.entries.filter(e => e.ref === m && ['sal', 'dep', 'vat', 'tax', 'pl'].includes(e.src)), st = (ok, t, h) => `<li><span>${t}</span>${ok ? `<span class="tag ok">${L('Gata', 'Done')}</span>` : `<span class="tag am">${L('De verificat', 'Check')}</span>`}${h && !ok ? `<a href="#${h}">${L('Deschide', 'Open')}</a>` : ''}</li>`; return head(cl ? L(`${cap(mn(m))} este închisă`, `${mn(m)} is closed`) : L(`Închide ${mn(m)}`, `Close ${mn(m)}`), cl ? L('Documentele din această lună nu mai pot fi modificate. Redeschiderea o deblochează, împreună cu lunile următoare.', 'Documents in this month are locked. Reopening unlocks it and every later month.') : L('Aplicația înregistrează amortizarea, regularizarea TVA, impozitul trimestrial și închiderea conturilor 6 și 7, apoi blochează luna.', 'The app posts depreciation, the VAT settlement, quarterly tax and the closing of classes 6 and 7, then locks the month.'), cl ? btn('reopen', L('Redeschide luna', 'Reopen month'), { c: 'bad' }) : btn('close', L('Închide luna', 'Close month'), { c: 'pri', dis: prev.length || !D.months.includes(m) })) + (cl ? '' : `<section class="sec"><h2>${L('Verificări înainte de închidere', 'Before you close')}</h2><ul class="list">${st(!prev.length, prev.length ? L('Lunile anterioare sunt încă deschise: ', 'Earlier months still open: ') + prev.map(x => mn(x)).join(', ') : L('Lunile anterioare sunt închise', 'Earlier months are closed'))}${st(!un, L('Extrasul bancar este potrivit integral', 'Bank statement fully matched'), 'banca')}${st(!S.employees.length || S.payroll[m], L('Statul de salarii este calculat', 'Payroll has been run'), 'salarii')}${st(!D.issues.length, L('Niciun produs nu a fost vândut peste stoc', 'No product oversold'), 'stocuri')}${st(E.monthEnd(m) < today(), L('Luna s-a încheiat', 'The month has ended'))}</ul></section>`) + `<section class="sec"><h2>${cl ? L('Note de închidere', 'Closing entries') : L('Ce se va înregistra', 'What will be posted')}</h2>${tbl('note', [L('Operațiune', 'Operation'), 'Debit', 'Credit', '>' + L('Suma', 'Amount')], es.flatMap(e => e.lines.map((l, i) => [i ? '' : esc(td(e.desc)), esc(l.d) + ` <small>${esc(an(l.d))}</small>`, esc(l.c) + ` <small>${esc(an(l.c))}</small>`, sg(l.a)])))}</section>`; };
+const bsRows = () => { const a = E.balanceSheet(D.at(ui.m)), p = E.balanceSheet(E.addMonths(Y() + '-01', -1) >= (D.months[0] || '9') ? D.at(E.addMonths(Y() + '-01', -1)) : {}), r = (t, k, c) => ({ c, r: [t, fm(p[k]), fm(a[k])], k: [t, p[k], a[k]] }); return [r(L('Imobilizări necorporale', 'Intangible assets'), 'imN'), r(L('Imobilizări corporale', 'Tangible assets'), 'imC'), r(L('Imobilizări financiare', 'Financial assets'), 'imF'), r(L('Active imobilizate', 'Fixed assets'), 'fix', 'sub'), r(L('Stocuri', 'Inventories'), 'stoc'), r(L('Creanțe', 'Receivables'), 'cre'), r(L('Investiții pe termen scurt', 'Short-term investments'), 'inv'), r(L('Casa și conturi la bănci', 'Cash and bank'), 'cash'), r(L('Active circulante', 'Current assets'), 'circ', 'sub'), r(L('Cheltuieli în avans', 'Prepayments'), 'av'), r(L('TOTAL ACTIV', 'TOTAL ASSETS'), 'A', 'tot'), r(L('Datorii sub un an', 'Due within one year'), 'dts'), r(L('Datorii peste un an', 'Due after one year'), 'dtl'), r(L('Provizioane', 'Provisions'), 'prov'), r(L('Venituri în avans', 'Deferred income'), 'venAv'), r(L('Capital', 'Capital'), 'cap'), r(L('Rezerve', 'Reserves'), 'rez'), r(L('Rezultat reportat', 'Retained earnings'), 'rep'), r(L('Rezultatul exercițiului', 'Result for the year'), 'res'), r(L('Capitaluri proprii', 'Equity'), 'eq', 'sub'), r(L('TOTAL PASIV', 'TOTAL EQUITY AND LIABILITIES'), 'P', 'tot')]; };
+const plRows = () => { const a = mPL(ui.m), y = yPL(), r = (t, k, c) => ({ c, r: [t, sg(a[k]), sg(y[k]), pc(y[k] / y.ca)], k: [t, a[k], y[k]] }); return [r(L('Cifra de afaceri netă', 'Net turnover'), 'ca'), r(L('Variația stocurilor', 'Change in inventories'), 'prod'), r(L('Alte venituri din exploatare', 'Other operating income'), 'alt'), r(L('Venituri din exploatare', 'Operating income'), 've', 'sub'), r(L('Materii și materiale', 'Materials'), 'mat'), r(L('Energie și apă', 'Utilities'), 'ut'), r(L('Costul mărfurilor vândute', 'Cost of goods sold'), 'marf'), r(L('Cheltuieli cu personalul', 'Personnel'), 'pers'), r(L('Servicii prestate de terți', 'External services'), 'serv'), r(L('Alte impozite și taxe', 'Other taxes'), 'tax'), r(L('Amortizare și ajustări', 'Depreciation and write-downs'), 'am'), r(L('Alte cheltuieli', 'Other expenses'), 'alte'), r(L('Cheltuieli de exploatare', 'Operating expenses'), 'ce', 'sub'), r(L('Rezultat din exploatare', 'Operating result'), 'ebit', 'sub'), r(L('Rezultat financiar', 'Financial result'), 'fin'), r(L('Rezultat brut', 'Result before tax'), 'brut', 'sub'), r(L('Impozit', 'Tax'), 'imp'), r(L('REZULTAT NET', 'NET RESULT'), 'net', 'tot')]; };
+V.situatii = () => { const b = E.balanceSheet(D.at(ui.m)), y = yPL(), n = ytd().length, dz = n * 30.4, exp = (y.ce - y.am + y.cf) / n, x = [[L('Lichiditate curentă', 'Current ratio'), nf(b.dts ? b.circ / b.dts : 0, 2), L('peste 1 acoperă datoriile curente', 'above 1 covers current debt')], [L('Lichiditate imediată', 'Quick ratio'), nf(b.dts ? (b.circ - b.stoc) / b.dts : 0, 2), L('fără stocuri', 'excluding stock')], [L('Grad de îndatorare', 'Debt ratio'), pc(b.debt / b.A), L('datorii în total activ', 'debt over total assets')], ['EBITDA', f0(y.ebitda), L('marjă ', 'margin ') + pc(y.ebitda / y.ca)], [L('Durata de încasare', 'Days to collect'), nf(E.sumRe(D.at(ui.m), /^411/) / (y.ca || 1) * dz, 0) + L(' zile', ' days'), L('creanțe raportate la vânzări', 'receivables over sales')], [L('Rezerva de numerar', 'Cash runway'), nf(exp ? b.cash / exp : 0, 1) + L(' luni', ' months'), L('la cheltuielile medii', 'at average spending')], ['ROE', pc(y.net / b.eq), L('profit la capital propriu', 'profit over equity')]]; return head(L('Situații financiare', 'Financial statements'), esc(S.co.name) + ', ' + dt(E.monthEnd(ui.m)), btn('csvs', 'CSV') + (framed ? '' : btn('print', L('Tipărește', 'Print')))) + kpi(x) + `<div class="g2"><section><h2>${L('Bilanț', 'Balance sheet')}</h2>${tbl('bilanț', ['', '>' + L('Început de an', 'Start of year'), '>' + dt(E.monthEnd(ui.m))], bsRows())}</section><section><h2>${L('Cont de profit și pierdere', 'Profit and loss')}</h2>${tbl('cpp', ['', '>' + mn(ui.m, 1), '>' + L('Cumulat', 'Year to date'), '>' + L('% din CA', '% of sales')], plRows())}</section></div>`; };
+V.numerar = () => { const w = forecast(), lo = w.reduce((a, b) => b.c < a.c ? b : a), ms = E.monthsBetween(Y() + '-01', Y() + '-12').filter(m => D.months.includes(m)), c = ms.map(m => E.cashflow(D, [m])), r = (t, k, cl) => ({ c: cl, r: [t, ...c.map(x => sg(x[k])), sg(c.reduce((s, x) => s + x[k], 0))] }); return head(lo.c < 0 ? L(`Banii se termină în săptămâna ${dt(lo.d)}`, `Cash runs out in the week of ${dt(lo.d)}`) : L(`Minimul prognozat: ${f0(lo.c)} lei`, `Forecast low point: ${f0(lo.c)} lei`), L(`În săptămâna care începe la ${dt(lo.d)}. Prognoza pornește din soldul contabil, facturile deschise și media ultimelor trei luni.`, `In the week starting ${dt(lo.d)}. The forecast starts from the book balance, open invoices and the last three months' average.`)) + `<section class="sec"><h2>${L('Prognoză pe 13 săptămâni', '13-week forecast')}</h2><div class="flds"><label class="fld" for="fc1">${L('Clienții plătesc mai târziu cu', 'Customers pay later by')} ${+ui.fc.delay} ${L('zile', 'days')}<input type="range" id="fc1" data-ui="fc.delay" min="0" max="60" step="5" value="${+ui.fc.delay}"></label><label class="fld" for="fc2">${L('Vânzări noi față de medie:', 'New sales against average:')} ${+ui.fc.vol}%<input type="range" id="fc2" data-ui="fc.vol" min="0" max="200" step="10" value="${+ui.fc.vol}"></label></div>${chart({ k: 'line', t: L('Sold de numerar estimat, lei', 'Estimated cash balance, lei'), x: w.map(x => dt(x.d).slice(0, 5)), s: [{ n: L('Sold estimat', 'Estimated balance'), c: 'var(--c1)', v: w.map(x => x.c) }] })}</section><section class="sec"><h2>${L('Fluxul de numerar în', 'Cash flow in')} ${Y()}</h2>${tbl('flux', ['', ...ms.map(m => '>' + mn(m, 1)), '>Total'], [r(L('Încasări de la clienți', 'From customers'), 'cli'), r(L('Plăți către furnizori', 'To suppliers'), 'fur'), r(L('Salarii nete', 'Net salaries'), 'sal'), r(L('Buget de stat', 'State budget'), 'bug'), r(L('Altele', 'Other'), 'alt'), r(L('Exploatare', 'Operating'), 'op', 'sub'), r(L('Investiții', 'Investing'), 'inv', 'sub'), r(L('Finanțare', 'Financing'), 'fin', 'sub'), r(L('Variație netă', 'Net change'), 'net', 'tot')])}</section>`; };
+V.buget = () => { const y = Y(), B = S.budget[y] || {}, a = E.merge(D, ytd(), 'pure'), n = ytd().length; return head(L(`Buget ${y}`, `Budget ${y}`), L(`Realizat față de plan după ${pl(n, 'lună', 'luni')}.`, `Actual against plan after ${pl(n, '', '', 'month', 'months')}.`), btn('form', L('Linie de buget', 'Budget line'), { f: 'budget', c: 'pri' })) + tbl('buget', [L('Grupa', 'Group'), '>' + L('Plan lunar', 'Monthly plan'), '>' + L('Plan cumulat', 'Plan to date'), '>' + L('Realizat', 'Actual'), '>' + L('Diferență', 'Variance'), L('Consum', 'Used')], Object.keys(B).sort().map(k => { const inc = k[0] === '7', v = E.sumRe(a, new RegExp('^' + k.replace(/\D/g, '')), inc ? -1 : 1), p = B[k] * 100 * n, d = inc ? v - p : p - v, g = { 61: L('Chirii, reparații, asigurări', 'Rent, repairs, insurance'), 62: L('Servicii externe', 'External services'), 64: L('Personal', 'Personnel'), 70: L('Vânzări', 'Sales') }[k] || (CH[k] ? an(k) : ''); return [btn('form', esc(k + ' ' + g), { f: 'budget', id: k, c: 'lnk' }), nf(B[k], 0), f0(p), f0(v), `<span class="${d < 0 ? 'neg' : 'pos'}">${f0(d)}</span>`, `<div class="bar" style="min-width:90px" role="img" aria-label="${pc(v / p, 0)}"><i class="${d < 0 ? 'o' : ''}" style="width:${Math.max(0, Math.min(100, v / p * 100))}%"></i></div><small>${pc(v / p, 0)}</small>`]; }), { stack: 1, empty: L('Adaugă prima linie de buget pentru acest an.', 'Add the first budget line for this year.') }) + `<p class="mut"><small>${L('Linia 61 include și contul 612, dacă ai o linie separată pentru el.', 'Line 61 also includes account 612 if you keep a separate line for it.')}</small></p>`; };
+const CK = () => ({ trial: L('Debit egal cu credit', 'Debits equal credits'), sheet: L('Activ egal cu pasiv', 'Assets equal equity and liabilities'), cash: L('Casa și banca nu trec pe minus', 'Cash never goes negative'), side: L('Solduri pe partea corectă a contului', 'Balances on the correct side'), dup: L('Fără facturi duplicate', 'No duplicate invoices'), gap: L('Numerotare fără goluri', 'No gaps in numbering'), late: L('Fără creanțe peste 60 de zile', 'No receivables over 60 days late'), stock: L('Fără vânzări peste stoc', 'Nothing oversold'), susp: L('Contul 473 este zero', 'Suspense account is zero'), acct: L('Toate conturile există în plan', 'Every account exists'), fa: L('Registrul imobilizărilor corespunde cu soldurile', 'Asset register matches the ledger'), cui: L('Coduri fiscale valide', 'Valid tax IDs'), audit: L('Istoricul modificărilor este intact', 'Change history is intact') });
+V.control = () => { const c = E.checks(S, D, today()), bad = c.filter(x => !x.ok).length, b = E.benford(D), A = S.audit.slice().reverse(), [r, pg] = page('control', A); return head(bad ? L(`De verificat: ${bad} din ${c.length}`, `To review: ${bad} of ${c.length}`) : L(`Toate cele ${c.length} verificări trec`, `All ${c.length} checks pass`), L('Controlul rulează din nou la fiecare modificare.', 'Checks run again after every change.'), btn('csva', L('Exportă istoricul', 'Export history'))) + `<ul class="list">${c.map(x => `<li><span>${CK()[x.k]}${x.x.length ? `<br><small>${esc(x.x.slice(0, 8).join(', '))}${x.x.length > 8 ? '…' : ''}</small>` : ''}</span><span class="tag ${x.ok ? 'ok' : 'bad'}">${x.ok ? L('Corect', 'Pass') : L('Verifică', 'Check')}</span></li>`).join('')}</ul><section class="sec"><h2>${L('Testul Benford pe prima cifră', 'Benford first-digit test')}</h2><p class="mut">${L(`Compară frecvența primei cifre din ${b.t} sume cu distribuția așteptată. Abatere medie: ${pc(b.mad)}. O abatere mare e motiv de verificare, nu o dovadă de eroare; sub câteva sute de sume testul este orientativ.`, `Compares the first digit of ${b.t} amounts with the expected distribution. Mean deviation: ${pc(b.mad)}. A large deviation is a reason to look, not proof of error; under a few hundred amounts it is only indicative.`)}</p>${chart({ t: 'Benford', pct: 1, f: x => pc(x), x: b.r.map(x => String(x.d)), s: [{ n: L('Observat', 'Observed'), c: 'var(--c1)', v: b.r.map(x => x.ob) }, { n: L('Așteptat', 'Expected'), c: 'var(--c2)', v: b.r.map(x => x.ex) }] })}</section><section class="sec"><h2>${L('Istoricul modificărilor', 'Change history')}</h2><p class="mut">${L('Fiecare rând poartă o sumă de control legată de rândul anterior, deci o modificare accidentală devine vizibilă.', 'Each row carries a checksum linked to the previous row, so an accidental change shows up.')}</p>${tbl('istoric', [L('Când', 'When'), L('Acțiune', 'Action'), L('Detalii', 'Details'), L('Sumă de control', 'Checksum')], r.map(x => [esc(new Date(x.t).toLocaleString(ui.lang === 'en' ? 'en-GB' : 'ro-RO')), esc(x.a), esc(x.d), `<code>${esc(String(x.h).slice(0, 8))}</code>`]), { stack: 1, empty: L('Prima modificare apare aici.', 'Your first change will appear here.') })}${pg}</section>`; };
+V.calendar = () => { const d = deadlines(today(), 6), g = {}; d.forEach(x => (g[x.d.slice(0, 7)] = g[x.d.slice(0, 7)] || []).push(x)); return head(L('Calendar fiscal', 'Tax calendar'), L('Termenele care cad în weekend sau de sărbătoare legală trec în următoarea zi lucrătoare.', 'Deadlines falling on a weekend or public holiday move to the next working day.')) + `<div class="g2">${Object.keys(g).map(m => `<section><h2>${cap(mn(m))}</h2><ul class="list">${g[m].map(x => `<li><span><b>${dt(x.d)}</b> ${x.code}<br><small>${x.t}</small></span>${x.sum ? `<span class="tag am">${f0(x.sum)} lei</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div><p class="note">${L('Calendarul presupune perioade lunare pentru TVA și D112. Verifică vectorul fiscal al firmei tale: unele firme mici declară trimestrial.', 'The calendar assumes monthly VAT and D112 periods. Check your registration: some small companies file quarterly.')}</p>`; };
+const si = (k, t) => `<label class="fld" for="s-${k}">${t}<input id="s-${k}" inputmode="decimal" data-ui="sim.${k}" value="${esc(ui.sim[k])}"></label>`;
+V.fiscal = () => { const s = ui.sim, v = k => num(s[k]) || 0, m = today().slice(0, 7), z = E.payPar(S.par, m), z0 = E.payPar(S.par, m.slice(0, 4) + '-01'), e = { dep: v('dep') }, a = E.payslip(S.par, m, { ...e, base: Math.max(0, v('gross')) }), g = v('net') > 0 && v('net') < 1e6 ? E.grossFromNet(S.par, m, Math.round(v('net')), e) : 0, x = E.simulate(S.par, z0.min, v('rev'), v('exp')), best = Math.max(x.microOk ? x.micro.net : -1e12, x.profit.net, x.pfa.net), dv = v('div'), dt1 = Math.round(dv * S.par.div / 100), un = v('price') - v('cost'), q = un > 0 ? Math.ceil(v('fix') / un) : 0, col = (n, r, k) => [n, nf(r.tax, 0), nf(r.dt, 0), nf(r.cas, 0), nf(r.cass, 0), nf(r.inc, 0), `<b>${nf(r.net, 0)}</b>${r.net === best && k !== 0 ? ` <span class="tag ok">${L('cel mai mult', 'highest')}</span>` : ''}`];
+  return head(L('Simulatoare fiscale', 'Tax simulators'), L(`Cu parametrii din Setări, valabili pentru ${mn(m)}.`, `Using the parameters in Settings for ${mn(m)}.`)) + `<section class="sec"><h2>${L('Micro, SRL pe profit sau PFA', 'Micro company, profit-tax company or sole trader')}</h2><div class="flds">${si('rev', L('Venituri anuale, lei', 'Yearly income, lei'))}${si('exp', L('Cheltuieli anuale, lei', 'Yearly expenses, lei'))}</div>${tbl('comparație', [L('Formă', 'Form'), '>' + L('Impozit firmă', 'Company tax'), '>' + L('Impozit dividende', 'Dividend tax'), '>CAS', '>CASS', '>' + L('Impozit pe venit', 'Income tax'), '>' + L('Rămâne în mână', 'Left in hand')], [col('SRL micro' + (x.microOk ? '' : ` <span class="tag bad">${L('peste plafon', 'over ceiling')}</span>`), x.micro, x.microOk ? 1 : 0), col(L('SRL pe profit', 'Profit-tax company'), x.profit, 1), col(L('PFA în sistem real', 'Sole trader, real system'), x.pfa, 1)], { stack: 1 })}<p class="mut"><small>${L('Ipoteze: tot profitul se distribuie ca dividende către un singur asociat fără alte venituri; pentru micro, firma îndeplinește condiția unui salariat, iar costul lui este inclus de tine la cheltuieli. Calcul orientativ, nu consultanță fiscală.', 'Assumptions: all profit is paid as dividends to one shareholder with no other income; the micro company meets the one-employee condition and you include that cost in expenses. Indicative only, not tax advice.')}</small></p></section><div class="g2"><section><h2>${L('Din brut în net', 'Gross to net')}</h2><div class="flds">${si('gross', L('Salariu brut', 'Gross salary'))}${si('dep', L('Persoane în întreținere', 'Dependants'))}</div>${tbl('brut-net', ['', '>lei'], [['CAS', nf(a.cas, 0)], ['CASS', nf(a.cass, 0)], [L('Deducere personală', 'Personal deduction'), nf(a.ded, 0)], [L('Impozit', 'Tax'), nf(a.tax, 0)], { c: 'sub', r: ['Net', nf(a.net, 0)] }, [L('Cost total angajator', 'Employer cost'), nf(a.cost, 0)]])}</section><section><h2>${L('Din net în brut', 'Net to gross')}</h2><div class="flds">${si('net', L('Net dorit', 'Target net'))}</div><p class="note">${L('Brut necesar: ', 'Gross needed: ')}<b>${nf(g, 0)} lei</b></p><h2>${L('Dividende', 'Dividends')}</h2><div class="flds">${si('div', L('Dividend brut', 'Gross dividend'))}</div><p class="note">${L(`Impozit ${S.par.div}%: ${nf(dt1, 0)} lei. Încasezi `, `Tax ${S.par.div}%: ${nf(dt1, 0)} lei. You receive `)}<b>${nf(dv - dt1, 0)} lei</b>${L(', înainte de CASS.', ', before health contribution.')}</p></section><section><h2>${L('Prag de rentabilitate', 'Break-even')}</h2><div class="flds">${si('fix', L('Costuri fixe pe lună', 'Fixed costs per month'))}${si('price', L('Preț pe unitate', 'Unit price'))}${si('cost', L('Cost variabil pe unitate', 'Variable cost per unit'))}</div><p class="note">${un > 0 ? L(`Ai nevoie de <b>${nf(q, 0)} unități</b> pe lună, adică ${nf(q * v('price'), 0)} lei vânzări.`, `You need <b>${nf(q, 0)} units</b> a month, or ${nf(q * v('price'), 0)} lei in sales.`) : L('Prețul trebuie să fie mai mare decât costul variabil.', 'The price must exceed the variable cost.')}</p></section></div>`; };
+V.firma = () => head(L('Firma și setările', 'Company and settings'), L('Datele stau doar în acest browser. Exportă regulat o copie de siguranță.', 'Your data lives only in this browser. Export a backup regularly.'), btn('form', L('Editează firma', 'Edit company'), { f: 'company', c: 'pri' })) + `<div class="g2"><section><h2>${L('Firma', 'Company')}</h2>${tbl('firma', ['', ''], [[L('Denumire', 'Name'), esc(S.co.name) || '–'], ['CUI', esc(S.co.cui) || '–'], [L('Adresă', 'Address'), esc([S.co.addr, S.co.city].filter(Boolean).join(', ')) || '–'], ['IBAN', esc(S.co.iban) || '–'], ['TVA', S.co.vat ? L('Plătitoare', 'Registered') : L('Neplătitoare', 'Not registered')], [L('Impozit', 'Tax regime'), S.co.tax === 'micro' ? 'Micro' : L('Profit', 'Corporate')], [L('Următoarea factură', 'Next invoice'), esc(S.co.series + String(S.co.next).padStart(4, '0'))]])}</section><section><h2>${L('Copie de siguranță', 'Backup')}</h2><div class="row">${btn('backup', L('Exportă JSON', 'Export JSON'))}<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">${L('Importă JSON', 'Import JSON')}<input type="file" id="restore" class="vh" accept=".json,application/json"></label></div><h2>${L('Începe altfel', 'Start over')}</h2><div class="row">${btn('form', L('Firmă nouă, goală', 'New empty company'), { f: 'reset', k: 'blank' })}${btn('form', L('Date demonstrative', 'Sample data'), { f: 'reset', k: 'demo' })}</div><div class="row">${btn('undo', L('Anulează ultima modificare', 'Undo last change'))}${btn('redo', L('Refă', 'Redo'))}${btn('theme', L('Schimbă tema', 'Switch theme'))}</div></section></div><section class="sec"><div class="head"><h2>${L('Parametri fiscali', 'Tax parameters')}</h2>${btn('form', L('Editează', 'Edit'), { f: 'params' })}</div><p class="mut">${L('Verificați la 29.12.2026. Când se schimbă legea, modifici aici, fără cod.', 'Checked on 29.12.2026. When the law changes, edit them here without touching code.')}</p>${tbl('parametri', [L('Parametru', 'Parameter'), '>' + L('Valoare', 'Value')], PARF().map(([k, t]) => [t, esc(S.par[k])]))}${tbl('praguri', [L('De la luna', 'From month'), '>' + L('Salariu minim', 'Minimum wage'), '>' + L('Sumă netaxabilă', 'Tax-free amount'), '>' + L('Plafon venit', 'Income cap')], S.par.pay.map(r => [cap(mn(r[0])), ...r.slice(1).map(x => nf(x, 0))]))}</section><section class="sec"><div class="head"><h2>${L('Reguli pentru extrasul bancar', 'Bank statement rules')}</h2>${btn('form', L('Regulă nouă', 'New rule'), { f: 'rule' })}</div>${tbl('reguli', [L('Dacă textul conține', 'If the text contains'), L('Înregistrează pe', 'Post to'), ''], S.rules.map((r, i) => [esc(r.k), esc(r.a + ' ' + an(r.a)), btn('delrule', L('Șterge', 'Delete'), { id: i, c: 'lnk bad' })]), { stack: 1 })}</section><p class="note w">${L('Aplicație educațională și de evidență internă. Nu trimite declarații la ANAF, nu acoperă TVA la încasare, SAF-T (D406), tichete și concedii medicale, iar XML-ul e-Factura trebuie validat în SPV înainte de folosire. Pentru contabilitatea oficială lucrează cu un expert contabil.', 'For learning and internal records. It does not file with ANAF, does not cover cash VAT, SAF-T (D406), vouchers or sick leave, and the e-Factura XML must be validated in SPV before use. For official books, work with a chartered accountant.')}</p>`;
+const PARF = () => [['vatStd', L('TVA standard, %', 'Standard VAT, %')], ['vatRed', L('TVA redusă, %', 'Reduced VAT, %')], ['micro', L('Impozit micro, %', 'Micro-company tax, %')], ['microCap', L('Plafon micro, euro', 'Micro ceiling, EUR')], ['eur', L('Curs euro pentru plafon (estimare, completează cursul BNR)', 'EUR rate for the ceiling (estimate, enter the BNR rate)')], ['profit', L('Impozit pe profit, %', 'Corporate income tax, %')], ['div', L('Impozit pe dividende, %', 'Dividend tax, %')], ['cas', 'CAS, %'], ['cass', 'CASS, %'], ['inc', L('Impozit pe venit, %', 'Income tax, %')], ['cam', 'CAM, %']];
+
+/* ---------- formulare: un singur <dialog>, starea în F ---------- */
+let F = null, seqF = 0;
+const FORM = {};
+const fld = (k, t, o = {}) => {
+  const v = get(F.data, k), id = 'f-' + k.replace(/\./g, '-'), at = `id="${id}" data-k="${k}"${o.re ? ' data-re' : ''}${o.req ? ' required' : ''}`;
+  if (o.type === 'check') return `<label class="fld ck" for="${id}"><input type="checkbox" ${at}${v ? ' checked' : ''}> ${t}</label>`;
+  const c = o.opts ? `<select ${at}>${o.opts.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v == null ? '' : v) ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>` : `<input ${at} type="${o.type === 'num' ? 'text' : o.type || 'text'}"${o.type === 'num' ? ' inputmode="decimal"' : ''}${o.list ? ` list="${o.list}"` : ''} value="${esc(v)}" autocomplete="off">`;
+  return `<label class="fld ${o.w ? 'w' : ''}" for="${id}">${t}${c}${o.h ? `<small>${o.h}</small>` : ''}</label>`;
+};
+const flds = (...x) => `<div class="flds">${x.join('')}</div>`;
+const dl = () => `<datalist id="acl">${accOpts().map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</datalist>`;
+const acct = c => { c = String(c || '').trim(); if (!CH[c]) throw L(`Contul „${c}” nu există în plan.`, `Account “${c}” does not exist.`); return c; };
+function open(f, a = {}) { const X = FORM[f]; F = { f, a, data: X.init ? X.init(a) : {} }; paint(); const d = $('#dlg'); if (!d.open) d.showModal(); d.scrollTop = 0; }
+function paint() {
+  const X = FORM[F.f], ae = document.activeElement, id = ae && ae.id, t = typeof X.title === 'function' ? X.title(F.data, F.a) : X.title;
+  $('#dlg').innerHTML = `<form novalidate><div class="head"><h2 id="dlgt">${t}</h2>${btn('cancel', L('Închide', 'Close'))}</div>${X.body(F.data, F.a)}<p class="err" id="ferr" role="alert"></p><div class="foot">${X.foot ? X.foot(F.data, F.a) : ''}${X.save ? `<button class="pri" type="submit">${X.ok ? X.ok(F.data, F.a) : L('Salvează', 'Save')}</button>` : ''}</div></form>`;
+  if (X.live) X.live(F.data, F.a); if (id) { const e = $('#dlg').querySelector('#' + CSS.escape(id)); if (e) e.focus(); }
+}
+const shut = () => { F = null; if ($('#dlg').open) $('#dlg').close(); };
+const find = (a, id) => a.find(x => x.id === id), cl = x => JSON.parse(JSON.stringify(x));
+const VO = k => S.co.vat || k === 'in' ? [...new Set(['S' + S.par.vatStd, 'S' + S.par.vatRed, 'E', 'AE'])].map(x => [x, x[0] === 'S' ? x.slice(1) + '%' : vk(x)]) : [['E', L('Fără TVA', 'No VAT')]];
+
+FORM.invoice = {
+  title: (d) => (d.id ? L('Modifică ', 'Edit ') : '') + (d.kind === 'out' ? L('Factură emisă', 'Invoice') : L('Factură primită', 'Bill')),
+  init: a => { if (a.id) { const i = cl(find(S.invoices, a.id)); i.lines.forEach(l => { l.price = String(l.price).replace('.', ','); l.qty = String(l.qty).replace('.', ','); }); i.rate = String(i.rate).replace('.', ','); return i; } const t = today(), k = a.k || 'out'; return { kind: k, date: t, due: E.addDays(t, 30), partner: '', cur: 'RON', rate: '1', no: k === 'out' ? S.co.series + String(S.co.next).padStart(4, '0') : '', lines: [{ name: '', qty: '1', price: '', vat: S.co.vat || k === 'in' ? 'S' + S.par.vatStd : 'E', acc: k === 'out' ? '704' : '628', ded: '100' }] }; },
+  body: d => { const out = d.kind === 'out'; return flds(fld('partner', out ? L('Client', 'Customer') : L('Furnizor', 'Supplier'), { re: 1, w: 1, opts: [['', L('Alege…', 'Choose…')], ...S.partners.map(p => [p.id, p.name]), ['+', L('+ Partener nou', '+ New partner')]] }), d.partner === '+' ? fld('np.name', L('Nume partener nou', 'New partner name')) + fld('np.cui', 'CUI') : '', fld('no', L('Număr', 'Number')), fld('date', L('Data', 'Date'), { type: 'date' }), fld('due', L('Scadența', 'Due date'), { type: 'date' }), fld('cur', L('Moneda', 'Currency'), { re: 1, opts: ['RON', 'EUR', 'USD', 'GBP'].map(x => [x, x]) }), d.cur !== 'RON' ? fld('rate', L('Curs, lei', 'Exchange rate, lei'), { type: 'num', h: L('cursul BNR din data facturii', 'BNR rate on the invoice date') }) : '')
+    + d.lines.map((l, i) => `<fieldset class="ln" style="border:0;margin:0"><legend class="vh">${L('Linia', 'Line')} ${i + 1}</legend>${fld(`lines.${i}.name`, L('Articol', 'Item'))}${fld(`lines.${i}.qty`, L('Cantitate', 'Quantity'), { type: 'num' })}${fld(`lines.${i}.price`, L('Preț fără TVA', 'Net price'), { type: 'num' })}${fld(`lines.${i}.vat`, 'TVA', { opts: VO(d.kind) })}${l.prod ? '' : fld(`lines.${i}.acc`, L('Cont', 'Account'), { opts: accOpts(out ? /^(70|758|472|419)/ : /^(20|21|30|37|38|60|61|62|63|64|65|471|409)/) })}${btn('rmline', '×', { i, c: 'x' })}${S.products.length ? fld(`lines.${i}.prod`, L('Produs din stoc', 'Stock product'), { re: 1, opts: [['', L('Nu este din stoc', 'Not a stock item')], ...S.products.map(p => [p.id, p.name])] }) : ''}${out ? '' : fld(`lines.${i}.ded`, L('TVA deductibilă', 'VAT deductible'), { opts: [['100', '100%'], ['50', '50%'], ['0', '0%']] })}</fieldset>`).join('') + `<div class="row">${btn('addline', L('+ Linie', '+ Line'))}</div><p class="note" id="ftot"></p>`; },
+  change: (k, d) => { const m = k.match(/^lines\.(\d+)\.prod$/); if (m) { const l = d.lines[m[1]], p = find(S.products, l.prod); if (p) { l.name = p.name; l.acc = d.kind === 'out' ? '707' : '371'; if (d.kind === 'out') l.price = String(p.price).replace('.', ','); } else l.acc = d.kind === 'out' ? '704' : '628'; } if (k === 'partner') { const p = find(S.partners, d.partner); if (p) { d.due = E.addDays(d.date || today(), +p.term || 0); if ((p.country || 'RO') !== 'RO') d.lines.forEach(l => l.vat = 'AE'); } } if (k === 'cur') d.rate = d.cur === 'RON' ? '1' : String(S.par.eur).replace('.', ','); },
+  build: d => { const x = { ...d, rate: num(d.rate) || 0, lines: d.lines.map(l => ({ ...l, qty: num(l.qty) || 0, price: num(l.price) || 0, ded: l.ded == null ? 100 : +l.ded })) }; delete x.np; return x; },
+  live: d => { const c = E.invCalc(S, FORM.invoice.build(d)); $('#ftot').innerHTML = `${L('Fără TVA', 'Net')} ${fm(c.net)} · TVA ${fm(c.vat)} · <b>Total ${fm(c.tot)} ${esc(d.cur)}</b>${d.cur !== 'RON' ? ` (${fm(c.ron)} lei)` : ''}`; },
+  save: d => { const x = FORM.invoice.build(d), old = d.id && find(S.invoices, d.id); guard(x.date, ...(old ? [old.date] : [])); if (!x.partner) throw L('Alege partenerul.', 'Choose the partner.'); if (!x.no.trim()) throw L('Completează numărul facturii.', 'Enter the invoice number.'); if (!x.due || x.due < x.date) throw L('Scadența nu poate fi înaintea datei facturii.', 'The due date cannot precede the invoice date.'); if (!(x.rate > 0)) throw L('Cursul nu este valid.', 'The exchange rate is not valid.');
+    d.lines.forEach((l, i) => { if (!l.name.trim()) throw L(`Linia ${i + 1}: completează articolul.`, `Line ${i + 1}: enter the item.`); if (!(num(l.qty) > 0) || !(num(l.price) >= 0)) throw L(`Linia ${i + 1}: cantitatea sau prețul nu este valid.`, `Line ${i + 1}: quantity or price is not valid.`); acct(l.acc); });
+    if (S.invoices.some(i => i.id !== d.id && i.kind === x.kind && i.no.toLowerCase() === x.no.trim().toLowerCase() && (x.kind === 'out' || i.partner === x.partner))) throw L('Există deja o factură cu acest număr.', 'An invoice with this number already exists.');
+    commit(d.id ? L('Factură modificată', 'Invoice edited') : L('Factură înregistrată', 'Invoice recorded'), x.no, () => { x.no = x.no.trim(); if (x.partner === '+') { const np = d.np || {}; if (!(np.name || '').trim()) throw L('Completează numele partenerului.', 'Enter the partner name.'); const p = { id: uid(), name: np.name.trim(), cui: (np.cui || '').trim(), country: 'RO', vat: true, term: 30, addr: '', city: '' }; S.partners.push(p); x.partner = p.id; } x.vp = old && old.vp != null ? old.vp : S.co.vat; x.ae = old && old.ae || S.par.vatStd; if (old) Object.assign(old, x); else { x.id = uid(); x.pays = []; S.invoices.push(x); const n = x.no.match(/(\d+)$/); if (x.kind === 'out' && x.no.startsWith(S.co.series) && n) S.co.next = Math.max(S.co.next, +n[1] + 1); } }); toast(L('Factura ', 'Invoice ') + x.no + L(' este înregistrată.', ' is recorded.')); }
+};
+const invHtml = i => { const c = D.inv[i.id], p = find(S.partners, i.partner) || {}, o = S.co, [a, b] = i.kind === 'out' ? [o, p] : [p, o], who = (t, x) => `<td style="vertical-align:top;border:0"><small style="color:#555">${t}</small><br><b>${esc(x.name)}</b><br>CUI ${esc(x.cui)}<br>${esc([x.addr, x.city].filter(Boolean).join(', '))}${x.iban ? '<br>IBAN ' + esc(x.iban) : ''}</td>`; return `<h2 style="font-size:24px">${i.storno ? L('Factură storno', 'Credit invoice') : L('Factură', 'Invoice')} ${esc(i.no)}</h2><p>${L('Data', 'Date')} ${dt(i.date)} · ${L('Scadența', 'Due')} ${dt(i.due)}${i.cur !== 'RON' ? ` · ${L('Curs', 'Rate')} ${nf(i.rate, 4)}` : ''}</p><table><tr>${who(L('Furnizor', 'Supplier'), a)}${who('Client', b)}</tr></table><table><thead><tr><th>${L('Articol', 'Item')}</th><th class="n">${L('Cant.', 'Qty')}</th><th class="n">${L('Preț', 'Price')}</th><th class="n">${L('Valoare', 'Amount')}</th><th>TVA</th></tr></thead><tbody>${c.lines.map(l => `<tr><td style="position:static;background:none">${esc(l.name)}</td><td class="n">${nf(l.qty, l.qty % 1 ? 2 : 0)}</td><td class="n">${nf(l.price, 2)}</td><td class="n">${fm(l.net)}</td><td>${esc(vk(l.vat))}</td></tr>`).join('')}</tbody></table><p style="text-align:right;margin:12px 0 0;max-width:none">${L('Fără TVA', 'Net')} ${fm(c.net)}<br>TVA ${fm(c.vat)}<br><b style="font-size:20px">Total ${fm(c.tot)} ${esc(i.cur)}</b></p>`; };
+FORM.view = {
+  title: (d, a) => { const i = find(S.invoices, a.id), s = stat(i); return `${esc(i.no)} <span class="tag ${s[0]}">${s[1]}</span>`; },
+  body: (d, a) => { const i = find(S.invoices, a.id), es = D.entries.filter(e => e.ref === i.id); return `<div class="doc">${invHtml(i)}</div>${i.pays.length ? `<h3>${L('Încasări și plăți', 'Payments')}</h3><ul class="list">${i.pays.map(p => `<li><span>${dt(p.date)} · ${esc(p.acc)}</span><b>${fm(p.amt)} ${esc(i.cur)}</b>${locked(p.date) ? '' : btn('delpaym', L('Șterge', 'Delete'), { id: i.id, p: p.id, c: 'lnk bad' })}</li>`).join('')}</ul>` : ''}<details><summary>${L('Vezi înregistrările contabile', 'View the accounting entries')}</summary>${tbl('note', [L('Data', 'Date'), 'Debit', 'Credit', '>' + L('Suma', 'Amount')], es.flatMap(e => e.lines.map(l => [dt(e.date), esc(l.d + ' ' + an(l.d)), esc(l.c + ' ' + an(l.c)), sg(l.a)])))}</details>`; },
+  foot: (d, a) => { const i = find(S.invoices, a.id), c = D.inv[i.id], lk = locked(i.date), o = { id: i.id }; return (c.open > 0 ? btn('form', i.kind === 'out' ? L('Încasează', 'Record receipt') : L('Plătește', 'Record payment'), { f: 'pay', ...o, c: 'pri' }) : '') + (i.kind === 'out' ? btn('xml', L('XML e-Factura', 'e-Factura XML'), o) : '') + btn('html', L('Descarcă', 'Download'), o) + (framed ? '' : btn('printinv', L('Tipărește', 'Print'), o)) + (!lk && !c.void && !i.pays.length ? btn('form', L('Modifică', 'Edit'), { f: 'invoice', ...o }) : '') + (i.kind === 'out' && !c.void && !i.pays.length ? btn('storno', L('Stornează', 'Reverse'), { ...o, c: 'bad' }) : '') + (!lk && !D.stornoed.has(i.id) && !i.pays.length ? btn('delinv', L('Șterge', 'Delete'), { ...o, c: 'bad' }) : ''); }
+};
+FORM.pay = { title: (d, a) => (find(S.invoices, a.id).kind === 'out' ? L('Încasare ', 'Receipt ') : L('Plată ', 'Payment ')) + esc(find(S.invoices, a.id).no), init: a => { const i = find(S.invoices, a.id); return { date: today(), amt: n2(D.inv[i.id].open), rate: String(i.rate).replace('.', ','), acc: i.cur === 'RON' || i.kind === 'in' ? '5121' : '5124' }; }, body: (d, a) => { const i = find(S.invoices, a.id); return flds(fld('date', L('Data', 'Date'), { type: 'date' }), fld('amt', L('Suma, ', 'Amount, ') + esc(i.cur), { type: 'num' }), i.cur !== 'RON' ? fld('rate', L('Cursul zilei', 'Rate on the day'), { type: 'num', h: L('diferența de curs se înregistrează automat', 'the FX difference posts automatically') }) : '', fld('acc', L('Din sau în contul', 'Account'), { opts: accOpts(/^(512|531|542|455)/) })); }, save: (d, a) => { const i = find(S.invoices, a.id), v = bani(d.amt), r = num(d.rate); guard(d.date); if (v <= 0 || v > D.inv[i.id].open) throw L(`Suma trebuie să fie între 0 și ${fm(D.inv[i.id].open)}.`, `The amount must be between 0 and ${fm(D.inv[i.id].open)}.`); if (!(r > 0)) throw L('Cursul nu este valid.', 'The rate is not valid.'); if (d.date < i.date) throw L('Data este înaintea facturii.', 'The date precedes the invoice.'); commit(L('Decontare', 'Payment'), i.no + ' ' + fm(v), () => { i.pays.push({ id: uid(), date: d.date, amt: v, rate: r, acc: acct(d.acc) }); i.pays.sort((x, y) => x.date < y.date ? -1 : 1); }); } };
+const TPL = () => [
+  [L('Aport în numele asociatului', 'Shareholder loan received'), a => [['5121', '4551', a]]], [L('Restituire către asociat', 'Shareholder loan repaid'), a => [['4551', '5121', a]]], [L('Plata salariilor nete', 'Pay net salaries'), a => [['421', '5121', a]]], [L('Plata TVA', 'Pay VAT'), a => [['4423', '5121', a]]], [L('Plata impozitului micro', 'Pay micro tax'), a => [['4418', '5121', a]]], [L('Ridicare numerar din bancă', 'Cash withdrawal'), a => [['581', '5121', a], ['5311', '581', a]]], [L('Depunere numerar la bancă', 'Cash deposit'), a => [['581', '5311', a], ['5121', '581', a]]], [L('Dividende: repartizare, impozit, plată', 'Dividends: declare, tax, pay'), a => { const t = Math.round(a * S.par.div) / 100; return [['1171', '457', a], ['457', '446', t], ['457', '5121', a - t]]; }], [L('Rată de credit cu dobândă', 'Loan instalment with interest'), a => [['1621', '5121', a], ['666', '5121', 0]]], [L('Primire credit bancar', 'Bank loan received'), a => [['5121', '1621', a]]], [L('Cheltuială în avans', 'Prepaid expense'), a => [['471', '5121', a]]], [L('Trecerea cheltuielii în avans pe lună', 'Release of prepaid expense'), a => [['613', '471', a]]], [L('Ajustare pentru creanțe incerte', 'Bad debt allowance'), a => [['6814', '491', a]]], [L('Constituire rezervă legală', 'Legal reserve'), a => [['129', '1061', a]]], [L('Amendă plătită', 'Fine paid'), a => [['6581', '5121', a]]]];
+FORM.manual = { title: d => d.id ? L('Modifică nota contabilă', 'Edit journal entry') : L('Notă contabilă', 'Journal entry'), init: a => { if (a.id) { const e = cl(find(S.manual, a.id)); e.lines.forEach(l => l.a = n2(l.a)); return e; } return { date: today(), doc: 'NC', desc: a.desc || '', tpl: '', lines: a.lines ? cl(a.lines) : [{ d: '', c: '', a: '' }] }; }, body: d => dl() + (d.id ? '' : flds(fld('tpl', L('Pornește de la un șablon', 'Start from a template'), { re: 1, w: 1, opts: [['', L('Fără șablon', 'No template')], ...TPL().map((t, i) => [i, t[0]])] }))) + flds(fld('date', L('Data', 'Date'), { type: 'date' }), fld('doc', L('Document', 'Document')), fld('desc', L('Explicație', 'Description'))) + d.lines.map((l, i) => `<fieldset class="ln m" style="border:0;margin:0"><legend class="vh">${i + 1}</legend>${fld(`lines.${i}.d`, 'Debit', { list: 'acl' })}${fld(`lines.${i}.c`, 'Credit', { list: 'acl' })}${fld(`lines.${i}.a`, L('Suma', 'Amount'), { type: 'num' })}${btn('rmline', '×', { i, c: 'x' })}</fieldset>`).join('') + `<div class="row">${btn('addline', L('+ Linie', '+ Line'))}</div><p class="note" id="ftot"></p>`,
+  change: (k, d) => { if (k === 'tpl' && d.tpl !== '') { const t = TPL()[d.tpl], a = num(d.lines[0].a) || 0; d.desc = t[0]; d.lines = t[1](a).map(([x, c, v]) => ({ d: x, c, a: v ? nf(v, 2).replace(/\./g, ui.lang === 'en' ? '.' : '') : '' })); } }, live: d => { $('#ftot').innerHTML = d.lines.map(l => `${esc(l.d || '…')} ${CH[l.d] ? esc(an(l.d)) : ''} = ${esc(l.c || '…')} ${CH[l.c] ? esc(an(l.c)) : ''} <b>${fm((num(l.a) || 0) * 100)}</b>`).join('<br>'); },
+  save: d => { const old = d.id && find(S.manual, d.id); guard(d.date, ...(old ? [old.date] : [])); if (!d.desc.trim()) throw L('Completează explicația.', 'Enter a description.'); const lines = d.lines.map(l => { const x = { d: acct(l.d), c: acct(l.c), a: bani(l.a) }; if (l.p) x.p = l.p; if (x.d === x.c) throw L('Debitul și creditul trebuie să fie conturi diferite.', 'Debit and credit must be different accounts.'); if (!x.a) throw L('Suma nu poate fi zero.', 'The amount cannot be zero.'); return x; }); commit(L('Notă contabilă', 'Journal entry'), d.desc, () => { const x = { id: d.id || uid(), date: d.date, doc: d.doc, desc: d.desc.trim(), lines }; old ? Object.assign(old, x) : S.manual.push(x); }); }, foot: d => d.id ? btn('delman', L('Șterge', 'Delete'), { id: d.id, c: 'bad' }) : '' };
+/* formulare simple generate dintr-o listă de câmpuri */
+const crud = (arr, t, def, fields, fix) => ({ title: d => (d.id ? L('Modifică ', 'Edit ') : '') + t(), init: a => a.id ? cl(find(S[arr], a.id)) : def(), body: d => flds(...fields(d)), save: d => { const x = cl(d); fix(x); commit(t(), x.name || '', () => { const o = d.id && find(S[arr], d.id); if (o) Object.assign(o, x); else S[arr].push({ ...x, id: uid() }); }); }, foot: d => d.id ? btn('del', L('Șterge', 'Delete'), { id: d.id, arr, c: 'bad' }) : '' });
+const nm = x => { if (!(x.name || '').trim()) throw L('Completează numele.', 'Enter the name.'); };
+FORM.partner = crud('partners', () => L('Partener', 'Partner'), () => ({ name: '', cui: '', country: 'RO', vat: true, term: '30', addr: '', city: '', county: '' }), () => [fld('name', L('Denumire', 'Name'), { w: 1 }), fld('cui', L('CUI / cod TVA', 'Tax ID')), fld('reg', L('Nr. registrul comerțului', 'Trade register no.')), fld('addr', L('Adresă', 'Address')), fld('city', L('Localitate', 'City')), fld('county', L('Județ (cod, ex. CJ)', 'County code, e.g. CJ')), fld('country', L('Țara (cod)', 'Country code')), fld('iban', 'IBAN'), fld('term', L('Termen de plată, zile', 'Payment terms, days'), { type: 'num' }), fld('vat', L('Înregistrat în scopuri de TVA', 'VAT registered'), { type: 'check' })], x => { nm(x); x.country = (x.country || 'RO').toUpperCase(); x.term = num(x.term) || 0; if (x.iban && !E.ibanOk(x.iban)) throw L('IBAN-ul nu este valid.', 'The IBAN is not valid.'); if (x.country === 'RO' && x.cui && !/^DEMO/.test(x.cui) && !E.cuiOk(x.cui)) throw L('Cifra de control a CUI-ului nu corespunde.', 'The tax ID check digit does not match.'); });
+FORM.product = crud('products', () => L('Produs', 'Product'), () => ({ name: '', sku: '', price: '', min: '0' }), () => [fld('name', L('Denumire', 'Name'), { w: 1 }), fld('sku', 'SKU'), fld('price', L('Preț de vânzare fără TVA', 'Net selling price'), { type: 'num' }), fld('min', L('Stoc minim', 'Minimum stock'), { type: 'num' })], x => { nm(x); x.price = num(x.price); x.min = num(x.min) || 0; if (!(x.price >= 0)) throw L('Prețul nu este valid.', 'The price is not valid.'); });
+FORM.employee = crud('employees', () => L('Angajat', 'Employee'), () => ({ name: '', job: '', base: '', dep: '0', kids: '0', main: true, young: false, date: today() }), () => [fld('name', L('Nume', 'Name'), { w: 1 }), fld('job', L('Funcție', 'Role')), fld('base', L('Salariu brut de bază', 'Base gross salary'), { type: 'num' }), fld('date', L('Data angajării', 'Start date'), { type: 'date' }), fld('end', L('Data încetării', 'End date'), { type: 'date' }), fld('dep', L('Persoane în întreținere', 'Dependants'), { type: 'num' }), fld('kids', L('Copii înscriși la școală', 'Children in school'), { type: 'num', h: L('100 lei deducere pentru fiecare', '100 lei deduction each') }), fld('main', L('Funcția de bază', 'Main job'), { type: 'check' }), fld('young', L('Sub 26 de ani', 'Under 26'), { type: 'check' })], x => { nm(x); x.base = Math.round(num(x.base)); x.dep = num(x.dep) || 0; x.kids = num(x.kids) || 0; if (!(x.base > 0)) throw L('Salariul nu este valid.', 'The salary is not valid.'); if (!x.date) throw L('Completează data angajării.', 'Enter the start date.'); });
+FORM.asset = { title: () => L('Mijloc fix nou', 'New fixed asset'), init: () => ({ name: '', acc: '2132', val: '', date: today(), life: '36', method: 'lin' }), body: () => flds(fld('name', L('Denumire', 'Name'), { w: 1 }), fld('acc', L('Cont', 'Account'), { opts: accOpts(/^(201|205|208|212|213\d|214)$/) }), fld('val', L('Valoare fără TVA', 'Cost excluding VAT'), { type: 'num' }), fld('date', L('Punere în funcțiune', 'In use from'), { type: 'date' }), fld('life', L('Durata, luni', 'Useful life, months'), { type: 'num' }), fld('method', L('Metoda', 'Method'), { opts: Object.entries(MET()) })) + '<div id="fch"></div>', live: d => { const v = num(d.val), n = num(d.life); let h = ''; if (v > 0 && n > 0 && n <= 600 && d.date) { const s = E.depSchedule({ ...d, val: E.rnd(v * 100), life: Math.round(n) }), y = {}; s.forEach(r => y[r.m.slice(0, 4)] = (y[r.m.slice(0, 4)] || 0) + r.v); h = tbl('plan', [L('An', 'Year'), '>' + L('Amortizare', 'Depreciation')], Object.entries(y).map(([a, b]) => [a, fm(b)])); } $('#fch').innerHTML = h; }, save: d => { nm(d); guard(d.date, E.addMonths(d.date.slice(0, 7), 1) + '-01'); const v = bani(d.val), n = Math.round(num(d.life)); if (v <= 0 || !(n > 0 && n <= 600)) throw L('Valoarea sau durata nu este validă.', 'Cost or life is not valid.'); commit(L('Mijloc fix', 'Fixed asset'), d.name, () => S.assets.push({ id: uid(), name: d.name.trim(), acc: d.acc, val: v, date: d.date, life: n, method: d.method })); } };
+FORM.assetv = { title: (d, a) => esc(find(S.assets, a.id).name), init: () => ({ date: today() }), body: (d, a) => { const x = D.assets.find(k => k.a.id === a.id); return tbl('plan', [L('Luna', 'Month'), '>' + L('Amortizare', 'Depreciation'), L('Stare', 'Status')], x.s.map(r => [cap(mn(r.m)), fm(r.v), S.closed[r.m] ? L('înregistrată', 'posted') : ''])) + (x.a.out ? '' : `<h3>${L('Scoatere din evidență', 'Disposal')}</h3>` + flds(fld('date', L('Data', 'Date'), { type: 'date', h: L('Închide întâi lunile anterioare, ca amortizarea să fie completă.', 'Close earlier months first so depreciation is complete.') }))); }, foot: (d, a) => { const x = find(S.assets, a.id); return S.closed[E.addMonths(x.date.slice(0, 7), 1)] || x.out ? '' : btn('del', L('Șterge fișa', 'Delete card'), { id: x.id, arr: 'assets', c: 'bad' }); }, save: (d, a) => { const x = D.assets.find(k => k.a.id === a.id); if (x.a.out) return; guard(d.date); const m = d.date.slice(0, 7), dep = x.s.filter(r => S.closed[r.m]).reduce((t, r) => t + r.v, 0), open = x.s.filter(r => r.m < m && !S.closed[r.m]); if (open.length) throw L('Închide întâi lunile anterioare scoaterii.', 'Close the months before the disposal first.'); const cur = (x.s.find(r => r.m === m) || { v: 0 }).v, tot = dep + cur, k = E.AMO[x.a.acc]; commit(L('Scoatere din evidență', 'Asset disposal'), x.a.name, () => { find(S.assets, a.id).out = d.date; S.manual.push({ id: uid(), date: d.date, doc: 'PV', desc: L('Scoatere din evidență ', 'Disposal ') + x.a.name, lines: [{ d: k, c: x.a.acc, a: tot }, { d: '6583', c: x.a.acc, a: x.a.val - tot }].filter(l => l.a) }); }); }, ok: () => L('Scoate din evidență', 'Dispose') };
+FORM.adj = { title: () => L('Regularizare inventar', 'Stock adjustment'), init: () => ({ pid: (S.products[0] || {}).id, date: today(), qty: '', note: '' }), body: () => flds(fld('pid', L('Produs', 'Product'), { opts: S.products.map(p => [p.id, p.name + ' · ' + nf(D.stock[p.id].qty, 0)]) }), fld('date', L('Data', 'Date'), { type: 'date' }), fld('qty', L('Diferență (+ plus, − minus)', 'Difference (+ or −)'), { type: 'num' }), fld('note', L('Explicație', 'Note'))), save: d => { guard(d.date); const q = num(d.qty); if (!d.pid || !q) throw L('Alege produsul și diferența.', 'Choose the product and difference.'); commit(L('Regularizare inventar', 'Stock adjustment'), find(S.products, d.pid).name + ' ' + q, () => S.adj.push({ id: uid(), pid: d.pid, date: d.date, qty: q, note: d.note })); } };
+FORM.payrun = { title: () => L('Stat de salarii ', 'Payroll ') + mn(ui.m), init: () => ({ rows: S.employees.filter(e => e.date < E.addMonths(ui.m, 1) && (!e.end || e.end >= ui.m)).map(e => { let n = 0; for (let x = ui.m + '-01'; x.startsWith(ui.m); x = E.addDays(x, 1)) if (E.isWork(x) && x >= e.date && (!e.end || x <= e.end)) n++; return { id: e.id, name: e.name, days: String(n), bonus: '0' }; }) }), body: d => d.rows.map((r, i) => `<fieldset style="border:0;padding:0;margin:0"><legend><b>${esc(r.name)}</b></legend>${flds(fld(`rows.${i}.days`, L('Zile lucrate', 'Days worked'), { type: 'num' }), fld(`rows.${i}.bonus`, L('Prime și sporuri brute', 'Gross bonus'), { type: 'num' }))}<p class="mut" id="pr-${i}"></p></fieldset>`).join(''), calc: d => d.rows.map(r => ({ id: r.id, name: r.name, ...E.payslip(S.par, ui.m, { ...find(S.employees, r.id), days: num(r.days) || 0, bonus: num(r.bonus) || 0 }) })), live: d => FORM.payrun.calc(d).forEach((x, i) => $('#pr-' + i).textContent = `${L('Brut', 'Gross')} ${nf(x.gross, 0)} · net ${nf(x.net, 0)} · ${L('cost firmă', 'employer cost')} ${nf(x.cost, 0)}`), save: d => { guard(ui.m + '-01'); if (!d.rows.length) throw L('Niciun angajat activ în această lună.', 'No active employee this month.'); commit(L('Stat de salarii', 'Payroll'), mn(ui.m), () => S.payroll[ui.m] = { rows: FORM.payrun.calc(d) }); }, ok: () => L('Înregistrează statul', 'Post payroll') };
+FORM.slip = { title: (d, a) => L('Fluturaș ', 'Payslip ') + mn(ui.m), body: (d, a) => { const x = S.payroll[ui.m].rows.find(r => r.id === a.id), r = (t, k) => [t, nf(x[k], 0)]; return `<h3>${esc(x.name)}</h3>` + tbl('fluturaș', ['', '>lei'], [r(L('Salariu brut', 'Gross salary'), 'gross'), r(L('Sumă netaxabilă', 'Tax-free amount'), 'free'), r('CAS', 'cas'), r('CASS', 'cass'), r(L('Deduceri personale', 'Personal deductions'), 'ded'), r(L('Bază de impozitare', 'Taxable base'), 'base'), r(L('Impozit pe venit', 'Income tax'), 'tax'), { c: 'tot', r: r(L('Net de plată', 'Net pay'), 'net') }]); } };
+FORM.bankline = { title: () => L('Operațiune bancară', 'Bank transaction'), init: () => ({ date: today(), desc: '', amt: '' }), body: () => flds(fld('date', L('Data', 'Date'), { type: 'date' }), fld('desc', L('Descriere', 'Description')), fld('amt', L('Suma, cu minus la plăți', 'Amount, negative for payments'), { type: 'num' })), save: d => { guard(d.date); const v = bani(d.amt); if (!v) throw L('Suma nu poate fi zero.', 'The amount cannot be zero.'); commit(L('Operațiune bancară', 'Bank transaction'), d.desc, () => S.bank.push({ id: uid(), date: d.date, desc: d.desc, amt: v })); } };
+FORM.cat = { title: () => L('Alege contul', 'Choose account'), init: () => ({ acc: '', rule: '' }), body: (d, a) => { const b = find(S.bank, a.id); return `<p><b>${esc(b.desc)}</b>, ${fm(b.amt)} lei</p>` + flds(fld('acc', L('Cont corespondent', 'Counter account'), { w: 1, opts: [['', L('Alege…', 'Choose…')], ...accOpts(/^(?!5121|121|129)/)] }), fld('rule', L('Ține minte pentru textul (opțional)', 'Remember for text (optional)'))); }, save: (d, a) => { const b = find(S.bank, a.id); guard(b.date); acct(d.acc); commit(L('Extras înregistrat', 'Statement line posted'), b.desc, () => { b.acc = d.acc; if (d.rule.trim()) S.rules.push({ k: d.rule.trim(), a: d.acc }); }); } };
+FORM.rule = { title: () => L('Regulă nouă', 'New rule'), init: () => ({ k: '', a: '628' }), body: () => flds(fld('k', L('Textul conține', 'Text contains')), fld('a', L('Cont', 'Account'), { opts: accOpts() })), save: d => { if (!d.k.trim()) throw L('Completează textul.', 'Enter the text.'); commit(L('Regulă bancară', 'Bank rule'), d.k, () => S.rules.push({ k: d.k.trim(), a: acct(d.a) })); } };
+FORM.account = { title: () => L('Cont nou', 'New account'), init: () => ({ c: '', ro: '', en: '', t: 'A' }), body: () => flds(fld('c', L('Cod', 'Code'), { h: L('prima cifră decide locul în bilanț sau în rezultat', 'the first digit decides where it is reported') }), fld('ro', L('Denumire', 'Name')), fld('t', L('Tip', 'Type'), { opts: [['A', L('Activ', 'Asset')], ['P', L('Pasiv', 'Liability')], ['B', L('Bifuncțional', 'Both')]] })), save: d => { const c = d.c.trim(); if (!/^[1-7]\d{2,3}(\.[\w-]{1,10})?$/.test(c)) throw L('Codul are 3–4 cifre din clasele 1–7, opțional cu analitic: 5121.01.', 'Use 3–4 digits from classes 1–7, optionally with a sub-account: 5121.01.'); if (CH[c]) throw L('Contul există deja.', 'The account already exists.'); if (!d.ro.trim()) throw L('Completează denumirea.', 'Enter the name.'); commit(L('Cont nou', 'New account'), c, () => S.accounts.push({ c, ro: d.ro.trim(), en: d.ro.trim(), t: d.t })); } };
+FORM.budget = { title: () => L('Linie de buget ', 'Budget line ') + Y(), init: a => ({ k: a.id || '', v: a.id ? String((S.budget[Y()] || {})[a.id]) : '' }), body: () => flds(fld('k', L('Cont sau grupă (ex. 62, 6232, 70)', 'Account or group (e.g. 62, 6232, 70)')), fld('v', L('Plan lunar, lei', 'Monthly plan, lei'), { type: 'num' })), foot: (d, a) => a.id ? btn('delbud', L('Șterge', 'Delete'), { id: a.id, c: 'bad' }) : '', save: d => { if (!/^[67]\d{0,3}$/.test(d.k.trim())) throw L('Folosește un cont sau o grupă din clasele 6 și 7.', 'Use an account or group from classes 6 and 7.'); const v = num(d.v); if (!(v > 0)) throw L('Suma nu este validă.', 'The amount is not valid.'); commit(L('Buget', 'Budget'), d.k, () => { (S.budget[Y()] = S.budget[Y()] || {})[d.k.trim()] = v; }); } };
+/* la schimbarea regimului, trecutul își păstrează regulile */
+const freeze = () => { const x = { tax: S.co.tax, micro: S.par.micro, profit: S.par.profit }; Object.keys(S.closed).forEach(m => { if (typeof S.closed[m] !== 'object') S.closed[m] = x; }); S.invoices.forEach(i => { if (i.vp == null) i.vp = S.co.vat; if (!i.ae) i.ae = S.par.vatStd; }); };
+FORM.company = { title: () => L('Datele firmei', 'Company details'), init: () => cl(S.co), body: () => flds(fld('name', L('Denumire', 'Name'), { w: 1 }), fld('cui', 'CUI'), fld('reg', L('Nr. registrul comerțului', 'Trade register no.')), fld('addr', L('Adresă', 'Address')), fld('city', L('Localitate', 'City')), fld('county', L('Județ (cod)', 'County code')), fld('iban', 'IBAN'), fld('series', L('Seria facturilor', 'Invoice series')), fld('next', L('Următorul număr', 'Next number'), { type: 'num' }), fld('tax', L('Regim de impozitare', 'Tax regime'), { opts: [['micro', L('Microîntreprindere', 'Micro company')], ['profit', L('Impozit pe profit', 'Corporate income tax')]] }), fld('vat', L('Plătitoare de TVA', 'VAT registered'), { type: 'check' })), save: d => { nm(d); if (d.cui && !/^DEMO/.test(d.cui) && !E.cuiOk(d.cui)) throw L('Cifra de control a CUI-ului nu corespunde.', 'The tax ID check digit does not match.'); if (d.iban && !E.ibanOk(d.iban)) throw L('IBAN-ul nu este valid.', 'The IBAN is not valid.'); commit(L('Datele firmei', 'Company details'), d.name, () => { freeze(); S.co = { ...d, next: Math.max(1, Math.round(num(d.next)) || 1) }; }); } };
+FORM.params = { title: () => L('Parametri fiscali', 'Tax parameters'), init: () => { const p = cl(S.par); PARF().forEach(([k]) => p[k] = String(p[k]).replace('.', ',')); p.pay = p.pay.map(r => r.map(String)); return p; }, body: d => flds(...PARF().map(([k, t]) => fld(k, t, { type: 'num' }))) + d.pay.map((r, i) => flds(fld(`pay.${i}.0`, L('De la luna', 'From month'), { type: 'month' }), fld(`pay.${i}.1`, L('Salariu minim', 'Minimum wage'), { type: 'num' }), fld(`pay.${i}.2`, L('Sumă netaxabilă', 'Tax-free amount'), { type: 'num' }), fld(`pay.${i}.3`, L('Plafon venit', 'Income cap'), { type: 'num' }))).join('') + `<div class="row">${btn('addpay', L('+ Prag nou', '+ New step'))}</div>`, save: d => { const p = {}; PARF().forEach(([k, t]) => { p[k] = num(d[k]); if (!(p[k] >= 0)) throw t + L(': valoare nevalidă.', ': invalid value.'); }); p.pay = d.pay.map(r => { const x = [r[0], ...r.slice(1).map(num)]; if (!/^\d{4}-\d\d$/.test(x[0]) || x.slice(1).some(isNaN)) throw L('Completează toate pragurile salariale.', 'Fill in every wage step.'); return x; }).sort((a, b) => a[0] < b[0] ? -1 : 1); commit(L('Parametri fiscali', 'Tax parameters'), '', () => { freeze(); S.par = p; }); } };
+FORM.reset = { title: () => L('Înlocuiești datele actuale?', 'Replace the current data?'), body: (d, a) => `<p>${a.k === 'demo' ? L('Se încarcă firma fictivă cu un an de activitate.', 'This loads the fictional company with a year of activity.') : L('Începi cu o firmă goală.', 'You start with an empty company.')} ${L('Poți reveni cu Anulează cât timp pagina rămâne deschisă; pentru siguranță, exportă întâi o copie.', 'You can go back with Undo while this page stays open; to be safe, export a backup first.')}</p>`, foot: () => btn('backup', L('Exportă o copie', 'Export a backup')), ok: () => L('Înlocuiește', 'Replace'), save: (d, a) => { const A = S.audit; commit(a.k === 'demo' ? L('Date demonstrative încărcate', 'Sample data loaded') : L('Firmă nouă', 'New company'), '', () => { S = a.k === 'demo' ? E.demo() : E.blank(); S.audit = A; }); ui.m = lastM(); render(); } };
+
+/* ---------- acțiuni ---------- */
+const lastM = () => D.months[D.months.length - 1] || today().slice(0, 7);
+const drop = (label, d, fn) => { try { commit(label, d, fn); shut(); toast(label + '. ' + L('Poți reveni cu Anulează.', 'Use Undo to go back.')); } catch (e) { fail(e); } };
+const fail = e => { if (typeof e !== 'string') { console.error(e); e = L('Ceva nu a mers. Datele au rămas neschimbate.', 'Something went wrong. Your data is unchanged.'); } const x = $('#ferr'); F && x ? x.textContent = e : toast(e); };
+const applyMatch = (b, x) => { if (x.inv) { x.inv.i.pays.push({ id: uid(), date: b.date < x.inv.i.date ? x.inv.i.date : b.date, amt: Math.abs(b.amt), rate: 1, acc: '5121', bank: b.id }); b.inv = x.inv.i.id; } else if (x.rule) b.acc = acct(x.rule.a); };
+const A = {
+  form: d => open(d.f, d), cancel: shut, menu: () => { const o = $('#side').classList.toggle('on'); $('#menu').setAttribute('aria-expanded', o); },
+  lang: () => { ui.lang = ui.lang === 'ro' ? 'en' : 'ro'; render(); if (F) paint(); }, theme: () => { const dark = getComputedStyle(document.documentElement).colorScheme === 'dark' || (getComputedStyle(document.documentElement).colorScheme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches); ui.theme = dark ? 'light' : 'dark'; render(); },
+  undo: () => travel(undo, redo, L('Modificare anulată', 'Change undone')), redo: () => travel(redo, undo, L('Modificare refăcută', 'Change redone')),
+  pg: d => { ui.pg[d.v] = Math.max(0, (ui.pg[d.v] || 0) + +d.d); render(); }, acc: d => { ui.acc = d.id; ui.pg.fisa = 0; location.hash = 'fisa'; render(); }, demo: () => open('reset', { k: 'demo' }),
+  addline: () => { F.data.lines.push(F.f === 'manual' ? { d: '', c: '', a: '' } : { ...FORM.invoice.init({ k: F.data.kind }).lines[0] }); paint(); }, rmline: d => { if (F.data.lines.length > 1) { F.data.lines.splice(d.i, 1); paint(); } }, addpay: () => { F.data.pay.push(['', '', '0', '0']); paint(); },
+  delinv: d => { const i = find(S.invoices, d.id); drop(L('Factură ștearsă', 'Invoice deleted'), i.no, () => { guard(i.date); S.invoices = S.invoices.filter(x => x !== i); const n = i.no.match(/(\d+)$/); if (i.kind === 'out' && n && +n[1] === S.co.next - 1) S.co.next--; }); },
+  delpaym: d => { const i = find(S.invoices, d.id), p = find(i.pays, d.p); drop(L('Decontare ștearsă', 'Payment deleted'), i.no, () => { guard(p.date); i.pays = i.pays.filter(x => x !== p); const b = find(S.bank, p.bank); if (b) delete b.inv; }); },
+  delman: d => { const e = find(S.manual, d.id); drop(L('Notă ștearsă', 'Entry deleted'), e.desc, () => { guard(e.date); S.manual = S.manual.filter(x => x !== e); }); },
+  del: d => { const x = find(S[d.arr], d.id); drop(L('Șters', 'Deleted'), x.name, () => { if (d.arr === 'partners' && S.invoices.some(i => i.partner === d.id) || d.arr === 'products' && (S.invoices.some(i => i.lines.some(l => l.prod === d.id)) || S.adj.some(a => a.pid === d.id))) throw L('Este folosit în documente și nu poate fi șters.', 'It is used in documents and cannot be deleted.'); S[d.arr] = S[d.arr].filter(y => y !== x); }); },
+  delpay: () => drop(L('Stat de salarii șters', 'Payroll deleted'), mn(ui.m), () => { guard(ui.m + '-01'); delete S.payroll[ui.m]; }), delrule: d => drop(L('Regulă ștearsă', 'Rule deleted'), '', () => S.rules.splice(+d.id, 1)), delbud: d => drop(L('Linie de buget ștearsă', 'Budget line deleted'), d.id, () => delete S.budget[Y()][d.id]), delbank: d => drop(L('Operațiune ștearsă', 'Line deleted'), find(S.bank, d.id).desc, () => S.bank = S.bank.filter(b => b.id !== d.id)),
+  storno: d => { const i = find(S.invoices, d.id), t = today() < i.date ? i.date : today(); drop(L('Factură stornată', 'Invoice reversed'), i.no, () => { guard(t); freeze(); const no = S.co.series + String(S.co.next++).padStart(4, '0'); S.invoices.push({ ...cl(i), id: uid(), no, date: t, due: t, storno: i.id, pays: [], lines: i.lines.map(l => ({ ...l, qty: -l.qty })) }); }); },
+  match: d => { const b = find(S.bank, d.id), x = E.matchBank(S, D, b); try { guard(b.date); commit(L('Extras înregistrat', 'Statement line posted'), b.desc, () => applyMatch(b, x)); } catch (e) { fail(e); } },
+  auto: () => { try { let n = 0; commit(L('Potrivire automată', 'Automatic matching'), '', () => { S.bank.filter(b => !b.acc && !b.inv && !locked(b.date)).forEach(b => { const x = E.matchBank(S, D, b); if ((x.inv && x.inv.s >= 70) || (!x.inv && x.rule)) { applyMatch(b, x); n++; D = E.derive(S); } }); if (!n) throw L('Nicio potrivire sigură. Confirmă manual.', 'No confident match. Confirm by hand.'); }); toast(L('Înregistrat: ', 'Posted: ') + oper(n) + '.'); } catch (e) { refresh(); fail(e); } },
+  unmatch: d => { const b = find(S.bank, d.id); drop(L('Potrivire desfăcută', 'Unmatched'), b.desc, () => { guard(b.date); if (b.inv) { const i = find(S.invoices, b.inv); if (i) i.pays = i.pays.filter(p => p.bank !== b.id); } delete b.inv; delete b.acc; }); },
+  close: () => { const m = ui.m; if (canClose(m).length) return; drop(L('Lună închisă', 'Month closed'), mn(m), () => S.closed[m] = { tax: S.co.tax, micro: S.par.micro, profit: S.par.profit }); }, reopen: () => drop(L('Lună redeschisă', 'Month reopened'), mn(ui.m), () => Object.keys(S.closed).forEach(m => { if (m >= ui.m) delete S.closed[m]; })),
+  xml: d => { const i = find(S.invoices, d.id); save(`e-factura-${i.no}.xml`.replace(/[^\w.-]/g, '_'), E.ubl(S, D, i), 'application/xml'); },
+  html: d => { const i = find(S.invoices, d.id); save(`factura-${i.no}.html`.replace(/[^\w.-]/g, '_'), docHtml(i), 'text/html'); }, print: () => print(), printinv: d => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.append(f); f.contentDocument.write(docHtml(find(S.invoices, d.id))); f.contentDocument.close(); setTimeout(() => { f.contentWindow.print(); setTimeout(() => f.remove(), 2000); }, 200); },
+  backup: () => save(`partida-${today()}.json`, JSON.stringify(S), 'application/json'),
+  csvinv: d => csv(d.k === 'out' ? 'facturi-emise' : 'facturi-primite', [['Numar', 'Data', 'Scadenta', 'Partener', 'Moneda', 'Net', 'TVA', 'Total', 'De achitat'], ...S.invoices.filter(i => i.kind === d.k).map(i => { const c = D.inv[i.id]; return [i.no, i.date, i.due, pn(i.partner), i.cur, n2(c.net), n2(c.vat), n2(c.tot), n2(c.open)]; })]),
+  csvj: () => csv('registru-jurnal', [['Nr', 'Data', 'Document', 'Explicatie', 'Debit', 'Credit', 'Suma'], ...jr().flatMap(e => e.lines.map(l => [e.n, e.date, e.doc, e.desc, l.d, l.c, n2(l.a)]))]), csvl: () => csv('fisa-' + ui.acc, [['Data', 'Document', 'Explicatie', 'Corespondent', 'Debit', 'Credit', 'Sold'], ...ledRows().r.map(x => [x.e.date, x.e.doc, x.e.desc, x.x, n2(x.d), n2(x.k), n2(x.b)])]),
+  csvb: () => { const t = E.trial(D, (ui.f.bper || 'm') === 'm' ? ui.m : Y() + '-01', ui.m), K = ['id', 'ic', 'd', 'k', 'td', 'tc', 'fd', 'fc']; csv('balanta-' + ui.m, [['Cont', 'Denumire', 'SID', 'SIC', 'RD', 'RC', 'TSD', 'TSC', 'SFD', 'SFC'], ...t.rows.map(r => [r.c, an(r.c), ...K.map(k => n2(r[k]))]), ['Total', '', ...K.map(k => n2(t.T[k]))]]); },
+  csvp: () => { const K = ['gross', 'free', 'cas', 'cass', 'ded', 'base', 'tax', 'net', 'cam', 'cost']; csv('stat-salarii-' + ui.m, [['Angajat', 'Brut', 'Netaxabil', 'CAS', 'CASS', 'Deducere', 'Baza', 'Impozit', 'Net', 'CAM', 'Cost'], ...S.payroll[ui.m].rows.map(r => [r.name, ...K.map(k => r[k])])]); },
+  csvv: () => csv('jurnale-tva-' + ui.m, [['Tip', 'Data', 'Numar', 'Partener', 'Baza', 'TVA', 'Total'], ...S.invoices.filter(i => i.date.startsWith(ui.m)).map(i => { const c = D.inv[i.id]; return [i.kind === 'out' ? 'Vanzare' : 'Cumparare', i.date, i.no, pn(i.partner), n2(c.ronNet), n2(c.ronVat), n2(c.ron)]; })]), csvs: () => csv('situatii-' + ui.m, [['Bilant', 'Inceput de an', ui.m], ...bsRows().map(r => [r.k[0], n2(r.k[1]), n2(r.k[2])]), [], ['CPP', ui.m, 'Cumulat'], ...plRows().map(r => [r.k[0], n2(r.k[1]), n2(r.k[2])])]), csva: () => csv('istoric', [['Moment', 'Actiune', 'Detalii', 'Control'], ...S.audit.map(x => [x.t, x.a, x.d, x.h])]),
+  palette: () => { $('#pal').innerHTML = `<input id="palq" role="combobox" aria-expanded="true" aria-controls="pall" aria-label="${L('Caută sau scrie o operațiune', 'Search or type a transaction')}" placeholder="${L('Caută ceva sau scrie: chirie 3000', 'Search, or type: rent 3000')}" autocomplete="off"><ul id="pall" role="listbox"></ul>`; $('#pal').showModal(); pi = 0; palR(); }
+};
+const docHtml = i => `<!DOCTYPE html><html lang="${ui.lang}"><meta charset="utf-8"><title>${esc(i.no)}</title><style>body{font:15px/1.5 Inter,Arial,sans-serif;color:#111;max-width:760px;margin:32px auto;padding:0 20px}table{width:100%;border-collapse:collapse;margin:20px 0}td,th{padding:8px;border-bottom:1px solid #ccc;text-align:left}.n{text-align:right}</style>${invHtml(i)}</html>`;
+
+/* ---------- căutare rapidă și înregistrare din text ---------- */
+let pi = 0, pr = [];
+const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const WORDS = [[/chirie|rent/, '612', 'Chirie'], [/comision|bank fee/, '627', 'Comision bancar'], [/combustibil|benzina|motorina|fuel/, '6022', 'Combustibil'], [/curent|energie|gaz|apa\b|utilit/, '605', 'Utilități'], [/internet|telefon|phone/, '626', 'Telecomunicații'], [/reclam|publicit|ads|marketing/, '6232', 'Publicitate'], [/salari|wages/, '421', 'Plata salariilor'], [/amenda|fine/, '6581', 'Amendă'], [/asigurar|insurance/, '613', 'Asigurare'], [/dobanda|interest/, '666', 'Dobândă'], [/papetar|birotic|stationery/, '604', 'Papetărie'], [/transport|curier|courier/, '624', 'Transport'], [/deplasar|hotel|travel/, '625', 'Deplasare'], [/protocol|cafea|coffee/, '6231', 'Protocol']];
+function quick(q) { const m = q.match(/\d[\d.,]*/), t = flat(q), w = WORDS.find(x => x[0].test(t)); if (!m || !w || !(num(m[0]) > 0)) return null; const c = /numerar|cash|casa\b/.test(t) ? '5311' : '5121'; return { t: `${L('Înregistrează', 'Post')} ${w[1]} = ${c}, ${nf(num(m[0]), 2)} lei`, s: w[2], go: () => open('manual', { desc: w[2], lines: [{ d: w[1], c, a: m[0] }] }) }; }
+function palR() {
+  const q = $('#palq').value, t = flat(q.trim()), k = quick(q), hit = (...x) => !t || flat(x.join(' ')).includes(t), go = h => () => { location.hash = h; };
+  pr = [...(k ? [k] : []), ...[[L('Factură nouă', 'New invoice'), 'invoice', { k: 'out' }], [L('Factură primită', 'New bill'), 'invoice', { k: 'in' }], [L('Notă contabilă', 'Journal entry'), 'manual', {}], [L('Partener nou', 'New partner'), 'partner', {}], [L('Operațiune bancară', 'Bank transaction'), 'bankline', {}]].filter(x => hit(x[0])).map(x => ({ t: x[0], s: L('acțiune', 'action'), go: () => open(x[1], x[2]) })), ...NAV().flatMap(g => g[1]).filter(x => hit(x[1])).map(x => ({ t: x[1], s: L('ecran', 'screen'), go: go(x[0]) })), ...(t ? [...S.invoices.filter(i => hit(i.no, pn(i.partner))).slice(-8).reverse().map(i => ({ t: i.no + ' · ' + pn(i.partner), s: fm(D.inv[i.id].tot) + ' ' + i.cur, go: () => open('view', { id: i.id }) })), ...S.partners.filter(p => hit(p.name, p.cui)).slice(0, 5).map(p => ({ t: p.name, s: L('partener', 'partner'), go: () => open('partner', { id: p.id }) })), ...Object.values(CH).filter(a => hit(a.c, an(a.c))).slice(0, 8).map(a => ({ t: a.c + ' ' + an(a.c), s: L('cont', 'account'), go: () => A.acc({ id: a.c }) }))] : [])];
+  pi = Math.max(0, Math.min(pi, pr.length - 1)); $('#pall').innerHTML = pr.map((x, i) => `<li role="option" id="po${i}" data-pi="${i}" aria-selected="${i === pi}"><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('') || `<li>${L('Niciun rezultat', 'No results')}</li>`; $('#palq').setAttribute('aria-activedescendant', 'po' + pi); const s = $('#po' + pi); if (s) s.scrollIntoView({ block: 'nearest' });
+}
+const palGo = i => { const x = pr[i]; if (!x) return; $('#pal').close(); x.go(); };
+
+/* ---------- cadru și randare ---------- */
+const NAV = () => [[L('Privire de ansamblu', 'Overview'), [['panou', L('Panou', 'Dashboard')]]], [L('Documente', 'Documents'), [['facturi', L('Facturi emise', 'Invoices')], ['cheltuieli', L('Facturi primite', 'Bills')], ['banca', L('Bancă și casă', 'Bank and cash')], ['parteneri', L('Parteneri', 'Partners')], ['stocuri', L('Stocuri', 'Inventory')]]], [L('Contabilitate', 'Ledger'), [['jurnal', L('Registru-jurnal', 'Journal')], ['fisa', L('Fișa contului', 'Account ledger')], ['balanta', L('Balanță', 'Trial balance')], ['conturi', L('Plan de conturi', 'Chart of accounts')], ['imobilizari', L('Imobilizări', 'Fixed assets')], ['salarii', L('Salarii', 'Payroll')]]], [L('Fiscal', 'Tax'), [['tva', 'TVA'], ['inchidere', L('Închidere de lună', 'Month close')], ['calendar', L('Calendar fiscal', 'Tax calendar')], ['fiscal', L('Simulatoare', 'Simulators')]]], [L('Analiză', 'Analysis'), [['situatii', L('Bilanț și profit', 'Statements')], ['numerar', L('Numerar', 'Cash flow')], ['buget', L('Buget', 'Budget')], ['control', 'Control']]], [L('Firmă', 'Company'), [['firma', L('Setări', 'Settings')]]]];
+const cur = () => { const h = location.hash.slice(1); return V[h] ? h : 'panou'; };
+function render() {
+  const ae = document.activeElement, id = ae && ae.id, ss = ae && ae.selectionStart, se = ae && ae.selectionEnd, v = cur(), R = document.documentElement; R.lang = ui.lang; if (ui.theme) R.dataset.theme = ui.theme;
+  $('#skip').textContent = L('Sari la conținut', 'Skip to content'); $('#menu').textContent = L('Meniu', 'Menu'); $('#perl').textContent = L('Luna afișată', 'Month shown'); $('#bpal').textContent = L('Caută', 'Search'); $('#bpal').title = 'Ctrl+K'; $('#bundo').textContent = L('Anulează', 'Undo'); $('#blang').textContent = ui.lang === 'ro' ? 'EN' : 'RO'; $('#blang').setAttribute('aria-label', ui.lang === 'ro' ? 'Switch to English' : 'Treci în română'); $('#btheme').textContent = L('Temă', 'Theme');
+  const t = today().slice(0, 7), a = D.months[0] && D.months[0] < t ? D.months[0] : t, b = lastM() > t ? lastM() : t; if (!ui.m || ui.m < a || ui.m > b) ui.m = lastM(); $('#per').innerHTML = E.monthsBetween(a, b).reverse().map(m => `<option value="${m}"${m === ui.m ? ' selected' : ''}>${cap(mn(m))}${S.closed[m] ? L(' (închisă)', ' (closed)') : ''}</option>`).join('');
+  const n = S.bank.filter(x => !x.acc && !x.inv).length; $('#side').setAttribute('aria-label', L('Navigare principală', 'Main navigation')); $('#side').innerHTML = NAV().map(([g, xs]) => `<h2>${g}</h2>${xs.map(([k, l]) => `<a href="#${k}"${k === v ? ' aria-current="page"' : ''}>${l}${k === 'banca' && n ? `<b aria-label="${n} ${L('de potrivit', 'to match')}">${n}</b>` : ''}</a>`).join('')}`).join('') + `<h2>${L('Creat de Laura Andreea', 'Made by Laura Andreea')}</h2><a href="https://laurandreea10.github.io/codepen-portfolio/portfolio.html">${L('Portofoliu', 'Portfolio')}</a>`;
+  RO.disconnect(); charts = []; $('#tip').hidden = true; $('#view').innerHTML = V[v](); document.querySelectorAll('[data-ch]').forEach(e => { draw(e); RO.observe(e); });
+  if (id && id !== 'view') { const e = document.getElementById(id); if (e && e !== document.activeElement) { e.focus({ preventScroll: true }); if (ss != null && e.setSelectionRange && /text|search/.test(e.type)) try { e.setSelectionRange(ss, se); } catch {} } }
+  store.set(UIK, { ...ui, q: {}, pg: {} });
+}
+document.addEventListener('click', e => { const p = e.target.closest('[data-pi]'); if (p) return palGo(+p.dataset.pi); const b = e.target.closest('[data-act]'); if (b && !b.disabled) { A[b.dataset.act](b.dataset, b); } if (e.target.closest('.side a')) { $('#side').classList.remove('on'); $('#menu').setAttribute('aria-expanded', 'false'); } if (e.target.id === 'pal') $('#pal').close(); });
+document.addEventListener('input', e => { const x = e.target, d = x.dataset; if (x.id === 'palq') { pi = 0; return palR(); } if (d.q) { ui.q[d.q] = x.value; ui.pg[d.q] = 0; return render(); } if (d.ui && (x.type === 'range' || d.ui.startsWith('sim.'))) { set(ui, d.ui, x.value); return render(); } if (d.k && F) { set(F.data, d.k, x.type === 'checkbox' ? x.checked : x.value); const X = FORM[F.f]; if (d.re != null) { if (X.change) X.change(d.k, F.data); paint(); } else if (X.live) X.live(F.data, F.a); } });
+document.addEventListener('change', async e => {
+  const x = e.target, d = x.dataset;
+  if (x.id === 'per') { ui.m = x.value; ui.pg = {}; return render(); }
+  if (d.ui && x.tagName === 'SELECT') { set(ui, d.ui, x.value); ui.pg = {}; return render(); }
+  if (x.id === 'bankfile' && x.files[0]) { const r = E.parseStatement(await x.files[0].text()), ex = new Set(S.bank.map(b => b.date + b.amt + b.desc)), n = r.ok.filter(b => !ex.has(b.date + b.amt + b.desc) && !locked(b.date)); x.value = ''; if (!n.length) return toast(L('Nu am găsit operațiuni noi. Verifică coloanele și lunile închise.', 'No new lines found. Check the columns and closed months.')); commit(L('Extras importat', 'Statement imported'), String(n.length), () => n.forEach(b => S.bank.push({ ...b, id: uid() }))); return toast(L('Importat: ', 'Imported: ') + oper(n.length) + L(`. Omise: `, `. Skipped: `) + (r.ok.length - n.length + r.bad.length) + '.'); }
+  if (x.id === 'restore' && x.files[0]) { try { const o = JSON.parse(await x.files[0].text()), z = E.blank(); if (o.v !== 1 || ['invoices', 'partners', 'manual', 'bank', 'audit'].some(k => !Array.isArray(o[k]))) throw 0; const n = { ...z, ...o, co: { ...z.co, ...o.co }, par: { ...z.par, ...o.par } }; E.derive(n); commit(L('Copie restaurată', 'Backup restored'), x.files[0].name, () => S = n); ui.m = lastM(); render(); toast(L('Datele au fost restaurate.', 'Your data was restored.')); } catch { toast(L('Fișierul nu este o copie Partida validă.', 'This file is not a valid Partida backup.')); } x.value = ''; }
+});
+document.addEventListener('submit', e => { e.preventDefault(); if (!F) return; const f = F; try { FORM[f.f].save(f.data, f.a); if (F === f) shut(); } catch (x) { fail(x); } });
+$('#dlg').addEventListener('close', () => F = null);
+document.addEventListener('keydown', e => { const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('#pal').open) A.palette(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing && !F) { e.preventDefault(); e.shiftKey ? A.redo() : A.undo(); } else if (e.target.id === 'palq') { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pi = (pi + (e.key === 'ArrowDown' ? 1 : -1) + pr.length) % (pr.length || 1); palR(); } else if (e.key === 'Enter') { e.preventDefault(); palGo(pi); } } });
+addEventListener('hashchange', () => { if (location.hash === '#view') return $('#view').focus(); render(); scrollTo(0, 0); $('#view').focus({ preventScroll: true }); });
+$('#skip').addEventListener('click', e => { e.preventDefault(); $('#view').focus(); });
+
+/* ---------- pornire; un formular nesalvat supraviețuiește actualizării paginii ---------- */
+const start = h => { const u = store.get(UIK); if (u) ui = { ...ui, ...u, q: {}, pg: {} }; S = (h && h.S) || store.get(KEY) || E.demo(); try { refresh(); } catch (e) { console.error(e); S = E.demo(); refresh(); } if (h && h.m) ui.m = h.m; render(); if (h && h.F) { F = h.F; paint(); $('#dlg').showModal(); } };
+const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S, m: ui.m, F })); hot && hot.ready ? hot.ready(start) : start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
