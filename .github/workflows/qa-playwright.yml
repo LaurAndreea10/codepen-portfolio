@@ -1,0 +1,34 @@
+name: QA Playwright (web + API)
+on:
+  pull_request:
+    paths: ['qa/playwright/**', 'lead-scoring-studio/**', 'projects.json', '.github/workflows/qa-playwright.yml']
+  push:
+    branches: [main]
+    paths: ['qa/playwright/**', 'lead-scoring-studio/**', 'projects.json', '.github/workflows/qa-playwright.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: qa/playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa/playwright/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: qa/playwright/playwright-report/
+          retention-days: 14
