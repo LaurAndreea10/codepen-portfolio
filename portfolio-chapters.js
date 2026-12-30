@@ -227,13 +227,50 @@
       });
     });
 
-    // A link straight to one collection (e.g. #crm-projects) always shows it.
+    // A link straight to one collection (e.g. #crm-projects) selects its tab.
     const reveal = () => {
       const id = location.hash.slice(1);
-      if (ids.includes(id)) select(tabs.find(t => t.dataset.collection === 'all'), false);
+      if (ids.includes(id)) select(tabs.find(t => t.dataset.collection === id) || tabs.find(t => t.dataset.collection === 'all'), false);
     };
     window.addEventListener('hashchange', reveal);
+    // One theme at a time by default (the tab marked is-active in the HTML);
+    // without JS every collection stays visible.
+    if (!ids.includes(location.hash.slice(1))) select(tabs.find(t => t.classList.contains('is-active')) || tabs[0], false);
     reveal();
+  }
+
+  /* ---------- Jurnal: only the newest entries, the rest behind a button ---------- */
+  function initNowLimit() {
+    const panels = [
+      ['now-panel-done', '.now-checklist > li', 5],
+      ['now-panel-history', '.now-history > .now-history-week', 1]
+    ];
+    panels.forEach(([id, sel, keep]) => {
+      const panel = document.getElementById(id);
+      if (!panel || panel.querySelector('.now-more-toggle')) return;
+      panel.classList.add('now-limited');
+      panel.dataset.keep = String(keep);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary now-more-toggle';
+      btn.setAttribute('aria-expanded', 'false');
+      const label = () => {
+        const n = panel.querySelectorAll(sel).length;
+        const open = panel.classList.contains('is-expanded');
+        const text = open ? 'Arată mai puțin' : `Arată tot jurnalul (${n})`;
+        if (btn.textContent !== text) btn.textContent = text; // no-op writes would re-trigger the observer
+        if (btn.hidden !== (n <= keep)) btn.hidden = n <= keep;
+      };
+      btn.addEventListener('click', () => {
+        const open = panel.classList.toggle('is-expanded');
+        btn.setAttribute('aria-expanded', String(open));
+        label();
+      });
+      panel.appendChild(btn);
+      label();
+      // assets/now-log.js and main.js add or rebuild entries later: keep the count right.
+      if ('MutationObserver' in window) new MutationObserver(label).observe(panel, { childList: true, subtree: true });
+    });
   }
 
   /* The search/filter tool (portfolio-upgrades.js) belongs to the whole
@@ -297,6 +334,7 @@
     initOffset();
     initNowBar();
     initCollectionTabs();
+    initNowLimit();
     placeDiscoveryTool();
     // portfolio-upgrades.js may run after us.
     setTimeout(placeDiscoveryTool, 300);
