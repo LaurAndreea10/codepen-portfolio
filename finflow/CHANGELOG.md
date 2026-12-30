@@ -1,5 +1,11 @@
 # FinFlow Contabilitate Pro · Istoric versiuni
 
+## 2026-12-30 — v1.1.0 · Consolidarea restaurării (în review)
+
+- RO: Restaurarea acceptă numai un backup complet în formatul FinFlow curent; refuză liste lipsă, rânduri invalide și tipuri incorecte, fără a înlocui datele. Listele goale rămân goale, fără completare cu demonstrații.
+- RO: Confirmarea afișează numărul exact de tranzacții și facturi restaurate. Anularea și erorile de salvare păstrează datele existente.
+- EN: Complete current-format backups are validated before confirmation; empty lists remain empty, and cancel/save failure preserves existing data. Regression tests cover invalid files, exact round-trip, cancellation and storage failure.
+
 ## 2026-12-29 — v1.1.0 · Reparații din testare
 
 - RO: Importul unui backup verifică întâi fișierul. Un JSON care nu e backup FinFlow (fără setări sau registru) e refuzat, cu mesaj clar, iar datele rămân neschimbate. Înainte, un astfel de fișier ștergea toate datele. (FF-03)

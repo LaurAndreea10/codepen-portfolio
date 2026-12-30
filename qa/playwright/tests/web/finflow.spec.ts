@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type Dialog } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { FinFlowPage } from '../../pages/FinFlowPage';
 
@@ -115,6 +115,9 @@ test.describe('Registru și backup', () => {
     page.once('dialog', d => d.accept()); // importul cere confirmare (FF-03)
     await app.restore(backup);
     await expect.poll(() => app.transactionCount()).toBe(5);
+    expect(await app.stored()).toEqual(JSON.parse(backup));
+    await page.reload();
+    expect(await app.stored()).toEqual(JSON.parse(backup));
   });
 });
 
@@ -138,25 +141,98 @@ test.describe('Bug-uri reparate în v1.1.0', () => {
     await expect(page.getByLabel('Sumă', { exact: false })).toBeVisible();
   });
 
-  test('FF-03 un JSON care nu e backup FinFlow nu șterge datele', async ({ page }) => {
+  const invalidMessage = 'Fișierul nu e un backup FinFlow complet și valid. Datele au rămas neschimbate.';
+  const storedRaw = (page: Page) =>
+    page.evaluate(() => localStorage.getItem('finflow-accounting-v1'));
+
+  test('FF-03 JSON străin, incomplet sau cu rânduri invalide nu atinge datele', async ({ page }) => {
     await app.loadDemo();
     await app.open('settings');
-    page.once('dialog', d => d.accept());
-    await app.restore('{"foo":1}');
-    await expect(app.toast).toHaveText('Fișierul nu e un backup FinFlow (lipsesc setările sau registrul). Datele au rămas neschimbate.');
-    expect(await app.transactionCount()).toBe(5);
+    const before = await storedRaw(page);
+    const complete = JSON.parse(before!);
+    const { invoices: _invoices, ...missingInvoices } = complete;
+    const cases = [
+      { data: '{"foo":1}', message: invalidMessage },
+      { data: '{', message: 'Fișierul nu e un JSON valid. Datele au rămas neschimbate.' },
+      { data: JSON.stringify(missingInvoices), message: invalidMessage },
+      { data: JSON.stringify({ ...complete, invoices: [null] }), message: invalidMessage },
+      { data: JSON.stringify({ ...complete, invoices: [{ ...complete.invoices[0], amount: 'invalid' }] }), message: invalidMessage },
+      { data: JSON.stringify({ ...complete, transactions: [{ ...complete.transactions[0], date: '2026-02-31' }] }), message: invalidMessage },
+      { data: JSON.stringify({ ...complete, settings: { ...complete.settings, companyCurrency: '??' } }), message: invalidMessage },
+      { data: JSON.stringify({ ...complete, products: null }), message: invalidMessage },
+    ];
+    let dialogs = 0;
+    const unexpected = (d: Dialog) => { dialogs++; return d.dismiss(); };
+    page.on('dialog', unexpected);
+    for (const fixture of cases) {
+      await app.toast.evaluate(el => { el.textContent = ''; }); // wait for this read, not the previous matching toast
+      await app.restore(fixture.data);
+      await expect(app.toast).toHaveText(fixture.message);
+      expect(await storedRaw(page)).toBe(before);
+      await expect(page.locator('#restoreFile')).toHaveValue('');
+    }
+    page.off('dialog', unexpected);
+    expect(dialogs).toBe(0);
+    await page.reload();
+    expect(await storedRaw(page)).toBe(before);
   });
 
-  test('FF-03 importul unui backup cere confirmare înainte să înlocuiască datele', async ({ page }) => {
+  test('FF-03 anularea restaurării păstrează backupul existent octet cu octet', async ({ page }) => {
     await app.loadDemo();
     await app.open('settings');
-    const backup = JSON.stringify({ ...(await app.stored<object>()), transactions: [] });
-    let asked = false;
-    page.once('dialog', d => { asked = true; return d.dismiss(); });
+    const before = await storedRaw(page);
+    const backup = JSON.stringify({ ...JSON.parse(before!), transactions: [], invoices: [] });
+    let preview = '';
+    page.once('dialog', d => { preview = d.message(); return d.dismiss(); });
     await app.restore(backup);
-    await page.waitForTimeout(500);
-    expect(asked).toBe(true);
-    expect(await app.transactionCount()).toBe(5);
+    await expect(app.toast).toHaveText('Import anulat. Datele au rămas neschimbate.');
+    expect(preview).toContain('5 tranzacții, 3 facturi');
+    expect(preview).toContain('0 tranzacții, 0 facturi');
+    expect(await storedRaw(page)).toBe(before);
+    await page.reload();
+    expect(await storedRaw(page)).toBe(before);
+  });
+
+  test('FF-03 backup complet cu liste goale se restaurează exact, fără date demo', async ({ page }) => {
+    await app.loadDemo();
+    await app.open('settings');
+    const backup = { ...JSON.parse((await storedRaw(page))!), invoices: [], contacts: [], products: [] };
+    backup.settings.companyName = 'Companie test';
+    // A manually added bank row does not require the optional match property.
+    const { match: _match, ...bankRow } = backup.bank[0];
+    backup.bank = [bankRow];
+    let preview = '';
+    page.once('dialog', d => { preview = d.message(); return d.accept(); });
+    await app.restore(JSON.stringify(backup));
+    await expect(app.toast).toHaveText('Backup importat');
+    expect(preview).toContain('5 tranzacții, 0 facturi');
+    expect(await app.stored()).toEqual(backup);
+    await page.reload();
+    expect(await app.stored()).toEqual(backup);
+    await app.open('invoices');
+    await expect(page.locator('#invoicesTable')).toContainText('Nicio factură găsită');
+  });
+
+  test('FF-03 eroarea de salvare păstrează datele și interfața anterioară', async ({ page }) => {
+    await app.loadDemo();
+    await app.open('settings');
+    const before = await storedRaw(page);
+    const backup = { ...JSON.parse(before!), transactions: [], invoices: [] };
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key === 'finflow-accounting-v1') throw new DOMException('Test quota', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    });
+    page.once('dialog', d => d.accept());
+    await app.restore(JSON.stringify(backup));
+    await expect(app.toast).toHaveText('Backup-ul nu a putut fi restaurat. Datele au rămas neschimbate.');
+    expect(await storedRaw(page)).toBe(before);
+    await app.open('transactions');
+    await expect(app.transactionRows).toHaveCount(5);
+    await page.reload();
+    expect(await storedRaw(page)).toBe(before);
   });
 
   test('FF-04 o reducere negativă nu mărește baza facturii', async ({ page }) => {

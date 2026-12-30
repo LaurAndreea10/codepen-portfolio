@@ -222,8 +222,46 @@
       {title:'ANAF · Codul fiscal actualizat',date:'sursă legislativă',url:'https://static.anaf.ro/static/10/Anaf/legislatie/Cod_fiscal_norme.htm',note:'Textul Codului fiscal și norme metodologice.'}
     ];
     function normalizeData(saved){ saved.settings={...initialData.settings,...saved.settings}; saved.demoSetup={...initialData.demoSetup,...saved.demoSetup}; ['transactions','invoices','contacts','products','assets','employees','documents','bank','automations','integrations','companies','sourceChecks','closings','budgets','audit'].forEach(k=>{if(!Array.isArray(saved[k]))saved[k]=structuredClone(initialData[k]);}); if(!saved.lastBackup)saved.lastBackup='—'; return saved; }
-    // un backup FinFlow e un obiect cu setări și registru de tranzacții; orice alt JSON e refuzat înainte să atingă datele
-    function isFinFlowBackup(x){ return !!x && typeof x==='object' && !Array.isArray(x) && !!x.settings && typeof x.settings==='object' && Array.isArray(x.transactions); }
+    // Restore accepts complete current-format exports only. Loading existing local data is a separate path.
+    function isFinFlowBackup(x){
+      const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+      const scalar=(v,t)=>typeof v===t&&(t!=='number'||Number.isFinite(v));
+      const fields=(v,shape)=>object(v)&&Object.entries(shape).every(([k,sample])=>Object.hasOwn(v,k)&&scalar(v[k],typeof sample));
+      const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+      const timestamp=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&Number.isFinite(Date.parse(v));
+      const safeId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]+$/.test(v);
+      const enums=(v,...values)=>values.includes(v);
+      if(!object(x)||!fields(x.settings,initialData.settings)||!fields(x.demoSetup,initialData.demoSetup)||typeof x.lastBackup!=='string'||!x.lastBackup)return false;
+      const settings=x.settings;
+      if(!enums(settings.companyCurrency,'RON','EUR','USD')||!enums(settings.legalForm,'pfa-real','pfa-norm','srl-micro','srl-profit','other')||!enums(settings.activityType,'services','digital','commerce','production','horeca','liberal')||!enums(settings.theme,'light','dark'))return false;
+      const rows=(key,check,hasIds=true)=>{
+        if(!Array.isArray(x[key]))return false;
+        const seen=new Set();
+        return x[key].every(row=>{
+          if(!object(row)||!check(row))return false;
+          if(!hasIds)return true;
+          if(!safeId(row.id)||seen.has(row.id))return false;
+          seen.add(row.id);return true;
+        });
+      };
+      // All collections are required, including intentionally empty ones.
+      // Fields match what FinFlow writes; bank.match is optional for manually created rows.
+      return rows('transactions',r=>fields(r,initialData.transactions[0])&&day(r.date)&&enums(r.type,'income','expense'))
+        &&rows('invoices',r=>fields(r,initialData.invoices[0])&&day(r.date)&&day(r.due)&&enums(r.kind,'issued','received')&&enums(r.status,'draft','sent','paid','overdue'))
+        &&rows('contacts',r=>fields(r,initialData.contacts[0])&&enums(r.kind,'client','supplier','both'))
+        &&rows('products',r=>fields(r,initialData.products[0])&&enums(r.kind,'product','service'))
+        &&rows('assets',r=>fields(r,initialData.assets[0])&&day(r.date))
+        &&rows('employees',r=>fields(r,initialData.employees[0])&&enums(r.kind,'angajat','colaborator','administrator'))
+        &&rows('documents',r=>fields(r,initialData.documents[0])&&day(r.date)&&enums(r.status,'review','linked'))
+        &&rows('bank',r=>fields(r,{id:'',date:'',description:'',amount:0,type:'',status:''})&&day(r.date)&&enums(r.type,'income','expense')&&enums(r.status,'matched','unmatched')&&(!Object.hasOwn(r,'match')||typeof r.match==='string'))
+        &&rows('automations',r=>fields(r,initialData.automations[0])&&day(r.next))
+        &&rows('integrations',r=>fields(r,initialData.integrations[0]))
+        &&rows('companies',r=>fields(r,initialData.companies[0]))
+        &&rows('sourceChecks',r=>fields(r,{url:'',date:''})&&timestamp(r.date),false)
+        &&rows('closings',r=>fields(r,{id:'',period:'',date:'',income:0,expense:0,vat:0,complete:false,note:''})&&/^\d{4}-(0[1-9]|1[0-2])$/.test(r.period)&&timestamp(r.date)&&fields(r.checks,{transactions:false,invoices:false,bank:false,documents:false,backup:false,sources:false}))
+        &&rows('budgets',r=>fields(r,initialData.budgets[0]))
+        &&rows('audit',r=>fields(r,initialData.audit[0])&&timestamp(r.date));
+    }
     function loadData(){ try { const saved=JSON.parse(localStorage.getItem(KEY)); if(saved) return normalizeData(saved); return structuredClone(initialData); } catch { return structuredClone(initialData); } }
     function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
     function uid(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -351,11 +389,30 @@
     document.addEventListener('click',e=>{ const nav=e.target.closest('[data-view]');if(nav){navigate(nav.dataset.view);return;} const link=e.target.closest('[data-view-link]');if(link){navigate(link.dataset.viewLink);return;} const modal=e.target.closest('[data-modal]');if(modal){openModal(modal.dataset.modal);return;} if(e.target.closest('#closeModal,[data-close]')){closeModal();return;} const print=e.target.closest('[data-print-invoice]');if(print){printInvoice(print.dataset.printInvoice);return;} const xml=e.target.closest('[data-xml-invoice]');if(xml){exportInvoiceXml(xml.dataset.xmlInvoice);return;} const validation=e.target.closest('[data-validate-invoice]');if(validation){validateInvoice(validation.dataset.validateInvoice);return;} const editable=['transaction','invoice','contact','product','asset','employee','document','bank','automation'].find(k=>e.target.closest(`[data-edit-${k}]`));if(editable){const node=e.target.closest(`[data-edit-${editable}]`),key='edit'+editable[0].toUpperCase()+editable.slice(1);openModal(editable,node.dataset[key]);return;} const deletable=['transaction','invoice','contact','budget','product','asset','employee','document','bank','automation'].find(k=>e.target.closest(`[data-delete-${k}]`));if(deletable){deleteEntity(deletable,e.target.closest(`[data-delete-${deletable}]`).dataset['delete'+deletable[0].toUpperCase()+deletable.slice(1)]);return;} const match=e.target.closest('[data-match-bank]');if(match){const b=data.bank.find(x=>x.id===match.dataset.matchBank);if(b){b.status=b.status==='matched'?'unmatched':'matched';addAudit('Reconciliere bancară',`${b.description}: ${b.status}`);save();render();toast('Status bancar actualizat');}return;} const toggle=e.target.closest('[data-toggle-automation]');if(toggle){const a=data.automations.find(x=>x.id===toggle.dataset.toggleAutomation);if(a){a.active=!a.active;save();render();toast('Automatizarea a fost actualizată');}return;} const integration=e.target.closest('[data-integration]');if(integration){toast('Conector pregătit: autentificarea/API-ul trebuie configurat separat');return;} });
     document.addEventListener('submit',e=>{if(e.target.id==='entityForm'){e.preventDefault();saveEntity(e.target);}});
     ['transactionSearch','transactionType','transactionMonth','invoiceSearch','invoiceStatus','contactSearch','contactKind','productSearch','productKind','documentSearch','documentType'].forEach(id=>document.getElementById(id)?.addEventListener('input',render)); document.getElementById('clearTransactionFilters').addEventListener('click',()=>{document.getElementById('transactionSearch').value='';document.getElementById('transactionType').value='all';document.getElementById('transactionMonth').value='all';render();});
-    document.getElementById('quickAdd').addEventListener('click',()=>openModal('transaction')); document.getElementById('quickExport').addEventListener('click',exportBackup);document.getElementById('backupBtn').addEventListener('click',exportBackup);document.getElementById('exportCsv').addEventListener('click',exportCsv);document.getElementById('restoreBtn').addEventListener('click',()=>document.getElementById('restoreFile').click());document.getElementById('restoreFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{e.target.value=''; let incoming; try{incoming=JSON.parse(r.result);}catch{toast('Fișierul nu e un JSON valid. Datele au rămas neschimbate.');return;}
-      if(!isFinFlowBackup(incoming)){toast('Fișierul nu e un backup FinFlow (lipsesc setările sau registrul). Datele au rămas neschimbate.');return;}
-      const now=`${data.transactions.length} tranzacții, ${data.invoices.length} facturi`, next=`${incoming.transactions.length} tranzacții, ${(incoming.invoices||[]).length} facturi`;
-      if(!confirm(`Înlocuiești datele actuale (${now}) cu backup-ul (${next})? Datele actuale se pierd dacă nu le-ai exportat.`)){toast('Import anulat. Datele au rămas neschimbate.');return;}
-      data=normalizeData(incoming); save(); render(); toast('Backup importat');};r.readAsText(f);});
+    document.getElementById('quickAdd').addEventListener('click',()=>openModal('transaction')); document.getElementById('quickExport').addEventListener('click',exportBackup);document.getElementById('backupBtn').addEventListener('click',exportBackup);document.getElementById('exportCsv').addEventListener('click',exportCsv);document.getElementById('restoreBtn').addEventListener('click',()=>document.getElementById('restoreFile').click());document.getElementById('restoreFile').addEventListener('change',e=>{
+      const input=e.target,f=input.files[0];if(!f)return;
+      input.value='';
+      const r=new FileReader();
+      r.onerror=()=>toast('Fișierul nu a putut fi citit. Datele au rămas neschimbate.');
+      r.onload=()=>{
+        let incoming;
+        try{incoming=JSON.parse(r.result);}catch{toast('Fișierul nu e un JSON valid. Datele au rămas neschimbate.');return;}
+        if(!isFinFlowBackup(incoming)){toast('Fișierul nu e un backup FinFlow complet și valid. Datele au rămas neschimbate.');return;}
+        const now=`${data.transactions.length} tranzacții, ${data.invoices.length} facturi`, next=`${incoming.transactions.length} tranzacții, ${incoming.invoices.length} facturi`;
+        if(!confirm(`Înlocuiești datele actuale (${now}) cu backup-ul (${next})? Datele actuale se pierd dacă nu le-ai exportat.`)){toast('Import anulat. Datele au rămas neschimbate.');return;}
+        const previous=data;
+        try{
+          // Render before committing to storage; never normalize imports with demo defaults.
+          data=incoming;render();save();
+        }catch{
+          data=previous;
+          try{render();}catch{}
+          toast('Backup-ul nu a putut fi restaurat. Datele au rămas neschimbate.');return;
+        }
+        toast('Backup importat');
+      };
+      r.readAsText(f);
+    });
     document.getElementById('themeBtn').addEventListener('click',()=>{data.settings.theme=data.settings.theme==='dark'?'light':'dark';save();renderSettings();}); document.getElementById('saveSettings').addEventListener('click',()=>{['companyName','companyCui','companyEmail','companyCurrency','companyAddress','legalForm','activityType','vatRegistered','vatPeriod'].forEach(k=>data.settings[k]=document.getElementById(k).value);data.settings.dueNotice=document.getElementById('prefDue').checked;data.settings.confirmDelete=document.getElementById('prefConfirm').checked;data.settings.defaultVat=Number(document.getElementById('defaultVat').value);data.settings.microRate=Number(document.getElementById('microRate').value)||1;data.settings.profitRate=Number(document.getElementById('profitRate').value)||16;data.demoSetup={...data.demoSetup,demoLoaded:true,profileConfigured:true,lastAction:'Profil configurat manual'};addAudit('Setări actualizate','Profil fiscal și preferințele companiei au fost salvate.');save();render();toast('Setările au fost salvate');}); document.getElementById('clearDataBtn').addEventListener('click',()=>{if(confirm('Se vor șterge datele demo și toate înregistrările locale. Continui?')){data={...structuredClone(initialData),transactions:[],invoices:[],contacts:[],products:[],assets:[],employees:[],documents:[],bank:[],automations:[],budgets:[],audit:[]};save();render();toast('Datele au fost șterse');}}); document.getElementById('printReport').addEventListener('click',()=>window.print()); document.getElementById('downloadReport').addEventListener('click',()=>{const text=`${data.settings.companyName}\nRAPORT FINANCIAR · ${new Date().toLocaleDateString('ro-RO')}\n\n`+document.getElementById('pnlReport').innerText+'\n\n'+document.getElementById('kpiReport').innerText;const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='finflow-raport.txt';a.click();URL.revokeObjectURL(a.href);toast('Raport descărcat');});
     document.getElementById('calculatorPanel').addEventListener('input',calculateCalculators); document.getElementById('calculatorPanel').addEventListener('change',calculateCalculators); document.getElementById('exportInvoicesCsv').addEventListener('click',exportInvoicesCsv); document.getElementById('closeMonth').addEventListener('click',closeCurrentMonth); document.getElementById('importBankCsv').addEventListener('click',()=>document.getElementById('bankCsvFile').click()); document.getElementById('bankCsvFile').addEventListener('change',e=>{if(e.target.files[0])importBankCsv(e.target.files[0]);}); document.getElementById('loadDemoBtn').addEventListener('click',loadDemoData); document.getElementById('applyDemoProfileBtn').addEventListener('click',applyDemoProfile); document.getElementById('markSourcesChecked').addEventListener('click',()=>{data.sourceChecks=officialSources.map(s=>({url:s.url,date:new Date().toISOString()}));addAudit('Surse oficiale verificate','Lista ANAF a fost marcată ca verificată local.');save();renderProduction();toast('Sursele au fost marcate ca verificate');}); document.getElementById('addCompany').addEventListener('click',()=>{const name=prompt('Denumirea noului profil de companie:');if(!name)return;const cui=prompt('CUI/CIF (opțional):')||'';data.companies.push({id:uid('co'),name,cui,active:false});addAudit('Profil companie adăugat',name);save();renderProduction();toast('Profil local adăugat');}); document.getElementById('installPwa').addEventListener('click',async()=>{if(window.deferredInstallPrompt){window.deferredInstallPrompt.prompt();await window.deferredInstallPrompt.userChoice;window.deferredInstallPrompt=null;}else toast('Instalarea PWA este disponibilă după deschiderea aplicației prin HTTPS/localhost');});
     document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});
