@@ -1,6 +1,6 @@
 # Teste automate: Playwright + TypeScript
 
-Teste web și API pentru portofoliu. Primul proiect acoperit e **Lead Scoring Studio**; ID-urile `TC-xx` și `BUG-xx` sunt aceleași ca în foaia de testare manuală.
+Teste web și API pentru portofoliu. Proiecte acoperite: **Lead Scoring Studio** și **Customer Health Dashboard** (`tests/web/customer-health.spec.ts`, bug-uri CH-01…CH-03); ID-urile `TC-xx` și `BUG-xx` sunt aceleași ca în foaia de testare manuală.
 
 ## Pornire
 
