@@ -1,5 +1,12 @@
 # Changelog — Produse digitale
 
+## 1.3.4 — butoane fără emoji citite, paragraful demo întreg în EN
+
+- RO: În configuratorul widgeturilor, emoji-urile din butoane (Roată, Răzuit, Quiz, Memory, Crăciun) și săgeata de la descărcare sunt ascunse pentru cititoarele de ecran. Înainte, telefonul citea „ferris wheel Roată” sau „Christmas tree Crăciun”; acum se aude doar numele butonului, în RO și în EN.
+- RO: Pe pagina studioului, în EN, paragraful de lângă roata demo crea o a doua roată în interiorul lui și textul se rupea. Acum se citește ca text, la fel ca în RO. Reparat și în index.pen.html.
+- RO: Verificat în Chromium, prin arborele de accesibilitate, pe varianta Crăciun (RO și EN): numele butoanelor, anunțurile din Memory, cardul de răzuit și copierea codului. Testul de mână cu VoiceOver și TalkBack rămâne de făcut.
+- EN: Emoji in the widget configurator buttons are hidden from screen readers; the studio's EN demo paragraph no longer renders a second wheel inside itself.
+
 ## 1.3.3 — iconițele din Memory au nume clare
 
 - RO: În Memory, cartonașele întoarse nu mai au ca nume emoji-ul, care pe telefon se citea cu numele lui oficial („om de zăpadă fără zăpadă”) sau deloc. Acum se aude un nume scurt, în limba widgetului: brad, cadou, om de zăpadă, fulg de nea, clopoțel, ren, iar pentru varianta standard căpșună, lămâie, kiwi, afine, piersică, struguri. La fel în anunțuri („Carte întoarsă: clopoțel”, „Pereche găsită: brad”).

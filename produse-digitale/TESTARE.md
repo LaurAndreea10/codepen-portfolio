@@ -41,7 +41,7 @@ Notează lângă fiecare punct: ✅ merge, ⚠️ merge, dar sună ciudat, ❌ b
 
 ## Pagina de configurare
 
-- [ ] Butoanele Roată / Răzuit / Quiz / Memory se anunță ca butoane apăsate sau neapăsate.
+- [ ] Butoanele Roată / Răzuit / Quiz / Memory se anunță ca butoane apăsate sau neapăsate, doar cu numele lor (fără „ferris wheel”, „coin” sau alt nume de emoji).
 - [ ] Jurnalul de evenimente nu mai vorbește singur după un câștig; îl poți citi când ajungi la el.
 - [ ] Butoanele EN, temă și contrast ridicat se pot folosi; widgetul trece pe limba aleasă.
 
