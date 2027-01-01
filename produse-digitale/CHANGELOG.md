@@ -1,5 +1,11 @@
 # Changelog — Produse digitale
 
+## 1.3.4 — testul de iarnă se poate face și după Bobotează
+
+- RO: TESTARE.md are legături directe, de atins pe telefon, spre pagina widgeturilor și spre varianta Crăciun cu decorul pornit (`?preset=craciun&iarna=1`), plus o notă că varianta se poate testa oricând, nu doar în sezon.
+- RO: Verificarea automată a secțiunilor de iarnă a fost reluată în Chromium (roată, card de răzuit, quiz, memory, RO și EN, butonul ❄, ninsoarea la mișcare redusă): totul a trecut, fără reparații de cod. Testul de mână cu VoiceOver și TalkBack rămâne de făcut.
+- EN: TESTARE.md gets tappable links and a note that the Christmas preset and winter decor can be tested any time with `?preset=craciun&iarna=1`; automated re-check passed, no code changes.
+
 ## 1.3.3 — iconițele din Memory au nume clare
 
 - RO: În Memory, cartonașele întoarse nu mai au ca nume emoji-ul, care pe telefon se citea cu numele lui oficial („om de zăpadă fără zăpadă”) sau deloc. Acum se aude un nume scurt, în limba widgetului: brad, cadou, om de zăpadă, fulg de nea, clopoțel, ren, iar pentru varianta standard căpșună, lămâie, kiwi, afine, piersică, struguri. La fel în anunțuri („Carte întoarsă: clopoțel”, „Pereche găsită: brad”).

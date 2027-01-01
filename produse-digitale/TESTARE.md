@@ -1,6 +1,6 @@
 # Test de mână cu cititorul de ecran — Gamified Widgets
 
-Lista de pași pentru verificarea reală, pe telefon. Deschide `widgets/` în browserul telefonului, pornește cititorul de ecran și treci prin fiecare widget doar cu gesturi.
+Lista de pași pentru verificarea reală, pe telefon. Deschide [pagina widgeturilor](https://laurandreea10.github.io/codepen-portfolio/produse-digitale/widgets/) în browserul telefonului, pornește cititorul de ecran și treci prin fiecare widget doar cu gesturi.
 
 - **iPhone · VoiceOver:** Configurări → Accesibilitate → VoiceOver. Glisezi la dreapta / stânga ca să treci de la un element la altul, atingi de două ori ca să activezi.
 - **Android · TalkBack:** Setări → Accesibilitate → TalkBack. Aceleași gesturi: glisare pentru navigare, atingere dublă pentru activare.
@@ -47,14 +47,18 @@ Notează lângă fiecare punct: ✅ merge, ⚠️ merge, dar sună ciudat, ❌ b
 
 ## Varianta Crăciun (în sezon, decembrie – Bobotează)
 
-Deschide `widgets/?preset=craciun` (sau apasă „🎄 Crăciun” în configurator) și reia pe scurt fiecare widget.
+Deschide [varianta Crăciun, cu decorul pornit](https://laurandreea10.github.io/codepen-portfolio/produse-digitale/widgets/?preset=craciun&iarna=1) (sau apasă „🎄 Crăciun” în configurator) și reia pe scurt fiecare widget.
+
+> Se poate testa și în afara sezonului: `?preset=craciun` alege varianta, iar `?iarna=1` pornește decorul și butonul ❄ oricând. Cu `?iarna=0` decorul rămâne oprit chiar și în decembrie.
+>
+> Verificarea automată a secțiunilor de iarnă (Chromium, arborele de accesibilitate, cu și fără reducerea mișcării) a trecut pe toate punctele de mai jos, la începutul lui ianuarie. Rămâne de ascultat pe telefon.
 
 - [ ] Butoanele Standard / Crăciun se anunță ca apăsat / neapăsat, iar trecerea pe Crăciun schimbă titlul widgetului ales.
 - [ ] Roata: premiile de sărbători se aud în lista roții, iar rezultatul se aude o singură dată.
 - [ ] Card de răzuit: „Cadoul de sub brad” se anunță ca acoperit; premiul („Ambalare cadou gratuită…”) se aude abia după „Dezvăluie”.
 - [ ] Quiz „Ce cadou i se potrivește?”: întrebările și recomandarea finală se aud corect.
 - [ ] Memory de iarnă: iconițele se citesc „brad”, „cadou”, „om de zăpadă”, „fulg de nea”, „clopoțel”, „ren” (în EN: Christmas tree, gift…), nu ca „simbol”, nume lungi de emoji sau tăcere.
-- [ ] Codul CRACIUN e citit ca un cuvânt, nu literă cu literă în mod ciudat, și se lipește corect în Notițe.
+- [ ] Codul CRACIUN e citit ca un cuvânt, nu literă cu literă în mod ciudat, și se lipește corect în Notițe. La roată codul primește și un sufix de litere (de exemplu „CRACIUN-JTXZ”); e firesc ca sufixul să fie citit literă cu literă.
 - [ ] Cu limba pe EN, titlurile și premiile trec în engleză.
 
 ## Decorul de iarnă (orice pagină)
