@@ -1,0 +1,33 @@
+name: Labs · Flutter
+on:
+  pull_request:
+    paths: ['labs/flutter/**', '.github/workflows/labs-flutter.yml']
+  push:
+    branches: [main]
+    paths: ['labs/flutter/**', '.github/workflows/labs-flutter.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: labs/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --release --base-href /codepen-portfolio/lead-scoring-flutter/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lead-scoring-flutter-web
+          path: labs/flutter/build/web
+          retention-days: 14
