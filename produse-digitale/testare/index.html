@@ -91,7 +91,8 @@
   const key = () => "test-" + device;
   function load() { try { return JSON.parse(store.get(key()) || "{}"); } catch (e) { return {}; } }
   function save(data) { store.set(key(), JSON.stringify(data)); }
-  const itemId = (s, i) => (s.title + "|" + i).toLowerCase().replace(/[^a-zăâîșțşţ]+/g, "-");
+  // indexul se adaugă după ce titlul e curățat, altfel toate punctele unei secțiuni ar avea aceeași cheie
+  const itemId = (s, i) => s.title.toLowerCase().replace(/[^a-zăâîșțşţ]+/g, "-") + "#" + i;
 
   function parse(md) {
     const out = []; let cur = null;
