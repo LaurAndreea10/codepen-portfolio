@@ -1,5 +1,12 @@
 # Changelog — Produse digitale
 
+## 1.3.4 — lista de test pe telefon, focus la finalul Memory
+
+- RO: Pagină de lucru nouă, `testare/` (noindex, în afara sitemap-ului): citește TESTARE.md și transformă fiecare punct într-o întrebare cu ✅ / ⚠️ / ❌ și loc pentru ce s-a auzit. Bifele rămân în browser, separat pentru iPhone · VoiceOver și Android · TalkBack; butonul „Copiază rezultatele” dă un text Markdown gata de lipit înapoi în TESTARE.md.
+- RO: Memory: la finalul jocului, focusul nu mai rămâne pe ultima carte, acum inactivă. Trece pe „Copiază codul” după câștig sau pe „Reia” când s-au terminat mutările, ca la roată și la cardul de răzuit. index.pen.html e sincronizat.
+- RO: Verificare automată în Chromium (iPhone emulat, mișcare redusă, RO și EN, standard și Crăciun): numele iconițelor din Memory, anunțurile roții și ale cardului de răzuit, butonul ❄ și ninsoarea ascunsă cititoarelor. Testul de mână rămâne de făcut.
+- EN: New noindex work page `testare/` for the manual VoiceOver/TalkBack checklist (saved per device, copyable as Markdown); Memory now moves focus to the copy or restart button when the game ends.
+
 ## 1.3.3 — iconițele din Memory au nume clare
 
 - RO: În Memory, cartonașele întoarse nu mai au ca nume emoji-ul, care pe telefon se citea cu numele lui oficial („om de zăpadă fără zăpadă”) sau deloc. Acum se aude un nume scurt, în limba widgetului: brad, cadou, om de zăpadă, fulg de nea, clopoțel, ren, iar pentru varianta standard căpșună, lămâie, kiwi, afine, piersică, struguri. La fel în anunțuri („Carte întoarsă: clopoțel”, „Pereche găsită: brad”).

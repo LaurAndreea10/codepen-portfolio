@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ro" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Test cu cititorul de ecran — Produse digitale</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Pagină de lucru: lista de test de mână cu VoiceOver și TalkBack pentru produsele digitale, de bifat pe telefon.">
+<meta name="author" content="Laura Andreea">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/pd.css">
+<style>
+  .t-wrap { max-width: 760px; }
+  .t-bar { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .t-sec { margin-top: 26px; }
+  .t-sec h2 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: clamp(1.3rem, 4vw, 1.7rem); }
+  .t-done { font: 600 .75rem var(--mono); color: var(--on-cyan); background: var(--green); padding: 2px 9px; border-radius: 999px; }
+  .t-done[hidden] { display: none; }
+  .t-open { font-size: .85rem; }
+  fieldset.t-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; background: var(--surface); }
+  fieldset.t-item legend { padding: 0 6px; font-weight: 600; line-height: 1.45; }
+  .t-opts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .t-opts label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; min-height: 44px; font-size: .9rem; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; margin: 0; font-weight: 600; }
+  .t-opts input { width: 18px; height: 18px; margin: 0; accent-color: var(--cyan); }
+  .t-opts label:has(input:checked) { border-color: var(--cyan); background: var(--surface-2); }
+  .t-opts label:focus-within { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .t-note { margin-top: 10px; }
+  .t-note[hidden] { display: none; }
+  .t-note textarea, #device-note { width: 100%; min-height: 64px; }
+  .t-item[data-state="ok"] { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+  .t-item[data-state="warn"] { border-color: color-mix(in srgb, var(--amber) 65%, transparent); }
+  .t-item[data-state="bad"] { border-color: color-mix(in srgb, var(--danger) 65%, transparent); }
+  .t-md code { font: .9em var(--mono); }
+  @media (prefers-reduced-motion: reduce) { .btn, .chip-btn { transition: none; } }
+</style>
+</head>
+<body data-title-en="Screen reader test — Digital products">
+<a class="skip" href="#main" data-en="Skip to content">Sari la conținut</a>
+<header class="pd-head"><div class="wrap">
+  <a class="pd-brand" href="../">◆ <span data-en="Digital <b>products</b>">Produse <b>digitale</b></span></a>
+  <nav class="pd-crumbs" aria-label="Breadcrumb"><a href="../" data-en="Digital products">Produse digitale</a>/<span data-en="Test">Testare</span></nav>
+  <div class="pd-tools"><button id="contrastBtn" class="btn btn-sm" type="button" aria-label="Contrast ridicat" data-en-label="High contrast">◐</button><button id="langBtn" class="btn btn-sm" type="button">EN</button><button id="themeBtn" class="btn btn-sm" type="button">☀</button></div>
+</div></header>
+
+<main id="main" class="wrap t-wrap">
+  <section class="hero" style="padding-bottom:10px">
+    <span class="eyebrow" data-en="Work page">Pagină de lucru</span>
+    <h1 data-en="Screen reader test">Test cu cititorul de ecran</h1>
+    <p class="lead" data-en="Open this page on the phone, next to the widget you are testing. Mark each point as you hear it. Everything stays in this browser; at the end, copy the results and paste them into TESTARE.md or a message. The test points themselves are in Romanian, read from TESTARE.md.">Deschide pagina pe telefon, lângă widgetul pe care îl testezi. Bifează fiecare punct pe măsură ce îl auzi. Totul rămâne în acest browser; la final copiezi rezultatele și le lipești în TESTARE.md sau într-un mesaj.</p>
+  </section>
+
+  <div class="t-bar">
+    <div class="tabs" role="group" aria-label="Telefon și cititor de ecran" data-en-label="Phone and screen reader" style="margin-bottom:10px">
+      <button class="chip-btn btn-sm" type="button" data-device="voiceover" aria-pressed="true">iPhone · VoiceOver</button>
+      <button class="chip-btn btn-sm" type="button" data-device="talkback" aria-pressed="false">Android · TalkBack</button>
+    </div>
+    <div class="row">
+      <button id="copyBtn" class="btn btn-sm btn-primary" type="button" data-en="Copy results">Copiază rezultatele</button>
+      <button id="dlBtn" class="btn btn-sm" type="button" data-en="⬇ Download .md">⬇ Descarcă .md</button>
+      <button id="resetBtn" class="btn btn-sm btn-ghost" type="button" data-en="Clear this device">Golește pentru acest telefon</button>
+    </div>
+  </div>
+
+  <div class="field" style="margin-top:18px">
+    <label for="device-note" data-en="Phone, system and browser (optional)">Telefon, sistem și browser (opțional)</label>
+    <textarea id="device-note" placeholder="ex.: iPhone, Safari" data-en-placeholder="e.g. iPhone, Safari"></textarea>
+  </div>
+
+  <div id="list" aria-live="off"><p class="muted" data-en="Loading the list…">Se încarcă lista…</p></div>
+</main>
+
+<footer class="pd-foot"><div class="wrap"><span>© Laura Andreea · MIT</span><span><a href="../" data-en="← All digital products">← Toate produsele digitale</a></span></div></footer>
+
+<script src="../assets/pd.js"></script>
+<script>
+(() => {
+  "use strict";
+  const { esc, store, t } = window.PD;
+  const $ = id => document.getElementById(id);
+  const list = $("list");
+  const STATES = [["ok", "✅", "Merge", "Works"], ["warn", "⚠️", "Sună ciudat", "Sounds odd"], ["bad", "❌", "Blocat", "Blocked"]];
+  // ce deschide fiecare secțiune, după cuvinte din titlu
+  const OPEN = [[/roata/i, "../widgets/?w=lw-spin-wheel"], [/răzuit/i, "../widgets/?w=lw-scratch-card"], [/quiz/i, "../widgets/?w=lw-quiz"], [/memory/i, "../widgets/?w=lw-memory"], [/crăciun/i, "../widgets/?preset=craciun"], [/configurare/i, "../widgets/"], [/decor/i, "../?iarna=1"]];
+  let device = store.get("test-device") === "talkback" ? "talkback" : "voiceover";
+  let sections = [];
+
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
+  const key = () => "test-" + device;
+  function load() { try { return JSON.parse(store.get(key()) || "{}"); } catch (e) { return {}; } }
+  function save(data) { store.set(key(), JSON.stringify(data)); }
+  const itemId = (s, i) => (s.title + "|" + i).toLowerCase().replace(/[^a-zăâîșțşţ]+/g, "-");
+
+  function parse(md) {
+    const out = []; let cur = null;
+    md.split(/\r?\n/).forEach(line => {
+      const h = line.match(/^##\s+(.+)/);
+      if (h) { cur = { title: h[1].trim(), items: [], notes: [] }; out.push(cur); return; }
+      if (!cur) return;
+      const it = line.match(/^\s*-\s*\[[ xX]\]\s+(.+)/);
+      if (it) { cur.items.push(it[1].trim()); return; }
+      if (line.trim() && !cur.items.length && !/^[>|#]/.test(line.trim())) cur.notes.push(line.trim());
+    });
+    return out.filter(s => s.items.length);
+  }
+
+  function render() {
+    const data = load();
+    let uid = 0;
+    list.innerHTML = sections.map(s => {
+      const open = (OPEN.find(([re]) => re.test(s.title)) || [])[1];
+      const items = s.items.map((txt, i) => {
+        const id = itemId(s, i), d = data[id] || {}, n = "r" + (++uid);
+        const opts = STATES.map(([v, ic, ro, en]) => `<label><input type="radio" name="${n}" value="${v}"${d.s === v ? " checked" : ""}> <span aria-hidden="true">${ic}</span> ${t(ro, en)}</label>`).join("");
+        const showNote = d.s === "warn" || d.s === "bad";
+        return `<fieldset class="t-item" data-id="${id}"${d.s ? ` data-state="${d.s}"` : ""}><legend class="t-md">${inline(txt)}</legend><div class="t-opts">${opts}</div><div class="t-note"${showNote ? "" : " hidden"}><label for="${n}n">${t("Ce s-a auzit", "What you heard")}</label><textarea id="${n}n">${esc(d.n || "")}</textarea></div></fieldset>`;
+      }).join("");
+      const notes = s.notes.map(p => `<p class="muted t-md">${inline(p)}</p>`).join("");
+      return `<section class="t-sec" data-sec="${esc(s.title)}"><h2>${esc(s.title)} <span class="t-done" hidden>${t("gata", "done")}</span></h2>${notes}${open ? `<p class="t-open"><a href="${open}" target="_blank" rel="noopener">${t("Deschide într-o filă nouă", "Open in a new tab")} ↗</a></p>` : ""}${items}</section>`;
+    }).join("");
+    $("device-note").value = data._device || "";
+    syncDone();
+  }
+
+  function syncDone() {
+    list.querySelectorAll(".t-sec").forEach(sec => {
+      const all = [...sec.querySelectorAll(".t-item")];
+      sec.querySelector(".t-done").hidden = !all.every(f => f.dataset.state);
+    });
+  }
+
+  list.addEventListener("change", e => {
+    const f = e.target.closest(".t-item"); if (!f || e.target.type !== "radio") return;
+    const data = load(), d = data[f.dataset.id] || {};
+    d.s = e.target.value; data[f.dataset.id] = d; save(data);
+    f.dataset.state = d.s;
+    const note = f.querySelector(".t-note");
+    note.hidden = !(d.s === "warn" || d.s === "bad");
+    syncDone();
+  });
+  list.addEventListener("input", e => {
+    const f = e.target.closest(".t-item"); if (!f || e.target.tagName !== "TEXTAREA") return;
+    const data = load(), d = data[f.dataset.id] || {};
+    d.n = e.target.value; data[f.dataset.id] = d; save(data);
+  });
+  $("device-note").addEventListener("input", e => { const data = load(); data._device = e.target.value; save(data); });
+
+  function report() {
+    const data = load(), mark = { ok: "✅", warn: "⚠️", bad: "❌" };
+    const name = device === "talkback" ? "Android · TalkBack" : "iPhone · VoiceOver";
+    const lines = [`## Rezultate — ${name} — ${new Date().toLocaleDateString("ro-RO")}`];
+    if (data._device) lines.push("", data._device.trim());
+    sections.forEach(s => {
+      lines.push("", `### ${s.title}`, "");
+      s.items.forEach((txt, i) => {
+        const d = data[itemId(s, i)] || {};
+        lines.push(`- ${d.s ? mark[d.s] : "[ ]"} ${txt}${d.n && d.n.trim() ? ` — ${d.n.trim()}` : ""}`);
+      });
+    });
+    return lines.join("\n") + "\n";
+  }
+  $("copyBtn").addEventListener("click", () => PD.copy(report()));
+  $("dlBtn").addEventListener("click", () => PD.download(`testare-${device}.md`, report(), "text/markdown;charset=utf-8"));
+  $("resetBtn").addEventListener("click", () => {
+    if (!confirm(t("Ștergi bifele și notițele pentru acest telefon?", "Clear the marks and notes for this phone?"))) return;
+    save({}); render(); PD.toast(t("Lista e goală", "The list is clear"));
+  });
+
+  document.querySelectorAll("[data-device]").forEach(b => b.addEventListener("click", () => {
+    device = b.dataset.device; store.set("test-device", device);
+    document.querySelectorAll("[data-device]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  document.querySelectorAll("[data-device]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.device === device)));
+  document.addEventListener("pd:lang", () => { if (sections.length) render(); });
+
+  fetch("../TESTARE.md", { cache: "no-cache" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(md => { sections = parse(md); render(); })
+    .catch(() => { list.innerHTML = `<p class="muted">${t("Nu am putut încărca lista din TESTARE.md. Deschide pagina de pe site, nu din fișier.", "Could not load the list from TESTARE.md. Open the page from the site, not from a file.")}</p>`; });
+})();
+</script>
+</body>
+</html>

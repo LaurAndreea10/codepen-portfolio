@@ -2,6 +2,8 @@
 
 Lista de pași pentru verificarea reală, pe telefon. Deschide `widgets/` în browserul telefonului, pornește cititorul de ecran și treci prin fiecare widget doar cu gesturi.
 
+Varianta de bifat pe telefon: [`testare/`](https://laurandreea10.github.io/codepen-portfolio/produse-digitale/testare/) citește lista de aici, păstrează bifele în browser, separat pentru VoiceOver și TalkBack, și copiază rezultatele gata de lipit înapoi în acest fișier.
+
 - **iPhone · VoiceOver:** Configurări → Accesibilitate → VoiceOver. Glisezi la dreapta / stânga ca să treci de la un element la altul, atingi de două ori ca să activezi.
 - **Android · TalkBack:** Setări → Accesibilitate → TalkBack. Aceleași gesturi: glisare pentru navigare, atingere dublă pentru activare.
 
@@ -37,7 +39,7 @@ Notează lângă fiecare punct: ✅ merge, ⚠️ merge, dar sună ciudat, ❌ b
 - [ ] La prima carte întoarsă se aude „Carte întoarsă: …” (numele iconiței).
 - [ ] La a doua: „Pereche găsită: …” sau iconița ei urmată de „Nu se potrivesc”.
 - [ ] Perechile găsite se citesc „…, Pereche găsită” și apar ca inactive.
-- [ ] La final se aude mesajul de câștig și codul se poate copia.
+- [ ] La final se aude mesajul de câștig, focusul ajunge pe „Copiază codul” și codul se poate copia.
 
 ## Pagina de configurare
 
