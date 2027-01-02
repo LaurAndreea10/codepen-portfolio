@@ -299,14 +299,18 @@
           if (found < set.length) this.say(L.match + ": " + nm(deck[+x.dataset.i].v));
           this.root.querySelector(".pr").textContent = "●".repeat(found) + "○".repeat(set.length - found);
           if (found === set.length) {
+            // focusul era pe ultima carte, acum inactivă: îl mutăm pe butonul de după, ca pe roată și pe cardul de răzuit
+            const hadFocus = this.root.activeElement === y;
             if (moves <= max) {
               const code = this.attr("code", "MEMORIE");
               out.innerHTML = `${L.memWin}<br>${this.codeHTML(code)}`; this.bindCopy();
               this.say(`${L.memWin} ${L.code}: ${code}`); this.win("memory", code);
+              if (hadFocus) out.querySelector("[data-copy]")?.focus();
             } else {
               out.innerHTML = `${L.memLose} <button type="button" class="ghost rs">${L.restart}</button>`;
               this.say(L.memLose);
               this.root.querySelector(".rs").onclick = () => { this.render(); this.root.querySelector(".c")?.focus(); };
+              if (hadFocus) this.root.querySelector(".rs")?.focus();
             }
           }
         } else {
